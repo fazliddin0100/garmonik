@@ -86,6 +86,7 @@ import {
   BadgeDollarSign,
   BriefcaseBusiness,
   ClipboardCheck,
+  CookingPot,
   FlaskConical,
   HandHeart,
   HeartPulse,
@@ -175,6 +176,7 @@ function adminSupportIcon(title: string) {
   if (t.includes('yurist') || t.includes('shartnoma')) return ClipboardCheck;
   if (t.includes('it') || t.includes('texnik')) return Laptop;
   if (t.includes('xavfsizlik')) return ShieldCheck;
+  if (t.includes('oshpaz') || t.includes('oshxona')) return CookingPot;
   return BriefcaseBusiness;
 }
 

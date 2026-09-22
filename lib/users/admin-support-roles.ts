@@ -50,6 +50,11 @@ export const BUILTIN_ADMIN_SUPPORT_ROLES: AdminSupportRoleDef[] = [
     roleLabel: 'Kassir',
     keywords: ['kassir', 'kassa', 'to‘lov', "to'lov"],
   },
+  {
+    title: 'Oshpaz (oshxona)',
+    roleLabel: 'Oshpaz',
+    keywords: ['oshpaz', 'oshxona'],
+  },
 ];
 
 export function isSuperAdminRoleName(value: string): boolean {

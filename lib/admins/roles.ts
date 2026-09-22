@@ -2,6 +2,7 @@ import { KADRLAR_ROLE_OPTIONS } from '@/lib/kadrlar/roles';
 import {
   BUILTIN_ADMIN_SUPPORT_ROLES,
   isSuperAdminRoleName,
+  normalizeRoleKey,
   rolesMatch,
 } from '@/lib/users/admin-support-roles';
 
@@ -48,6 +49,7 @@ export function isAllowedPortalAdminCreationRole(roleName: string): boolean {
   if (BUILTIN_ADMIN_SUPPORT_ROLES.some((r) => rolesMatch(r.roleLabel, t))) {
     return true;
   }
+  if (normalizeRoleKey(t).includes('oshpaz')) return true;
   return KADRLAR_ROLE_OPTIONS.some(
     (r) =>
       r.accountKind === 'admin' &&
