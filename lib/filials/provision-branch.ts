@@ -64,10 +64,32 @@ async function connectMaintenance(): Promise<pg.Client> {
   throw new Error(`Postgres xizmat bazasiga ulanib bo‘lmadi: ${message}`);
 }
 
+function createdbDeniedMessage(): string {
+  let role = 'garmonik';
+  try {
+    const raw = getMainDatabaseUrl().replace(/^postgres(ql)?:/, 'http:');
+    const user = decodeURIComponent(new URL(raw).username);
+    if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(user)) role = user;
+  } catch {
+    /* standart rol nomi */
+  }
+  return `PostgreSQL foydalanuvchisi yangi baza yarata olmaydi. Serverda bajaring: sudo -u postgres psql -c "ALTER ROLE ${role} CREATEDB;"`;
+}
+
 async function createPhysicalDatabase(databaseName: string): Promise<void> {
   const client = await connectMaintenance();
   try {
     await client.query(`create database ${quoteIdent(databaseName)}`);
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : '';
+    const message = error instanceof Error ? error.message : '';
+    if (code === '42501' || /permission denied to create database/i.test(message)) {
+      throw new Error(createdbDeniedMessage());
+    }
+    throw error;
   } finally {
     await client.end();
   }

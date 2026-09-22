@@ -94,6 +94,7 @@ END
 SELECT 'CREATE DATABASE ${PG_DB} OWNER ${PG_USER}'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${PG_DB}')\gexec
 GRANT ALL PRIVILEGES ON DATABASE ${PG_DB} TO ${PG_USER};
+ALTER ROLE ${PG_USER} CREATEDB;
 EOSQL
 
   log "PostgreSQL stub rollar (RLS migratsiyalari)..."
