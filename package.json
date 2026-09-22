@@ -12,6 +12,7 @@
     "db:migrate": "tsx scripts/apply-supabase-migrations.ts",
     "db:check": "tsx scripts/check-db-connection.ts",
     "db:seed": "tsx scripts/seed-postgres.ts",
+    "db:ensure-superadmin": "tsx scripts/ensure-superadmin.ts",
     "db:kassa:generate": "node scripts/merge/prisma-generate-kassa.mjs",
     "db:kassa:seed": "tsx prisma/kassa/seed.ts",
     "db:kassa:check-login": "node scripts/merge/check-kassa-login.mjs",

@@ -147,6 +147,7 @@ async function main() {
   }
 
   run("npx tsx scripts/deploy/bootstrap-if-empty.ts", "Bootstrap (admin seed)");
+  run("npx tsx scripts/ensure-superadmin.ts", "Super admin (superadmin)");
 
   console.log("\n[setup-db] Tayyor.");
   console.log("Keyingi qadam: npm run build && pm2 start ecosystem.config.cjs");
