@@ -1,4 +1,5 @@
 import { authenticatePortalCredentials } from '@/lib/auth/portal-session';
+import { stampDatabaseName, useDatabaseForPortalLogin } from '@/lib/filials/branches';
 import { attachSessionCookie } from '@/lib/auth/session-cookie';
 import {
   findPortalLoginByCredential,
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await useDatabaseForPortalLogin(key);
     const row = await findPortalLoginByCredential(key);
     if (!row) {
       const fail = recordAuthFailure(rateKey);
@@ -102,7 +104,7 @@ export async function POST(request: NextRequest) {
       login: loginLabel,
       fullName: row.display_name,
     });
-    await attachSessionCookie(jsonRes, verified);
+    await attachSessionCookie(jsonRes, stampDatabaseName(verified));
 
     await logSecurityEvent({
       request,

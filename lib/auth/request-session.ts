@@ -1,5 +1,6 @@
 import { readSessionTokenFromRequest } from '@/lib/auth/session-cookie';
 import { verifySessionToken } from '@/lib/auth/session-jwt';
+import { bindSessionDatabase } from '@/lib/filials/branches';
 import type { NextRequest } from 'next/server';
 import { loadVerifiedSessionFromUserId } from './portal-session';
 import type { VerifiedSession } from './session-jwt';
@@ -16,9 +17,12 @@ export async function getVerifiedSessionFromRequest(
   const fromJwt = await verifySessionToken(token);
   if (!fromJwt) return null;
 
+  await bindSessionDatabase(fromJwt.databaseName);
+
   if (opts?.fresh) {
     const fresh = await loadVerifiedSessionFromUserId(fromJwt.id);
-    return fresh ?? null;
+    if (!fresh) return null;
+    return fromJwt.databaseName ? { ...fresh, databaseName: fromJwt.databaseName } : fresh;
   }
 
   return fromJwt;

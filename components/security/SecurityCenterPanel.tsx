@@ -1,5 +1,6 @@
 'use client';
 
+import FilialSection from '@/components/security/FilialSection';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -297,6 +298,8 @@ export default function SecurityCenterPanel() {
           </Button>
         </div>
       </section>
+
+      <FilialSection />
 
       <section className="grid gap-4 md:grid-cols-4">
         <div className="rounded-2xl border bg-white p-4">

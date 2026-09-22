@@ -9,6 +9,12 @@ import {
 } from '@/lib/auth/portal-session';
 import { attachSessionCookie } from '@/lib/auth/session-cookie';
 import { SUPERADMIN_LOGIN_REDIRECT } from '@/lib/auth/superadmin';
+import { getActiveDatabaseName } from '@/lib/db/request-context';
+import {
+  stampDatabaseName,
+  useDatabaseForKassaLogin,
+  useDatabaseForPortalLogin,
+} from '@/lib/filials/branches';
 import {
   findAdminProfileByLogin,
   updatePortalProfile,
@@ -57,7 +63,7 @@ async function kassaSessionResponse(
   kassaUser: SessionUser,
 ): Promise<NextResponse> {
   clearAuthRateLimit(rateKey);
-  const kassaSession = sessionUserToVerifiedSession(kassaUser);
+  const kassaSession = stampDatabaseName(sessionUserToVerifiedSession(kassaUser));
   const jsonRes = NextResponse.json(
     {
       message: 'Muvaffaqiyatli kirildi',
@@ -116,9 +122,11 @@ export async function handleClinicAdminLogin(
 
     const passwordStr =
       typeof password === 'string' ? password.trim() : '';
+    await useDatabaseForPortalLogin(loginNorm);
     const profile = await findAdminProfileByLogin(loginNorm);
 
     if (!profile) {
+      await useDatabaseForKassaLogin(loginTrim);
       const kassaOnly = await authenticateKassaUser(loginTrim, passwordStr);
       if (kassaOnly) {
         return kassaSessionResponse(request, logTarget, rateKey, kassaOnly);
@@ -214,7 +222,9 @@ export async function handleClinicAdminLogin(
           fullName: displayName,
           role: kassaRole,
         });
-        const kassaSession = sessionUserToVerifiedSession(kassaUser);
+        const kassaSession = stampDatabaseName(
+          sessionUserToVerifiedSession(kassaUser),
+        );
         const jsonRes = NextResponse.json(
           {
             message: 'Muvaffaqiyatli kirildi',
@@ -239,22 +249,26 @@ export async function handleClinicAdminLogin(
       }
     }
 
+    const filialDirectorLanding = Boolean(getActiveDatabaseName()) && rg === 'admin_only';
+    const serviceTypesLanding = seedAdminLanding || filialDirectorLanding;
+
     const redirectPath =
       rg === 'superadmin' ? SUPERADMIN_LOGIN_REDIRECT
-      : seedAdminLanding ? '/dashboard'
+      : serviceTypesLanding ? '/dashboard'
       : adminHomePathForRouteGroup(rg);
 
     /** JWT dagi routeGroup yangilangan bo‘lishi shart (masalan Xo‘jalik → kitchen) */
-    const sessionForCookie =
+    const sessionForCookie = stampDatabaseName(
       verified.kind === 'admin' ?
         { ...verified, routeGroup: rg, roleLabel: roleLabel || verified.roleLabel }
-      : verified;
+      : verified,
+    );
 
     const jsonRes = NextResponse.json(
       {
         message: 'Muvaffaqiyatli kirildi',
         redirect: redirectPath,
-        ...(seedAdminLanding ? { dashboardView: 'service-types' as const } : {}),
+        ...(serviceTypesLanding ? { dashboardView: 'service-types' as const } : {}),
       },
       { status: 200 },
     );

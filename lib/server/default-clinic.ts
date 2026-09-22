@@ -1,15 +1,21 @@
+import { getMainDatabaseUrl } from '@/lib/db/pool';
 import { queryOne } from '@/lib/db/query';
+import { getActiveDatabaseUrl } from '@/lib/db/request-context';
 
-let cacheId: string | null = null;
+const cacheByUrl = new Map<string, string>();
 
-/** Birinchi klinika (uuid) — barcha JSON resurslar shu bilan bog‘lanadi */
+/** Joriy baza (asosiy yoki filial) dagi birinchi klinika. */
 export async function getDefaultClinicId(): Promise<string> {
-  if (cacheId) return cacheId;
+  const url = getActiveDatabaseUrl();
+  const cached = cacheByUrl.get(url);
+  if (cached) return cached;
 
-  const fromEnv = process.env.DEFAULT_CLINIC_ID?.trim();
-  if (fromEnv) {
-    cacheId = fromEnv;
-    return fromEnv;
+  if (url === getMainDatabaseUrl()) {
+    const fromEnv = process.env.DEFAULT_CLINIC_ID?.trim();
+    if (fromEnv) {
+      cacheByUrl.set(url, fromEnv);
+      return fromEnv;
+    }
   }
 
   const data = await queryOne<{ id: string }>(
@@ -20,8 +26,8 @@ export async function getDefaultClinicId(): Promise<string> {
       'Klinika topilmadi. `npm run db:migrate` va `npm run db:seed` ni bajaring.',
     );
   }
-  cacheId = data.id;
-  return cacheId;
+  cacheByUrl.set(url, data.id);
+  return data.id;
 }
 
 /** Eski nom (Mongo ObjectId o‘rniga uuid string) */

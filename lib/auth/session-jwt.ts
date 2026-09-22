@@ -22,6 +22,8 @@ export type VerifiedSession =
       login: string;
       displayName: string;
       roleLabel: string;
+      /** Filial bazasi. Asosiy klinikada yo‘q. */
+      databaseName?: string;
     }
   | {
       kind: 'staff';
@@ -31,6 +33,7 @@ export type VerifiedSession =
       login: string;
       fullName: string;
       narrowSpecialistId?: string;
+      databaseName?: string;
     }
   | {
       kind: 'kassa';
@@ -38,7 +41,13 @@ export type VerifiedSession =
       role: 'ADMIN' | 'CASHIER';
       login: string;
       fullName: string;
+      databaseName?: string;
     };
+
+function hasOptionalDatabaseName(value: object): boolean {
+  const name = (value as { databaseName?: unknown }).databaseName;
+  return name === undefined || (typeof name === 'string' && /^[a-z][a-z0-9_]{0,62}$/.test(name));
+}
 
 function isVerifiedSession(value: unknown): value is VerifiedSession {
   if (!value || typeof value !== 'object') return false;
@@ -48,7 +57,8 @@ function isVerifiedSession(value: unknown): value is VerifiedSession {
       typeof v.id === 'string' &&
       typeof v.clinicId === 'string' &&
       typeof v.routeGroup === 'string' &&
-      typeof v.login === 'string'
+      typeof v.login === 'string' &&
+      hasOptionalDatabaseName(v)
     );
   }
   if (v.kind === 'staff') {
@@ -56,7 +66,8 @@ function isVerifiedSession(value: unknown): value is VerifiedSession {
       typeof v.id === 'string' &&
       typeof v.clinicId === 'string' &&
       typeof v.role === 'string' &&
-      typeof v.login === 'string'
+      typeof v.login === 'string' &&
+      hasOptionalDatabaseName(v)
     );
   }
   if (v.kind === 'kassa') {
@@ -64,7 +75,8 @@ function isVerifiedSession(value: unknown): value is VerifiedSession {
       typeof v.id === 'string' &&
       (v.role === 'ADMIN' || v.role === 'CASHIER') &&
       typeof v.login === 'string' &&
-      typeof v.fullName === 'string'
+      typeof v.fullName === 'string' &&
+      hasOptionalDatabaseName(v)
     );
   }
   return false;
