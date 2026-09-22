@@ -7,7 +7,7 @@ import { Button } from "@/components/kassa/ui/button";
 import { Input } from "@/components/kassa/ui/input";
 import { Label } from "@/components/kassa/ui/label";
 import { PaymentMethodPicker } from "@/components/kassa/payment/payment-method-picker";
-import { formatPaidByMethodLabel, summarizePaidByMethod } from "@/lib/kassa/debts";
+import { formatPaidByMethodLabel, summarizePaidByMethod } from "@/lib/kassa/paid-by-method";
 import { notifyPaymentCompleted } from "@/lib/kassa/kassa-events";
 import { formatDate, formatMoney, toNumber } from "@/lib/kassa/utils";
 

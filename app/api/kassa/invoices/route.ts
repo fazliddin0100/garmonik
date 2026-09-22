@@ -6,7 +6,7 @@ import {
   getYearRangeFromString,
 } from "@/lib/kassa/date";
 import type { Prisma } from ".prisma/kassa-client";
-import { getAddonService } from "@/lib/kassa/custom-service";
+import { getAddonService } from "@/lib/kassa/addon-service";
 import {
   chargePaymentGateway,
   computeCashChange,

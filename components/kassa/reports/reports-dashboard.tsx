@@ -38,7 +38,7 @@ import { Button } from "@/components/kassa/ui/button";
 import { PageHeader } from "@/components/kassa/ui/page-header";
 import { StatCard } from "@/components/kassa/ui/stat-card";
 import { getClinicName } from "@/lib/kassa/receipt-branding";
-import { formatPaidByMethodLabel } from "@/lib/kassa/debts";
+import { formatPaidByMethodLabel } from "@/lib/kassa/paid-by-method";
 import { exportReportExcel, exportReportPdf } from "@/lib/kassa/export-report";
 import { formatDate, formatMoney } from "@/lib/kassa/utils";
 import { chartMoneyFormatter } from "@/lib/kassa/chart-formatters";

@@ -20,7 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/kassa/ui/
 import { Badge } from "@/components/kassa/ui/badge";
 import { PaymentMethodPicker } from "@/components/kassa/payment/payment-method-picker";
 import { notifyPaymentCompleted, KASSA_PAYMENT_COMPLETED } from "@/lib/kassa/kassa-events";
-import { formatPaidByMethodLabel, summarizePaidByMethod } from "@/lib/kassa/debts";
+import { formatPaidByMethodLabel, summarizePaidByMethod } from "@/lib/kassa/paid-by-method";
 import { formatDate, formatMoney, toNumber } from "@/lib/kassa/utils";
 
 type PaymentType = {
