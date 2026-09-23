@@ -24,6 +24,7 @@ import {
   fetchClinicResource,
   saveClinicResource,
 } from '@/lib/clinic-data/client';
+import { kitchenFoodCards, type KitchenFoodCard } from '@/lib/kitchen/food-catalog';
 import {
   normalizeKitchenProduct,
   type KitchenProduct,
@@ -81,6 +82,10 @@ export default function OshxonaWorkspace() {
     unit: 'kg',
     note: '',
   });
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  const [pickQty, setPickQty] = useState('1');
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [ordering, setOrdering] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -125,8 +130,11 @@ export default function OshxonaWorkspace() {
     return () => window.removeEventListener('focus', onFocus);
   }, [load]);
 
+  const foodCards = useMemo(() => kitchenFoodCards(products), [products]);
+  const pickedFood = foodCards.find((card) => card.key === pickedKey) ?? null;
+
   const lowStock = useMemo(
-    () => products.filter((p) => p.remainingQty <= p.minQty),
+    () => products.filter((p) => p.minQty > 0 && p.remainingQty <= p.minQty),
     [products],
   );
 
@@ -233,9 +241,27 @@ export default function OshxonaWorkspace() {
     setOrderOpen(true);
   }
 
-  async function submitOrder() {
-    const productName = orderForm.productName.trim();
-    const quantity = Number(orderForm.quantity);
+  function pickFood(card: KitchenFoodCard) {
+    setPickedKey(card.key);
+    setPickQty('1');
+    setOrderModalOpen(true);
+  }
+
+  function closeOrderModal(open: boolean) {
+    setOrderModalOpen(open);
+    if (!open) setPickedKey(null);
+  }
+
+  async function submitOrder(override?: {
+    productName: string;
+    quantity: string;
+    unit: string;
+    note?: string;
+  }) {
+    const productName = (override?.productName ?? orderForm.productName).trim();
+    const quantity = Number(override?.quantity ?? orderForm.quantity);
+    const unit = (override?.unit ?? orderForm.unit).trim() || 'kg';
+    const note = (override?.note ?? orderForm.note).trim();
     if (!productName) {
       toast.error('Mahsulot nomini kiriting');
       return;
@@ -245,6 +271,7 @@ export default function OshxonaWorkspace() {
       return;
     }
 
+    setOrdering(true);
     try {
       const res = await fetch('/api/supply/orders', {
         method: 'POST',
@@ -253,8 +280,8 @@ export default function OshxonaWorkspace() {
         body: JSON.stringify({
           productName,
           quantity,
-          unit: orderForm.unit.trim() || 'kg',
-          note: orderForm.note.trim(),
+          unit,
+          note,
           requestedBy: `Oshxona · ${cookName}`,
           source: 'kitchen',
         }),
@@ -278,8 +305,13 @@ export default function OshxonaWorkspace() {
       }
       toast.success('Buyurtma Ta’minot xodimiga yuborildi');
       setOrderOpen(false);
+      setOrderModalOpen(false);
+      setPickedKey(null);
+      setPickQty('1');
     } catch {
       toast.error('Buyurtma saqlanmadi');
+    } finally {
+      setOrdering(false);
     }
   }
 
@@ -379,79 +411,95 @@ export default function OshxonaWorkspace() {
             </Button>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
-            {products.length === 0 ?
-              <p className="px-4 py-12 text-center text-sm text-slate-500">
-                Hozircha mahsulot yo‘q. Avval oshxona mahsulotlarini kiriting.
-              </p>
-            : <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>Mahsulot</TableHead>
-                    <TableHead>Qoldiq</TableHead>
-                    <TableHead>Min.</TableHead>
-                    <TableHead className="text-right">Amallar</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {products.map((p) => {
-                    const low = p.remainingQty <= p.minQty;
-                    return (
-                      <TableRow key={p.id}>
-                        <TableCell>
-                          <p className="font-medium text-slate-800">{p.name}</p>
-                          {p.note ?
-                            <p className="text-xs text-slate-500">{p.note}</p>
-                          : null}
-                        </TableCell>
-                        <TableCell>
-                          <span
-                            className={cn(
-                              'inline-flex rounded-full px-2 py-0.5 text-xs font-semibold',
-                              low ?
-                                'bg-amber-100 text-amber-900'
-                              : 'bg-emerald-100 text-emerald-800',
-                            )}>
-                            {p.remainingQty} {p.unit}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-sm text-slate-600">
-                          {p.minQty} {p.unit}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="icon-xs"
-                              variant="ghost"
-                              title="Buyurtma"
-                              onClick={() => openOrderFromProduct(p)}>
-                              <ShoppingCart className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="icon-xs"
-                              variant="ghost"
-                              onClick={() => openEditProduct(p)}>
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="icon-xs"
-                              variant="ghost"
-                              className="text-red-600"
-                              onClick={() => void deleteProduct(p.id)}>
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            }
-          </div>
+          <section className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-800">
+              Oziq-ovqat mahsulotlari
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Kerakli mahsulotni bosing, miqdorini yozing va buyurtma bering.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {foodCards.map((card) => (
+                <button
+                  key={card.key}
+                  type="button"
+                  onClick={() => pickFood(card)}
+                  className="flex flex-col items-center gap-2 rounded-2xl border border-orange-100 bg-orange-50/40 px-2 py-3 text-center transition hover:border-orange-200 hover:bg-orange-50">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-white text-2xl shadow-sm">
+                    {card.emoji}
+                  </span>
+                  <span className="text-sm font-medium text-slate-800">
+                    {card.name}
+                  </span>
+                  <span className="text-[11px] text-slate-500">{card.unit}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-800">Qoldiq</h3>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {foodCards.map((card) => {
+                const low = card.minQty > 0 && card.remainingQty <= card.minQty;
+                return (
+                  <div
+                    key={`stock-${card.key}`}
+                    className="flex items-center gap-3 rounded-2xl border border-orange-100 bg-white px-3 py-2.5 shadow-sm">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-2xl">
+                      {card.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-slate-800">
+                        {card.name}
+                      </p>
+                      {card.note ?
+                        <p className="truncate text-xs text-slate-500">{card.note}</p>
+                      : null}
+                      <span
+                        className={cn(
+                          'mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold',
+                          low ?
+                            'bg-amber-100 text-amber-900'
+                          : 'bg-emerald-100 text-emerald-800',
+                        )}>
+                        Qoldiq: {card.remainingQty} {card.unit}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button
+                        type="button"
+                        size="icon-xs"
+                        variant="ghost"
+                        title="Buyurtma"
+                        onClick={() => pickFood(card)}>
+                        <ShoppingCart className="size-3.5" />
+                      </Button>
+                      {card.product ?
+                        <>
+                          <Button
+                            type="button"
+                            size="icon-xs"
+                            variant="ghost"
+                            onClick={() => openEditProduct(card.product!)}>
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon-xs"
+                            variant="ghost"
+                            className="text-red-600"
+                            onClick={() => void deleteProduct(card.product!.id)}>
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </>
+                      : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </TabsContent>
 
         <TabsContent value="orders" className="space-y-3">
@@ -609,6 +657,64 @@ export default function OshxonaWorkspace() {
               Saqlash
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={orderModalOpen && Boolean(pickedFood)} onOpenChange={closeOrderModal}>
+        <DialogContent className="sm:max-w-md">
+          {pickedFood ?
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <span className="text-2xl" aria-hidden>
+                    {pickedFood.emoji}
+                  </span>
+                  {pickedFood.name}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-3 py-1">
+                <p className="text-sm text-slate-500">
+                  Qoldiq: {pickedFood.remainingQty} {pickedFood.unit}
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="kitchen-pick-qty">Miqdor</Label>
+                    <Input
+                      id="kitchen-pick-qty"
+                      type="number"
+                      min={0.01}
+                      step="any"
+                      value={pickQty}
+                      onChange={(e) => setPickQty(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label>Birlik</Label>
+                    <Input value={pickedFood.unit} readOnly />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => closeOrderModal(false)}>
+                  Bekor
+                </Button>
+                <Button
+                  className="bg-orange-600 hover:bg-orange-700"
+                  disabled={ordering}
+                  onClick={() =>
+                    void submitOrder({
+                      productName: pickedFood.name,
+                      quantity: pickQty,
+                      unit: pickedFood.unit,
+                      note: '',
+                    })
+                  }>
+                  <ShoppingCart className="size-4" />
+                  {ordering ? 'Yuborilmoqda…' : 'Buyurtma berish'}
+                </Button>
+              </DialogFooter>
+            </>
+          : null}
         </DialogContent>
       </Dialog>
 

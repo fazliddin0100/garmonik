@@ -6,6 +6,7 @@ import {
 } from '@/lib/server/clinic-resource-service';
 import { blockedIpResponse, isRequestIpBlocked } from '@/lib/server/ip-block';
 import { logSecurityEvent } from '@/lib/server/security-log';
+import { canManageCourierOrders } from '@/lib/supply/courier-access';
 import type { SupplyOrder, SupplyOrderSource } from '@/lib/supply/types';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -57,6 +58,27 @@ function defaultRequestedBy(
 
 function newId(): string {
   return crypto.randomUUID();
+}
+
+/** Yetkazuvchi ilovasi: oshxona, dorixona va xo‘jalik zayavkalari. */
+export async function GET(request: NextRequest) {
+  if (await isRequestIpBlocked(request)) {
+    return blockedIpResponse();
+  }
+
+  const session = await getVerifiedSessionFromRequest(request);
+  if (!canManageCourierOrders(session)) {
+    return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 401 });
+  }
+
+  try {
+    const raw = await readClinicResource('supply-orders');
+    const orders = Array.isArray(raw) ? (raw as SupplyOrder[]) : [];
+    return NextResponse.json({ orders });
+  } catch (e) {
+    console.error('supply/orders GET:', e);
+    return NextResponse.json({ error: 'Zayavkalar yuklanmadi' }, { status: 500 });
+  }
 }
 
 /**
