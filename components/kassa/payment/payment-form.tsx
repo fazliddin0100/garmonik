@@ -116,6 +116,13 @@ export function PaymentForm({ allowDiscount = false }: { allowDiscount?: boolean
 
         if (cancelled) return;
 
+        if (Array.isArray(pt)) {
+          setPaymentTypes(pt);
+          const defaultType =
+            pt.find((p: PaymentType) => p.platform === "CASH") || pt[0];
+          if (defaultType) setPaymentTypeId(defaultType.id);
+        }
+
         if (!svcRes.ok) {
           setServices([]);
           setServicesError(svc.error || "Xizmatlar yuklanmadi");
@@ -129,13 +136,6 @@ export function PaymentForm({ allowDiscount = false }: { allowDiscount?: boolean
         }
 
         setServices(svc.filter((s: Service) => s.name !== ADDON_SERVICE_NAME));
-
-        if (Array.isArray(pt)) {
-          setPaymentTypes(pt);
-          const defaultType =
-            pt.find((p: PaymentType) => p.platform === "CASH") || pt[0];
-          if (defaultType) setPaymentTypeId(defaultType.id);
-        }
       } catch {
         if (!cancelled) {
           setServices([]);

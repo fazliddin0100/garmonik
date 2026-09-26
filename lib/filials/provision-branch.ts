@@ -11,6 +11,7 @@ import { insertPortalProfile } from '@/lib/db/portal-profiles';
 import { getMainDatabaseUrl } from '@/lib/db/pool';
 import { query, queryOne } from '@/lib/db/query';
 import { runWithDatabase } from '@/lib/db/request-context';
+import { ensureKassaPaymentTypesAvailable } from '@/lib/kassa/ensure-payment-types';
 import { spawnSync } from 'child_process';
 import path from 'path';
 import pg from 'pg';
@@ -175,6 +176,8 @@ async function seedFilialDatabase(input: {
         [clinic.id, key, JSON.stringify(payload)],
       );
     }
+
+    await ensureKassaPaymentTypesAvailable();
   });
 }
 

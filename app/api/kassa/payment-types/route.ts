@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { PaymentPlatform } from ".prisma/kassa-client";
 import { requireSession } from "@/lib/kassa/auth";
+import { ensureKassaPaymentTypesAvailable } from "@/lib/kassa/ensure-payment-types";
 import { prisma } from "@/lib/kassa/prisma";
 import { checkGatewayHealth, isGatewayConfigured } from "@/lib/kassa/payment-gateway";
 
@@ -46,6 +47,8 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  await ensureKassaPaymentTypesAvailable();
 
   const types = await prisma.paymentType.findMany({
     where: { isActive: true },
