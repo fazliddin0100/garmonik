@@ -9,8 +9,8 @@ export const SESSION_MAX_AGE_SEC = 5 * 60 * 60;
 export function sessionCookieOptions(maxAgeSec = SESSION_MAX_AGE_SEC) {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
+    secure: true,
+    sameSite: 'strict' as const,
     path: '/',
     maxAge: maxAgeSec,
   };
@@ -42,4 +42,10 @@ export function clearSessionCookie(response: NextResponse): NextResponse {
     maxAge: 0,
   });
   return response;
+}
+
+import { randomBytes } from 'crypto';
+
+export function regenerateSessionToken(): string {
+  return randomBytes(32).toString('hex');
 }

@@ -12,7 +12,7 @@ export async function GET() {
     const items = await listKassaPaymentQueue();
     return NextResponse.json(items);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Navbat yuklanmadi';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('payment-queue GET:', error);
+    return NextResponse.json({ error: 'Navbat yuklanmadi' }, { status: 500 });
   }
 }

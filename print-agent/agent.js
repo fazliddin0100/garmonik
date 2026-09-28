@@ -278,12 +278,26 @@ function printerWarning(info) {
   return "Printer holati: " + info.status + ". Chop etish ishlamasligi mumkin.";
 }
 
+const ALLOWED_PRINTER_HOSTS = (process.env.ALLOWED_PRINTER_HOSTS || "127.0.0.1,localhost")
+  .split(",")
+  .map(function (h) { return h.trim().toLowerCase(); })
+  .filter(Boolean);
+
+function isAllowedPrinterHost(host) {
+  var normalized = (host || "").trim().toLowerCase();
+  return ALLOWED_PRINTER_HOSTS.some(function (allowed) { return allowed === normalized; });
+}
+
 function sendToNetworkPrinter(data, cfg) {
-  const host = cfg.TCP_HOST;
-  const port = cfg.TCP_PORT;
+  var host = cfg.TCP_HOST;
+  var port = cfg.TCP_PORT;
+
+  if (!isAllowedPrinterHost(host)) {
+    return Promise.reject(new Error("Printer manziliga ruxsat yo'q: " + host));
+  }
 
   return new Promise(function (resolve, reject) {
-    const socket = new net.Socket();
+    var socket = new net.Socket();
     socket.setTimeout(8000);
     socket.once("timeout", function () {
       socket.destroy();
@@ -411,7 +425,8 @@ function buildHealthPayload(cfg, printerInfo) {
 }
 
 function setCorsHeaders(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const allowedOrigin = process.env.ALLOWED_ORIGIN || "http://127.0.0.1:3000";
+  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Private-Network", "true");

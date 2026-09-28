@@ -31,6 +31,22 @@ function parseBodyData(body: unknown): unknown {
   return body;
 }
 
+function validateModuleData(moduleId: string, data: unknown): unknown {
+  if (data === null || data === undefined) {
+    throw new Error('Ma\'lumot bo\'sh bo\'lishi mumkin emas');
+  }
+  if (Array.isArray(data)) {
+    if (data.length > 50000) {
+      throw new Error('Juda ko\'p yozuv (max 50000)');
+    }
+    return data;
+  }
+  if (typeof data === 'object') {
+    return data;
+  }
+  throw new Error('Noto\'g\'ri ma\'lumot formati');
+}
+
 export async function GET(_request: NextRequest, ctx: Ctx) {
   const session = await getAdminSessionFromRequest(_request);
   if (!canExport(session)) {
@@ -72,7 +88,7 @@ export async function PUT(request: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'JSON noto\'g\'ri' }, { status: 400 });
   }
 
-  const data = parseBodyData(body);
+  const data = validateModuleData(raw, parseBodyData(body));
 
   try {
     const result = await importKassaModule(raw as KassaModuleId, data);
@@ -85,8 +101,7 @@ export async function PUT(request: NextRequest, ctx: Ctx) {
     });
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Import muvaffaqiyatsiz';
     console.error('kassa module import', raw, e);
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return NextResponse.json({ error: 'Import muvaffaqiyatsiz' }, { status: 400 });
   }
 }

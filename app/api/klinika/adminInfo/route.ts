@@ -10,6 +10,7 @@ import {
 } from '@/lib/db/portal-profiles';
 import { queryOne } from '@/lib/db/query';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
+import { logSecurityEvent } from '@/lib/server/security-log';
 import { timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -121,10 +122,17 @@ export async function POST(request: NextRequest) {
       });
     } catch (insErr) {
       await deletePortalAuthUser(created.id);
-      const message =
-        insErr instanceof Error ? insErr.message : 'Profil yaratilmadi';
-      return NextResponse.json({ error: message }, { status: 400 });
+      console.error('adminInfo insert profile:', insErr);
+      return NextResponse.json({ error: 'Profil yaratilmadi' }, { status: 400 });
     }
+
+    await logSecurityEvent({
+      request,
+      session: null,
+      eventType: 'admin_created',
+      target: '/api/klinika/adminInfo',
+      meta: { adminId: created.id, login: loginNorm },
+    });
 
     return NextResponse.json(
       {

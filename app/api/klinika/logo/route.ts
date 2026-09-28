@@ -58,10 +58,22 @@ export async function POST(request: NextRequest) {
     await mkdir(uploadDir, { recursive: true });
 
     const ext = logo.type === 'image/png' ? '.png' : '.jpg';
-    const fileName = `${clinicId}${ext}`;
+    const { randomBytes } = await import('crypto');
+    const fileName = `${randomBytes(16).toString('hex')}${ext}`;
     const filePathFs = path.join(uploadDir, fileName);
 
     const buffer = Buffer.from(await logo.arrayBuffer());
+
+    const magicBytes = buffer.slice(0, 4);
+    const isValidJpeg = magicBytes[0] === 0xFF && magicBytes[1] === 0xD8;
+    const isValidPng = magicBytes[0] === 0x89 && magicBytes[1] === 0x50 && magicBytes[2] === 0x4E && magicBytes[3] === 0x47;
+
+    const isValidFile = (ext === '.jpg' && isValidJpeg) || (ext === '.png' && isValidPng);
+
+    if (!isValidFile) {
+      return NextResponse.json({ error: 'Fayl turi mos kelmadi' }, { status: 400 });
+    }
+
     await writeFile(filePathFs, buffer);
 
     const logoPath = `/logo/${fileName}`;

@@ -20,11 +20,11 @@ if (!url) {
 }
 
 const DEMO = [
-  { login: "admin", password: "admin123", note: "admin (klinika direktori)" },
-  { login: "kabinet", password: "kabinet123", note: "qabul kabineti" },
-  { login: "doctor", password: "doctor123", note: "shifokor" },
-  { login: "laborant", password: "lab123", note: "laboratoriya" },
-  { login: "hamshira", password: "hamshira123", note: "hamshira" },
+  { login: "admin", password: process.env.DEMO_ADMIN_PASSWORD || "", note: "admin (klinika direktori)" },
+  { login: "kabinet", password: process.env.DEMO_KABINET_PASSWORD || "", note: "qabul kabineti" },
+  { login: "doctor", password: process.env.DEMO_DOCTOR_PASSWORD || "", note: "shifokor" },
+  { login: "laborant", password: process.env.DEMO_LAB_PASSWORD || "", note: "laboratoriya" },
+  { login: "hamshira", password: process.env.DEMO_HAMSHIRA_PASSWORD || "", note: "hamshira" },
 ];
 
 console.log("DB:", url.replace(/:[^:@/]+@/, ":****@"));

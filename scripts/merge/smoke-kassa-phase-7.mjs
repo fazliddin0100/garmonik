@@ -91,8 +91,8 @@ async function main() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        login: "kassir1",
-        password: "kassir123",
+        login: process.env.SMOKE_KASSIR_LOGIN || "kassir1",
+        password: process.env.SMOKE_KASSIR_PASSWORD || "",
       }),
     },
     jar,

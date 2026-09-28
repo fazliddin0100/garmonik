@@ -137,7 +137,7 @@ nano .env
 
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/garmonik?sslmode=require"
-JWT_SECRET="kamida-32-belgili-yangi-tasodifiy-kalit"
+JWT_SECRET="[openssl rand -base64 32 bilan yarating]"
 
 NEXT_PUBLIC_APP_URL="https://gormonik-plus-klinik.uz"
 KASSA_LEGACY_HOST="gormonik-plus-clinik-kassa.uz"
@@ -178,7 +178,7 @@ Standart (`.env` da o'zgartirmasangiz):
 
 | Login | Parol |
 |-------|-------|
-| `admin` | `admin123` |
+| `admin` | `.env` da ko'rsatilgan |
 
 Kirish: `/auth/login` → `/dashboard`
 
@@ -220,10 +220,10 @@ node agent.js
 
 | Tizim | Login | Parol (seed) |
 |-------|-------|--------------|
-| Klinika | `admin` | `admin123` |
-| Kabinet | `kabinet` | `kabinet123` |
-| Kassa admin | `admin@klinika` | `admin123` |
-| Kassir | `kassir1` | `kassir123` |
+| Klinika | `admin` | `.env` da ko'rsatilgan |
+| Kabinet | `kabinet` | `.env` da ko'rsatilgan |
+| Kassa admin | `admin@klinika` | `.env` da ko'rsatilgan |
+| Kassir | `kassir1` | `.env` da ko'rsatilgan |
 
 Brauzerda:
 

@@ -7,9 +7,41 @@ import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { blockedIpResponse, isRequestIpBlocked } from '@/lib/server/ip-block';
 import { NextRequest, NextResponse } from 'next/server';
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const bucket = rateLimitBuckets.get(ip);
+  if (!bucket || bucket.resetAt <= now) {
+    rateLimitBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return false;
+  }
+  bucket.count++;
+  return true;
+}
+
+function getClientIp(request: NextRequest): string {
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    'unknown';
+}
+
 export async function POST(request: NextRequest) {
   if (await isRequestIpBlocked(request)) {
     return blockedIpResponse();
+  }
+
+  const clientIp = getClientIp(request);
+  if (!checkRateLimit(clientIp)) {
+    return NextResponse.json(
+      { error: 'Juda ko\'p so\'rov. Keyinroq qayta urinib ko\'ring.' },
+      { status: 429 },
+    );
   }
 
   const body = await request.json().catch(() => ({}));
@@ -37,8 +69,8 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Saqlanmadi';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('appointment-request POST:', error);
+    return NextResponse.json({ error: 'Saqlanmadi' }, { status: 500 });
   }
 }
 

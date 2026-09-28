@@ -27,8 +27,10 @@ const DEFAULT_SERVICES = [
 ];
 
 async function main() {
-  const adminHash = await bcrypt.hash("admin123", 12);
-  const cashierHash = await bcrypt.hash("kassir123", 12);
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(16).toString('hex');
+  const cashierPassword = process.env.SEED_CASHIER_PASSWORD || crypto.randomBytes(16).toString('hex');
+  const adminHash = await bcrypt.hash(adminPassword, 12);
+  const cashierHash = await bcrypt.hash(cashierPassword, 12);
 
   await prisma.clinicSettings.upsert({
     where: { id: "default" },
@@ -133,8 +135,8 @@ async function main() {
   }
 
   console.log("Seed muvaffaqiyatli yakunlandi.");
-  console.log("Admin: admin@klinika / admin123");
-  console.log("Kassir: kassir1 / kassir123");
+  console.log(`Admin: admin@klinika / ${adminPassword}`);
+  console.log(`Kassir: kassir1 / ${cashierPassword}`);
 }
 
 main()

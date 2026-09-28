@@ -9,6 +9,7 @@
  */
 
 import { config } from 'dotenv';
+import { randomBytes } from 'crypto';
 
 config({ path: '.env.local' });
 config({ path: '.env' });
@@ -19,7 +20,7 @@ import { insertPortalProfile } from '@/lib/db/portal-profiles';
 import { query, queryOne } from '@/lib/db/query';
 
 const LOGIN = 'superadmin';
-const PASSWORD = 'superadmin';
+const PASSWORD = process.env.SUPERADMIN_PASSWORD || crypto.randomBytes(16).toString('hex');
 const EMAIL = 'superadmin@garmonik.admin.local';
 const ROLE_LABEL = 'Super administrator';
 const ROUTE_GROUP = 'superadmin';

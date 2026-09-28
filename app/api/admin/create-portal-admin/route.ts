@@ -17,8 +17,22 @@ import {
 } from '@/lib/kassa/portal-cashier-bridge';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 
 const PHONE_UZ = /^\+998\d{9}$/;
+
+const CSRF_TOKEN_HEADER = 'x-csrf-token';
+const CSRF_TOKEN_COOKIE = 'garmonik_csrf';
+
+function verifyCsrfToken(request: NextRequest): boolean {
+  const headerToken = request.headers.get(CSRF_TOKEN_HEADER)?.trim() || '';
+  const cookieToken = request.cookies.get(CSRF_TOKEN_COOKIE)?.value?.trim() || '';
+  if (!headerToken || !cookieToken) return false;
+  const a = Buffer.from(headerToken);
+  const b = Buffer.from(cookieToken);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
 
 /** Yangi administrator — PostgreSQL `app_users` + `portal_user_profiles`. */
 export async function POST(request: NextRequest) {
@@ -26,6 +40,10 @@ export async function POST(request: NextRequest) {
     const session = await getAdminSessionFromRequest(request);
     if (!session || session.routeGroup !== 'admin_only') {
       return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
+    }
+
+    if (!verifyCsrfToken(request)) {
+      return NextResponse.json({ error: 'CSRF token noto\'g\'ri' }, { status: 403 });
     }
 
     const body = await request.json();
@@ -75,9 +93,9 @@ export async function POST(request: NextRequest) {
     if (!loginRaw || loginRaw.length < 2) {
       return NextResponse.json({ error: 'Login juda qisqa' }, { status: 400 });
     }
-    if (!password || password.length < 6) {
+    if (!password || password.length < 8) {
       return NextResponse.json(
-        { error: 'Parol kamida 6 belgidan iborat bo‘lsin' },
+        { error: 'Parol kamida 8 belgidan iborat bo‘lsin' },
         { status: 400 },
       );
     }
@@ -127,8 +145,8 @@ export async function POST(request: NextRequest) {
       });
     } catch (insErr) {
       await deletePortalAuthUser(created.id);
-      const message = insErr instanceof Error ? insErr.message : 'Profil yaratilmadi';
-      return NextResponse.json({ error: message }, { status: 400 });
+      console.error('create-portal-admin insert profile:', insErr);
+      return NextResponse.json({ error: 'Profil yaratilmadi' }, { status: 400 });
     }
 
     if (isKassaPortalRouteGroup(rg) || isKassaPortalRole(roleName)) {
@@ -144,9 +162,8 @@ export async function POST(request: NextRequest) {
         });
       } catch (kassaErr) {
         await deletePortalAuthUser(created.id);
-        const message =
-          kassaErr instanceof Error ? kassaErr.message : 'Kassa hisobi yaratilmadi';
-        return NextResponse.json({ error: message }, { status: 400 });
+        console.error('create-portal-admin kassa user:', kassaErr);
+        return NextResponse.json({ error: 'Kassa hisobi yaratilmadi' }, { status: 400 });
       }
     }
 

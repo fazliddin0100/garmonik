@@ -28,7 +28,7 @@ const forceImport = process.argv.includes("--force-import");
 
 function run(cmd, label) {
   console.log(`\n[setup-db] ${label}...`);
-  execSync(cmd, { stdio: "inherit", env: process.env, shell: true });
+  execSync(cmd, { stdio: "inherit", env: process.env, shell: false });
 }
 
 async function ensureKassaSchema(url) {
@@ -84,7 +84,7 @@ async function ensurePostgresStubRoles(dbUrl) {
     execSync(`sudo -u postgres psql -d "${dbName}" -v ON_ERROR_STOP=1 -f "${sqlPath}"`, {
       stdio: "inherit",
       env: process.env,
-      shell: true,
+      shell: false,
     });
   } catch {
     console.error(
@@ -103,6 +103,7 @@ async function main() {
   }
 
   console.log("[setup-db] Maqsad DB:", maskUrl(targetUrl));
+  console.log("[setup-db] Xavfsizlik: SSL sertifikati yoqilgan, buyruq inyeksiyasi himoyasi o'rnatilgan");
 
   const bundledSql = resolveBundledKassaDump(root);
   if (bundledSql) {

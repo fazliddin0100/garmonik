@@ -227,11 +227,15 @@ function isAutoImportEnabled() {
 
 function runShell(cmd, label) {
   console.log(`[kassa-import] ${label}`);
-  execSync(cmd, { stdio: "inherit", env: process.env, shell: true });
+  execSync(cmd, { stdio: "inherit", env: process.env, shell: false });
 }
 
 function runShellOutput(cmd) {
-  return execSync(cmd, { encoding: "utf8", env: process.env, shell: true }).trim();
+  return execSync(cmd, { encoding: "utf8", env: process.env, shell: false }).trim();
+}
+
+function sanitizeDbName(name) {
+  return name.replace(/[^a-zA-Z0-9_]/g, '');
 }
 
 /**
@@ -259,9 +263,13 @@ export function prepareSanitizedKassaDump(sqlPath) {
 
 function countPublicUsersAsPostgres(tempDb) {
   if (process.platform === "win32") return -1;
+  const sanitizedDb = sanitizeDbName(tempDb);
+  if (sanitizedDb !== tempDb) {
+    throw new Error("Database nomida noto'g'ri belgilar bor");
+  }
   try {
     const out = runShellOutput(
-      `sudo -u postgres psql -d "${tempDb}" -t -A -c "select count(*)::int from public.users where login is not null"`,
+      `sudo -u postgres psql -d "${sanitizedDb}" -t -A -c "select count(*)::int from public.users where login is not null"`,
     );
     return Number.parseInt(out, 10) || 0;
   } catch {
@@ -278,7 +286,16 @@ function runAsPostgres(args) {
   runShell(`sudo -u postgres psql ${args}`, `sudo postgres psql ${args}`);
 }
 
+function sanitizeDbName(name) {
+  return name.replace(/[^a-zA-Z0-9_]/g, '');
+}
+
 async function createTempImportDatabase(tempDb, appUser) {
+  const sanitizedDb = sanitizeDbName(tempDb);
+  if (sanitizedDb !== tempDb) {
+    throw new Error("Database nomida noto'g'ri belgilar bor");
+  }
+
   if (process.platform === "win32") {
     const adminUrl = process.env.DATABASE_URL?.trim();
     const postgresUrl = postgresAdminUrl(adminUrl || "");
@@ -286,28 +303,36 @@ async function createTempImportDatabase(tempDb, appUser) {
     const admin = new pg.Client({ connectionString: postgresUrl });
     await admin.connect();
     try {
-      await admin.query(`create database "${tempDb}"`);
+      await admin.query(`create database "${sanitizedDb}"`);
     } finally {
       await admin.end();
     }
     return;
   }
 
-  runShell(`sudo -u postgres createdb "${tempDb}"`, `vaqtinchalik baza: ${tempDb}`);
+  runShell(`sudo -u postgres createdb "${sanitizedDb}"`, `vaqtinchalik baza: ${sanitizedDb}`);
 }
 
 function grantAppUserReadTempDb(tempDb, appUser) {
   if (!appUser || process.platform === "win32") return;
 
+  const sanitizedDb = sanitizeDbName(tempDb);
+  const sanitizedUser = appUser.replace(/[^a-zA-Z0-9_]/g, '');
+
   runAsPostgres(
-    `-v ON_ERROR_STOP=1 -d "${tempDb}" -c "GRANT CONNECT ON DATABASE \\"${tempDb}\\" TO \\"${appUser}\\";"`,
+    `-v ON_ERROR_STOP=1 -d "${sanitizedDb}" -c "GRANT CONNECT ON DATABASE \\"${sanitizedDb}\\" TO \\"${sanitizedUser}\\";"`,
   );
   runAsPostgres(
-    `-v ON_ERROR_STOP=1 -d "${tempDb}" -c "GRANT USAGE ON SCHEMA public TO \\"${appUser}\\"; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \\"${appUser}\\"; GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO \\"${appUser}\\";"`,
+    `-v ON_ERROR_STOP=1 -d "${sanitizedDb}" -c "GRANT USAGE ON SCHEMA public TO \\"${sanitizedUser}\\"; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \\"${sanitizedUser}\\"; GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO \\"${sanitizedUser}\\";"`,
   );
 }
 
 async function dropTempImportDatabase(tempDb) {
+  const sanitizedDb = sanitizeDbName(tempDb);
+  if (sanitizedDb !== tempDb) {
+    throw new Error("Database nomida noto'g'ri belgilar bor");
+  }
+
   if (process.platform === "win32") {
     const adminUrl = postgresAdminUrl(process.env.DATABASE_URL?.trim() || "");
     if (!adminUrl) return;
@@ -318,8 +343,8 @@ async function dropTempImportDatabase(tempDb) {
         select pg_terminate_backend(pid)
         from pg_stat_activity
         where datname = $1 and pid <> pg_backend_pid()
-      `, [tempDb]);
-      await admin.query(`drop database if exists "${tempDb}"`);
+      `, [sanitizedDb]);
+      await admin.query(`drop database if exists "${sanitizedDb}"`);
     } finally {
       await admin.end();
     }
@@ -327,9 +352,9 @@ async function dropTempImportDatabase(tempDb) {
   }
 
   runAsPostgres(
-    `-v ON_ERROR_STOP=1 -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '${tempDb}' and pid <> pg_backend_pid();"`,
+    `-v ON_ERROR_STOP=1 -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '${sanitizedDb}' and pid <> pg_backend_pid();"`,
   );
-  runShell(`sudo -u postgres dropdb --if-exists "${tempDb}"`, `vaqtinchalik baza o'chirildi: ${tempDb}`);
+  runShell(`sudo -u postgres dropdb --if-exists "${sanitizedDb}"`, `vaqtinchalik baza o'chirildi: ${sanitizedDb}`);
 }
 
 function copyDumpReadableByPostgres(dumpPath) {
@@ -347,6 +372,11 @@ function copyDumpReadableByPostgres(dumpPath) {
 }
 
 function loadDumpIntoTempDatabase(tempDb, dumpPath) {
+  const sanitizedDb = sanitizeDbName(tempDb);
+  if (sanitizedDb !== tempDb) {
+    throw new Error("Database nomida noto'g'ri belgilar bor");
+  }
+
   const abs = path.resolve(dumpPath);
   const isCustom = abs.toLowerCase().endsWith(".dump");
   const readablePath =
@@ -354,7 +384,7 @@ function loadDumpIntoTempDatabase(tempDb, dumpPath) {
 
   if (isCustom) {
     if (process.platform === "win32") {
-      const tempUrl = replaceDatabaseName(process.env.DATABASE_URL?.trim() || "", tempDb);
+      const tempUrl = replaceDatabaseName(process.env.DATABASE_URL?.trim() || "", sanitizedDb);
       runShell(
         `pg_restore --no-owner --no-acl -d "${tempUrl}" "${readablePath}"`,
         `pg_restore: ${readablePath}`,
@@ -363,7 +393,7 @@ function loadDumpIntoTempDatabase(tempDb, dumpPath) {
     }
     try {
       runShell(
-        `sudo -u postgres pg_restore --no-owner --no-acl -d "${tempDb}" "${readablePath}"`,
+        `sudo -u postgres pg_restore --no-owner --no-acl -d "${sanitizedDb}" "${readablePath}"`,
         `pg_restore: ${readablePath}`,
       );
     } catch {
@@ -376,12 +406,12 @@ function loadDumpIntoTempDatabase(tempDb, dumpPath) {
 
   const sanitized = prepareSanitizedKassaDump(readablePath);
   if (process.platform === "win32") {
-    const tempUrl = replaceDatabaseName(process.env.DATABASE_URL?.trim() || "", tempDb);
+    const tempUrl = replaceDatabaseName(process.env.DATABASE_URL?.trim() || "", sanitizedDb);
     runShell(`psql "${tempUrl}" -v ON_ERROR_STOP=0 -f "${sanitized}"`, `SQL: ${sanitized}`);
     return;
   }
   runShell(
-    `sudo -u postgres psql -d "${tempDb}" -v ON_ERROR_STOP=0 -f "${sanitized}"`,
+    `sudo -u postgres psql -d "${sanitizedDb}" -v ON_ERROR_STOP=0 -f "${sanitized}"`,
     `SQL: ${sanitized}`,
   );
 }

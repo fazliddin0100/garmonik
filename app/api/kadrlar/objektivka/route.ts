@@ -108,12 +108,26 @@ export async function POST(request: NextRequest) {
     );
     await mkdir(uploadDir, { recursive: true });
 
-    const baseName = safeSegment(
-      file.name.replace(/\.[^.]+$/, '') || 'obyektivka',
-    );
-    const fileName = `${Date.now()}-${baseName}${ext}`;
+    const { randomBytes } = await import('crypto');
+    const fileName = `${randomBytes(16).toString('hex')}${ext}`;
     const filePathFs = path.join(uploadDir, fileName);
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    const magicBytes = buffer.slice(0, 4);
+    const isValidPdf = magicBytes[0] === 0x25 && magicBytes[1] === 0x50 && magicBytes[2] === 0x44 && magicBytes[3] === 0x46;
+    const isValidJpeg = magicBytes[0] === 0xFF && magicBytes[1] === 0xD8;
+    const isValidPng = magicBytes[0] === 0x89 && magicBytes[1] === 0x50 && magicBytes[2] === 0x4E && magicBytes[3] === 0x47;
+    const isValidWebp = magicBytes[0] === 0x52 && magicBytes[1] === 0x49 && magicBytes[2] === 0x46 && magicBytes[3] === 0x46;
+
+    const isValidFile = (ext === '.pdf' && isValidPdf) ||
+      (ext === '.jpg' && isValidJpeg) ||
+      (ext === '.png' && isValidPng) ||
+      (ext === '.webp' && isValidWebp);
+
+    if (!isValidFile) {
+      return NextResponse.json({ error: 'Fayl turi mos kelmadi' }, { status: 400 });
+    }
+
     await writeFile(filePathFs, buffer);
 
     const publicPath = `/uploads/kadrlar/${staffKind}/${safeSegment(employeeId)}/${fileName}`;

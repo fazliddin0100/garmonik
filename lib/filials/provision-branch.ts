@@ -34,7 +34,8 @@ function branchDatabaseName(filialName: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 20);
-  const rand = Math.random().toString(36).slice(2, 8);
+  const { randomBytes } = await import('crypto');
+  const rand = randomBytes(4).toString('hex');
   return assertDatabaseName(`garmonik_f_${slug || 'filial'}_${rand}`.slice(0, 63));
 }
 
@@ -199,8 +200,8 @@ export async function provisionClinicBranch(input: {
   if (configuredSuperAdminLogins().includes(adminLogin)) {
     throw new Error('Bu login super admin uchun band');
   }
-  if (adminPassword.length < 6 || adminPassword.length > 200) {
-    throw new Error('Parol kamida 6 belgidan iborat bo‘lsin');
+  if (adminPassword.length < 8 || adminPassword.length > 200) {
+    throw new Error('Parol kamida 8 belgidan iborat bo‘lsin');
   }
   if (await loginTakenInAnyDatabase(adminLogin)) {
     throw new Error('Bu login allaqachon band');

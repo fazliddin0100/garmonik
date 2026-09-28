@@ -96,6 +96,16 @@ async function sendEscPosViaWindowsPrinter(data: Buffer, printerName: string) {
   }
 }
 
+const ALLOWED_PRINTER_HOSTS = (process.env.ALLOWED_PRINTER_HOSTS || '127.0.0.1,localhost')
+  .split(',')
+  .map(h => h.trim())
+  .filter(Boolean);
+
+function isAllowedPrinterHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase();
+  return ALLOWED_PRINTER_HOSTS.some(allowed => allowed.toLowerCase() === normalized);
+}
+
 export async function sendEscPosToNetworkPrinter(
   data: Buffer,
   config?: { host?: string; port?: number; timeoutMs?: number; printerName?: string }
@@ -116,6 +126,10 @@ export async function sendEscPosToNetworkPrinter(
 
   if (!host.trim()) {
     throw new Error("Printer IP manzili sozlanmagan");
+  }
+
+  if (!isAllowedPrinterHost(host)) {
+    throw new Error(`Printer manziliga ruxsat yo'q: ${host}`);
   }
 
   await sendEscPosViaTcp(data, host, port, timeoutMs);

@@ -108,8 +108,56 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ profile });
   } catch (error) {
     console.error('kadrlar/employee-profiles PUT:', error);
-    const message =
-      error instanceof Error ? error.message : 'Server xatoligi';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Server xatoligi' }, { status: 500 });
+  }
+}
+}
+
+export async function PUT(request: NextRequest) {
+  const session = await getAdminSessionFromRequest(request);
+  if (!session || !canAccess(session)) {
+    return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
+  }
+
+  try {
+    const body = (await request.json()) as Partial<KadrlarEmployeeProfileInput>;
+    const employeeId =
+      typeof body.employeeId === 'string' ? body.employeeId.trim() : '';
+    const staffKind = parseStaffKind(
+      typeof body.staffKind === 'string' ? body.staffKind : null,
+    );
+    if (!employeeId || !staffKind) {
+      return NextResponse.json(
+        { error: 'employeeId va staffKind kerak' },
+        { status: 400 },
+      );
+    }
+
+    const birthDate = parseBirthDate(body.birthDate);
+    if (body.birthDate && !birthDate) {
+      return NextResponse.json(
+        { error: 'Tug‘ilgan sana noto‘g‘ri formatda (YYYY-MM-DD yoki DD.MM.YYYY)' },
+        { status: 400 },
+      );
+    }
+
+    const profile = await upsertEmployeeProfile({
+      employeeId,
+      staffKind,
+      firstName:
+        typeof body.firstName === 'string' ? body.firstName.trim() : '',
+      lastName: typeof body.lastName === 'string' ? body.lastName.trim() : '',
+      birthDate,
+      activityDirection:
+        typeof body.activityDirection === 'string' ?
+          body.activityDirection.trim()
+        : '',
+      address: typeof body.address === 'string' ? body.address.trim() : '',
+    });
+
+    return NextResponse.json({ profile });
+  } catch (error) {
+    console.error('kadrlar/employee-profiles PUT:', error);
+    return NextResponse.json({ error: 'Server xatoligi' }, { status: 500 });
   }
 }

@@ -18,5 +18,5 @@ export function getSslConfigForDatabaseUrl(url: string): ConnectionConfig['ssl']
     return undefined;
   }
 
-  return { rejectUnauthorized: false };
+  return { rejectUnauthorized: true };
 }

@@ -17,14 +17,14 @@ function asBundle(raw: unknown): Record<string, unknown> {
 }
 
 async function resetInvoiceNumberSequence(
-  tx: Pick<typeof prisma, '$executeRawUnsafe'>,
+  tx: Pick<typeof prisma, '$executeRaw'>,
 ): Promise<void> {
-  await tx.$executeRawUnsafe(`
+  await tx.$executeRaw`
     SELECT setval(
       pg_get_serial_sequence('kassa.invoices', 'invoice_number'),
       GREATEST(COALESCE((SELECT MAX(invoice_number) FROM kassa.invoices), 0), 1)
     )
-  `);
+  `;
 }
 
 export async function exportKassaModule(moduleId: KassaModuleId): Promise<unknown> {

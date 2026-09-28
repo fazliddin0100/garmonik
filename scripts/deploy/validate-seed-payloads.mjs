@@ -12,5 +12,5 @@ process.chdir(root);
 execSync("npx tsx scripts/deploy/validate-seed-payloads.ts", {
   stdio: "inherit",
   env: process.env,
-  shell: true,
+  shell: false,
 });

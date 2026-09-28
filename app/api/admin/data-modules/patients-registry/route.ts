@@ -118,22 +118,22 @@ export async function PUT(request: NextRequest) {
           delete patch.id;
           delete patch.clinic_id;
           patch.updated_at = new Date().toISOString();
-          const keys = Object.keys(patch);
+          const keys = Object.keys(patch).filter(k => IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]));
           if (keys.length === 0) {
             skipped++;
             continue;
           }
-          const sets = keys.map((k, i) => `${k} = $${i + 3}`).join(', ');
+          const sets = keys.map((k, i) => `"${k}" = $${i + 3}`).join(', ');
           await client.query(
             `update public.patients set ${sets} where clinic_id = $1 and id = $2`,
             [clinicId, id, ...Object.values(patch)],
           );
           updated++;
         } else {
-          const keys = Object.keys(payload);
+          const keys = Object.keys(payload).filter(k => IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]));
           const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
           await client.query(
-            `insert into public.patients (${keys.join(', ')}) values (${placeholders})`,
+            `insert into public.patients (${keys.map(k => `"${k}"`).join(', ')}) values (${placeholders})`,
             Object.values(payload),
           );
           imported++;
@@ -151,8 +151,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ ok: true, imported, updated, skipped });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Import muvaffaqiyatsiz';
     console.error('patients-registry PUT:', e);
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return NextResponse.json({ error: 'Import muvaffaqiyatsiz' }, { status: 400 });
   }
 }

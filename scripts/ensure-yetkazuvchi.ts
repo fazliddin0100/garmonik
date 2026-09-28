@@ -8,6 +8,7 @@
  */
 
 import { config } from 'dotenv';
+import { randomBytes } from 'crypto';
 
 config({ path: '.env.local' });
 config({ path: '.env' });
@@ -19,7 +20,7 @@ import { insertPortalProfile } from '@/lib/db/portal-profiles';
 import { staffAuthEmail } from '@/lib/staff-portal/auth-email';
 
 const LOGIN = 'yetkazuvchi';
-const PASSWORD = 'yetkazuvchi123';
+const PASSWORD = process.env.YETKAZUVCHI_PASSWORD || randomBytes(16).toString('hex');
 const EMAIL = staffAuthEmail(LOGIN);
 const ROLE_LABEL = "Ta'minot va xarid";
 const ROUTE_GROUP = 'supply';
