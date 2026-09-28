@@ -30,11 +30,11 @@ import type { StaffAccount } from '@/lib/staff-portal/types';
 
 /** Demo parollar — `initial-data` dagi bcrypt bilan mos */
 const DEMO_STAFF_PASSWORDS: Record<string, string> = {
-  doctor: 'doctor123',
-  laborant: 'lab123',
-  hamshira: 'hamshira123',
-  boshhamshira: 'hamshira123',
-  kabinet: 'kabinet123',
+  doctor: 'Garmonik Plus Klinik — Shifokor',
+  laborant: 'Garmonik Plus Klinik — Laborant',
+  hamshira: 'Garmonik Plus Klinik — Hamshira',
+  boshhamshira: 'Garmonik Plus Klinik — Bosh hamshira',
+  kabinet: 'Garmonik Plus Klinik — Kabinet',
 };
 
 export type KadrlarEmployeeInput = StaffAccount & {

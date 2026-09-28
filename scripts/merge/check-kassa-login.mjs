@@ -49,16 +49,16 @@ try {
 
   const admin = users.find((u) => u.login === "admin@klinika");
   if (admin) {
-    const ok = await bcrypt.compare("admin123", admin.password_hash);
-    console.log(`\nadmin@klinika + admin123: ${ok ? "TO'G'RI" : "NOTO'G'RI (seed qayta kerak)"}`);
+    const ok = await bcrypt.compare(process.env.CHECK_ADMIN_PASSWORD || "", admin.password_hash);
+    console.log(`\nadmin@klinika: ${ok ? "TO'G'RI" : "NOTO'G'RI (seed qayta kerak)"}`);
   } else {
     console.log("\nadmin@klinika topilmadi — seed kerak");
   }
 
   const cashier = users.find((u) => u.login === "kassir1");
   if (cashier) {
-    const ok = await bcrypt.compare("kassir123", cashier.password_hash);
-    console.log(`kassir1 + kassir123: ${ok ? "TO'G'RI" : "NOTO'G'RI"}`);
+    const ok = await bcrypt.compare(process.env.CHECK_CASHIER_PASSWORD || "", cashier.password_hash);
+    console.log(`kassir1: ${ok ? "TO'G'RI" : "NOTO'G'RI"}`);
   }
 } finally {
   await client.end();

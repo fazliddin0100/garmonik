@@ -4,8 +4,7 @@
  *
  *   npm run db:ensure-superadmin
  *
- * Login:  superadmin
- * Parol:  superadmin
+ * Garmonik Plus Klinik — Super administrator
  */
 
 import { config } from 'dotenv';

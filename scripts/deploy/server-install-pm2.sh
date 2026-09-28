@@ -250,7 +250,7 @@ print_summary() {
 ============================================================
 
   Brauzer : ${APP_DOMAIN}/auth/login
-  Admin   : admin / admin123
+  Admin   : .env dagi SEED_ADMIN_LOGIN / SEED_ADMIN_PASSWORD
 
   PM2     : pm2 status | pm2 logs garmonik | pm2 restart garmonik
   Nginx   : sudo systemctl status nginx

@@ -180,9 +180,7 @@ export default function LoginPage() {
             </p>
             {process.env.NODE_ENV === "development" && (
               <p className="mt-3 rounded-xl bg-violet-50 px-4 py-3 text-center text-xs text-violet-900">
-                Demo: <strong>admin@klinika</strong> / <strong>admin123</strong>
-                {" · "}
-                kassir: <strong>kassir1</strong> / <strong>kassir123</strong>
+                Garmonik Plus Klinik — Kassa tizimi
               </p>
             )}
           </div>

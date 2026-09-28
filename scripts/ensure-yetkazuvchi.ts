@@ -3,8 +3,7 @@
  *
  *   npx tsx scripts/ensure-yetkazuvchi.ts
  *
- * Login:  yetkazuvchi
- * Parol:  yetkazuvchi123
+ * Garmonik Plus Klinik — Ta'minot va xarid
  */
 
 import { config } from 'dotenv';

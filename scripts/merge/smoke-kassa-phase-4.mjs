@@ -125,7 +125,7 @@ async function main() {
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ login: "kassir1", password: "kassir123" }),
+      body: JSON.stringify({ login: process.env.SMOKE_KASSIR_LOGIN || "kassir1", password: process.env.SMOKE_KASSIR_PASSWORD || "" }),
     },
     jar,
   );
@@ -180,7 +180,7 @@ async function main() {
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ login: "admin@klinika", password: "admin123" }),
+      body: JSON.stringify({ login: process.env.SMOKE_ADMIN_LOGIN || "admin@klinika", password: process.env.SMOKE_ADMIN_PASSWORD || "" }),
     },
     adminJar,
   );

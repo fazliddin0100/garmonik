@@ -4,8 +4,8 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminHash = await bcrypt.hash("admin123", 12);
-  const cashierHash = await bcrypt.hash("kassir123", 12);
+  const adminHash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || "Garmonik Plus Klinik — Kassa boshqaruvi", 12);
+  const cashierHash = await bcrypt.hash(process.env.SEED_CASHIER_PASSWORD || "Garmonik Plus Klinik — Kassir", 12);
 
   await prisma.clinicSettings.upsert({
     where: { id: "default" },
