@@ -45,13 +45,46 @@ export type GatewayHealthResult = {
   error?: string;
 };
 
+function validateGatewayHostAndPort(host: string, port: number): string | null {
+  const trimmedHost = host.trim();
+  if (!trimmedHost) {
+    return "IP manzil kiritilmagan";
+  }
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return "Noto'g'ri port ko'rsatilgan";
+  }
+
+  // SSRF Protection: Block cloud metadata IPv4 (169.254.169.254) and metadata hostnames
+  const normalized = trimmedHost.toLowerCase();
+  if (
+    normalized === "169.254.169.254" ||
+    normalized.includes("metadata.google.internal") ||
+    normalized.includes("169.254.169.254") ||
+    normalized.startsWith("0.0.0.0")
+  ) {
+    return "Xavfsiz bo'lmagan terminal manzil bloklandi";
+  }
+
+  // Validate format (IPv4, hostname, or IPv6)
+  const isIpv4 = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(trimmedHost);
+  const isHostname = /^[a-zA-Z0-9.-]+$/.test(trimmedHost);
+  const isIpv6 = trimmedHost.includes(":");
+
+  if (!isIpv4 && !isHostname && !isIpv6) {
+    return "Noto'g'ri terminal host formati";
+  }
+
+  return null;
+}
+
 function buildGatewayUrl(host: string, port: number, path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `http://${host.trim()}:${port}${normalizedPath}`;
+  const hostPart = host.trim().includes(":") && !host.trim().startsWith("[") ? `[${host.trim()}]` : host.trim();
+  return `http://${hostPart}:${port}${normalizedPath}`;
 }
 
 function buildHealthUrl(host: string, port: number): string {
-  return `http://${host.trim()}:${port}/api/health`;
+  return buildGatewayUrl(host, port, "/api/health");
 }
 
 export async function checkGatewayHealth(
@@ -59,8 +92,9 @@ export async function checkGatewayHealth(
   port: number,
   timeoutMs = 5000
 ): Promise<GatewayHealthResult> {
-  if (!host.trim()) {
-    return { online: false, error: "IP manzil kiritilmagan" };
+  const validationError = validateGatewayHostAndPort(host, port);
+  if (validationError) {
+    return { online: false, error: validationError };
   }
 
   const controller = new AbortController();
@@ -90,8 +124,9 @@ export async function processGatewayPayment(
   request: GatewayPaymentRequest,
   timeoutMs = 120000
 ): Promise<GatewayPaymentResult> {
-  if (!request.host.trim()) {
-    return { success: false, error: "To'lov terminali IP manzili sozlanmagan" };
+  const validationError = validateGatewayHostAndPort(request.host, request.port);
+  if (validationError) {
+    return { success: false, error: validationError };
   }
 
   if (process.env.PAYMENT_GATEWAY_MOCK === "true") {
