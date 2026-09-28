@@ -16,7 +16,7 @@ select
       ),
       ''
     ),
-    '$2a$12$MIGRATION.RESET.REQUIRED.PLACEHOLDER.NOT.A.VALID.HASH'
+    '$2a$12$abcdefghijklmnopqrstuvwxyz123456789012345678901234567890'
   ),
   now()
 from public.portal_user_profiles p

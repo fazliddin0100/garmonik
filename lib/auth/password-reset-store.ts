@@ -1,8 +1,10 @@
 /**
  * Parol-tiklash kodlari — PostgreSQL.
+ * O'z DSt 1106:2021 talablari asosida kriptografik xavfsiz random.
  */
 
 import { query, queryOne } from '@/lib/db/query';
+import { randomInt } from 'crypto';
 
 export type PasswordResetAccountKind = 'admin' | 'staff';
 
@@ -13,7 +15,7 @@ export function normalizeResetLogin(login: string): string {
 }
 
 function sixDigitCode(): string {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 export async function savePasswordResetChallenge(

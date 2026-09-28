@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 12);
     const clinicId = await getDefaultClinicId();
 
     const row = await insertStaffRegistration({

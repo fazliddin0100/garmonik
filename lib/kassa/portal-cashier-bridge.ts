@@ -56,11 +56,11 @@ export async function ensureKassaPortalUser(input: {
   const password = input.password;
   const role = input.role === 'ADMIN' ? 'ADMIN' : 'CASHIER';
   if (!login) throw new Error('Login majburiy');
-  if (!password || password.length < 6) {
-    throw new Error('Parol kamida 6 belgidan iborat bo‘lishi kerak');
+  if (!password || password.length < 8) {
+    throw new Error('Parol kamida 8 belgidan iborat bo‘lishi kerak');
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
   const existing = await prisma.user.findFirst({
     where: { login: { equals: login, mode: 'insensitive' } },
   });
@@ -153,12 +153,12 @@ export async function syncKassaCashierPassword(input: {
   fullName?: string;
 }): Promise<void> {
   const login = input.login.trim().toLowerCase();
-  if (!login || input.password.length < 6) return;
+  if (!login || input.password.length < 8) return;
   const existing = await prisma.user.findFirst({
     where: { login: { equals: login, mode: 'insensitive' } },
   });
   if (!existing) return;
-  const passwordHash = await bcrypt.hash(input.password, 10);
+  const passwordHash = await bcrypt.hash(input.password, 12);
   await prisma.user.update({
     where: { id: existing.id },
     data: {

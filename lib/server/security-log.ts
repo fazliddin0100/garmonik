@@ -20,6 +20,8 @@ type SecurityEventType =
 
   | 'logout'
 
+  | 'admin_created'
+
   | 'clinic_data_write';
 
 

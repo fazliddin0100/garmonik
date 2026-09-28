@@ -42,7 +42,6 @@ export async function GET(request: NextRequest) {
       _id: p.user_id,
       externalId: p.legacy_external_id || p.user_id,
       login: p.staff_login || p.auth_email || authEmailByUserId.get(p.user_id) || '',
-      authEmail: p.auth_email || authEmailByUserId.get(p.user_id) || '',
       fullName: p.display_name,
       role: p.staff_role,
       department: p.department ?? '',
@@ -114,7 +113,7 @@ export async function PATCH(request: NextRequest) {
         loginKey,
       );
     }
-    if (typeof body.password === 'string' && body.password.length >= 6) {
+    if (typeof body.password === 'string' && body.password.length >= 8) {
       await updatePortalAuthPassword(id, body.password);
     }
     if (Object.keys(patch).length > 0) {
@@ -131,7 +130,7 @@ export async function PATCH(request: NextRequest) {
   if (typeof body.role === 'string') patch.staff_role = body.role.trim();
   if (typeof body.department === 'string') patch.department = body.department.trim();
   if (typeof body.isActive === 'boolean') patch.is_active = body.isActive;
-  if (typeof body.password === 'string' && body.password.length >= 6) {
+  if (typeof body.password === 'string' && body.password.length >= 8) {
     await updatePortalAuthPassword(id, body.password);
   }
   if (Object.keys(patch).length > 0) {

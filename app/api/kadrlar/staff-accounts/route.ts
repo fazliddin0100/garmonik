@@ -98,31 +98,3 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: 'Server xatoligi' }, { status: 500 });
   }
 }
-}
-
-export async function PUT(request: NextRequest) {
-  const clientIp = getClientIp(request);
-  if (!checkRateLimit(clientIp)) {
-    return NextResponse.json(
-      { error: 'Juda ko\'p so\'rov. Keyinroq qayta urinib ko\'ring.' },
-      { status: 429 },
-    );
-  }
-
-  const admin = await getAdminSessionFromRequest(request);
-  if (!canAccessKadrlarHr(admin)) {
-    return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
-  }
-  try {
-    const body = await request.json();
-    const raw = body?.accounts;
-    if (!Array.isArray(raw) || !raw.every(isKadrlarAccount)) {
-      return NextResponse.json({ error: 'Noto‘g‘ri ma’lumot' }, { status: 400 });
-    }
-    await replaceKadrlarEmployees(raw);
-    return NextResponse.json({ ok: true });
-  } catch (e) {
-    console.error('staff-accounts PUT:', e);
-    return NextResponse.json({ error: 'Server xatoligi' }, { status: 500 });
-  }
-}

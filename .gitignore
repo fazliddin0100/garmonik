@@ -47,3 +47,18 @@ next-env.d.ts
 
 # merge backups (bosqich 0+)
 /backups/
+
+# SQL dumps and backups
+*.sql
+*.dump
+*.bak
+*.backup
+
+# Cryptographic keys and certificates
+*.key
+*.p12
+*.pfx
+
+# Secrets and credentials
+secrets/
+credentials/

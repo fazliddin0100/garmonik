@@ -15,6 +15,7 @@ import { ensureKassaPaymentTypesAvailable } from '@/lib/kassa/ensure-payment-typ
 import { spawnSync } from 'child_process';
 import path from 'path';
 import pg from 'pg';
+import { randomBytes } from 'crypto';
 import {
   insertClinicBranch,
   loginTakenInAnyDatabase,
@@ -34,7 +35,6 @@ function branchDatabaseName(filialName: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 20);
-  const { randomBytes } = await import('crypto');
   const rand = randomBytes(4).toString('hex');
   return assertDatabaseName(`garmonik_f_${slug || 'filial'}_${rand}`.slice(0, 63));
 }

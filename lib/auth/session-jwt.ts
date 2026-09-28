@@ -103,27 +103,10 @@ export async function verifySessionToken(
     });
     const session = (payload as Record<string, unknown>)[SESSION_CLAIM];
     if (isVerifiedSession(session)) return session;
-    const id =
-      typeof payload.sub === 'string' && payload.sub ? payload.sub : null;
-    return id ? null : null;
+    return null;
   } catch {
     return null;
   }
-}
-
-/** @deprecated signVerifiedSession ishlating */
-export async function signAdminSessionToken(userId: string): Promise<string> {
-  return new SignJWT({})
-    .setProtectedHeader({ alg: 'HS256' })
-    .setSubject(userId)
-    .setIssuedAt()
-    .setExpirationTime(JWT_EXPIRES)
-    .sign(secretKey());
-}
-
-/** @deprecated signVerifiedSession ishlating */
-export async function signStaffSessionToken(staffId: string): Promise<string> {
-  return signAdminSessionToken(staffId);
 }
 
 export async function verifyJwtSub(token: string): Promise<string | null> {

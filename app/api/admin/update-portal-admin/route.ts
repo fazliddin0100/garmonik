@@ -106,7 +106,7 @@ export async function PATCH(request: NextRequest) {
       patch.display_name = parts.join(' ');
     }
 
-    if (password.length >= 6) {
+    if (password.length >= 8) {
       await updatePortalAuthPassword(profile.user_id, password);
     }
 
@@ -138,7 +138,7 @@ export async function PATCH(request: NextRequest) {
         roleLabel: nextRole,
         routeGroup: nextRg,
       });
-      if (password.length >= 6) {
+      if (password.length >= 8) {
         await ensureKassaPortalUser({
           login: nextLogin,
           password,

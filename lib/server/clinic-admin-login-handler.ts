@@ -83,7 +83,7 @@ async function kassaSessionResponse(
   return jsonRes;
 }
 
-/** Barcha adminlar — PostgreSQL `app_users` + JWT sessiya. */
+
 export async function handleClinicAdminLogin(
   request: NextRequest,
   logTarget: string,

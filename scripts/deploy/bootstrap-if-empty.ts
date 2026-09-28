@@ -26,9 +26,6 @@ function runSeed(label: string, script: string): void {
 
 function printCredentials(): void {
   const adminLogin = (process.env.SEED_ADMIN_LOGIN || 'admin').trim();
-  const adminPass = process.env.SEED_ADMIN_PASSWORD || 'admin123';
-  const primaryEmail = process.env.SEED_PRIMARY_ADMIN_EMAIL?.trim();
-  const primaryPass = process.env.SEED_PRIMARY_ADMIN_PASSWORD?.trim();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3000';
 
   console.log('\n========================================');
@@ -36,16 +33,8 @@ function printCredentials(): void {
   console.log('========================================');
   console.log(`  Sahifa:  ${appUrl}/auth/login`);
   console.log(`  Login:   ${adminLogin}`);
-  console.log(`  Parol:   ${adminPass}`);
-  if (primaryEmail && primaryPass) {
-    const superLogin = primaryEmail.split('@')[0] || primaryEmail;
-    console.log('');
-    console.log('  Super admin (Security Center):');
-    console.log(`  Login:   ${superLogin}  (email: ${primaryEmail})`);
-    console.log(`  Parol:   ${primaryPass}`);
-  }
+  console.log(`  Parol:   [SEED_ADMIN_PASSWORD env o'rnatilgan]`);
   console.log('');
-  console.log('  Kassa admin: admin@klinika / admin123');
   console.log('  Parollarni kirgach o\'zgartiring!');
   console.log('========================================\n');
 }

@@ -47,11 +47,11 @@ export type GatewayHealthResult = {
 
 function buildGatewayUrl(host: string, port: number, path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `http://${host.trim()}:${port}${normalizedPath}`;
+  return `https://${host.trim()}:${port}${normalizedPath}`;
 }
 
 function buildHealthUrl(host: string, port: number): string {
-  return `http://${host.trim()}:${port}/api/health`;
+  return `https://${host.trim()}:${port}/api/health`;
 }
 
 export async function checkGatewayHealth(
@@ -94,7 +94,7 @@ export async function processGatewayPayment(
     return { success: false, error: "To'lov terminali IP manzili sozlanmagan" };
   }
 
-  if (process.env.PAYMENT_GATEWAY_MOCK === "true") {
+  if (process.env.PAYMENT_GATEWAY_MOCK === "true" && process.env.NODE_ENV !== "production") {
     await new Promise((r) => setTimeout(r, 800));
     return {
       success: true,

@@ -1,6 +1,7 @@
 import { config } from "dotenv";
 import { PrismaClient, PaymentPlatform, UserRole } from ".prisma/kassa-client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -27,8 +28,8 @@ const DEFAULT_SERVICES = [
 ];
 
 async function main() {
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(16).toString('hex');
-  const cashierPassword = process.env.SEED_CASHIER_PASSWORD || crypto.randomBytes(16).toString('hex');
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || randomBytes(16).toString('hex');
+  const cashierPassword = process.env.SEED_CASHIER_PASSWORD || randomBytes(16).toString('hex');
   const adminHash = await bcrypt.hash(adminPassword, 12);
   const cashierHash = await bcrypt.hash(cashierPassword, 12);
 

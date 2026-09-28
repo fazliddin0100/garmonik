@@ -106,7 +106,11 @@ async function main() {
   }
 
   const adminLogin = (process.env.SEED_ADMIN_LOGIN || 'admin').trim().toLowerCase();
-  const adminPass = process.env.SEED_ADMIN_PASSWORD || 'admin123';
+  const adminPass = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminPass) {
+    console.error('SEED_ADMIN_PASSWORD topilmadi — .env ni to\'ldiring');
+    process.exit(1);
+  }
   const adminEmail = adminLogin.includes('@') ? adminLogin : `${adminLogin}@garmonik.admin.local`;
 
   await seedAdminIfMissing({
