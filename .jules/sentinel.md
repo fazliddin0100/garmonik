@@ -1,0 +1,4 @@
+## 2024-10-01 - Prevent SQL Injection via Unescaped Keys in Raw Queries
+**Vulnerability:** Found `Object.keys` being joined directly to construct SQL statements for `INSERT` and `UPDATE` in files like `lib/db/patients.ts`, `lib/db/appointment-requests.ts`, `lib/db/logs.ts`, `lib/db/staff-registrations.ts`, and `lib/db/portal-profiles.ts`. This poses a SQL injection risk if any user-controlled input manages to determine the keys of these objects.
+**Learning:** Raw query construction using dynamically computed column names from payload keys is vulnerable if not sanitized, especially where inputs may come from unvalidated upstream sources.
+**Prevention:** Introduce and utilize a `quoteIdent` utility function that strictly quotes and escapes identifier names correctly when joining keys into raw dynamic queries.
