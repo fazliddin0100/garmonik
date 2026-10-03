@@ -1,0 +1,4 @@
+## 2025-02-14 - Fix SQL Injection via Dynamic Object Keys in Database Inserts/Updates
+**Vulnerability:** Found multiple instances where database queries dynamically mapped over object keys (e.g., `keys.join(', ')` for column names in INSERT queries and `${k} = $x` in UPDATE queries) in PostgreSQL without escaping the identifiers. This allowed for potential SQL injection vectors if the input objects allowed injection of untrusted keys.
+**Learning:** Raw queries generated from object iterations bypass standard parameterized values for identifiers. Always ensure identifiers (like column names) derived dynamically are properly escaped to prevent syntax breakage and injection attacks.
+**Prevention:** Implement and use a strict `quoteIdent` utility function that escapes identifier characters properly (`return '"' + name.replace(/"/g, '""') + '"'`) before embedding them in raw SQL queries.
