@@ -504,12 +504,17 @@ function buildHealthPayload(cfg, printerInfo) {
   };
 }
 
-function setCorsHeaders(res) {
-  const allowedOrigin = process.env.ALLOWED_ORIGIN || "*";
-  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+function setCorsHeaders(req, res) {
+  const reqOrigin = req && req.headers ? req.headers.origin : null;
+  const origin = reqOrigin || process.env.ALLOWED_ORIGIN || "*";
+  res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Access-Control-Request-Private-Network, *"
+  );
   res.setHeader("Access-Control-Allow-Private-Network", "true");
+  res.setHeader("Access-Control-Max-Age", "86400");
 }
 
 function parsePrintPayload(req, raw) {
@@ -534,7 +539,7 @@ function parsePrintPayload(req, raw) {
 }
 
 const server = http.createServer(function (req, res) {
-  setCorsHeaders(res);
+  setCorsHeaders(req, res);
   const cfg = reloadConfig();
 
   if (req.method === 'OPTIONS') {

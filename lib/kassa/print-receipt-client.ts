@@ -66,15 +66,15 @@ function getFetchBlockedMessage(agentUrl: string) {
     return (
       `Brauzer HTTPS saytdan mahalliy printerga (${agentUrl}) ulanishni to'xtatdi (Mixed Content). ` +
       `YECHIM: 1) Sayt manzili (URL) yonidagi qulf/sozlamalar belgisini bosing -> ` +
-      `2) "Sayt sozlamalari" (Настройки сайтов) ga kiring -> ` +
-      `3) "Xavfli bo'lmagan kontent" (Небезопасный контент / Insecure content) ni "Ruxsat berish" (Разрешить) ga o'zgartirib, F5 bosing. ` +
-      `Yoki "Brauzer orqali chop etish" tugmasini bosing.`
+      `2) "Sayt sozlamalari" (Настройки сайтов) -> ` +
+      `3) "Xavfli bo'lmagan kontent" (Небезопасный контент / Insecure content) ni "Ruxsat berish" (Разрешить) ga o'zgartiring va F5 bosing. ` +
+      `Yoki saytni to'g'ridan-to'g'ri HTTP (port 3000) orqali ochsangiz, brauzer hech qanday ruxsat so'ramaydi.`
     );
   }
 
   return (
     `Print agentga ulanib bo'lmadi (${agentUrl}). ` +
-    `install-autostart.bat ishga tushiring yoki status-agent.bat bilan tekshiring.`
+    `Printer ulangan kompyuterda print-agent/install-autostart.bat ni ishga tushiring yoki status-agent.bat bilan tekshiring.`
   );
 }
 
