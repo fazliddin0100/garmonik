@@ -585,6 +585,13 @@ export function PaymentForm({ allowDiscount = false }: { allowDiscount?: boolean
           </Button>
           <Button
             variant="outline"
+            onClick={() => window.print()}
+          >
+            <Printer className="mr-2 h-4 w-4" />
+            Brauzer orqali chop etish
+          </Button>
+          <Button
+            variant="outline"
             onClick={() =>
               downloadReceiptPdf(lastInvoice, getClinicName())
             }

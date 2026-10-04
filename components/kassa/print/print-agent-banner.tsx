@@ -80,6 +80,36 @@ export function PrintAgentBanner({
     );
   }
 
+  const isHttps =
+    typeof window !== "undefined" && window.location.protocol === "https:";
+
+  if (isHttps) {
+    return (
+      <div className="rounded-xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-950">
+        <div className="flex items-start gap-2">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+          <div className="space-y-1.5">
+            <p className="font-semibold text-blue-900">
+              HTTPS cheklovi: Mahalliy printerga 1 marta ruxsat berish kerak
+            </p>
+            <p className="text-xs leading-relaxed text-blue-800">
+              Brauzer (Chrome / Edge) xavfsizlik maqsadida HTTPS saytdan mahalliy printer agentiga (<code className="rounded bg-blue-100 px-1">127.0.0.1</code>) ulanishni to&apos;xtatib turibdi. Ruxsat berish juda oson:
+            </p>
+            <ol className="list-decimal pl-4 text-xs space-y-1 text-blue-900">
+              <li>Brauzerning manzil qatori (URL) chap tomonidagi <strong>qulf / sozlamalar</strong> belgisini bosing.</li>
+              <li><strong>&quot;Sayt sozlamalari&quot;</strong> (Настройки сайтов / Site settings) bandiga kiring.</li>
+              <li><strong>&quot;Xavfli bo&apos;lmagan kontent&quot;</strong> (Небезопасный контент / Insecure content) qatorini <strong>&quot;Ruxsat berish&quot;</strong> (Разрешить / Allow) ga o&apos;zgartiring.</li>
+              <li>Bu sahifaga qaytib <kbd className="rounded bg-blue-200 px-1">F5</kbd> bosing.</li>
+            </ol>
+            <p className="text-xs text-blue-700 pt-1">
+              <em>Eslatma: Agar shoshilinch bo&apos;lsa, pastdagi &quot;Brauzer orqali chop etish&quot; tugmasi bilan chekni hoziroq chiqarishingiz mumkin.</em>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
       <div className="flex items-start gap-2">

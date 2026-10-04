@@ -64,10 +64,11 @@ function getFetchBlockedMessage(agentUrl: string) {
 
   if (isHttps) {
     return (
-      `Brauzer HTTPS saytdan mahalliy agentga (${agentUrl}) ulanishni blokladi. ` +
-      `Yechim: saytni HTTP orqali oching (masalan http://192.168.x.x) yoki ` +
-      `print-agent papkasini yangilab install-autostart.bat ni qayta ishga tushiring. ` +
-      `Agent log: print-agent/agent.log`
+      `Brauzer HTTPS saytdan mahalliy printerga (${agentUrl}) ulanishni to'xtatdi (Mixed Content). ` +
+      `YECHIM: 1) Sayt manzili (URL) yonidagi qulf/sozlamalar belgisini bosing -> ` +
+      `2) "Sayt sozlamalari" (Настройки сайтов) ga kiring -> ` +
+      `3) "Xavfli bo'lmagan kontent" (Небезопасный контент / Insecure content) ni "Ruxsat berish" (Разрешить) ga o'zgartirib, F5 bosing. ` +
+      `Yoki "Brauzer orqali chop etish" tugmasini bosing.`
     );
   }
 
