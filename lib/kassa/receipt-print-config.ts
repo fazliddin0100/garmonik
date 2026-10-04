@@ -27,7 +27,7 @@ export function getReceiptPrinterConfig(): ReceiptPrinterConfig {
     ),
     host,
     port: parseInt(process.env.RECEIPT_PRINTER_PORT || "9100", 10),
-    width: parseInt(process.env.RECEIPT_PRINTER_WIDTH || "48", 10),
+    width: parseInt(process.env.RECEIPT_PRINTER_WIDTH || "40", 10),
     agentUrl: process.env.NEXT_PUBLIC_RECEIPT_PRINT_AGENT_URL?.trim() || "http://127.0.0.1:17888",
     printerName: process.env.RECEIPT_PRINTER_NAME?.trim() || "",
   };

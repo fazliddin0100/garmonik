@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Printer } from "lucide-react";
 import { checkPrintAgentStatus } from "@/lib/kassa/print-receipt-client";
 
@@ -13,15 +13,26 @@ export function PrintAgentBanner({
     ReturnType<typeof checkPrintAgentStatus>
   > | null>(null);
 
-  const refresh = useCallback(async () => {
-    setStatus(await checkPrintAgentStatus());
-  }, []);
-
   useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 15000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+    let cancelled = false;
+
+    const refresh = async () => {
+      const nextStatus = await checkPrintAgentStatus();
+      if (!cancelled) {
+        setStatus(nextStatus);
+      }
+    };
+
+    void refresh();
+    const timer = setInterval(() => {
+      void refresh();
+    }, 15000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
 
   if (status === null) return null;
 

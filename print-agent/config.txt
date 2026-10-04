@@ -1,17 +1,22 @@
-# Garmonik Kassa — printer sozlamalari (har bir kassir kompyuterida)
+# Garmonik Kassa - printer sozlamalari (har bir kassir kompyuterida)
 #
-# Windows printer nomi — Get-Printer dagi ANIQ nom (bo'shliqlar ham yoziladi)
-# Masalan: Xprinter XP-80   yoki   XP-80C
-# Bo'sh qoldirsangiz agent avtomatik qidiradi (copy/копия nusxalarini o'tkazib yuboradi)
-PRINTER_NAME=Xprinter XP-80
+# Windows printer nomi - Get-Printer dagi ANIQ nom (bo'shliqlar ham yoziladi)
+# Masalan: Xprinter XP-80   yoki   XP-58
+# Bo'sh qoldirsangiz agent avtomatik qidiradi (copy nusxalarini o'tkazib yuboradi)
+PRINTER_NAME=
+
+# Chek / qog'oz o'lchami: 80 yoki 58 (bo'sh qoldirilsa printer nomidan avtomatik aniqlanadi)
+# 80 = 80mm kenglik (48 ta belgi)
+# 58 = 58mm kenglik (32 ta belgi)
+PAPER_WIDTH=
 
 # Agent porti
 AGENT_PORT=17888
 
-# Tarmoq printer (Ethernet/Wi-Fi) — USE_TCP=1 bo'lsa Windows driver o'rniga to'g'ridan-to'g'ri TCP
+# Tarmoq printer (Ethernet/Wi-Fi) - USE_TCP=1 bo'lsa Windows driver o'rniga to'g'ridan-to'g'ri TCP
 USE_TCP=0
 TCP_HOST=127.0.0.1
 TCP_PORT=9100
 
-# Windows chop etish xato bersa yoki printer Error bo'lsa — TCP orqali urinish (TCP_HOST haqiqiy IP bo'lishi kerak)
+# Windows chop etish xato bersa yoki printer Error bo'lsa - TCP orqali urinish
 TCP_FALLBACK=0

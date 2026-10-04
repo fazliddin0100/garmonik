@@ -36,10 +36,12 @@ const LF = 0x0a;
 
 function normalizeText(text: string) {
   return text
-    .replace(/'/g, "'")
-    .replace(/`/g, "'")
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[^\x09\x0a\x0d\x20-\x7E\u0400-\u04FF]/g, " ")
+    .replace(/[ʻʼ`‘’]/g, "'")
+    .replace(/№/g, "No.")
+    .replace(/[–—]/g, "-")
+    .replace(/[«»“”]/g, '"')
+    .replace(/[^\x09\x0a\x0d\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -49,17 +51,22 @@ function padLine(text: string, width: number, align: "left" | "center" | "right"
   const pad = width - value.length;
   if (align === "center") {
     const left = Math.floor(pad / 2);
-    return `${" ".repeat(left)}${value}${" ".repeat(pad - left)}`;
+    return `${" ".repeat(left)}${value}`;
   }
   if (align === "right") return `${" ".repeat(pad)}${value}`;
-  return `${value}${" ".repeat(pad)}`;
+  return value;
 }
 
 function row(label: string, value: string, width: number) {
   const left = normalizeText(label);
   const right = normalizeText(value);
+  if (left.length + right.length + 1 > width) {
+    const maxLeft = Math.max(3, width - right.length - 1);
+    const shortLeft = left.slice(0, maxLeft);
+    return `${shortLeft} ${right}`;
+  }
   const space = Math.max(1, width - left.length - right.length);
-  return `${left}${" ".repeat(space)}${right}`.slice(0, width);
+  return `${left}${" ".repeat(space)}${right}`;
 }
 
 function separator(width: number, char = "-") {
@@ -121,13 +128,13 @@ export async function buildReceiptEscPos(
   invoice: ReceiptPrintInvoice,
   options?: { width?: number; clinicName?: string }
 ) {
-  const width = options?.width ?? 48;
+  const width = options?.width ?? 40;
   const clinicName = options?.clinicName || getClinicName();
-  const logoRaster = await getReceiptLogoEscPos();
+  const logoRaster = await getReceiptLogoEscPos(width);
   const chunks: Buffer[] = [];
 
   const pushText = (text: string) => {
-    chunks.push(Buffer.from(`${text}\n`, "utf8"));
+    chunks.push(Buffer.from(`${text}\n`, "ascii"));
   };
 
   const align = (mode: 0 | 1 | 2) => {
@@ -154,7 +161,7 @@ export async function buildReceiptEscPos(
   align(0);
   pushText(separator(width));
 
-  pushText(row("Chek №", String(invoice.invoiceNumber), width));
+  pushText(row("Chek No.", String(invoice.invoiceNumber), width));
   pushText(row("Sana", formatDate(invoice.createdAt), width));
   pushText(row("Kassir", invoice.cashier.fullName, width));
   pushText(row("Bemor", invoice.patient.fullName, width));
@@ -209,10 +216,11 @@ export async function buildReceiptEscPos(
 
   align(1);
   const qrValue = getThermalQrValue(invoice);
-  chunks.push(appendQrCode(qrValue, 5));
-  chunks.push(Buffer.from([ESC, 0x64, 6]));
+  const qrModuleSize = width <= 36 ? 3 : 5;
+  chunks.push(appendQrCode(qrValue, qrModuleSize));
+  chunks.push(Buffer.from([ESC, 0x64, 4]));
   pushText(`Chek #${invoice.invoiceNumber}`);
-  feedDots(chunks, 255);
+  feedDots(chunks, 200);
   chunks.push(Buffer.from([GS, 0x56, 0x00]));
 
   return Buffer.concat(chunks);

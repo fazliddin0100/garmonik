@@ -4,22 +4,21 @@ import { fileURLToPath } from "url";
 import sharp from "sharp";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.join(__dirname, "..");
-const logoPath = path.join(root, "public", "garmonik-logo-user.png");
-const outPath = path.join(root, "public", "garmonik-logo-escpos.bin");
+const root = path.join(__dirname, "..", "..");
+const logoPath = path.join(root, "public", "garmonik-logo.png");
 
 const GS = 0x1d;
 
-function packRasterBitmap(pixels, width, height) {
+function packRasterBitmap(mono, width, height) {
   const bytesPerRow = Math.ceil(width / 8);
   const raster = Buffer.alloc(bytesPerRow * height);
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const value = pixels[y * width + x];
-      if (value >= 128) continue;
-      const byteIndex = y * bytesPerRow + Math.floor(x / 8);
-      raster[byteIndex] |= 1 << (7 - (x % 8));
+      if (mono[y * width + x] < 128) {
+        const byteIndex = y * bytesPerRow + Math.floor(x / 8);
+        raster[byteIndex] |= 1 << (7 - (x % 8));
+      }
     }
   }
 
@@ -34,14 +33,25 @@ function packRasterBitmap(pixels, width, height) {
   ]);
 }
 
-function toPrintBitmap(rgba, width, height) {
-  const mono = Buffer.alloc(width * height);
-  for (let i = 0; i < width * height; i++) {
+async function generateLogo(targetWidthPx, outFilename) {
+  const outPath = path.join(root, "public", outFilename);
+  const { data, info } = await sharp(logoPath)
+    .trim()
+    .resize({
+      width: targetWidthPx,
+      withoutEnlargement: true,
+    })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const mono = Buffer.alloc(info.width * info.height);
+  for (let i = 0; i < info.width * info.height; i++) {
     const offset = i * 4;
-    const r = rgba[offset];
-    const g = rgba[offset + 1];
-    const b = rgba[offset + 2];
-    const a = rgba[offset + 3];
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    const a = data[offset + 3];
 
     if (a < 40) {
       mono[i] = 255;
@@ -49,28 +59,17 @@ function toPrintBitmap(rgba, width, height) {
     }
 
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (luminance < 24) {
-      mono[i] = 255;
-      continue;
-    }
-
-    mono[i] = luminance < 170 ? 0 : 255;
+    mono[i] = luminance < 220 ? 0 : 255;
   }
-  return mono;
+
+  const raster = packRasterBitmap(mono, info.width, info.height);
+  fs.writeFileSync(outPath, raster);
+  console.log(`Saved ${outFilename} (${raster.length} bytes, ${info.width}x${info.height})`);
 }
 
-const { data, info } = await sharp(logoPath)
-  .resize({
-    width: 220,
-    height: 90,
-    fit: "inside",
-    background: { r: 255, g: 255, b: 255 },
-  })
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
+// 80mm printer: 360 dots width
+await generateLogo(360, "garmonik-logo-escpos.bin");
+await generateLogo(360, "garmonik-logo-escpos-48.bin");
 
-const mono = toPrintBitmap(data, info.width, info.height);
-const raster = packRasterBitmap(mono, info.width, info.height);
-fs.writeFileSync(outPath, raster);
-console.log(`Saved ${outPath} (${raster.length} bytes, ${info.width}x${info.height})`);
+// 58mm printer: 260 dots width
+await generateLogo(260, "garmonik-logo-escpos-32.bin");

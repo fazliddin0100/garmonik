@@ -131,7 +131,7 @@ public class RawPrinterHelper {
 $errCode = [RawPrinterHelper]::SendBytes($PrinterName, $bytes)
 if ($null -ne $errCode) {
   $detail = Get-Win32ErrorText -Code ([int]($errCode -replace '\D+', ''))
-  throw "Printerga yozib bo'lmadi: $PrinterName ($errCode — $detail)"
+  throw "Printerga yozib bo'lmadi: $PrinterName ($errCode - $detail)"
 }
 
 Write-Output "OK"

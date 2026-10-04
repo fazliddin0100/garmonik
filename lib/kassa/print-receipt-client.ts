@@ -16,6 +16,8 @@ export type PrintAgentHealth = {
   printerName?: string | null;
   printerReady?: boolean | null;
   printerStatus?: string | null;
+  paperWidth?: number | null;
+  charWidth?: number | null;
   warning?: string | null;
 };
 
@@ -40,6 +42,13 @@ async function checkAgentHealth(agentUrl: string): Promise<Omit<PrintAgentHealth
         typeof data.printerReady === "boolean" ? data.printerReady : null,
       printerStatus:
         typeof data.printerStatus === "string" ? data.printerStatus : null,
+      paperWidth: typeof data.paperWidth === "number" ? data.paperWidth : null,
+      charWidth:
+        typeof data.charWidth === "number"
+          ? data.charWidth
+          : typeof data.characterWidth === "number"
+          ? data.characterWidth
+          : null,
       warning: typeof data.warning === "string" ? data.warning : null,
     };
   } catch {
@@ -116,7 +125,20 @@ async function sendToLocalAgent(base64: string) {
 }
 
 export async function printThermalReceipt(invoiceId: string): Promise<PrintResult> {
-  const escposRes = await fetch(`/api/kassa/invoices/${invoiceId}/print`);
+  const agentUrl = getPrintAgentUrl();
+  const health = await checkAgentHealth(agentUrl);
+
+  const params = new URLSearchParams();
+  if (health.charWidth) {
+    params.set("width", String(health.charWidth));
+  }
+  if (health.printerName) {
+    params.set("printer", health.printerName);
+  }
+  const qs = params.toString();
+  const printUrl = `/api/kassa/invoices/${invoiceId}/print${qs ? `?${qs}` : ""}`;
+
+  const escposRes = await fetch(printUrl);
   const escposPayload = await escposRes.json().catch(() => ({}));
 
   if (!escposRes.ok || !escposPayload.data) {

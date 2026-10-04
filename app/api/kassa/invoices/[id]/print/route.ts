@@ -6,8 +6,35 @@ import { getReceiptPrinterConfig } from "@/lib/kassa/receipt-print-config";
 import { sendEscPosToNetworkPrinter } from "@/lib/kassa/receipt-printer";
 import { getClinicName } from "@/lib/kassa/receipt-branding";
 
+function resolveReceiptWidth(
+  searchParams: URLSearchParams,
+  configuredWidth: number,
+  configuredPrinter: string
+): number {
+  const widthParam = searchParams.get("width");
+  if (widthParam) {
+    const parsed = parseInt(widthParam, 10);
+    if (!isNaN(parsed) && parsed >= 24 && parsed <= 64) {
+      return parsed;
+    }
+  }
+
+  const printerParam = searchParams.get("printer") || configuredPrinter;
+  if (printerParam) {
+    const p = printerParam.toLowerCase();
+    if (p.includes("58") || p.includes("e200") || p.includes("zj-58") || p.includes("pos58")) {
+      return 32;
+    }
+    if (p.includes("80") || p.includes("xp-80") || p.includes("pos80")) {
+      return 40;
+    }
+  }
+
+  return configuredWidth || 40;
+}
+
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await requireSession();
@@ -22,20 +49,23 @@ export async function GET(
   }
 
   const config = getReceiptPrinterConfig();
+  const searchParams = request.nextUrl.searchParams;
+  const effectiveWidth = resolveReceiptWidth(searchParams, config.width, config.printerName);
+
   const buffer = await buildReceiptEscPos(invoice, {
-    width: config.width,
+    width: effectiveWidth,
     clinicName: getClinicName(),
   });
 
   return NextResponse.json({
     data: buffer.toString("base64"),
     bytes: buffer.length,
-    width: config.width,
+    width: effectiveWidth,
   });
 }
 
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await requireSession();
@@ -70,8 +100,11 @@ export async function POST(
   }
 
   try {
+    const searchParams = request.nextUrl.searchParams;
+    const effectiveWidth = resolveReceiptWidth(searchParams, config.width, config.printerName);
+
     const buffer = await buildReceiptEscPos(invoice, {
-      width: config.width,
+      width: effectiveWidth,
       clinicName: getClinicName(),
     });
     const result = await sendEscPosToNetworkPrinter(buffer, {
@@ -85,6 +118,7 @@ export async function POST(
       message: "Chek printerga yuborildi",
       printer: result.target,
       mode: result.mode,
+      width: effectiveWidth,
     });
   } catch (error) {
     const message =

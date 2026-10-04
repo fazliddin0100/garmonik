@@ -1,60 +1,72 @@
-const net = require("net");
-const http = require("http");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const { execFile } = require("child_process");
-const { promisify } = require("util");
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const execFileAsync = promisify(execFile);
 const agentDir = __dirname;
 
-const READY_STATUSES = new Set(["Normal", "Printing", "WarmingUp", "Processing", "Busy", "IOActive"]);
+const READY_STATUSES = new Set([
+  'Normal',
+  'Printing',
+  'WarmingUp',
+  'Processing',
+  'Busy',
+  'IOActive',
+]);
 const BLOCKED_STATUSES = new Set([
-  "Error",
-  "Offline",
-  "PaperOut",
-  "PaperJam",
-  "NotAvailable",
-  "DoorOpen",
-  "Paused",
-  "PendingDeletion",
-  "UserIntervention",
+  'Error',
+  'Offline',
+  'PaperOut',
+  'PaperJam',
+  'NotAvailable',
+  'DoorOpen',
+  'Paused',
+  'PendingDeletion',
+  'UserIntervention',
 ]);
 
 function envTrim(name, fallback) {
   const value = process.env[name];
-  if (typeof value !== "string") return fallback;
+  if (typeof value !== 'string') return fallback;
   const trimmed = value.trim();
   return trimmed || fallback;
 }
 
 function parseBool(value) {
-  const normalized = String(value || "")
+  const normalized = String(value || '')
     .trim()
     .toLowerCase();
-  return normalized === "1" || normalized === "true" || normalized === "yes";
+  return normalized === '1' || normalized === 'true' || normalized === 'yes';
 }
 
 function loadConfig() {
   const defaults = {
-    PRINTER_NAME: envTrim("RECEIPT_PRINTER_NAME", ""),
-    AGENT_PORT: envTrim("RECEIPT_PRINT_AGENT_PORT", "17888"),
-    USE_TCP: envTrim("RECEIPT_USE_TCP", "0"),
-    TCP_HOST: envTrim("RECEIPT_PRINTER_HOST", "127.0.0.1"),
-    TCP_PORT: envTrim("RECEIPT_PRINTER_PORT", "9100"),
-    TCP_FALLBACK: envTrim("RECEIPT_TCP_FALLBACK", "0"),
+    PRINTER_NAME: envTrim('RECEIPT_PRINTER_NAME', ''),
+    PAPER_WIDTH: envTrim('RECEIPT_PRINTER_PAPER_WIDTH', ''),
+    AGENT_PORT: envTrim('RECEIPT_PRINT_AGENT_PORT', '17888'),
+    USE_TCP: envTrim('RECEIPT_USE_TCP', '0'),
+    TCP_HOST: envTrim('RECEIPT_PRINTER_HOST', '127.0.0.1'),
+    TCP_PORT: envTrim('RECEIPT_PRINTER_PORT', '9100'),
+    TCP_FALLBACK: envTrim('RECEIPT_TCP_FALLBACK', '0'),
   };
 
-  const configPath = path.join(agentDir, "config.txt");
+  const configPath = path.join(agentDir, 'config.txt');
   if (!fs.existsSync(configPath)) return normalizeConfig(defaults);
 
-  const text = fs.readFileSync(configPath, "utf8");
+  const text = fs.readFileSync(configPath, 'utf8');
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    if (!trimmed || trimmed.charAt(0) === "#") continue;
-    const idx = trimmed.indexOf("=");
+    if (!trimmed || trimmed.charAt(0) === '#') continue;
+    const idx = trimmed.indexOf('=');
     if (idx === -1) continue;
     const key = trimmed.slice(0, idx).trim();
     const value = trimmed.slice(idx + 1).trim();
@@ -67,18 +79,20 @@ function loadConfig() {
 }
 
 function normalizeConfig(raw) {
+  const pw = parseInt(raw.PAPER_WIDTH, 10);
   return {
-    PRINTER_NAME: raw.PRINTER_NAME.trim(),
+    PRINTER_NAME: (raw.PRINTER_NAME || '').trim(),
+    PAPER_WIDTH: pw >= 24 && pw <= 80 ? pw : 0,
     AGENT_PORT: parseInt(raw.AGENT_PORT, 10) || 17888,
     USE_TCP: parseBool(raw.USE_TCP),
-    TCP_HOST: raw.TCP_HOST.trim() || "127.0.0.1",
+    TCP_HOST: (raw.TCP_HOST || '').trim() || '127.0.0.1',
     TCP_PORT: parseInt(raw.TCP_PORT, 10) || 9100,
     TCP_FALLBACK: parseBool(raw.TCP_FALLBACK),
   };
 }
 
 let config = loadConfig();
-const pidFile = path.join(agentDir, "agent.pid");
+const pidFile = path.join(agentDir, 'agent.pid');
 
 function reloadConfig() {
   config = loadConfig();
@@ -86,30 +100,32 @@ function reloadConfig() {
 }
 
 function isLocalTcpHost(host) {
-  const value = (host || "").trim().toLowerCase();
-  return !value || value === "127.0.0.1" || value === "localhost" || value === "::1";
+  const value = (host || '').trim().toLowerCase();
+  return (
+    !value || value === '127.0.0.1' || value === 'localhost' || value === '::1'
+  );
 }
 
 function tcpTargetLabel(cfg) {
-  return cfg.TCP_HOST + ":" + cfg.TCP_PORT;
+  return cfg.TCP_HOST + ':' + cfg.TCP_PORT;
 }
 
 function readRequestBody(req) {
   return new Promise(function (resolve, reject) {
     const chunks = [];
-    req.on("data", function (chunk) {
+    req.on('data', function (chunk) {
       chunks.push(chunk);
     });
-    req.on("end", function () {
+    req.on('end', function () {
       resolve(Buffer.concat(chunks));
     });
-    req.on("error", reject);
+    req.on('error', reject);
   });
 }
 
 function writePidFile() {
   try {
-    fs.writeFileSync(pidFile, String(process.pid), "utf8");
+    fs.writeFileSync(pidFile, String(process.pid), 'utf8');
   } catch (e) {
     // ignore
   }
@@ -123,20 +139,20 @@ function removePidFile() {
   }
 }
 
-process.on("exit", removePidFile);
-process.on("SIGINT", function () {
+process.on('exit', removePidFile);
+process.on('SIGINT', function () {
   removePidFile();
   process.exit(0);
 });
-process.on("SIGTERM", function () {
+process.on('SIGTERM', function () {
   removePidFile();
   process.exit(0);
 });
 
 function appendAgentLog(message) {
   try {
-    const line = new Date().toISOString() + " " + message + "\n";
-    fs.appendFileSync(path.join(agentDir, "agent.log"), line, "utf8");
+    const line = new Date().toISOString() + ' ' + message + '\n';
+    fs.appendFileSync(path.join(agentDir, 'agent.log'), line, 'utf8');
   } catch (e) {
     // ignore
   }
@@ -144,17 +160,20 @@ function appendAgentLog(message) {
 
 function runPowerShellJson(command) {
   return execFileAsync(
-    "powershell",
-    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command],
-    { timeout: 15000, maxBuffer: 4 * 1024 * 1024 }
+    'powershell',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command],
+    { timeout: 15000, maxBuffer: 4 * 1024 * 1024 },
   )
     .then(function (result) {
-      const text = (result.stdout || "").trim();
+      const text = (result.stdout || '').trim();
       if (!text) return null;
       return JSON.parse(text);
     })
     .catch(function (error) {
-      appendAgentLog("PowerShell xatolik: " + (error && error.message ? error.message : error));
+      appendAgentLog(
+        'PowerShell xatolik: ' +
+          (error && error.message ? error.message : error),
+      );
       return null;
     });
 }
@@ -165,14 +184,20 @@ function queryWindowsPrinter(name) {
     "$p = Get-Printer -Name '" +
     escaped +
     "' -ErrorAction SilentlyContinue; " +
-    "if (-not $p) { @{ exists = $false } | ConvertTo-Json -Compress; exit }; " +
-    "@{ exists = $true; name = $p.Name; status = [string]$p.PrinterStatus; jobCount = [int]$p.JobCount } | ConvertTo-Json -Compress";
+    'if (-not $p) { @{ exists = $false } | ConvertTo-Json -Compress; exit }; ' +
+    '@{ exists = $true; name = $p.Name; status = [string]$p.PrinterStatus; jobCount = [int]$p.JobCount } | ConvertTo-Json -Compress';
 
   return runPowerShellJson(command).then(function (payload) {
     if (!payload || !payload.exists) {
-      return { exists: false, name: name, status: "NotFound", jobCount: 0, ready: false };
+      return {
+        exists: false,
+        name: name,
+        status: 'NotFound',
+        jobCount: 0,
+        ready: false,
+      };
     }
-    const status = String(payload.status || "Unknown");
+    const status = String(payload.status || 'Unknown');
     return {
       exists: true,
       name: String(payload.name || name),
@@ -184,22 +209,22 @@ function queryWindowsPrinter(name) {
 }
 
 function detectWindowsPrinterName(preferredName) {
-  if (process.platform !== "win32") {
+  if (process.platform !== 'win32') {
     return Promise.resolve(null);
   }
 
-  const preferred = (preferredName || "").replace(/'/g, "''");
+  const preferred = (preferredName || '').replace(/'/g, "''");
   const command =
     "$exclude = '(copy|копия|OneNote|PDF|Fax|XPS|Microsoft|Send to|Wondershare|FineReader|Canon|EPSON)'; " +
     "$preferred = '" +
     preferred +
     "'; " +
-    "$all = Get-Printer | Where-Object { $_.Name -notmatch $exclude }; " +
+    '$all = Get-Printer | Where-Object { $_.Name -notmatch $exclude }; ' +
     "$candidates = $all | Where-Object { $_.Name -match 'XP|XPrinter|Xprinter|POS|E200|Receipt|Chek|80C|80' }; " +
-    "if (-not $candidates) { $candidates = $all }; " +
-    "$best = $candidates | Sort-Object @{ Expression = { " +
-    "  $score = 0; " +
-    "  if ($preferred -and $_.Name -eq $preferred) { $score += 200 }; " +
+    'if (-not $candidates) { $candidates = $all }; ' +
+    '$best = $candidates | Sort-Object @{ Expression = { ' +
+    '  $score = 0; ' +
+    '  if ($preferred -and $_.Name -eq $preferred) { $score += 200 }; ' +
     "  if ($preferred -and $_.Name -like ('*' + $preferred + '*')) { $score += 80 }; " +
     "  if ($_.Name -eq 'Xprinter XP-80' -or $_.Name -eq 'XPrinter XP-80') { $score += 150 }; " +
     "  if ($_.Name -match 'Xprinter XP-80') { $score += 90 }; " +
@@ -207,20 +232,20 @@ function detectWindowsPrinterName(preferredName) {
     "  if ($_.Name -match '^XP-80') { $score += 50 }; " +
     "  if ($_.Name -match 'XP|XPrinter|Xprinter') { $score += 40 }; " +
     "  if ($_.Name -match '\\(copy|копия') { $score -= 200 }; " +
-    "  switch ([string]$_.PrinterStatus) { " +
+    '  switch ([string]$_.PrinterStatus) { ' +
     "    'Normal' { $score += 60 }; " +
     "    'Printing' { $score += 40 }; " +
     "    'Error' { $score -= 40 }; " +
     "    'Offline' { $score -= 80 }; " +
-    "    default { $score += 0 }; " +
-    "  }; " +
-    "  -$score " +
-    "} } | Select-Object -First 1; " +
+    '    default { $score += 0 }; ' +
+    '  }; ' +
+    '  -$score ' +
+    '} } | Select-Object -First 1; ' +
     "if (-not $best) { '{}' } else { @{ name = $best.Name; status = [string]$best.PrinterStatus; jobCount = [int]$best.JobCount } | ConvertTo-Json -Compress }";
 
   return runPowerShellJson(command).then(function (payload) {
     if (!payload || !payload.name) return null;
-    const status = String(payload.status || "Unknown");
+    const status = String(payload.status || 'Unknown');
     return {
       exists: true,
       name: String(payload.name),
@@ -235,35 +260,37 @@ function resolveWindowsPrinter(cfg) {
   if (cfg.PRINTER_NAME) {
     return queryWindowsPrinter(cfg.PRINTER_NAME).then(function (info) {
       if (info.exists) return info;
-      return detectWindowsPrinterName(cfg.PRINTER_NAME).then(function (detected) {
-        if (detected && detected.name) {
-          appendAgentLog(
-            "PRINTER_NAME='" +
+      return detectWindowsPrinterName(cfg.PRINTER_NAME).then(
+        function (detected) {
+          if (detected && detected.name) {
+            appendAgentLog(
+              "PRINTER_NAME='" +
+                cfg.PRINTER_NAME +
+                "' topilmadi, avtomatik: " +
+                detected.name,
+            );
+            return detected;
+          }
+          throw new Error(
+            "config.txt dagi PRINTER_NAME topilmadi: '" +
               cfg.PRINTER_NAME +
-              "' topilmadi, avtomatik: " +
-              detected.name
+              "'. Windows nomi boshqacha bo'lishi mumkin (masalan Xprinter XP-80). PowerShell: Get-Printer | Format-Table Name, PrinterStatus",
           );
-          return detected;
-        }
-        throw new Error(
-          "config.txt dagi PRINTER_NAME topilmadi: '" +
-            cfg.PRINTER_NAME +
-            "'. Windows nomi boshqacha bo'lishi mumkin (masalan Xprinter XP-80). PowerShell: Get-Printer | Format-Table Name, PrinterStatus"
-        );
-      });
+        },
+      );
     });
   }
-  return detectWindowsPrinterName("").then(function (info) {
+  return detectWindowsPrinterName('').then(function (info) {
     if (info && info.name) return info;
     throw new Error(
-      "Chek printeri topilmadi. config.txt ga PRINTER_NAME=Xprinter XP-80 yozing (Get-Printer bilan tekshiring)."
+      'Chek printeri topilmadi. config.txt ga PRINTER_NAME=Xprinter XP-80 yozing (Get-Printer bilan tekshiring).',
     );
   });
 }
 
 function printerWarning(info) {
   if (!info || !info.exists) {
-    return "Printer topilmadi. config.txt → PRINTER_NAME ni tekshiring.";
+    return 'Printer topilmadi. config.txt → PRINTER_NAME ni tekshiring.';
   }
   if (info.ready) return null;
   if (BLOCKED_STATUSES.has(info.status)) {
@@ -275,7 +302,7 @@ function printerWarning(info) {
       ". Navbatni tozalang, USB/qog'ozni tekshiring, Windows test page sinab ko'ring."
     );
   }
-  return "Printer holati: " + info.status + ". Chop etish ishlamasligi mumkin.";
+  return 'Printer holati: ' + info.status + '. Chop etish ishlamasligi mumkin.';
 }
 
 const ALLOWED_PRINTER_HOSTS = (process.env.ALLOWED_PRINTER_HOSTS || "127.0.0.1,localhost")
@@ -299,11 +326,15 @@ function sendToNetworkPrinter(data, cfg) {
   return new Promise(function (resolve, reject) {
     var socket = new net.Socket();
     socket.setTimeout(8000);
-    socket.once("timeout", function () {
+    socket.once('timeout', function () {
       socket.destroy();
-      reject(new Error("Printer javob bermadi (TCP timeout " + tcpTargetLabel(cfg) + ")"));
+      reject(
+        new Error(
+          'Printer javob bermadi (TCP timeout ' + tcpTargetLabel(cfg) + ')',
+        ),
+      );
     });
-    socket.once("error", reject);
+    socket.once('error', reject);
     socket.connect(port, host, function () {
       socket.write(data, function (error) {
         socket.end();
@@ -315,39 +346,44 @@ function sendToNetworkPrinter(data, cfg) {
 }
 
 function sendToWindowsPrinter(data, printerName) {
-  const tmpFile = path.join(os.tmpdir(), "garmonik-receipt-" + Date.now() + ".bin");
-  const scriptPath = path.join(agentDir, "windows-raw-print.ps1");
+  const tmpFile = path.join(
+    os.tmpdir(),
+    'garmonik-receipt-' + Date.now() + '.bin',
+  );
+  const scriptPath = path.join(agentDir, 'windows-raw-print.ps1');
 
   fs.writeFileSync(tmpFile, data);
 
   return execFileAsync(
-    "powershell",
+    'powershell',
     [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-File",
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
       scriptPath,
-      "-PrinterName",
+      '-PrinterName',
       printerName,
-      "-FilePath",
+      '-FilePath',
       tmpFile,
     ],
-    { timeout: 20000, maxBuffer: 10 * 1024 * 1024 }
+    { timeout: 20000, maxBuffer: 10 * 1024 * 1024 },
   )
     .then(function () {
-      appendAgentLog("Chop etildi (Windows): " + printerName + " (" + data.length + " bayt)");
+      appendAgentLog(
+        'Chop etildi (Windows): ' + printerName + ' (' + data.length + ' bayt)',
+      );
     })
     .catch(function (error) {
-      const msg = error && error.message ? error.message : "PowerShell xatolik";
-      appendAgentLog("Printer xatolik (" + printerName + "): " + msg);
-      throw new Error("Printerga yozib bo'lmadi: " + printerName + ". " + msg);
+      const msg = error && error.message ? error.message : 'PowerShell xatolik';
+      appendAgentLog('Printer xatolik (' + printerName + '): ' + msg);
+      throw new Error("Printerga yozib bo'lmadi: " + printerName + '. ' + msg);
     })
     .finally(function () {
       try {
         if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
       } catch (e) {
-        // ignore
+        console.error("Temp faylni o'chirish xatolik: " + e.message);
       }
     });
 }
@@ -359,32 +395,40 @@ function canUseTcp(cfg) {
 function dispatchPrint(data, cfg) {
   if (cfg.USE_TCP && canUseTcp(cfg)) {
     return sendToNetworkPrinter(data, cfg).then(function () {
-      return { mode: "tcp", target: tcpTargetLabel(cfg) };
+      return { mode: 'tcp', target: tcpTargetLabel(cfg) };
     });
   }
 
-  if (process.platform === "win32") {
+  if (process.platform === 'win32') {
     return resolveWindowsPrinter(cfg).then(function (info) {
       if (!info.ready) {
         const warning = printerWarning(info);
         if (cfg.TCP_FALLBACK && canUseTcp(cfg)) {
-          appendAgentLog("Windows printer tayyor emas, TCP fallback: " + tcpTargetLabel(cfg));
+          appendAgentLog(
+            'Windows printer tayyor emas, TCP fallback: ' + tcpTargetLabel(cfg),
+          );
           return sendToNetworkPrinter(data, cfg).then(function () {
-            return { mode: "tcp-fallback", target: tcpTargetLabel(cfg), warning: warning };
+            return {
+              mode: 'tcp-fallback',
+              target: tcpTargetLabel(cfg),
+              warning: warning,
+            };
           });
         }
-        throw new Error(warning || "Printer tayyor emas.");
+        throw new Error(warning || 'Printer tayyor emas.');
       }
 
       return sendToWindowsPrinter(data, info.name)
         .then(function () {
-          return { mode: "windows", target: info.name };
+          return { mode: 'windows', target: info.name };
         })
         .catch(function (error) {
           if (cfg.TCP_FALLBACK && canUseTcp(cfg)) {
-            appendAgentLog("Windows chop etish xato, TCP fallback: " + error.message);
+            appendAgentLog(
+              'Windows chop etish xato, TCP fallback: ' + error.message,
+            );
             return sendToNetworkPrinter(data, cfg).then(function () {
-              return { mode: "tcp-fallback", target: tcpTargetLabel(cfg) };
+              return { mode: 'tcp-fallback', target: tcpTargetLabel(cfg) };
             });
           }
           throw error;
@@ -393,31 +437,67 @@ function dispatchPrint(data, cfg) {
   }
 
   if (!canUseTcp(cfg)) {
-    throw new Error("TCP printer sozlanmagan. config.txt → TCP_HOST=printer IP");
+    throw new Error(
+      'TCP printer sozlanmagan. config.txt → TCP_HOST=printer IP',
+    );
   }
 
   return sendToNetworkPrinter(data, cfg).then(function () {
-    return { mode: "tcp", target: tcpTargetLabel(cfg) };
+    return { mode: 'tcp', target: tcpTargetLabel(cfg) };
   });
+}
+
+function deducePrinterDimensions(cfg, printerName) {
+  if (cfg.PAPER_WIDTH >= 24 && cfg.PAPER_WIDTH <= 64) {
+    const isNarrow = cfg.PAPER_WIDTH <= 36;
+    return {
+      paperWidth: isNarrow ? 58 : 80,
+      charWidth: cfg.PAPER_WIDTH,
+    };
+  }
+  if (cfg.PAPER_WIDTH === 58) {
+    return { paperWidth: 58, charWidth: 32 };
+  }
+  if (cfg.PAPER_WIDTH === 80) {
+    return { paperWidth: 80, charWidth: 40 };
+  }
+  const name = String(printerName || '').toLowerCase();
+  if (
+    name.includes('58') ||
+    name.includes('e200') ||
+    name.includes('zj-58') ||
+    name.includes('pos58') ||
+    name.includes('58mm')
+  ) {
+    return { paperWidth: 58, charWidth: 32 };
+  }
+  return { paperWidth: 80, charWidth: 40 };
 }
 
 function buildHealthPayload(cfg, printerInfo) {
   const warning = printerInfo ? printerWarning(printerInfo) : null;
   const printMode =
-    cfg.USE_TCP && canUseTcp(cfg) ? "tcp"
-    : process.platform === "win32" ? "windows"
-    : "tcp";
+    cfg.USE_TCP && canUseTcp(cfg) ? 'tcp'
+    : process.platform === 'win32' ? 'windows'
+    : 'tcp';
+
+  const resolvedName =
+    printerInfo ? printerInfo.name : cfg.PRINTER_NAME || null;
+  const dimensions = deducePrinterDimensions(cfg, resolvedName);
 
   return {
     ok: true,
     platform: process.platform,
     agentPort: cfg.AGENT_PORT,
     configuredPrinter: cfg.PRINTER_NAME || null,
-    printerName: printerInfo ? printerInfo.name : cfg.PRINTER_NAME || null,
+    printerName: resolvedName,
     printerStatus: printerInfo ? printerInfo.status : null,
     printerReady: printerInfo ? !!printerInfo.ready : null,
     printerJobCount: printerInfo ? printerInfo.jobCount : null,
     printMode: printMode,
+    paperWidth: dimensions.paperWidth,
+    charWidth: dimensions.charWidth,
+    characterWidth: dimensions.charWidth,
     tcpTarget: tcpTargetLabel(cfg),
     tcpFallback: cfg.TCP_FALLBACK && canUseTcp(cfg),
     warning: warning,
@@ -425,7 +505,7 @@ function buildHealthPayload(cfg, printerInfo) {
 }
 
 function setCorsHeaders(res) {
-  const allowedOrigin = process.env.ALLOWED_ORIGIN || "http://127.0.0.1:3000";
+  const allowedOrigin = process.env.ALLOWED_ORIGIN || "*";
   res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -433,17 +513,17 @@ function setCorsHeaders(res) {
 }
 
 function parsePrintPayload(req, raw) {
-  const contentType = String(req.headers["content-type"] || "").toLowerCase();
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
 
-  if (contentType.indexOf("application/x-www-form-urlencoded") !== -1) {
-    const text = raw.toString("utf8");
+  if (contentType.indexOf('application/x-www-form-urlencoded') !== -1) {
+    const text = raw.toString('utf8');
     const params = new URLSearchParams(text);
-    return params.get("data");
+    return params.get('data');
   }
 
-  if (contentType.indexOf("application/json") !== -1 || raw.length > 0) {
+  if (contentType.indexOf('application/json') !== -1 || raw.length > 0) {
     try {
-      const body = JSON.parse(raw.toString("utf8"));
+      const body = JSON.parse(raw.toString('utf8'));
       return body && body.data ? body.data : null;
     } catch (e) {
       return null;
@@ -457,24 +537,24 @@ const server = http.createServer(function (req, res) {
   setCorsHeaders(res);
   const cfg = reloadConfig();
 
-  if (req.method === "OPTIONS") {
+  if (req.method === 'OPTIONS') {
     res.writeHead(204);
     res.end();
     return;
   }
 
-  if (req.method === "GET" && req.url === "/health") {
+  if (req.method === 'GET' && req.url === '/health') {
     const finish = function (printerInfo) {
-      res.writeHead(200, { "Content-Type": "application/json" });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(buildHealthPayload(cfg, printerInfo)));
     };
 
-    if (process.platform === "win32" && !(cfg.USE_TCP && canUseTcp(cfg))) {
+    if (process.platform === 'win32' && !(cfg.USE_TCP && canUseTcp(cfg))) {
       resolveWindowsPrinter(cfg)
         .then(finish)
         .catch(function (error) {
           finish(null);
-          appendAgentLog("Health printer tekshiruvi: " + error.message);
+          appendAgentLog('Health printer tekshiruvi: ' + error.message);
         });
       return;
     }
@@ -483,9 +563,9 @@ const server = http.createServer(function (req, res) {
     return;
   }
 
-  if (req.method !== "POST" || req.url !== "/print") {
-    res.writeHead(404, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: "Not found" }));
+  if (req.method !== 'POST' || req.url !== '/print') {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Not found' }));
     return;
   }
 
@@ -493,94 +573,95 @@ const server = http.createServer(function (req, res) {
     .then(function (raw) {
       const dataBase64 = parsePrintPayload(req, raw);
       if (!dataBase64) {
-        res.writeHead(400, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "data (base64) kerak" }));
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'data (base64) kerak' }));
         return null;
       }
 
       let buffer;
       try {
-        buffer = Buffer.from(dataBase64, "base64");
+        buffer = Buffer.from(dataBase64, 'base64');
       } catch (e) {
-        res.writeHead(400, { "Content-Type": "application/json" });
+        res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: "Base64 noto'g'ri" }));
         return null;
       }
 
       if (!buffer.length) {
-        res.writeHead(400, { "Content-Type": "application/json" });
+        res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: "Chek ma'lumoti bo'sh" }));
         return null;
       }
 
       return dispatchPrint(buffer, cfg).then(function (result) {
-        res.writeHead(200, { "Content-Type": "application/json" });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(
           JSON.stringify({
             success: true,
-            message: "Chek chop etildi (" + result.target + ")",
+            message: 'Chek chop etildi (' + result.target + ')',
             mode: result.mode,
             target: result.target,
             warning: result.warning || null,
-          })
+          }),
         );
       });
     })
     .catch(function (error) {
-      const message = error && error.message ? error.message : "Chop etish xatolik";
-      appendAgentLog("Print xatolik: " + message);
-      res.writeHead(500, { "Content-Type": "application/json" });
+      const message =
+        error && error.message ? error.message : 'Chop etish xatolik';
+      appendAgentLog('Print xatolik: ' + message);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: message }));
     });
 });
 
-server.on("error", function (err) {
-  if (err && err.code === "EADDRINUSE") {
+server.on('error', function (err) {
+  if (err && err.code === 'EADDRINUSE') {
     process.exit(0);
   }
   throw err;
 });
 
-server.listen(config.AGENT_PORT, "127.0.0.1", function () {
+server.listen(config.AGENT_PORT, '127.0.0.1', function () {
   writePidFile();
   const cfg = reloadConfig();
-  console.log("========================================");
-  console.log(" GARMONIK KASSA - Chek chop etish agenti");
-  console.log("========================================");
-  console.log(" Agent: http://127.0.0.1:" + cfg.AGENT_PORT);
-  console.log(" Papka: " + agentDir);
+  console.log('========================================');
+  console.log(' GARMONIK KASSA - Chek chop etish agenti');
+  console.log('========================================');
+  console.log(' Agent: http://127.0.0.1:' + cfg.AGENT_PORT);
+  console.log(' Papka: ' + agentDir);
   if (cfg.USE_TCP && canUseTcp(cfg)) {
-    console.log(" Rejim: TCP " + tcpTargetLabel(cfg));
-  } else if (process.platform === "win32") {
+    console.log(' Rejim: TCP ' + tcpTargetLabel(cfg));
+  } else if (process.platform === 'win32') {
     console.log(
-      cfg.PRINTER_NAME
-        ? " Printer: " + cfg.PRINTER_NAME + " (config.txt)"
-        : " Printer: avtomatik (copy/копия nusxalar o'tkaziladi)"
+      cfg.PRINTER_NAME ?
+        ' Printer: ' + cfg.PRINTER_NAME + ' (config.txt)'
+      : " Printer: avtomatik (copy/копия nusxalar o'tkaziladi)",
     );
   } else {
-    console.log(" TCP: " + tcpTargetLabel(cfg));
+    console.log(' TCP: ' + tcpTargetLabel(cfg));
   }
   if (cfg.TCP_FALLBACK && canUseTcp(cfg)) {
-    console.log(" TCP fallback: yoqilgan");
+    console.log(' TCP fallback: yoqilgan');
   }
-  console.log(" Fon rejim: start-background.bat yoki install-autostart.bat");
-  console.log(" Node.js: " + process.version);
-  console.log("========================================");
+  console.log(' Fon rejim: start-background.bat yoki install-autostart.bat');
+  console.log(' Node.js: ' + process.version);
+  console.log('========================================');
 
-  if (process.platform === "win32") {
+  if (process.platform === 'win32') {
     resolveWindowsPrinter(cfg)
       .then(function (info) {
         const warning = printerWarning(info);
         if (warning) {
-          console.log(" OGohlantirish: " + warning);
-          appendAgentLog("Startup: " + warning);
+          console.log(' OGohlantirish: ' + warning);
+          appendAgentLog('Startup: ' + warning);
         } else {
-          appendAgentLog("Startup: printer tayyor — " + info.name);
+          appendAgentLog('Startup: printer tayyor — ' + info.name);
         }
       })
       .catch(function (error) {
-        console.log(" OGohlantirish: " + error.message);
-        appendAgentLog("Startup: " + error.message);
+        console.log(' OGohlantirish: ' + error.message);
+        appendAgentLog('Startup: ' + error.message);
       });
   }
 });

@@ -62,3 +62,7 @@ next-env.d.ts
 # Secrets and credentials
 secrets/
 credentials/
+
+# Print agent local runtime files
+print-agent/*.log
+print-agent/*.pid
