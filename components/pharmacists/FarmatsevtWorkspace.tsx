@@ -49,7 +49,7 @@ import { startTransition, useCallback, useEffect, useMemo, useState } from 'reac
 import { toast } from 'sonner';
 
 /* ------------------------------------------------------------------ */
-/*  Sidebar bo'limlari                                                 */
+/*  Sidebar                                                            */
 /* ------------------------------------------------------------------ */
 
 type SectionId = 'dorilar' | 'kamomat' | 'buyurtma' | 'hisobot';
@@ -62,26 +62,23 @@ const SECTIONS: { id: SectionId; label: string; icon: typeof Pill }[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/*  Yordamchi funksiyalar                                              */
+/*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Quti soni shu qiymatdan past yoki teng — kam qolgan */
 const LOW_STOCK_MAX = 5;
-
 function isLowStock(p: PharmacyProduct): boolean {
   return Number(p.packageCount) <= LOW_STOCK_MAX;
 }
-
 function isOutOfStock(p: PharmacyProduct): boolean {
   return Number(p.packageCount) <= 0;
 }
 
 /* ------------------------------------------------------------------ */
-/*  Asosiy komponent                                                   */
+/*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
 export default function FarmatsevtWorkspace() {
-  const [activeSection, setActiveSection] = useState<SectionId>('dorilar');
+  const [section, setSection] = useState<SectionId>('dorilar');
   const [pharmacistName, setPharmacistName] = useState('Farmatsevt');
   const [products, setProducts] = useState<PharmacyProduct[]>([]);
   const [orders, setOrders] = useState<SupplyOrder[]>([]);
@@ -96,184 +93,111 @@ export default function FarmatsevtWorkspace() {
   });
   const [receivingId, setReceivingId] = useState<string | null>(null);
   const [stockKey, setStockKey] = useState(0);
+  const [orderedIds, setOrderedIds] = useState<Set<string>>(new Set());
 
-  /** Buyurtma berilgan dorining id lari — kamomat jadvalidan chiqarish uchun */
-  const [orderedProductIds, setOrderedProductIds] = useState<Set<string>>(
-    new Set(),
-  );
-
-  /* ---- ma'lumotlarni yuklash ---- */
+  /* ---- data ---- */
 
   const loadMeta = useCallback(async () => {
     try {
-      const [productsRaw, ordersRaw, meRes] = await Promise.all([
-        fetchClinicResource<PharmacyProduct[]>('pharmacy-products').catch(
-          () => [],
-        ),
+      const [pRaw, oRaw, meRes] = await Promise.all([
+        fetchClinicResource<PharmacyProduct[]>('pharmacy-products').catch(() => []),
         fetchClinicResource<SupplyOrder[]>('supply-orders').catch(() => []),
         fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' }),
       ]);
-      const me = (await meRes.json().catch(() => ({}))) as {
-        fullName?: string;
-      };
-      if (typeof me.fullName === 'string' && me.fullName.trim()) {
+      const me = (await meRes.json().catch(() => ({}))) as { fullName?: string };
+      if (typeof me.fullName === 'string' && me.fullName.trim())
         setPharmacistName(me.fullName.trim());
-      }
-      const nextProducts = Array.isArray(productsRaw) ? productsRaw : [];
-      const nextOrders = (Array.isArray(ordersRaw) ? ordersRaw : [])
-        .filter(isPharmacySupplyOrder)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       startTransition(() => {
-        setProducts(nextProducts);
-        setOrders(nextOrders);
+        setProducts(Array.isArray(pRaw) ? pRaw : []);
+        setOrders(
+          (Array.isArray(oRaw) ? oRaw : [])
+            .filter(isPharmacySupplyOrder)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        );
         setLoadingMeta(false);
       });
     } catch {
       setLoadingMeta(false);
-      toast.error('Ma\u2019lumotlar yuklanmadi');
     }
   }, []);
 
+  useEffect(() => void loadMeta(), [loadMeta]);
   useEffect(() => {
-    void loadMeta();
+    const h = () => void loadMeta();
+    window.addEventListener('focus', h);
+    return () => window.removeEventListener('focus', h);
   }, [loadMeta]);
 
-  useEffect(() => {
-    const onFocus = () => {
-      void loadMeta();
-    };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, [loadMeta]);
-
-  /* ---- hisoblash ---- */
+  /* ---- computed ---- */
 
   const lowStock = useMemo(
     () =>
       products
-        .filter((p) => isLowStock(p) && !orderedProductIds.has(p.id))
+        .filter((p) => isLowStock(p) && !orderedIds.has(p.id))
         .sort((a, b) => Number(a.packageCount) - Number(b.packageCount)),
-    [products, orderedProductIds],
+    [products, orderedIds],
   );
+  const outCount = useMemo(() => lowStock.filter(isOutOfStock).length, [lowStock]);
+  const awaitingReceipt = useMemo(() => orders.filter(isAwaitingDepartmentReceipt), [orders]);
+  const newOrdersCount = useMemo(() => orders.filter((o) => o.status === 'yangi').length, [orders]);
 
-  const outCount = useMemo(
-    () => lowStock.filter(isOutOfStock).length,
-    [lowStock],
-  );
+  /* ---- actions ---- */
 
-  const awaitingReceipt = useMemo(
-    () => orders.filter(isAwaitingDepartmentReceipt),
-    [orders],
-  );
-
-  const newOrdersCount = useMemo(
-    () => orders.filter((o) => o.status === 'yangi').length,
-    [orders],
-  );
-
-  /* ---- buyurtma qabul qilish ---- */
-
-  async function receiveOrder(orderId: string) {
-    setReceivingId(orderId);
+  async function receiveOrder(id: string) {
+    setReceivingId(id);
     try {
-      const result = await receiveSupplyOrderToStock(orderId);
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success('Dori omborga qo\u2019shildi');
+      const r = await receiveSupplyOrderToStock(id);
+      if (!r.ok) { toast.error(r.error); return; }
+      toast.success('Omborga qabul qilindi');
       setStockKey((k) => k + 1);
       await loadMeta();
-    } finally {
-      setReceivingId(null);
-    }
+    } finally { setReceivingId(null); }
   }
 
-  /* ---- buyurtma dialog ---- */
-
-  function openOrderFromProduct(p?: PharmacyProduct) {
-    const qty =
-      p && isOutOfStock(p) ? '10'
-      : p ? String(Math.max(5, LOW_STOCK_MAX * 2 - Number(p.packageCount)))
-      : '1';
+  function openOrder(p?: PharmacyProduct) {
+    const qty = p && isOutOfStock(p) ? '10' : p ? String(Math.max(5, LOW_STOCK_MAX * 2 - Number(p.packageCount))) : '1';
     setOrderForm({
       productName: p?.name ?? '',
       quantity: qty,
       unit: p?.unit?.trim() || 'dona',
-      note:
-        p ?
-          isOutOfStock(p) ?
-            'Dorixona: qoldiq tugagan'
-          : `Dorixona qoldig'i: ${p.packageCount} ${p.unit || 'dona'}`
-        : '',
+      note: p ? (isOutOfStock(p) ? 'Qoldiq tugagan' : `Qoldiq: ${p.packageCount} ${p.unit || 'dona'}`) : '',
     });
     setOrderOpen(true);
   }
 
   async function submitOrder() {
-    const productName = orderForm.productName.trim();
-    const quantity = Number(orderForm.quantity);
-    if (!productName) {
-      toast.error('Dori / mahsulot nomini kiriting');
-      return;
-    }
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-      toast.error('Miqdor noto\u2019g\u2019ri');
-      return;
-    }
-
+    const name = orderForm.productName.trim();
+    const qty = Number(orderForm.quantity);
+    if (!name) { toast.error('Mahsulot nomini kiriting'); return; }
+    if (!Number.isFinite(qty) || qty <= 0) { toast.error('Miqdor xato'); return; }
     try {
       const res = await fetch('/api/supply/orders', {
-        method: 'POST',
-        credentials: 'include',
+        method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          productName,
-          quantity,
+          productName: name, quantity: qty,
           unit: orderForm.unit.trim() || 'dona',
           note: orderForm.note.trim(),
-          requestedBy: `Dorixona · ${pharmacistName}`,
+          requestedBy: `Dorixona \u00B7 ${pharmacistName}`,
           source: 'pharmacy',
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        order?: SupplyOrder;
-      };
-      if (!res.ok) {
-        toast.error(data.error || 'Buyurtma saqlanmadi');
-        return;
-      }
+      const data = (await res.json().catch(() => ({}))) as { error?: string; order?: SupplyOrder };
+      if (!res.ok) { toast.error(data.error || 'Saqlanmadi'); return; }
       if (data.order) {
-        setOrders((prev) =>
-          [data.order!, ...prev.filter((o) => o.id !== data.order!.id)].sort(
-            (a, b) => b.createdAt.localeCompare(a.createdAt),
-          ),
-        );
-      } else {
-        await loadMeta();
-      }
-
-      /* Buyurtma berilgan mahsulotni kamomat jadvalidan chiqarish */
-      const matchedProduct = products.find(
-        (p) => p.name.trim().toLowerCase() === productName.toLowerCase(),
-      );
-      if (matchedProduct) {
-        setOrderedProductIds((prev) => new Set([...prev, matchedProduct.id]));
-      }
-
-      toast.success('Buyurtma Ta\u2019minot xodimiga yuborildi');
+        setOrders((prev) => [data.order!, ...prev.filter((o) => o.id !== data.order!.id)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      } else { await loadMeta(); }
+      const match = products.find((p) => p.name.trim().toLowerCase() === name.toLowerCase());
+      if (match) setOrderedIds((s) => new Set([...s, match.id]));
+      toast.success('Buyurtma yuborildi');
       setOrderOpen(false);
-    } catch {
-      toast.error('Buyurtma saqlanmadi');
-    }
+    } catch { toast.error('Tarmoq xatosi'); }
   }
 
-  /* ---- Sidebar badge hisoblagichlari ---- */
-
-  function sectionBadge(id: SectionId): number | null {
-    if (id === 'kamomat') return lowStock.length > 0 ? lowStock.length : null;
-    if (id === 'buyurtma') return newOrdersCount > 0 ? newOrdersCount : null;
+  /* ---- badge ---- */
+  function badge(id: SectionId): number | null {
+    if (id === 'kamomat' && lowStock.length > 0) return lowStock.length;
+    if (id === 'buyurtma' && newOrdersCount > 0) return newOrdersCount;
     return null;
   }
 
@@ -283,42 +207,32 @@ export default function FarmatsevtWorkspace() {
 
   return (
     <>
-      <div className="flex min-h-[calc(100dvh-6rem)] gap-0">
-        {/* ---- CHAP SIDEBAR (desktop) ---- */}
-        <aside className="hidden w-56 shrink-0 flex-col border-r border-emerald-100/80 bg-white/60 backdrop-blur-sm md:flex">
-          <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
+      <div className="flex h-full">
+        {/* ═══════ SIDEBAR (desktop) ═══════ */}
+        <aside className="hidden w-44 shrink-0 flex-col border-r border-slate-800/60 bg-slate-900/80 md:flex">
+          <nav className="flex flex-col gap-0.5 px-2 py-3">
             {SECTIONS.map((s) => {
-              const Icon = s.icon;
-              const badge = sectionBadge(s.id);
-              const active = activeSection === s.id;
+              const I = s.icon;
+              const b = badge(s.id);
+              const on = section === s.id;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setActiveSection(s.id)}
+                  onClick={() => setSection(s.id)}
                   className={cn(
-                    'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all',
-                    active
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                      : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800',
+                    'group flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium transition-all',
+                    on
+                      ? 'bg-emerald-600 text-white shadow shadow-emerald-700/40'
+                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200',
                   )}>
-                  <Icon
-                    className={cn(
-                      'size-4 shrink-0',
-                      active ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600',
-                    )}
-                  />
+                  <I className={cn('size-3.5', on ? 'text-white' : 'text-slate-500 group-hover:text-emerald-400')} />
                   <span className="flex-1">{s.label}</span>
-                  {badge != null && (
-                    <span
-                      className={cn(
-                        'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold',
-                        active
-                          ? 'bg-white/25 text-white'
-                          : 'bg-amber-100 text-amber-800',
-                      )}>
-                      {badge}
-                    </span>
+                  {b != null && (
+                    <span className={cn(
+                      'inline-flex min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none',
+                      on ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-400',
+                    )}>{b}</span>
                   )}
                 </button>
               );
@@ -326,107 +240,72 @@ export default function FarmatsevtWorkspace() {
           </nav>
         </aside>
 
-        {/* ---- MOBIL NAV (horizontal) ---- */}
-        <div className="sticky top-14 z-20 flex w-full gap-1 overflow-x-auto border-b border-emerald-100/80 bg-white/80 px-3 py-2 backdrop-blur-sm md:hidden">
+        {/* ═══════ MOBILE NAV ═══════ */}
+        <div className="sticky top-11 z-20 flex w-full gap-0.5 overflow-x-auto border-b border-slate-800/60 bg-slate-900/90 px-2 py-1.5 backdrop-blur md:hidden">
           {SECTIONS.map((s) => {
-            const Icon = s.icon;
-            const badge = sectionBadge(s.id);
-            const active = activeSection === s.id;
+            const I = s.icon;
+            const b = badge(s.id);
+            const on = section === s.id;
             return (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setActiveSection(s.id)}
+                onClick={() => setSection(s.id)}
                 className={cn(
-                  'flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition',
-                  active
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-emerald-50',
+                  'flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition',
+                  on ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800',
                 )}>
-                <Icon className="size-3.5" />
+                <I className="size-3" />
                 {s.label}
-                {badge != null && (
-                  <span
-                    className={cn(
-                      'ml-0.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold',
-                      active
-                        ? 'bg-white/25 text-white'
-                        : 'bg-amber-100 text-amber-800',
-                    )}>
-                    {badge}
-                  </span>
+                {b != null && (
+                  <span className={cn(
+                    'ml-0.5 inline-flex min-w-[14px] items-center justify-center rounded-full px-0.5 text-[9px] font-bold',
+                    on ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-400',
+                  )}>{b}</span>
                 )}
               </button>
             );
           })}
         </div>
 
-        {/* ---- ASOSIY KONTENT ---- */}
-        <main className="min-w-0 flex-1 px-4 py-5 md:px-6 md:py-6">
-          {/* ======== DORILAR ======== */}
-          {activeSection === 'dorilar' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Dorixona mahsulotlari
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Dorilar katalogi — qo'shish, tahrirlash, o'chirish
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-xl border-emerald-200"
-                  onClick={() => openOrderFromProduct()}>
-                  <PackagePlus className="size-4" />
-                  Ta&apos;minotga buyurtma
+        {/* ═══════ MAIN ═══════ */}
+        <main className="min-w-0 flex-1 overflow-y-auto bg-slate-950 p-3 md:p-4">
+          {/* ──── DORILAR ──── */}
+          {section === 'dorilar' && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-200">Mahsulotlar katalogi</h2>
+                <Button type="button" variant="outline" size="sm"
+                  className="h-7 gap-1 rounded-md border-slate-700 bg-slate-900 text-[11px] text-slate-300 hover:bg-slate-800"
+                  onClick={() => openOrder()}>
+                  <PackagePlus className="size-3" />
+                  Buyurtma berish
                 </Button>
               </div>
 
-              {/* Omborga qabul qilish banneri */}
+              {/* Qabul qilish banneri */}
               {!loadingMeta && awaitingReceipt.length > 0 && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-950 shadow-sm">
-                  <div className="mb-3 flex items-center gap-2">
-                    <PackageCheck className="size-5 text-emerald-700" />
-                    <div>
-                      <p className="font-semibold">
-                        Ta&apos;minot sotib oldi — omborga qabul qiling
-                      </p>
-                      <p className="text-xs text-emerald-800/80">
-                        Qabul qilgach miqdor dorixona qoldig&apos;iga
-                        qo&apos;shiladi
-                      </p>
-                    </div>
+                <div className="rounded-lg border border-emerald-800/50 bg-emerald-950/60 p-2.5 text-[11px]">
+                  <div className="mb-2 flex items-center gap-1.5 text-emerald-400">
+                    <PackageCheck className="size-3.5" />
+                    <span className="font-semibold">Omborga qabul qiling</span>
                   </div>
-                  <ul className="space-y-2">
+                  <div className="space-y-1.5">
                     {awaitingReceipt.map((o) => (
-                      <li
-                        key={`recv-${o.id}`}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-emerald-100">
-                        <div>
-                          <p className="font-medium text-slate-800">
-                            {o.productName}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {o.quantity} {o.unit}
-                          </p>
+                      <div key={o.id} className="flex items-center justify-between gap-2 rounded-md bg-slate-900/80 px-2.5 py-1.5 ring-1 ring-emerald-800/30">
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-medium text-slate-200">{o.productName}</span>
+                          <span className="ml-1.5 text-[10px] text-slate-500">{o.quantity} {o.unit}</span>
                         </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          className="h-9 gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700"
-                          disabled={receivingId === o.id}
+                        <Button type="button" size="sm" disabled={receivingId === o.id}
+                          className="h-6 gap-1 rounded-md bg-emerald-600 px-2 text-[10px] hover:bg-emerald-500"
                           onClick={() => void receiveOrder(o.id)}>
-                          <CheckCircle2 className="size-3.5" />
-                          {receivingId === o.id ?
-                            'Qabul…'
-                          : 'Omborga qabul qildim'}
+                          <CheckCircle2 className="size-3" />
+                          {receivingId === o.id ? 'Qabul\u2026' : 'Qabul'}
                         </Button>
-                      </li>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
@@ -434,92 +313,61 @@ export default function FarmatsevtWorkspace() {
             </div>
           )}
 
-          {/* ======== KAMOMAT ======== */}
-          {activeSection === 'kamomat' && (
-            <div className="space-y-5">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
+          {/* ──── KAMOMAT ──── */}
+          {section === 'kamomat' && (
+            <div className="space-y-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-200">
                   Kam qolgan dorilar
+                  {outCount > 0 && <span className="ml-1.5 text-[11px] font-normal text-red-400">{outCount} ta tugagan</span>}
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Qoldig&apos;i {LOW_STOCK_MAX} ta yoki kamroq bo&apos;lgan
-                  dorilar.{' '}
-                  {outCount > 0 && (
-                    <span className="font-semibold text-red-700">
-                      {outCount} ta tugagan!
-                    </span>
-                  )}
-                </p>
+                <span className="text-[11px] text-slate-500">{lowStock.length} ta</span>
               </div>
 
               {loadingMeta ? (
-                <p className="py-12 text-center text-sm text-slate-500">
-                  Yuklanmoqda…
-                </p>
+                <p className="py-16 text-center text-[11px] text-slate-600">Yuklanmoqda\u2026</p>
               ) : lowStock.length === 0 ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-6 py-12 text-center">
-                  <CheckCircle2 className="mx-auto mb-3 size-8 text-emerald-500" />
-                  <p className="font-medium text-emerald-800">
-                    Barcha dorilar yetarli miqdorda
-                  </p>
-                  <p className="mt-1 text-sm text-emerald-700/70">
-                    Kamomat topilmadi
-                  </p>
+                <div className="flex flex-col items-center gap-2 rounded-lg border border-emerald-800/40 bg-emerald-950/40 py-14">
+                  <CheckCircle2 className="size-6 text-emerald-500" />
+                  <p className="text-[12px] font-medium text-emerald-400">Barcha dorilar yetarli</p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-slate-800/60 bg-slate-900/50">
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent">
-                        <TableHead>Dori nomi</TableHead>
-                        <TableHead>Kategoriya</TableHead>
-                        <TableHead>Qoldiq</TableHead>
-                        <TableHead>Holat</TableHead>
-                        <TableHead className="text-right">Amal</TableHead>
+                      <TableRow className="border-slate-800/60 hover:bg-transparent">
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Nomi</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Kategoriya</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Qoldiq</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Holat</TableHead>
+                        <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Amal</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {lowStock.map((p) => (
-                        <TableRow key={p.id}>
-                          <TableCell>
-                            <p className="font-medium text-slate-800">
-                              {p.name}
-                            </p>
-                          </TableCell>
-                          <TableCell className="text-xs text-slate-500">
-                            {PHARMACY_CATEGORY_DEFS.find(
-                              (c) => c.id === p.category,
-                            )?.label ?? '—'}
+                        <TableRow key={p.id} className="border-slate-800/40">
+                          <TableCell className="text-[11px] font-medium text-slate-200">{p.name}</TableCell>
+                          <TableCell className="text-[10px] text-slate-500">
+                            {PHARMACY_CATEGORY_DEFS.find((c) => c.id === p.category)?.label ?? '\u2014'}
                           </TableCell>
                           <TableCell>
-                            <span
-                              className={cn(
-                                'font-semibold tabular-nums',
-                                isOutOfStock(p)
-                                  ? 'text-red-700'
-                                  : 'text-amber-700',
-                              )}>
+                            <span className={cn('text-[11px] font-semibold tabular-nums', isOutOfStock(p) ? 'text-red-400' : 'text-amber-400')}>
                               {p.packageCount} {p.unit || 'dona'}
                             </span>
                           </TableCell>
                           <TableCell>
-                            <span
-                              className={cn(
-                                'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
-                                isOutOfStock(p)
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-amber-100 text-amber-800',
-                              )}>
-                              {isOutOfStock(p) ? 'Tugagan' : 'Kam qolgan'}
+                            <span className={cn(
+                              'inline-flex rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide',
+                              isOutOfStock(p) ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400',
+                            )}>
+                              {isOutOfStock(p) ? 'Tugagan' : 'Kam'}
                             </span>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="h-8 shrink-0 gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700"
-                              onClick={() => openOrderFromProduct(p)}>
-                              <ShoppingCart className="size-3.5" />
+                            <Button type="button" size="sm"
+                              className="h-6 gap-1 rounded-md bg-emerald-600 px-2 text-[10px] hover:bg-emerald-500"
+                              onClick={() => openOrder(p)}>
+                              <ShoppingCart className="size-3" />
                               Buyurtma
                             </Button>
                           </TableCell>
@@ -532,128 +380,86 @@ export default function FarmatsevtWorkspace() {
             </div>
           )}
 
-          {/* ======== BUYURTMA ======== */}
-          {activeSection === 'buyurtma' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Buyurtmalar
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Ta&apos;minot xodimiga yuborilgan buyurtmalar tarixi
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  className="rounded-xl bg-emerald-600 hover:bg-emerald-700"
-                  onClick={() => openOrderFromProduct()}>
-                  <Plus className="size-4" />
-                  Yangi buyurtma
+          {/* ──── BUYURTMA ──── */}
+          {section === 'buyurtma' && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-slate-200">Buyurtmalar</h2>
+                <Button type="button" size="sm"
+                  className="h-7 gap-1 rounded-md bg-emerald-600 text-[11px] hover:bg-emerald-500"
+                  onClick={() => openOrder()}>
+                  <Plus className="size-3" />
+                  Yangi
                 </Button>
               </div>
 
-              {/* Omborga kutayotgan qabul */}
+              {/* Qabul qilish */}
               {!loadingMeta && awaitingReceipt.length > 0 && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-950 shadow-sm">
-                  <div className="mb-3 flex items-center gap-2">
-                    <PackageCheck className="size-5 text-emerald-700" />
-                    <p className="font-semibold">
-                      Sotib olingan — omborga qabul qiling
-                    </p>
+                <div className="rounded-lg border border-emerald-800/50 bg-emerald-950/60 p-2.5 text-[11px]">
+                  <div className="mb-2 flex items-center gap-1.5 text-emerald-400">
+                    <PackageCheck className="size-3.5" />
+                    <span className="font-semibold">Sotib olingan \u2014 qabul qiling</span>
                   </div>
-                  <ul className="space-y-2">
+                  <div className="space-y-1.5">
                     {awaitingReceipt.map((o) => (
-                      <li
-                        key={`recv-${o.id}`}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-emerald-100">
-                        <div>
-                          <p className="font-medium text-slate-800">
-                            {o.productName}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {o.quantity} {o.unit}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          className="h-9 gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700"
-                          disabled={receivingId === o.id}
+                      <div key={o.id} className="flex items-center justify-between gap-2 rounded-md bg-slate-900/80 px-2.5 py-1.5 ring-1 ring-emerald-800/30">
+                        <span className="text-[11px] font-medium text-slate-200">{o.productName} <span className="text-slate-500">{o.quantity} {o.unit}</span></span>
+                        <Button type="button" size="sm" disabled={receivingId === o.id}
+                          className="h-6 gap-1 rounded-md bg-emerald-600 px-2 text-[10px] hover:bg-emerald-500"
                           onClick={() => void receiveOrder(o.id)}>
-                          <CheckCircle2 className="size-3.5" />
-                          {receivingId === o.id ?
-                            'Qabul…'
-                          : 'Omborga qabul qildim'}
+                          <CheckCircle2 className="size-3" />
+                          {receivingId === o.id ? '\u2026' : 'Qabul'}
                         </Button>
-                      </li>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
 
-              <div className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-lg border border-slate-800/60 bg-slate-900/50">
                 {loadingMeta ? (
-                  <p className="px-4 py-12 text-center text-sm text-slate-500">
-                    Yuklanmoqda…
-                  </p>
+                  <p className="py-16 text-center text-[11px] text-slate-600">Yuklanmoqda\u2026</p>
                 ) : orders.length === 0 ? (
-                  <p className="px-4 py-12 text-center text-sm text-slate-500">
-                    Hali Ta&apos;minotga yuborilgan buyurtma yo&apos;q.
-                  </p>
+                  <p className="py-16 text-center text-[11px] text-slate-600">Buyurtma yo\u2018q</p>
                 ) : (
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent">
-                        <TableHead>Mahsulot</TableHead>
-                        <TableHead>Miqdor</TableHead>
-                        <TableHead>Holat</TableHead>
-                        <TableHead>Sana</TableHead>
-                        <TableHead className="text-right">Amal</TableHead>
+                      <TableRow className="border-slate-800/60 hover:bg-transparent">
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Mahsulot</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Miqdor</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Holat</TableHead>
+                        <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sana</TableHead>
+                        <TableHead className="text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Amal</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {orders.map((o) => (
-                        <TableRow key={o.id}>
+                        <TableRow key={o.id} className="border-slate-800/40">
                           <TableCell>
-                            <p className="font-medium text-slate-800">
-                              {o.productName}
-                            </p>
-                            {o.note && (
-                              <p className="text-xs text-slate-500">
-                                {o.note}
-                              </p>
-                            )}
+                            <p className="text-[11px] font-medium text-slate-200">{o.productName}</p>
+                            {o.note && <p className="text-[10px] text-slate-500">{o.note}</p>}
                           </TableCell>
-                          <TableCell className="text-sm">
-                            {o.quantity} {o.unit}
-                          </TableCell>
+                          <TableCell className="text-[11px] tabular-nums text-slate-400">{o.quantity} {o.unit}</TableCell>
                           <TableCell>
-                            <span
-                              className={cn(
-                                'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
-                                o.status === 'sotib_olindi'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : o.status === 'omborda'
-                                    ? 'bg-sky-100 text-sky-800'
-                                    : 'bg-slate-100 text-slate-700',
-                              )}>
-                              {SUPPLY_ORDER_STATUS_LABELS[o.status] ??
-                                o.status}
+                            <span className={cn(
+                              'inline-flex rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide',
+                              o.status === 'sotib_olindi' ? 'bg-emerald-500/15 text-emerald-400'
+                              : o.status === 'omborda' ? 'bg-sky-500/15 text-sky-400'
+                              : o.status === 'bekor' ? 'bg-red-500/15 text-red-400'
+                              : 'bg-slate-700/50 text-slate-400',
+                            )}>
+                              {SUPPLY_ORDER_STATUS_LABELS[o.status] ?? o.status}
                             </span>
                           </TableCell>
-                          <TableCell className="text-xs text-slate-500">
+                          <TableCell className="text-[10px] tabular-nums text-slate-500">
                             {new Date(o.createdAt).toLocaleString('uz-UZ')}
                           </TableCell>
                           <TableCell className="text-right">
                             {isAwaitingDepartmentReceipt(o) && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                className="h-8 gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700"
-                                disabled={receivingId === o.id}
+                              <Button type="button" size="sm" disabled={receivingId === o.id}
+                                className="h-6 gap-1 rounded-md bg-emerald-600 px-2 text-[10px] hover:bg-emerald-500"
                                 onClick={() => void receiveOrder(o.id)}>
-                                <CheckCircle2 className="size-3.5" />
+                                <CheckCircle2 className="size-3" />
                                 Qabul
                               </Button>
                             )}
@@ -667,84 +473,46 @@ export default function FarmatsevtWorkspace() {
             </div>
           )}
 
-          {/* ======== HISOBOT ======== */}
-          {activeSection === 'hisobot' && (
-            <div className="space-y-5">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">Hisobot</h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Dorixona holati bo&apos;yicha qisqacha ma&apos;lumot
-                </p>
+          {/* ──── HISOBOT ──── */}
+          {section === 'hisobot' && (
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-slate-200">Hisobot</h2>
+
+              {/* Kartalar */}
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <StatCard label="Jami dorilar" value={products.length} accent="emerald" />
+                <StatCard label="Kam qolgan" value={lowStock.length} accent={lowStock.length > 0 ? 'amber' : 'emerald'} />
+                <StatCard label="Tugagan" value={outCount} accent={outCount > 0 ? 'red' : 'emerald'} />
+                <StatCard label="Buyurtmalar" value={orders.length} accent="sky" />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <ReportCard
-                  label="Jami dorilar"
-                  value={products.length}
-                  color="emerald"
-                />
-                <ReportCard
-                  label="Kam qolgan"
-                  value={lowStock.length}
-                  color={lowStock.length > 0 ? 'amber' : 'emerald'}
-                />
-                <ReportCard
-                  label="Tugagan"
-                  value={outCount}
-                  color={outCount > 0 ? 'red' : 'emerald'}
-                />
-                <ReportCard
-                  label="Jami buyurtmalar"
-                  value={orders.length}
-                  color="sky"
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-3 text-sm font-semibold text-slate-700">
-                    Buyurtma holatlari
-                  </h3>
-                  <ul className="space-y-2 text-sm">
-                    {(
-                      ['yangi', 'qabul_qilindi', 'sotib_olindi', 'omborda', 'bekor'] as const
-                    ).map((st) => {
-                      const count = orders.filter(
-                        (o) => o.status === st,
-                      ).length;
+              <div className="grid gap-2 sm:grid-cols-2">
+                {/* Buyurtma holatlari */}
+                <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 p-3">
+                  <h3 className="mb-2 text-[11px] font-semibold text-slate-400">Buyurtma holatlari</h3>
+                  <ul className="space-y-1">
+                    {(['yangi', 'qabul_qilindi', 'sotib_olindi', 'omborda', 'bekor'] as const).map((st) => {
+                      const c = orders.filter((o) => o.status === st).length;
                       return (
-                        <li
-                          key={st}
-                          className="flex items-center justify-between">
-                          <span className="text-slate-600">
-                            {SUPPLY_ORDER_STATUS_LABELS[st]}
-                          </span>
-                          <span className="font-semibold tabular-nums text-slate-800">
-                            {count}
-                          </span>
+                        <li key={st} className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-500">{SUPPLY_ORDER_STATUS_LABELS[st]}</span>
+                          <span className="font-semibold tabular-nums text-slate-300">{c}</span>
                         </li>
                       );
                     })}
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-3 text-sm font-semibold text-slate-700">
-                    Kategoriya bo&apos;yicha dorilar
-                  </h3>
-                  <ul className="space-y-2 text-sm">
+                {/* Kategoriya */}
+                <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 p-3">
+                  <h3 className="mb-2 text-[11px] font-semibold text-slate-400">Kategoriyalar</h3>
+                  <ul className="space-y-1">
                     {PHARMACY_CATEGORY_DEFS.map((c) => {
-                      const count = products.filter(
-                        (p) => p.category === c.id,
-                      ).length;
+                      const cnt = products.filter((p) => p.category === c.id).length;
                       return (
-                        <li
-                          key={c.id}
-                          className="flex items-center justify-between">
-                          <span className="text-slate-600">{c.label}</span>
-                          <span className="font-semibold tabular-nums text-slate-800">
-                            {count}
-                          </span>
+                        <li key={c.id} className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-500">{c.label}</span>
+                          <span className="font-semibold tabular-nums text-slate-300">{cnt}</span>
                         </li>
                       );
                     })}
@@ -756,75 +524,50 @@ export default function FarmatsevtWorkspace() {
         </main>
       </div>
 
-      {/* ---- BUYURTMA DIALOG ---- */}
+      {/* ═══════ ORDER DIALOG ═══════ */}
       <Dialog open={orderOpen} onOpenChange={setOrderOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="border-slate-800 bg-slate-900 sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Ta&apos;minotga buyurtma</DialogTitle>
+            <DialogTitle className="text-sm text-slate-100">Buyurtma berish</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-3 py-1">
-            <div className="grid gap-1.5">
-              <Label>Dori / mahsulot</Label>
-              <Input
-                value={orderForm.productName}
-                onChange={(e) =>
-                  setOrderForm((f) => ({ ...f, productName: e.target.value }))
-                }
-                list="pharmacy-order-names"
+          <div className="grid gap-2.5 py-1 text-[12px]">
+            <div className="grid gap-1">
+              <Label className="text-[11px] text-slate-400">Dori / mahsulot</Label>
+              <Input value={orderForm.productName} list="ph-names"
+                className="h-8 rounded-md border-slate-700 bg-slate-800 text-[12px] text-slate-200"
                 placeholder="Masalan: Metformin 500"
-              />
-              <datalist id="pharmacy-order-names">
-                {products.map((p) => (
-                  <option key={p.id} value={p.name} />
-                ))}
-              </datalist>
+                onChange={(e) => setOrderForm((f) => ({ ...f, productName: e.target.value }))} />
+              <datalist id="ph-names">{products.map((p) => <option key={p.id} value={p.name} />)}</datalist>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label>Miqdor</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  step="1"
-                  value={orderForm.quantity}
-                  onChange={(e) =>
-                    setOrderForm((f) => ({ ...f, quantity: e.target.value }))
-                  }
-                />
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-1">
+                <Label className="text-[11px] text-slate-400">Miqdor</Label>
+                <Input type="number" min={1} step="1" value={orderForm.quantity}
+                  className="h-8 rounded-md border-slate-700 bg-slate-800 text-[12px] text-slate-200"
+                  onChange={(e) => setOrderForm((f) => ({ ...f, quantity: e.target.value }))} />
               </div>
-              <div className="grid gap-1.5">
-                <Label>Birlik</Label>
-                <Input
-                  value={orderForm.unit}
-                  onChange={(e) =>
-                    setOrderForm((f) => ({ ...f, unit: e.target.value }))
-                  }
-                  placeholder="dona / quti"
-                />
+              <div className="grid gap-1">
+                <Label className="text-[11px] text-slate-400">Birlik</Label>
+                <Input value={orderForm.unit} placeholder="dona"
+                  className="h-8 rounded-md border-slate-700 bg-slate-800 text-[12px] text-slate-200"
+                  onChange={(e) => setOrderForm((f) => ({ ...f, unit: e.target.value }))} />
               </div>
             </div>
-            <div className="grid gap-1.5">
-              <Label>Izoh</Label>
-              <Textarea
-                value={orderForm.note}
-                onChange={(e) =>
-                  setOrderForm((f) => ({ ...f, note: e.target.value }))
-                }
-                rows={2}
-                placeholder="Ixtiyoriy"
-              />
+            <div className="grid gap-1">
+              <Label className="text-[11px] text-slate-400">Izoh</Label>
+              <Textarea value={orderForm.note} rows={2} placeholder="Ixtiyoriy"
+                className="rounded-md border-slate-700 bg-slate-800 text-[12px] text-slate-200"
+                onChange={(e) => setOrderForm((f) => ({ ...f, note: e.target.value }))} />
             </div>
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
+          <DialogFooter className="gap-1.5">
+            <Button type="button" variant="outline" size="sm"
+              className="h-7 rounded-md border-slate-700 text-[11px] text-slate-400 hover:bg-slate-800"
               onClick={() => setOrderOpen(false)}>
               Bekor
             </Button>
-            <Button
-              type="button"
-              className="bg-emerald-600 hover:bg-emerald-700"
+            <Button type="button" size="sm"
+              className="h-7 rounded-md bg-emerald-600 text-[11px] hover:bg-emerald-500"
               onClick={() => void submitOrder()}>
               Yuborish
             </Button>
@@ -836,32 +579,21 @@ export default function FarmatsevtWorkspace() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Hisobot karta                                                      */
+/*  Stat card                                                          */
 /* ------------------------------------------------------------------ */
 
-function ReportCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: 'emerald' | 'amber' | 'red' | 'sky';
-}) {
-  const styles = {
-    emerald: 'border-emerald-200 bg-emerald-50/80 text-emerald-800',
-    amber: 'border-amber-200 bg-amber-50/80 text-amber-800',
-    red: 'border-red-200 bg-red-50/80 text-red-800',
-    sky: 'border-sky-200 bg-sky-50/80 text-sky-800',
+function StatCard({ label, value, accent }: { label: string; value: number; accent: 'emerald' | 'amber' | 'red' | 'sky' }) {
+  const ring = {
+    emerald: 'border-emerald-800/40 bg-emerald-950/40',
+    amber: 'border-amber-800/40 bg-amber-950/40',
+    red: 'border-red-800/40 bg-red-950/40',
+    sky: 'border-sky-800/40 bg-sky-950/40',
   };
+  const text = { emerald: 'text-emerald-400', amber: 'text-amber-400', red: 'text-red-400', sky: 'text-sky-400' };
   return (
-    <div
-      className={cn(
-        'rounded-2xl border p-5 shadow-sm',
-        styles[color],
-      )}>
-      <p className="text-sm font-medium opacity-80">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
+    <div className={cn('rounded-lg border p-3', ring[accent])}>
+      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
+      <p className={cn('mt-0.5 text-2xl font-bold tabular-nums', text[accent])}>{value}</p>
     </div>
   );
 }

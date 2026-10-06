@@ -74,39 +74,35 @@ export default function FarmatsevtPortalLayout({
 
   if (loading || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Farmatsevt kabineti yuklanmoqda…
+      <div className="flex h-dvh items-center justify-center bg-slate-950 text-xs text-slate-500">
+        Farmatsevt kabineti yuklanmoqda\u2026
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-dvh w-full min-w-0 flex-col bg-linear-to-br from-emerald-50/80 via-white to-teal-50/60">
-      <header className="sticky top-0 z-30 border-b border-emerald-100/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/25">
-              <Pill className="size-5" />
+    <div className="flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-slate-950">
+      {/* Ixcham header — 44px */}
+      <header className="z-30 flex h-11 shrink-0 items-center border-b border-slate-800/80 bg-slate-900/95 px-3 backdrop-blur-md">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+            <Pill className="size-3.5" />
+          </span>
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate text-[13px] font-semibold text-slate-100">
+              Dorixona
+            </h1>
+            <span className="hidden truncate text-[11px] text-slate-500 sm:inline">
+              {session.fullName || STAFF_ROLE_LABELS.farmatsevt}
+              {session.login ? ` \u00B7 ${session.login}` : ''}
             </span>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80">
-                Dorixona
-              </p>
-              <h1 className="truncate text-base font-bold text-slate-900 md:text-lg">
-                Farmatsevt kabineti
-              </h1>
-              <p className="truncate text-xs text-slate-500">
-                {session.fullName || STAFF_ROLE_LABELS.farmatsevt}
-                {session.login ? ` · ${session.login}` : ''}
-              </p>
-            </div>
           </div>
-          <RoleAwareUserMenu />
         </div>
+        <RoleAwareUserMenu />
       </header>
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8">
-        {children}
-      </main>
+
+      {/* Butun qolgan joy — workspace */}
+      <div className="min-h-0 flex-1">{children}</div>
     </div>
   );
 }
