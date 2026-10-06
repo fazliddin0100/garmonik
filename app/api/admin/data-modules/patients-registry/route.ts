@@ -4,6 +4,7 @@ import {
   type PatientRow,
 } from '@/lib/db/patients';
 import { withTransaction } from '@/lib/db/query';
+import { quoteIdent } from '@/lib/db/utils';
 import { logSecurityEvent } from '@/lib/server/security-log';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -123,7 +124,7 @@ export async function PUT(request: NextRequest) {
             skipped++;
             continue;
           }
-          const sets = keys.map((k, i) => `"${k}" = $${i + 3}`).join(', ');
+          const sets = keys.map((k, i) => `${quoteIdent(k)} = $${i + 3}`).join(', ');
           await client.query(
             `update public.patients set ${sets} where clinic_id = $1 and id = $2`,
             [clinicId, id, ...Object.values(patch)],
@@ -133,7 +134,7 @@ export async function PUT(request: NextRequest) {
           const keys = Object.keys(payload).filter(k => IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]));
           const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
           await client.query(
-            `insert into public.patients (${keys.map(k => `"${k}"`).join(', ')}) values (${placeholders})`,
+            `insert into public.patients (${keys.map(k => quoteIdent(k)).join(', ')}) values (${placeholders})`,
             Object.values(payload),
           );
           imported++;
