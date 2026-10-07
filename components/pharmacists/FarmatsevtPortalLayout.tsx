@@ -81,30 +81,35 @@ export default function FarmatsevtPortalLayout({
   }
 
   return (
-    <div className="flex min-h-dvh w-full min-w-0 flex-col bg-linear-to-br from-emerald-50/80 via-white to-teal-50/60">
-      <header className="sticky top-0 z-30 border-b border-emerald-100/80 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/25">
-              <Pill className="size-5" />
-            </span>
+    <div className="flex min-h-dvh w-full min-w-0 flex-col bg-gradient-to-br from-teal-50/60 via-slate-50 to-emerald-50/80 text-slate-800 antialiased">
+      <header className="sticky top-0 z-30 border-b border-emerald-100/80 bg-white/85 shadow-xs backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 text-white shadow-lg shadow-emerald-600/20 transition-transform duration-200 hover:scale-105">
+              <Pill className="size-6" />
+              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-400" />
+            </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80">
-                Dorixona
-              </p>
-              <h1 className="truncate text-base font-bold text-slate-900 md:text-lg">
-                Farmatsevt kabineti
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                  Dorixona N1
+                </span>
+              </div>
+              <h1 className="truncate text-lg font-extrabold text-slate-900 sm:text-xl tracking-tight">
+                Farmatsevt Boshqaruv Markazi
               </h1>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-xs font-medium text-slate-500">
                 {session.fullName || STAFF_ROLE_LABELS.farmatsevt}
-                {session.login ? ` · ${session.login}` : ''}
+                {session.login ? ` (@${session.login})` : ''}
               </p>
             </div>
           </div>
-          <RoleAwareUserMenu />
+          <div className="flex items-center gap-3">
+            <RoleAwareUserMenu />
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {children}
       </main>
     </div>

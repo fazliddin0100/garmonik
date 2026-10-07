@@ -1,0 +1,104 @@
+
+> garmonik@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+✓ Ready in 597ms
+
+○ Compiling /auth/login ...
+ GET /auth/login?next=%2Ffarmatsevt 200 in 4.4s (next.js: 4.1s, application-code: 319ms)
+ GET /api/auth/me 200 in 948ms (next.js: 922ms, application-code: 27ms)
+ GET /api/auth/me 200 in 961ms (next.js: 955ms, application-code: 6ms)
+ GET /api/auth/me 200 in 14ms (next.js: 5ms, application-code: 9ms)
+ GET /auth/login 200 in 81ms (next.js: 5ms, application-code: 76ms)
+ GET /api/auth/me 200 in 14ms (next.js: 7ms, application-code: 7ms)
+ GET /api/auth/me 200 in 23ms (next.js: 16ms, application-code: 7ms)
+ GET /api/auth/me 200 in 16ms (next.js: 7ms, application-code: 10ms)
+ GET /auth/login 200 in 147ms (next.js: 4ms, application-code: 142ms)
+ GET /api/auth/me 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /api/auth/me 200 in 44ms (next.js: 39ms, application-code: 5ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <LoadingBoundary name="login/" loading={null}>
+      <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+        <RedirectBoundary>
+          <RedirectErrorBoundary router={{...}}>
+            <InnerLayoutRouter url="/auth/login" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} ...>
+              <SegmentViewNode type="page" pagePath="auth/login...">
+                <SegmentTrieNode>
+                <ClientPageRoot Component={function Login} serverProvidedParams={{...}}>
+                  <Login params={Promise} searchParams={Promise}>
+                    <div className="relative f...">
+                      <style>
+                      <div>
+                      <div>
+                      <div className="anim-card ...">
+                        <div>
+                        <div>
+                        <h1>
+                        <p>
+                        <div className="flex flex-...">
+                          <div className="anim-field-4">
+                            <p>
+                            <div className="relative f...">
+                              <span>
+                              <input
+                                className="field-input"
+                                type="text"
+                                placeholder="login..."
+                                value=""
+                                onChange={function onChange}
+                                onKeyDown={function handleKeyDown}
+                                disabled={false}
+                                autoComplete="username"
+-                               style={{caret-color:"transparent"}}
+                              >
+                          <div className="anim-field-5">
+                            <p>
+                            <div className="relative f...">
+                              <span>
+                              <input
+                                className="field-input"
+                                type="password"
+                                placeholder="••••••••••"
+                                value=""
+                                onChange={function onChange}
+                                onKeyDown={function handleKeyDown}
+                                disabled={false}
+                                autoComplete="current-password"
+-                               style={{caret-color:"transparent"}}
+                              >
+                        ...
+              ...
+            ...
+
+ GET /auth/login 200 in 73ms (next.js: 3ms, application-code: 70ms)
+ GET /api/auth/me 200 in 11ms (next.js: 4ms, application-code: 7ms)
+ GET /api/auth/me 200 in 8ms (next.js: 2ms, application-code: 6ms)
+Clinic admin login error: Error: DATABASE_URL topilmadi
+    at requireEnv (lib/db/env.ts:3:17)
+    at getDatabaseUrl (lib/db/env.ts:8:10)
+    at getMainDatabaseUrl (lib/db/pool.ts:37:24)
+    at useDatabaseForPortalLogin (lib/filials/branches.ts:118:37)
+    at handleClinicAdminLogin (lib/server/clinic-admin-login-handler.ts:125:36)
+  1 | export function requireEnv(name: string): string {
+  2 |   const v = process.env[name]?.trim();
+> 3 |   if (!v) throw new Error(`${name} topilmadi`);
+    |                 ^
+  4 |   return v;
+  5 | }
+  6 |
+ POST /api/auth/admin-login 500 in 538ms (next.js: 256ms, application-code: 283ms)

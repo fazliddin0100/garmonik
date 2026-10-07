@@ -309,9 +309,9 @@ export default function PharmacyProductsPanel() {
           className="!h-auto !w-full flex-wrap justify-start gap-2 overflow-visible bg-transparent p-0">
           <TabsTrigger
             value={ALL_TAB}
-            className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:border-violet-200 hover:bg-violet-50/60 data-[state=active]:border-violet-600 data-[state=active]:bg-violet-600 data-[state=active]:!text-black data-active:!text-black data-[state=active]:shadow-md">
+            className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/60 data-[state=active]:border-emerald-600 data-[state=active]:bg-emerald-600 data-[state=active]:!text-white data-[state=active]:shadow-sm">
             Barchasi
-            <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-semibold text-slate-600 group-data-[state=active]:bg-white/90 group-data-[state=active]:!text-black group-data-active:!text-black">
+            <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-extrabold text-slate-600 group-data-[state=active]:bg-white group-data-[state=active]:!text-emerald-800">
               {products.length}
             </span>
           </TabsTrigger>
@@ -321,9 +321,9 @@ export default function PharmacyProductsPanel() {
               <TabsTrigger
                 key={c.id}
                 value={c.id}
-                className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:border-violet-200 hover:bg-violet-50/60 data-[state=active]:border-violet-600 data-[state=active]:bg-violet-600 data-[state=active]:!text-black data-active:!text-black data-[state=active]:shadow-md">
+                className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/60 data-[state=active]:border-emerald-600 data-[state=active]:bg-emerald-600 data-[state=active]:!text-white data-[state=active]:shadow-sm">
                 {c.label}
-                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-semibold text-slate-600 group-data-[state=active]:bg-white/90 group-data-[state=active]:!text-black group-data-active:!text-black">
+                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-extrabold text-slate-600 group-data-[state=active]:bg-white group-data-[state=active]:!text-emerald-800">
                   {count}
                 </span>
               </TabsTrigger>

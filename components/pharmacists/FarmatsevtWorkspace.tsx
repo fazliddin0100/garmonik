@@ -219,46 +219,106 @@ export default function FarmatsevtWorkspace() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900">Dorixona boshqaruvi</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Kam qolgan yoki tugagan dorilar uchun Ta&apos;minotga buyurtma bering.
-        </p>
+    <div className="space-y-6">
+      {/* Visual Header Banner & Metrics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-100 bg-white/90 p-4 shadow-sm backdrop-blur-md transition-all hover:shadow-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jami Mahsulotlar</p>
+              <p className="mt-1 text-2xl font-black text-slate-900">{products.length}</p>
+            </div>
+            <div className="flex size-11 items-center justify-center rounded-xl bg-emerald-100/70 text-emerald-700">
+              <Pill className="size-5" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <span className="inline-block size-2 rounded-full bg-emerald-500" />
+            Katalogda ro'yxatga olingan
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl border border-amber-100 bg-white/90 p-4 shadow-sm backdrop-blur-md transition-all hover:shadow-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kam Qolgan / Tugagan</p>
+              <p className="mt-1 text-2xl font-black text-amber-700">{lowStock.length}</p>
+            </div>
+            <div className="flex size-11 items-center justify-center rounded-xl bg-amber-100/70 text-amber-700">
+              <AlertTriangle className="size-5" />
+            </div>
+          </div>
+          <div className="mt-3 text-xs font-medium text-amber-800">
+            {outCount > 0 ? `${outCount} ta butunlay tugagan` : 'Qoldiq past darajada'}
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl border border-teal-100 bg-white/90 p-4 shadow-sm backdrop-blur-md transition-all hover:shadow-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Qabul Kutilmoqda</p>
+              <p className="mt-1 text-2xl font-black text-teal-700">{awaitingReceipt.length}</p>
+            </div>
+            <div className="flex size-11 items-center justify-center rounded-xl bg-teal-100/70 text-teal-700">
+              <PackageCheck className="size-5" />
+            </div>
+          </div>
+          <div className="mt-3 text-xs font-medium text-teal-700">
+            Ta'minot xodimi tomonidan sotib olingan
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl border border-sky-100 bg-white/90 p-4 shadow-sm backdrop-blur-md transition-all hover:shadow-md">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jami Buyurtmalar</p>
+              <p className="mt-1 text-2xl font-black text-sky-900">{orders.length}</p>
+            </div>
+            <div className="flex size-11 items-center justify-center rounded-xl bg-sky-100/70 text-sky-700">
+              <ShoppingCart className="size-5" />
+            </div>
+          </div>
+          <div className="mt-3 text-xs font-medium text-sky-700">
+            Ta'minot bo'limiga yuborilgan
+          </div>
+        </div>
       </div>
 
       {!loadingMeta && awaitingReceipt.length > 0 ?
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-950 shadow-sm">
-          <div className="mb-3 flex items-center gap-2">
-            <PackageCheck className="size-5 text-emerald-700" />
-            <div>
-              <p className="font-semibold">
-                Ta&apos;minot sotib oldi — omborga qabul qiling
-              </p>
-              <p className="text-xs text-emerald-800/80">
-                Qabul qilgach miqdor dorixona qoldig‘iga qo‘shiladi
-              </p>
+        <div className="rounded-2xl border border-emerald-300/80 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 p-4 sm:p-5 shadow-xs backdrop-blur-md">
+          <div className="mb-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                <PackageCheck className="size-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900">Ta'minot xaridi omborga kelib tushdi</h3>
+                <p className="text-xs text-slate-600">Qabul tugmasini bossangiz dori avtomasiya ravishda qoldiqqa qo'shiladi</p>
+              </div>
             </div>
+            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+              {awaitingReceipt.length} ta tayyor
+            </span>
           </div>
-          <ul className="space-y-2">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {awaitingReceipt.map((o) => (
               <li
                 key={`recv-${o.id}`}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-emerald-100">
-                <div>
-                  <p className="font-medium text-slate-800">{o.productName}</p>
-                  <p className="text-xs text-slate-500">
+                className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white/95 p-3 shadow-2xs">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold text-slate-900 text-sm">{o.productName}</p>
+                  <p className="text-xs font-semibold text-emerald-700">
                     {o.quantity} {o.unit}
                   </p>
                 </div>
                 <Button
                   type="button"
                   size="sm"
-                  className="h-9 gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700"
+                  className="h-8 shrink-0 gap-1.5 rounded-lg bg-emerald-600 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all"
                   disabled={receivingId === o.id}
                   onClick={() => void receiveOrder(o.id)}>
                   <CheckCircle2 className="size-3.5" />
-                  {receivingId === o.id ? 'Qabul…' : 'Omborga qabul qildim'}
+                  {receivingId === o.id ? 'Qabul…' : 'Qabul qilish'}
                 </Button>
               </li>
             ))}
@@ -267,81 +327,73 @@ export default function FarmatsevtWorkspace() {
       : null}
 
       {!loadingMeta && lowStock.length > 0 ?
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p>
-              <span className="font-semibold">{lowStock.length} ta dori</span>{' '}
-              kam qolgan
-              {outCount > 0 ?
-                <>
-                  {' '}
-                  (<span className="font-semibold">{outCount} ta</span> tugagan)
-                </>
-              : null}
-              — Ta&apos;minotga buyurtma bering.
-            </p>
-            <ul className="mt-2 space-y-1.5">
-              {lowStock.slice(0, 8).map((p) => (
-                <li
-                  key={p.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-amber-100">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-800">
-                      {p.name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Qoldiq:{' '}
-                      <span
-                        className={cn(
-                          'font-semibold',
-                          isOutOfStock(p) ? 'text-red-700' : 'text-amber-800',
-                        )}>
-                        {p.packageCount} {p.unit || 'dona'}
-                      </span>
-                      {PHARMACY_CATEGORY_DEFS.find((c) => c.id === p.category)
-                        ?.label ?
-                        ` · ${PHARMACY_CATEGORY_DEFS.find((c) => c.id === p.category)?.label}`
-                      : null}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 shrink-0 gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700"
-                    onClick={() => openOrderFromProduct(p)}>
-                    <ShoppingCart className="size-3.5" />
-                    Buyurtma
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            {lowStock.length > 8 ?
-              <p className="mt-2 text-xs text-amber-800/80">
-                Yana {lowStock.length - 8} ta… quyida mahsulotlar ro‘yxatidan
-                buyurtma bering.
+        <div className="rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 p-4 sm:p-5 shadow-xs backdrop-blur-md">
+          <div className="mb-3 flex items-start gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+              <AlertTriangle className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-slate-900">Kam qolgan dori vositalari ogohlantirishi</h3>
+                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                  {lowStock.length} ta pozitsiya
+                </span>
+              </div>
+              <p className="text-xs text-amber-900/80">
+                Omborda tugash xavfi bor dorilarga bir bosishda Ta'minotga buyurtma yarating.
               </p>
-            : null}
+            </div>
           </div>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {lowStock.slice(0, 8).map((p) => (
+              <li
+                key={p.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-white/95 p-2.5 shadow-2xs">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-slate-900 text-xs">{p.name}</p>
+                  <p className="text-[11px] text-slate-500">
+                    Qoldiq:{' '}
+                    <span
+                      className={cn(
+                        'font-bold',
+                        isOutOfStock(p) ? 'text-red-600' : 'text-amber-700',
+                      )}>
+                      {p.packageCount} {p.unit || 'dona'}
+                    </span>
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7 shrink-0 gap-1 rounded-lg bg-amber-600 px-2.5 text-[11px] font-bold text-white shadow-2xs hover:bg-amber-700 active:scale-95 transition-all"
+                  onClick={() => openOrderFromProduct(p)}>
+                  <ShoppingCart className="size-3" />
+                  Buyurtma
+                </Button>
+              </li>
+            ))}
+          </ul>
         </div>
       : null}
 
       <Tabs defaultValue="stock" className="space-y-4">
-        <TabsList className="rounded-xl bg-emerald-50/80 p-1">
-          <TabsTrigger value="stock" className="gap-1.5 rounded-lg">
-            <Pill className="size-3.5" />
-            Mahsulotlar
-          </TabsTrigger>
-          <TabsTrigger value="orders" className="gap-1.5 rounded-lg">
-            <ShoppingCart className="size-3.5" />
-            Buyurtmalar
-            {orders.filter((o) => o.status === 'yangi').length > 0 ?
-              <span className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-100 px-1.5 text-[11px] font-bold text-emerald-800">
-                {orders.filter((o) => o.status === 'yangi').length}
-              </span>
-            : null}
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-emerald-100 pb-3">
+          <TabsList className="inline-flex h-11 items-center rounded-xl bg-slate-100/80 p-1 text-slate-600 shadow-inner">
+            <TabsTrigger value="stock" className="gap-2 rounded-lg px-4 py-1.5 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm transition-all">
+              <Pill className="size-4" />
+              Ombor Katalogi
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="gap-2 rounded-lg px-4 py-1.5 text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm transition-all">
+              <ShoppingCart className="size-4" />
+              Ta'minot Buyurtmalari
+              {orders.filter((o) => o.status === 'yangi').length > 0 ?
+                <span className="ml-1 inline-flex size-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-extrabold text-white">
+                  {orders.filter((o) => o.status === 'yangi').length}
+                </span>
+              : null}
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="stock" className="space-y-3">
           <div className="flex flex-wrap justify-end gap-2">
