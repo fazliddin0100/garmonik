@@ -1,0 +1,4 @@
+## 2024-05-24 - [Fix] SQL Injection via Unescaped Object Keys in Dynamic Queries
+**Vulnerability:** The application construct dynamic PostgreSQL queries (INSERT/UPDATE) by calling `Object.keys()` on user-provided or dynamic payloads, then concatenating those raw keys into `pg` query strings without escaping. This leaves the application vulnerable to SQL injection if an attacker crafts an object with a malicious key name.
+**Learning:** Even when using parameterized queries (e.g. `$1`, `$2`) for data values, the column names and table names themselves are concatenated directly. PostgreSQL parameters do not protect identifiers like column names. This is a common pattern in the `lib/db/` layer.
+**Prevention:** Always use a helper function like `quoteIdent` to properly escape PostgreSQL identifiers (e.g. replacing `"` with `""` and wrapping in double quotes) when dynamically constructing column or table names.
