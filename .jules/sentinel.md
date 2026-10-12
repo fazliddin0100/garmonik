@@ -1,0 +1,4 @@
+## 2024-10-24 - [SQL Injection via Dynamic Object Keys]
+**Vulnerability:** Several dynamic database query methods (e.g. `insertPatient`, `updatePatient`, `insertRow`) were vulnerable to SQL injection because object keys passed from payloads were being directly inserted into SQL strings without being quoted (using `keys.join(', ')`).
+**Learning:** Even though parameter values are usually bound properly, dynamically building column names or table names requires identifier escaping to prevent attackers from providing payload keys like `"valid_column_name = valid_value; DROP TABLE ...; --"`.
+**Prevention:** Use a `quoteIdent` utility function that wraps variables in double quotes and escapes existing double quotes inside the string, and apply it with `keys.map(quoteIdent)` in dynamically constructed PostgreSQL queries.
