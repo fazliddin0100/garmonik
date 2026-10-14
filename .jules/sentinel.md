@@ -1,0 +1,5 @@
+
+## 2024-10-14 - Fixed SQL Injection via Dynamic Object Keys in Database Insertion Logic
+**Vulnerability:** In database functions (e.g. `insertPatient`, `updatePatient`), keys passed dynamically from JavaScript objects (from `Object.keys(payload)`) were joined directly without escaping to form SQL queries like `insert into public.patients (${keys.join(', ')})...`. This opened up potential SQL Injection risks if unexpected keys were maliciously supplied.
+**Learning:** Raw dynamic queries with object keys constructed manually using array-joins can bypass SQL escaping, since keys are treated as table columns instead of parameterized values. Even if a payload feels "safe", any externally controlled or arbitrarily structured input parsed as keys creates a critical SQL Injection vector.
+**Prevention:** Always wrap dynamically generated column or table identifiers with `quoteIdent` (e.g. `"${name.replace(/"/g, '""')}"`) in string interpolated SQL queries to safely escape arbitrary strings acting as column names.
