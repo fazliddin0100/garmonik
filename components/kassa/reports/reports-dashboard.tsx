@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -25,22 +25,32 @@ import {
   SelectValue,
 } from "@/components/kassa/ui/select";
 import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
   FileDown,
   FileSpreadsheet,
   HandCoins,
+  Percent,
   PieChart as PieChartIcon,
-  Receipt,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Stethoscope,
   TrendingDown,
   TrendingUp,
   UserRound,
+  Users,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/kassa/ui/button";
-import { PageHeader } from "@/components/kassa/ui/page-header";
-import { StatCard } from "@/components/kassa/ui/stat-card";
-import { getClinicName } from "@/lib/kassa/receipt-branding";
+import { getBranchName, getFullClinicTitle } from "@/lib/kassa/receipt-branding";
 import { formatPaidByMethodLabel } from "@/lib/kassa/paid-by-method";
 import { exportReportExcel, exportReportPdf } from "@/lib/kassa/export-report";
-import { formatDate, formatMoney } from "@/lib/kassa/utils";
+import { cn, formatDate, formatMoney } from "@/lib/kassa/utils";
 import { chartMoneyFormatter } from "@/lib/kassa/chart-formatters";
 import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
 import { PERIOD_OPTIONS, PLATFORM_LABELS } from "./report-utils";
@@ -52,7 +62,15 @@ import {
   type ReportCategoryId,
 } from "./report-category-picker";
 
-const CHART_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4", "#64748b"];
+const CHART_COLORS = [
+  "#10b981", // emerald
+  "#3b82f6", // blue
+  "#8b5cf6", // violet
+  "#f59e0b", // amber
+  "#ec4899", // pink
+  "#06b6d4", // cyan
+  "#64748b", // slate
+];
 
 type ExpenseReport = {
   total: number;
@@ -96,6 +114,9 @@ export function ReportsDashboard() {
   const [activityDates, setActivityDates] = useState<Set<string>>(new Set());
   const [activeCategory, setActiveCategory] = useState<ReportCategoryId>("overview");
 
+  const branchName = getBranchName();
+  const fullClinicTitle = getFullClinicTitle();
+
   const loadReport = useCallback(() => {
     setLoading(true);
     const params = new URLSearchParams({ period });
@@ -112,9 +133,20 @@ export function ReportsDashboard() {
   }, [period, rangeFrom, rangeTo]);
 
   useEffect(() => {
-    loadReport();
-    window.addEventListener("focus", loadReport);
-    return () => window.removeEventListener("focus", loadReport);
+    const timer = window.setTimeout(() => {
+      loadReport();
+    }, 0);
+
+    const handleFocus = () => {
+      loadReport();
+    };
+
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [loadReport]);
 
   useEffect(() => {
@@ -151,15 +183,48 @@ export function ReportsDashboard() {
     setCalendarMonth(monthKey);
   }, []);
 
+  // Tezkor sana tanlash tugmalari (Quick date presets)
+  const setQuickRange = (preset: "today" | "yesterday" | "last7" | "thisMonth") => {
+    const today = new Date();
+    const todayStr = getLocalDateString(today);
+
+    if (preset === "today") {
+      setRangeFrom(todayStr);
+      setRangeTo(todayStr);
+    } else if (preset === "yesterday") {
+      const yest = new Date(today.getTime() - 86400000);
+      const yestStr = getLocalDateString(yest);
+      setRangeFrom(yestStr);
+      setRangeTo(yestStr);
+    } else if (preset === "last7") {
+      const past7 = new Date(today.getTime() - 6 * 86400000);
+      setRangeFrom(getLocalDateString(past7));
+      setRangeTo(todayStr);
+    } else if (preset === "thisMonth") {
+      const ym = todayStr.slice(0, 7);
+      setRangeFrom(`${ym}-01`);
+      setRangeTo(todayStr);
+    }
+  };
+
   if (loading && !data) {
-    return <p className="text-muted-foreground">Yuklanmoqda...</p>;
+    return (
+      <div className="flex h-96 flex-col items-center justify-center gap-3">
+        <RefreshCw className="h-8 w-8 animate-spin text-violet-600" />
+        <p className="text-sm font-medium text-slate-600">Hisobotlar tahlil qilinmoqda...</p>
+      </div>
+    );
   }
 
   if (!data) {
     return (
-      <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-        Hisobot yuklanmadi. Sahifani yangilab ko&apos;ring.
-      </p>
+      <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-8 text-center">
+        <p className="text-sm font-semibold text-rose-800">Hisobot yuklanmadi</p>
+        <p className="text-xs text-rose-600 mt-1">Aloqa uzildi yoki xatolik yuz berdi. Iltimos qayta urinib ko&apos;ring.</p>
+        <Button variant="outline" size="sm" onClick={loadReport} className="mt-4">
+          Qayta yuklash
+        </Button>
+      </div>
     );
   }
 
@@ -220,6 +285,10 @@ export function ReportsDashboard() {
   const profit =
     (data.profit as number | undefined) ??
     revenue.grandTotal - expenses.total;
+
+  const profitMargin = revenue.grandTotal > 0
+    ? Math.round((profit / revenue.grandTotal) * 100)
+    : 0;
 
   const incomePayments = revenue.incomePayments ?? [];
 
@@ -299,53 +368,77 @@ export function ReportsDashboard() {
     services: `${servicesCount} ta`,
   };
 
-  const showOverview = activeCategory === "overview";
-  const showIncome = activeCategory === "income" || showOverview;
-  const showExpense = activeCategory === "expense" || showOverview;
-  const showDebt = activeCategory === "debt" || showOverview;
-  const showServices = activeCategory === "services" || showOverview;
+  const isOverview = activeCategory === "overview";
+  const isIncome = activeCategory === "income";
+  const isExpense = activeCategory === "expense";
+  const isDebt = activeCategory === "debt";
+  const isPayments = activeCategory === "payments";
+  const isServices = activeCategory === "services";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          icon={PieChartIcon}
-          title="Moliyaviy hisobotlar"
-          description={
-            period === "day"
-              ? `${periodDescription} — kunlik hisobot`
-              : "Kirim, chiqim va foyda tahlili"
-          }
-          accent="violet"
-          className="mb-0"
-        />
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              exportReportExcel(
-                data as Parameters<typeof exportReportExcel>[0],
-                getClinicName()
-              )
-            }
-          >
-            <FileSpreadsheet className="mr-2 h-4 w-4" />
-            Excel
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              exportReportPdf(
-                data as Parameters<typeof exportReportPdf>[0],
-                getClinicName()
-              )
-            }
-          >
-            <FileDown className="mr-2 h-4 w-4" />
-            PDF
-          </Button>
+    <div className="space-y-6 pb-12">
+      {/* ─── 1. ZAMONAVIY EXECUTIVE HEADER BAR ───────────────────────────── */}
+      <div className="flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              Moliyaviy hisobotlar
+            </h1>
+            {branchName && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                <Building2 className="h-3 w-3" />
+                {branchName}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              Jonli tahlil
+            </span>
+          </div>
+
+          <p className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+            <span>Davr: <strong className="text-slate-700">{periodDescription}</strong></span>
+            <span>·</span>
+            <span>Klinika moliya oqimi va hisob-kitoblari</span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Quick presets for day mode */}
+          {period === "day" && (
+            <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/80 p-1 sm:flex">
+              <button
+                type="button"
+                onClick={() => setQuickRange("today")}
+                className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-xs transition-all"
+              >
+                Bugun
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickRange("yesterday")}
+                className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-xs transition-all"
+              >
+                Kecha
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickRange("last7")}
+                className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-xs transition-all"
+              >
+                7 kun
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickRange("thisMonth")}
+                className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-xs transition-all"
+              >
+                Bu oy
+              </button>
+            </div>
+          )}
+
+          {/* Period selector dropdown */}
           <Select
             value={period}
             onValueChange={(v) => {
@@ -357,28 +450,153 @@ export function ReportsDashboard() {
               }
             }}
           >
-            <SelectTrigger className="w-40 bg-white">
+            <SelectTrigger className="w-36 rounded-xl border-slate-200 bg-white font-medium shadow-xs">
+              <Calendar className="mr-2 h-4 w-4 text-slate-500" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {PERIOD_OPTIONS.map((p) => (
-                <SelectItem key={p.value} value={p.value}>
+                <SelectItem key={p.value} value={p.value} className="text-xs">
                   {p.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+
+          {/* Export buttons */}
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                exportReportExcel(
+                  data as Parameters<typeof exportReportExcel>[0],
+                  fullClinicTitle
+                )
+              }
+              className="rounded-xl border-emerald-200 bg-emerald-50/50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 transition-all font-semibold"
+            >
+              <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
+              Excel
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                exportReportPdf(
+                  data as Parameters<typeof exportReportPdf>[0],
+                  fullClinicTitle
+                )
+              }
+              className="rounded-xl border-rose-200 bg-rose-50/50 text-rose-800 hover:bg-rose-100 hover:text-rose-900 transition-all font-semibold"
+            >
+              <FileDown className="mr-1.5 h-3.5 w-3.5 text-rose-600" />
+              PDF
+            </Button>
+          </div>
         </div>
       </div>
 
-      <ReportCategoryPicker
-        active={activeCategory}
-        onChange={setActiveCategory}
-        summaries={categorySummaries}
-      />
+      {/* ─── 2. EXECUTIVE FINANCIAL KPI HERO CARDS (COMPACT) ─────────────── */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Kirim (Tushum) */}
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white px-3.5 py-2.5 shadow-xs transition-all hover:shadow-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <TrendingUp className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+                Kirim
+              </span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 rounded px-1.5 py-0.2">
+                {revenue.transactionCount} ta
+              </span>
+            </div>
+            <p className="text-base font-bold text-slate-900 tabular-nums leading-tight truncate">
+              {formatMoney(revenue.grandTotal)}
+            </p>
+          </div>
+        </div>
 
+        {/* Chiqim (Xarajat) */}
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white px-3.5 py-2.5 shadow-xs transition-all hover:shadow-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+            <TrendingDown className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+                Chiqim
+              </span>
+              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/70 rounded px-1.5 py-0.2">
+                {expenses.transactionCount ?? 0} ta
+              </span>
+            </div>
+            <p className="text-base font-bold text-slate-900 tabular-nums leading-tight truncate">
+              {formatMoney(expenses.total)}
+            </p>
+          </div>
+        </div>
+
+        {/* Sof foyda */}
+        <div className={cn(
+          "flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 shadow-xs transition-all hover:shadow-sm",
+          profit >= 0
+            ? "border-violet-200/80 bg-gradient-to-br from-violet-50/60 to-white"
+            : "border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white"
+        )}>
+          <span className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs",
+            profit >= 0 ? "bg-violet-600" : "bg-rose-600"
+          )}>
+            <Wallet className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+                Sof Foyda
+              </span>
+              <span className={cn(
+                "text-[10px] font-bold rounded px-1.5 py-0.2",
+                profit >= 0 ? "text-violet-800 bg-violet-100/70" : "text-rose-800 bg-rose-100/70"
+              )}>
+                {profitMargin >= 0 ? `+${profitMargin}%` : `${profitMargin}%`}
+              </span>
+            </div>
+            <p className={cn(
+              "text-base font-bold tracking-tight tabular-nums leading-tight truncate",
+              profit >= 0 ? "text-violet-950" : "text-rose-700"
+            )}>
+              {formatMoney(profit)}
+            </p>
+          </div>
+        </div>
+
+        {/* Davr qarzdorligi */}
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white px-3.5 py-2.5 shadow-xs transition-all hover:shadow-sm">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white shadow-xs">
+            <HandCoins className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+                Qarzdorlik
+              </span>
+              <span className="text-[10px] font-semibold text-rose-800 bg-rose-100/70 rounded px-1.5 py-0.2">
+                {periodDebt.openInvoiceCount} ta ochiq
+              </span>
+            </div>
+            <p className="text-base font-bold text-slate-900 tabular-nums leading-tight truncate">
+              {formatMoney(periodDebt.totalDebt)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── 3. KUNLIK KALENDAR VA QISQA XULOSA (COMPACT DAY MODE) ────────── */}
       {period === "day" && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(280px,340px)_1fr]">
+        <div className="grid gap-3.5 lg:grid-cols-[minmax(260px,300px)_1fr]">
           <ReportDayCalendar
             mode="range"
             selected={rangeFrom}
@@ -389,512 +607,943 @@ export function ReportsDashboard() {
             }}
             activityDates={activityDates}
             onViewMonthChange={handleViewMonthChange}
-            hint="Birinchi va oxirgi kuni tanlang — oralig'idagi moliyaviy hisobot ko'rsatiladi."
-            activityHint="— kirim yoki chiqim bor kunlar"
+            hint="Birinchi va oxirgi kunni tanlang."
+            activityHint="— faollik bor"
           />
-          <Card className="border-violet-100 bg-gradient-to-br from-violet-50/80 to-white">
-            <CardHeader>
-              <CardTitle className="text-base text-violet-900">
-                {periodDescription}
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Tanlangan davr uchun qisqa xulosa
-              </p>
-            </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              <SummaryItem
-                label="Kirim"
-                value={formatMoney(revenue.grandTotal)}
-              />
-              <SummaryItem label="Chiqim" value={formatMoney(expenses.total)} />
-              <SummaryItem
-                label="Davr qarzi"
-                value={formatMoney(periodDebt.totalDebt)}
-              />
-              <SummaryItem
-                label="Sof foyda"
-                value={formatMoney(profit)}
-              />
-            </CardContent>
-          </Card>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+            <div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-xs sm:text-sm">
+                    {periodDescription}
+                  </h3>
+                  <p className="text-[10px] text-muted-foreground">
+                    Oraliq bo&apos;yicha moliyaviy muvozanat
+                  </p>
+                </div>
+                <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700 border border-violet-100">
+                  {rangeFrom === rangeTo ? "1 kunlik" : "Oraliq"}
+                </span>
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/30 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-emerald-800 font-medium">
+                    <span>Kirim (tushum)</span>
+                    <TrendingUp className="h-3 w-3 text-emerald-600" />
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-slate-900 tabular-nums">
+                    {formatMoney(revenue.grandTotal)}
+                  </p>
+                  <p className="text-[10px] text-emerald-700/80 font-medium">
+                    {revenue.transactionCount} ta chek
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-amber-100 bg-amber-50/30 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-amber-800 font-medium">
+                    <span>Chiqim (xarajat)</span>
+                    <TrendingDown className="h-3 w-3 text-amber-600" />
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-slate-900 tabular-nums">
+                    {formatMoney(expenses.total)}
+                  </p>
+                  <p className="text-[10px] text-amber-700/80 font-medium">
+                    {expenses.transactionCount ?? 0} ta to&apos;lov
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-violet-100 bg-violet-50/30 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-violet-800 font-medium">
+                    <span>Sof foyda qoldig&apos;i</span>
+                    <Wallet className="h-3 w-3 text-violet-600" />
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-slate-900 tabular-nums">
+                    {formatMoney(profit)}
+                  </p>
+                  <p className="text-[10px] text-violet-700/80 font-medium">
+                    Marja: {profitMargin}%
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-rose-100 bg-rose-50/30 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-rose-800 font-medium">
+                    <span>Davr qarzdorligi</span>
+                    <HandCoins className="h-3 w-3 text-rose-600" />
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-slate-900 tabular-nums">
+                    {formatMoney(periodDebt.totalDebt)}
+                  </p>
+                  <p className="text-[10px] text-rose-700/80 font-medium">
+                    {periodDebt.openInvoiceCount} ta ochiq
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {(revenue.refundTotal ?? 0) > 0 && (
+              <div className="mt-2.5 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50/60 p-2 text-[11px]">
+                <span className="font-medium text-rose-800">
+                  Qaytarilgan pullar:
+                </span>
+                <span className="font-bold text-rose-700 tabular-nums">
+                  -{formatMoney(revenue.refundTotal!)}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
+      {/* ─── 4. SEGMENTED CATEGORY NAV TABS ─────────────────────────────── */}
+      <ReportCategoryPicker
+        active={activeCategory}
+        onChange={setActiveCategory}
+        summaries={categorySummaries}
+      />
+
       {loading && (
-        <p className="text-sm text-muted-foreground">Hisobot yangilanmoqda...</p>
+        <div className="flex items-center gap-2 text-xs font-medium text-violet-600 animate-pulse">
+          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+          Hisobot ma&apos;lumotlari yangilanmoqda...
+        </div>
       )}
 
-      {showOverview && (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <StatCard label="Kirim (tushum)" value={formatMoney(revenue.grandTotal)} icon={TrendingUp} variant="emerald" />
-        <StatCard label="Chiqim (xarajat)" value={formatMoney(expenses.total)} icon={TrendingDown} variant="amber" />
-        <StatCard
-          label="Davr qarzdorligi"
-          value={formatMoney(periodDebt.totalDebt)}
-          icon={HandCoins}
-          variant="rose"
-        />
-        <StatCard
-          label="Sof foyda / zarar"
-          value={formatMoney(profit)}
-          icon={PieChartIcon}
-          variant={profit >= 0 ? "emerald" : "rose"}
-          negative={profit < 0}
-        />
-        <StatCard label="Tranzaksiyalar" value={String(revenue.transactionCount)} icon={Receipt} variant="violet" />
-        {debts && (
-          <StatCard
-            label="Bemor qarzi"
-            value={formatMoney(debts.stats.totalDebt)}
-            icon={HandCoins}
-            variant="rose"
-            delay={240}
-          />
-        )}
-      </div>
-      )}
+      {/* ─── 5. TAB 1: UMUMIY KO'RINISH (OVERVIEW) ───────────────────────── */}
+      {isOverview && (
+        <div className="space-y-6">
+          {/* Kirim va Chiqim Dinamikasi (Katta zamonaviy moliyaviy grafik) */}
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Kirim va chiqim pul oqimi dinamikasi
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Davr bo&apos;yicha kunlik kirim, chiqim va sof foyda harakati
+                </p>
+              </div>
 
-      {showIncome && (
-      <Card className="border-emerald-200 bg-emerald-50/30">
-        <CardHeader>
-          <CardTitle className="text-base text-emerald-800">Kirim — to&apos;liq hisobot</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <SummaryItem label="Jami kirim (sof)" value={formatMoney(revenue.grandTotal)} />
-            {(revenue.refundTotal ?? 0) > 0 && (
-              <SummaryItem
-                label="Qaytarilgan"
-                value={formatMoney(revenue.refundTotal ?? 0)}
-              />
-            )}
-            <SummaryItem label="Tranzaksiyalar" value={String(revenue.transactionCount)} />
-            <SummaryItem label="O&apos;rtacha to&apos;lov" value={formatMoney(revenue.averagePayment)} />
-          </div>
-          <ul className="divide-y rounded-lg border bg-white">
-            {incomePlatforms.length === 0 ? (
-              <li className="p-3 text-sm text-muted-foreground">Kirim yo&apos;q</li>
-            ) : (
-              incomePlatforms.map(([platform, v]) => (
-                <li key={platform} className="flex justify-between p-3 text-sm">
-                  <span>{PLATFORM_LABELS[platform] || platform}</span>
-                  <span className="font-semibold">
-                    {formatMoney(v.total)} ({v.count} ta)
-                  </span>
-                </li>
-              ))
-            )}
-          </ul>
-          <IncomePaymentsTable payments={incomePayments} />
-        </CardContent>
-      </Card>
-      )}
+              <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
+                <span className="flex items-center gap-1.5 text-slate-700">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-xs" />
+                  Kirim (tushum)
+                </span>
+                <span className="flex items-center gap-1.5 text-slate-700">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500 shadow-xs" />
+                  Chiqim (xarajat)
+                </span>
+                <span className="flex items-center gap-1.5 text-slate-700">
+                  <span className="h-2.5 w-2.5 rounded-full bg-violet-600 shadow-xs" />
+                  Sof foyda
+                </span>
+              </div>
+            </div>
 
-      {showExpense && (
-      <Card className="border-orange-200 bg-orange-50/30">
-        <CardHeader>
-          <CardTitle className="text-base text-orange-800">Chiqim — to&apos;liq hisobot</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <SummaryItem label="Haqiqiy chiqim (to'langan)" value={formatMoney(expenses.total)} />
-            <SummaryItem
-              label="Tranzaksiyalar"
-              value={String(expenses.transactionCount ?? 0)}
-            />
-            {(expenses.averagePayment ?? 0) > 0 && (
-              <SummaryItem
-                label="O'rtacha to'lov"
-                value={formatMoney(expenses.averagePayment ?? 0)}
-              />
-            )}
-            {expenses.totalCommitted != null && (
-              <SummaryItem
-                label="Jami xarajat (majburiyat)"
-                value={formatMoney(expenses.totalCommitted)}
-              />
-            )}
-            {expenses.openDebt && expenses.openDebt.total > 0 && (
-              <SummaryItem
-                label="Ochiq xarajat qarzi"
-                value={formatMoney(expenses.openDebt.total)}
-              />
-            )}
-          </div>
-          <div>
-            <p className="mb-2 text-sm font-medium text-orange-900">To&apos;lov usullari</p>
-            <ul className="divide-y rounded-lg border bg-white">
-              {expensePlatforms.length === 0 ? (
-                <li className="p-3 text-sm text-muted-foreground">To&apos;lov yo&apos;q</li>
+            <div className="h-80 pt-5">
+              {financialSeries.length === 0 ? (
+                <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                  Tanlangan davr uchun dinamika ma&apos;lumoti yo&apos;q
+                </div>
               ) : (
-                expensePlatforms.map(([platform, v]) => (
-                  <li key={platform} className="flex justify-between p-3 text-sm">
-                    <span>{PLATFORM_LABELS[platform] || platform}</span>
-                    <span className="font-semibold">
-                      {formatMoney(v.total)} ({v.count} ta)
-                    </span>
-                  </li>
-                ))
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={financialSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="kirimGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="chiqimGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tickLine={false}
+                      axisLine={{ stroke: "#e2e8f0" }}
+                    />
+                    <YAxis
+                      tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
+                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      formatter={chartMoneyFormatter}
+                      contentStyle={{
+                        borderRadius: "16px",
+                        border: "1px solid #e2e8f0",
+                        boxShadow: "0 10px 25px -5px rgba(0,0,0,0.08)",
+                        padding: "12px 16px",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="kirim"
+                      name="Kirim"
+                      stroke="#10b981"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#kirimGradient)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="chiqim"
+                      name="Chiqim"
+                      stroke="#f59e0b"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#chiqimGradient)"
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="foyda"
+                      name="Sof foyda"
+                      stroke="#8b5cf6"
+                      strokeWidth={2}
+                      dot={false}
+                      strokeDasharray="4 4"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
               )}
-            </ul>
+            </div>
           </div>
-          <div>
-            <p className="mb-2 text-sm font-medium text-orange-900">Kategoriyalar</p>
-            <ul className="divide-y rounded-lg border bg-white">
-            {expenses.categoryBreakdown.length === 0 ? (
-              <li className="p-3 text-sm text-muted-foreground">Chiqim yo&apos;q</li>
-            ) : (
-              expenses.categoryBreakdown.map((c) => (
-                <li key={c.name} className="flex justify-between p-3 text-sm">
-                  <span>{c.name}</span>
-                  <span className="font-semibold">{formatMoney(c.amount)}</span>
-                </li>
-              ))
-            )}
-          </ul>
+
+          {/* Donut Grafiklar: Kirim to'lov turlari va Chiqim toifalari */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Kirim - To'lov turlari */}
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Kirim — To&apos;lov turlari</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Mablag&apos; kelib tushgan manbalar</p>
+                </div>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-100">
+                  {formatMoney(revenue.grandTotal)}
+                </span>
+              </div>
+
+              <div className="mt-4 grid sm:grid-cols-[180px_1fr] items-center gap-6">
+                <div className="h-48 w-full relative flex items-center justify-center">
+                  {incomePieData.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Kirim ma&apos;lumoti yo&apos;q</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={incomePieData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={50}
+                          outerRadius={75}
+                          paddingAngle={3}
+                        >
+                          {incomePieData.map((_, i) => (
+                            <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={chartMoneyFormatter} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                  {incomePlatforms.map(([platform, v], i) => {
+                    const share = revenue.grandTotal > 0
+                      ? Math.round((v.total / revenue.grandTotal) * 100)
+                      : 0;
+
+                    return (
+                      <div key={platform} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="flex items-center gap-2 font-medium text-slate-800">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }}
+                            />
+                            {PLATFORM_LABELS[platform] || platform}
+                          </span>
+                          <span className="font-bold text-slate-900 tabular-nums">
+                            {formatMoney(v.total)}{" "}
+                            <span className="text-slate-400 font-normal">({share}%)</span>
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-300"
+                            style={{
+                              width: `${share}%`,
+                              backgroundColor: CHART_COLORS[i % CHART_COLORS.length],
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Chiqim - Kategoriyalar */}
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Chiqim — Xarajat toifalari</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Xarajatlarning yo&apos;nalishlari</p>
+                </div>
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 border border-amber-100">
+                  {formatMoney(expenses.total)}
+                </span>
+              </div>
+
+              <div className="mt-4 grid sm:grid-cols-[180px_1fr] items-center gap-6">
+                <div className="h-48 w-full relative flex items-center justify-center">
+                  {expensePieData.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Chiqim ma&apos;lumoti yo&apos;q</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={expensePieData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={50}
+                          outerRadius={75}
+                          paddingAngle={3}
+                        >
+                          {expensePieData.map((_, i) => (
+                            <Cell
+                              key={i}
+                              fill={CHART_COLORS[(i + 3) % CHART_COLORS.length]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={chartMoneyFormatter} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                  {expenses.categoryBreakdown.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Chiqim yo&apos;q</p>
+                  ) : (
+                    expenses.categoryBreakdown.map((c, i) => {
+                      const share = expenses.total > 0
+                        ? Math.round((c.amount / expenses.total) * 100)
+                        : 0;
+
+                      return (
+                        <div key={c.name} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="flex items-center gap-2 font-medium text-slate-800 truncate max-w-[150px]" title={c.name}>
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{
+                                  backgroundColor: CHART_COLORS[(i + 3) % CHART_COLORS.length],
+                                }}
+                              />
+                              {c.name}
+                            </span>
+                            <span className="font-bold text-slate-900 tabular-nums">
+                              {formatMoney(c.amount)}{" "}
+                              <span className="text-slate-400 font-normal">({share}%)</span>
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${share}%`,
+                                backgroundColor: CHART_COLORS[(i + 3) % CHART_COLORS.length],
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-          {expenses.paymentHistory && expenses.paymentHistory.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-orange-900">
-                To&apos;lovlar tarixi (davrdagi)
-              </p>
-              <ul className="divide-y rounded-lg border bg-white text-sm">
-                {expenses.paymentHistory.map((p) => (
-                  <li key={p.id} className="grid gap-2 p-3 sm:grid-cols-[1fr_auto] sm:items-center">
-                    <div>
-                      <p className="font-medium">
-                        {p.payeeName || p.category}
-                        {p.categoryDetail ? ` (${p.categoryDetail})` : ""}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(p.createdAt)} · {p.createdByName}
-                      </p>
-                    </div>
-                    <div className="text-left sm:text-right">
-                      <p className="font-semibold text-orange-800">{formatMoney(p.amount)}</p>
-                      <p className="text-xs text-muted-foreground">{p.paymentTypeName}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+
+          {/* Top Xizmatlar va Kassirlar natijalari */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Top Xizmatlar */}
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Eng daromadli xizmatlar</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Klinikaga eng ko&apos;p tushum keltirganlar</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory("services")}
+                  className="text-xs font-semibold text-violet-600 hover:text-violet-800 hover:underline"
+                >
+                  Barchasi ({revenue.topServices.length}) →
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3.5">
+                {revenue.topServices.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-6 text-center">
+                    Xizmatlar to&apos;g&apos;risida ma&apos;lumot mavjud emas
+                  </p>
+                ) : (
+                  revenue.topServices.slice(0, 5).map((s, idx) => {
+                    const maxVal = revenue.topServices[0]?.total || 1;
+                    const pct = Math.round((s.total / maxVal) * 100);
+
+                    return (
+                      <div key={s.name} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-slate-100 text-[10px] font-bold text-slate-700">
+                              #{idx + 1}
+                            </span>
+                            <span className="font-semibold text-slate-900 truncate max-w-[200px]" title={s.name}>
+                              {s.name}
+                            </span>
+                          </div>
+                          <span className="font-bold text-slate-900 tabular-nums">
+                            {formatMoney(s.total)}{" "}
+                            <span className="text-xs text-muted-foreground font-normal">({s.count} ta)</span>
+                          </span>
+                        </div>
+                        <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-violet-500 to-indigo-600 rounded-full transition-all duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Kassirlar reytingi */}
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Kassirlar faoliyati va tushumi</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Xodimlar bo&apos;yicha qabul qilingan to&apos;lovlar</p>
+                </div>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                  {cashiers.length} ta xodim
+                </span>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                {cashiers.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-6 text-center">
+                    Kassirlar to&apos;lov qabul qilmagan
+                  </p>
+                ) : (
+                  cashiers.map((c) => {
+                    const initials = c.cashierName
+                      .split(" ")
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase();
+
+                    return (
+                      <div
+                        key={c.cashierName}
+                        className="flex items-center justify-between p-3 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-slate-100/60 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white font-bold text-xs shadow-xs">
+                            {initials || "K"}
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-slate-900">{c.cashierName}</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {c.count} ta chek rasmiylashtirilgan
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="text-sm font-black text-emerald-700 tabular-nums">
+                          {formatMoney(c.total)}
+                        </span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Bandlik soatlari */}
+          {hourly.length > 0 && (
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+              <div className="pb-4 border-b border-slate-100">
+                <h3 className="font-bold text-slate-900 text-sm">Kun davomida mijozlar bandligi (soatlar)</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Kassaga eng ko&apos;p murojaat qilingan vaqt oralig&apos;i</p>
+              </div>
+              <div className="h-64 pt-5">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={hourly} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="hour" tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} />
+                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#64748b" }} />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: "12px",
+                        border: "1px solid #e2e8f0",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+                      }}
+                    />
+                    <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
       )}
 
-      {activeCategory === "payments" && (
-        <Card className="border-blue-200 bg-blue-50/30">
-          <CardHeader>
-            <CardTitle className="text-base text-blue-900">
-              To&apos;lov turlari — har bir usul alohida
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {periodDescription} · Naqt, karta, Click va boshqalar bo&apos;yicha kirim va chiqim
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <PaymentMethodCards
-              revenueByPlatform={revenue.byPlatform}
-              expenseByPlatform={expenseByPlatform}
-              platformLabels={PLATFORM_LABELS}
-              incomePayments={incomePayments}
-            />
-            <IncomePaymentsTable
-              payments={incomePayments}
-              title="Barcha kirim to'lovlari — kim, nima uchun, qaysi usul"
-            />
-          </CardContent>
-        </Card>
-      )}
+      {/* ─── 6. TAB 2: KIRIM BO'LIMI (INCOME) ─────────────────────────────── */}
+      {isIncome && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/50 via-white to-white p-6 shadow-xs">
+            <div className="flex items-center justify-between pb-4 border-b border-emerald-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Kirim — to&apos;liq tushum tahlili</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Barcha to&apos;lov turlari va qabul qilingan pullar
+                </p>
+              </div>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                {formatMoney(revenue.grandTotal)}
+              </span>
+            </div>
 
-      {(showOverview || activeCategory === "income" || activeCategory === "expense") && (
-      <div className="grid gap-6 lg:grid-cols-2">
-        {(showOverview || activeCategory === "income") && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Kirim — to&apos;lov turlari</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            {incomePieData.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ma&apos;lumot yo&apos;q</p>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={incomePieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                    {incomePieData.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={chartMoneyFormatter} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-        )}
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Jami sof kirim</p>
+                <p className="mt-1.5 text-xl font-black text-emerald-700 tabular-nums">
+                  {formatMoney(revenue.grandTotal)}
+                </p>
+              </div>
 
-        {(showOverview || activeCategory === "expense") && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Chiqim — kategoriyalar</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            {expensePieData.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ma&apos;lumot yo&apos;q</p>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={expensePieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                    {expensePieData.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[(i + 2) % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={chartMoneyFormatter} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-        )}
+              <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Qaytarilgan pullar</p>
+                <p className="mt-1.5 text-xl font-black text-rose-700 tabular-nums">
+                  {formatMoney(revenue.refundTotal ?? 0)}
+                </p>
+              </div>
 
-        {showOverview && (
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">Kirim va chiqim dinamikasi</CardTitle>
-          </CardHeader>
-          <CardContent className="h-72">
-            {financialSeries.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ma&apos;lumot yo&apos;q</p>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={financialSeries}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                  <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip formatter={chartMoneyFormatter} />
-                  <Legend />
-                  <Line type="monotone" dataKey="kirim" name="Kirim" stroke="#10b981" strokeWidth={2} />
-                  <Line type="monotone" dataKey="chiqim" name="Chiqim" stroke="#f97316" strokeWidth={2} />
-                  <Line type="monotone" dataKey="foyda" name="Foyda" stroke="#3b82f6" strokeWidth={2} strokeDasharray="4 4" />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-        )}
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Tranzaksiyalar soni</p>
+                <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
+                  {revenue.transactionCount} ta chek
+                </p>
+              </div>
 
-        {showOverview && hourly.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Bandlik soatlari</CardTitle>
-            </CardHeader>
-            <CardContent className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={hourly}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="hour" tick={{ fontSize: 9 }} />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        )}
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">O&apos;rtacha chek summasi</p>
+                <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
+                  {formatMoney(revenue.averagePayment)}
+                </p>
+              </div>
+            </div>
 
-        {(showOverview || activeCategory === "income") && cashiers.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Kassirlar taqqoslash (kirim)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {cashiers.map((c) => (
-                  <li key={c.cashierName} className="flex justify-between rounded-lg border p-3">
-                    <span>{c.cashierName}</span>
-                    <span className="font-semibold">
-                      {formatMoney(c.total)} ({c.count} ta)
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                To&apos;lov usullari bo&apos;yicha taqsimot
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {incomePlatforms.map(([platform, v]) => (
+                  <div
+                    key={platform}
+                    className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 bg-white shadow-xs"
+                  >
+                    <span className="font-semibold text-slate-700 text-xs">
+                      {PLATFORM_LABELS[platform] || platform}
                     </span>
-                  </li>
+                    <span className="font-bold text-slate-900 tabular-nums text-xs">
+                      {formatMoney(v.total)}{" "}
+                      <span className="text-[10px] text-muted-foreground font-normal">({v.count})</span>
+                    </span>
+                  </div>
                 ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
-      </div>
+              </div>
+            </div>
+          </div>
+
+          <IncomePaymentsTable payments={incomePayments} title="Kirim to'lovlari ro'yxati" />
+        </div>
       )}
 
-      {showServices && revenue.customServices?.length > 0 && (
-        <Card className="border-violet-200 bg-violet-50/20">
-          <CardHeader>
-            <CardTitle className="text-base text-violet-900">
-              Ro&apos;yxatda yo&apos;q xizmatlar (qo&apos;shimcha kirim)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y rounded-lg border bg-white">
-              {revenue.customServices.map((s) => (
-                <li key={s.name} className="flex justify-between py-2.5 px-3 text-sm">
-                  <span>
-                    {s.name} <span className="text-muted-foreground">({s.count} ta)</span>
-                  </span>
-                  <span className="font-semibold text-violet-800">{formatMoney(s.total)}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+      {/* ─── 7. TAB 3: CHIQIM BO'LIMI (EXPENSE) ──────────────────────────── */}
+      {isExpense && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/50 via-white to-white p-6 shadow-xs">
+            <div className="flex items-center justify-between pb-4 border-b border-amber-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Chiqim — to&apos;liq xarajat tahlili</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Klinika operatsion xarajatlari va ta&apos;minotchilar hisobi
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">
+                {formatMoney(expenses.total)}
+              </span>
+            </div>
 
-      {showServices && (revenue.refundedServices?.length ?? 0) > 0 && (
-        <Card className="border-rose-200 bg-rose-50/20">
-          <CardHeader>
-            <CardTitle className="text-base text-rose-900">
-              Qaytarilgan pullar (xizmatlar bo&apos;yicha)
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Davr ichida bemorga qaytarilgan summalar — kirim hisobidan ayirilgan
-            </p>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y">
-              {revenue.refundedServices!.map((s) => (
-                <li key={s.name} className="py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-slate-900">{s.name}</p>
-                      <p className="text-xs text-muted-foreground">{s.count} ta qaytarish</p>
-                    </div>
-                    <span className="shrink-0 font-semibold text-rose-700">
-                      {formatMoney(s.total)}
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-amber-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Haqiqiy chiqim</p>
+                <p className="mt-1.5 text-xl font-black text-amber-700 tabular-nums">
+                  {formatMoney(expenses.total)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Xarajatlar soni</p>
+                <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
+                  {expenses.transactionCount ?? 0} ta
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Jami majburiyat</p>
+                <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
+                  {formatMoney(expenses.totalCommitted ?? expenses.total)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Ochiq xarajat qarzi</p>
+                <p className="mt-1.5 text-xl font-black text-rose-700 tabular-nums">
+                  {formatMoney(expenses.openDebt?.total ?? 0)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                Xarajat toifalari
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {expenses.categoryBreakdown.map((c) => (
+                  <div
+                    key={c.name}
+                    className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 bg-white shadow-xs"
+                  >
+                    <span className="font-semibold text-slate-800 text-xs truncate max-w-[180px]" title={c.name}>
+                      {c.name}
+                    </span>
+                    <span className="font-bold text-amber-800 tabular-nums text-xs">
+                      {formatMoney(c.amount)}
                     </span>
                   </div>
-                  {s.refunds && s.refunds.length > 0 && (
-                    <div className="mt-3 overflow-x-auto rounded-lg border bg-white/80">
-                      <table className="w-full min-w-[520px] text-xs">
-                        <thead className="border-b bg-rose-50/50 text-left text-[10px] uppercase tracking-wide text-muted-foreground">
-                          <tr>
-                            <th className="px-3 py-2 font-medium">Bemor</th>
-                            <th className="px-3 py-2 font-medium">Chek</th>
-                            <th className="px-3 py-2 font-medium">Sana</th>
-                            <th className="px-3 py-2 font-medium">Usul</th>
-                            <th className="px-3 py-2 text-right font-medium">Qaytarildi</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                          {s.refunds.map((refund, refundIndex) => (
-                            <tr key={`${refund.invoiceNumber}-${refund.refundedAt}-${refundIndex}`}>
-                              <td className="px-3 py-2 font-medium text-slate-800">
-                                {refund.patientName}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                #{refund.invoiceNumber}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {formatDate(refund.refundedAt)}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {refund.paymentMethod}
-                              </td>
-                              <td className="px-3 py-2 text-right font-semibold text-rose-700">
-                                {formatMoney(refund.amount)}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Chiqim to'lovlari tarixi */}
+          {expenses.paymentHistory && expenses.paymentHistory.length > 0 && (
+            <div className="rounded-3xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-slate-100 bg-slate-50/50">
+                <h3 className="text-sm font-bold text-slate-900">Chiqim to&apos;lovlari jurnali</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Xarajatlar bo&apos;yicha amalga oshirilgan to&apos;lovlar ro&apos;yxati
+                </p>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50/30 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th className="py-3 px-4">Xarajat / Ta&apos;minotchi</th>
+                      <th className="py-3 px-4">Toifa</th>
+                      <th className="py-3 px-4">Sana</th>
+                      <th className="py-3 px-4">To&apos;lov turi</th>
+                      <th className="py-3 px-4">Mas&apos;ul</th>
+                      <th className="py-3 px-4 text-right">Summa</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {expenses.paymentHistory.map((p) => (
+                      <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-slate-900">
+                          {p.payeeName || p.category}
+                        </td>
+                        <td className="py-3 px-4 text-slate-600">
+                          {p.category} {p.categoryDetail ? `(${p.categoryDetail})` : ""}
+                        </td>
+                        <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
+                          {formatDate(p.createdAt)}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-medium text-slate-700">
+                            {p.paymentTypeName}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-slate-500">{p.createdByName}</td>
+                        <td className="py-3 px-4 text-right font-bold text-amber-800 tabular-nums text-sm">
+                          {formatMoney(p.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
-      {showServices && (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Top-10 xizmatlar (kirim)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="divide-y">
-            {revenue.topServices.length === 0 ? (
-              <li className="py-2 text-sm text-muted-foreground">Ma&apos;lumot yo&apos;q</li>
-            ) : (
-              revenue.topServices.map((s, i) => (
-                <li key={s.name} className="py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-slate-900">
-                        {i + 1}. {s.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{s.count} ta</p>
+      {/* ─── 8. TAB 4: QARZDORLIK BO'LIMI (DEBT) ─────────────────────────── */}
+      {isDebt && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/50 via-white to-white p-6 shadow-xs">
+            <div className="flex items-center justify-between pb-4 border-b border-rose-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Davr qarzdorligi xulosasi</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Bemorlarning davr ichidagi va umumiy qarzlari
+                </p>
+              </div>
+              <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black text-rose-800">
+                {formatMoney(totalDebtAmount)}
+              </span>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Davrdagi ochiq qarz</p>
+                <p className="mt-1.5 text-xl font-black text-rose-700 tabular-nums">
+                  {formatMoney(periodDebt.totalDebt)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Davrdagi ochiq cheklar</p>
+                <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
+                  {periodDebt.openInvoiceCount} ta chek
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Barcha qarzdorlik</p>
+                <p className="mt-1.5 text-xl font-black text-rose-800 tabular-nums">
+                  {formatMoney(totalDebtAmount)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {debts && <DebtsReportSection debts={debts} />}
+        </div>
+      )}
+
+      {/* ─── 9. TAB 5: TO'LOV TURLARI (PAYMENTS) ─────────────────────────── */}
+      {isPayments && (
+        <div className="space-y-6">
+          <PaymentMethodCards
+            revenueByPlatform={revenue.byPlatform}
+            expenseByPlatform={expenseByPlatform}
+            platformLabels={PLATFORM_LABELS}
+            incomePayments={incomePayments}
+          />
+          <IncomePaymentsTable
+            payments={incomePayments}
+            title="Barcha to'lovlar — usullar kesimida"
+          />
+        </div>
+      )}
+
+      {/* ─── 10. TAB 6: XIZMATLAR (SERVICES) ────────────────────────────── */}
+      {isServices && (
+        <div className="space-y-6">
+          {/* Top-10 Xizmatlar */}
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Top-10 xizmatlar (kirim)</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Eng ko&apos;p buyurtma qilingan xizmatlar va ulardan tushgan mablag&apos;
+                </p>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 border border-indigo-100">
+                {revenue.topServices.length} ta xizmat
+              </span>
+            </div>
+
+            <div className="mt-4 divide-y divide-slate-100">
+              {revenue.topServices.length === 0 ? (
+                <p className="py-8 text-center text-xs text-muted-foreground">Xizmatlar mavjud emas</p>
+              ) : (
+                revenue.topServices.map((s, i) => (
+                  <div key={s.name} className="py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700">
+                          #{i + 1}
+                        </span>
+                        <div>
+                          <p className="font-bold text-slate-900 text-sm">{s.name}</p>
+                          <p className="text-[11px] text-muted-foreground">{s.count} ta ko&apos;rik / xizmat</p>
+                        </div>
+                      </div>
+                      <span className="text-base font-black text-slate-900 tabular-nums">
+                        {formatMoney(s.total)}
+                      </span>
                     </div>
-                    <span className="shrink-0 font-semibold">{formatMoney(s.total)}</span>
+
+                    {s.payers && s.payers.length > 0 && (
+                      <div className="mt-3 overflow-x-auto rounded-xl border border-slate-100 bg-slate-50/50">
+                        <table className="w-full min-w-[500px] text-xs">
+                          <thead>
+                            <tr className="border-b border-slate-200/60 bg-white text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                              <th className="py-2 px-3">Bemor</th>
+                              <th className="py-2 px-3">Chek</th>
+                              <th className="py-2 px-3">Sana</th>
+                              <th className="py-2 px-3">To&apos;lov turi</th>
+                              <th className="py-2 px-3 text-right">Summa</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {s.payers.map((payer, payerIndex) => (
+                              <tr key={`${payer.invoiceNumber}-${payer.paidAt}-${payerIndex}`}>
+                                <td className="py-2 px-3 font-semibold text-slate-800">
+                                  {payer.patientName}
+                                </td>
+                                <td className="py-2 px-3 text-muted-foreground">
+                                  #{payer.invoiceNumber}
+                                </td>
+                                <td className="py-2 px-3 text-muted-foreground">
+                                  {formatDate(payer.paidAt)}
+                                </td>
+                                <td className="py-2 px-3 text-slate-700">
+                                  {payer.paymentMethod}
+                                </td>
+                                <td className="py-2 px-3 text-right font-bold text-emerald-700 tabular-nums">
+                                  {formatMoney(payer.amount)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
-                  {s.payers && s.payers.length > 0 && (
-                    <div className="mt-3 overflow-x-auto rounded-lg border bg-slate-50/60">
-                      <table className="w-full min-w-[520px] text-xs">
-                        <thead className="border-b bg-white text-left text-[10px] uppercase tracking-wide text-muted-foreground">
-                          <tr>
-                            <th className="px-3 py-2 font-medium">Bemor</th>
-                            <th className="px-3 py-2 font-medium">Chek</th>
-                            <th className="px-3 py-2 font-medium">Sana</th>
-                            <th className="px-3 py-2 font-medium">To&apos;lov usuli</th>
-                            <th className="px-3 py-2 text-right font-medium">Summa</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y bg-white">
-                          {s.payers.map((payer, payerIndex) => (
-                            <tr key={`${payer.invoiceNumber}-${payer.paidAt}-${payerIndex}`}>
-                              <td className="px-3 py-2 font-medium text-slate-800">
-                                {payer.patientName}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                #{payer.invoiceNumber}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {formatDate(payer.paidAt)}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {payer.paymentMethod}
-                              </td>
-                              <td className="px-3 py-2 text-right font-semibold text-emerald-700">
-                                {formatMoney(payer.amount)}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Qo'shimcha xizmatlar */}
+          {revenue.customServices?.length > 0 && (
+            <div className="rounded-3xl border border-violet-200/80 bg-white p-6 shadow-xs">
+              <div className="pb-3 border-b border-slate-100">
+                <h3 className="text-sm font-bold text-violet-900">
+                  Ro&apos;yxatda yo&apos;q xizmatlar (qo&apos;shimcha kirim)
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Kassir tomonidan erkin narxda kiritilgan qo&apos;shimcha xizmatlar
+                </p>
+              </div>
+              <div className="mt-3 divide-y divide-slate-100">
+                {revenue.customServices.map((s) => (
+                  <div key={s.name} className="flex items-center justify-between py-2.5 text-xs">
+                    <span className="font-semibold text-slate-800">
+                      {s.name} <span className="font-normal text-muted-foreground">({s.count} ta)</span>
+                    </span>
+                    <span className="font-bold text-violet-700 tabular-nums">{formatMoney(s.total)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Qaytarilgan to'lovlar */}
+          {(revenue.refundedServices?.length ?? 0) > 0 && (
+            <div className="rounded-3xl border border-rose-200/80 bg-white p-6 shadow-xs">
+              <div className="pb-3 border-b border-rose-100">
+                <h3 className="text-sm font-bold text-rose-900">
+                  Qaytarilgan pullar (xizmatlar kesimida)
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Davr ichida bemorga qaytarilgan mablag&apos;lar
+                </p>
+              </div>
+              <div className="mt-4 divide-y divide-rose-100">
+                {revenue.refundedServices!.map((s) => (
+                  <div key={s.name} className="py-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <div>
+                        <p className="font-bold text-slate-900">{s.name}</p>
+                        <p className="text-[11px] text-muted-foreground">{s.count} ta qaytarish</p>
+                      </div>
+                      <span className="font-bold text-rose-700 tabular-nums text-sm">
+                        -{formatMoney(s.total)}
+                      </span>
                     </div>
-                  )}
-                </li>
-              ))
-            )}
-          </ul>
-        </CardContent>
-      </Card>
-      )}
 
-      {activeCategory === "debt" && (
-        <Card className="border-rose-100 bg-rose-50/30">
-          <CardHeader>
-            <CardTitle className="text-base text-rose-900">Davr qarzdorligi</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-3">
-            <SummaryItem label="Davr ichidagi ochiq qarz" value={formatMoney(periodDebt.totalDebt)} />
-            <SummaryItem label="Ochiq cheklar" value={String(periodDebt.openInvoiceCount)} />
-            <SummaryItem
-              label="Jami qarzdorlik"
-              value={formatMoney(totalDebtAmount)}
-            />
-          </CardContent>
-        </Card>
+                    {s.refunds && s.refunds.length > 0 && (
+                      <div className="mt-2.5 overflow-x-auto rounded-xl border border-rose-100 bg-rose-50/40">
+                        <table className="w-full min-w-[500px] text-xs">
+                          <thead>
+                            <tr className="border-b border-rose-100 bg-white text-left text-[10px] font-semibold uppercase tracking-wider text-rose-800">
+                              <th className="py-2 px-3">Bemor</th>
+                              <th className="py-2 px-3">Chek</th>
+                              <th className="py-2 px-3">Sana</th>
+                              <th className="py-2 px-3">To&apos;lov usuli</th>
+                              <th className="py-2 px-3 text-right">Qaytarildi</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-rose-100">
+                            {s.refunds.map((refund, rIdx) => (
+                              <tr key={`${refund.invoiceNumber}-${refund.refundedAt}-${rIdx}`}>
+                                <td className="py-2 px-3 font-semibold text-slate-900">
+                                  {refund.patientName}
+                                </td>
+                                <td className="py-2 px-3 text-muted-foreground">
+                                  #{refund.invoiceNumber}
+                                </td>
+                                <td className="py-2 px-3 text-muted-foreground">
+                                  {formatDate(refund.refundedAt)}
+                                </td>
+                                <td className="py-2 px-3 text-slate-700">
+                                  {refund.paymentMethod}
+                                </td>
+                                <td className="py-2 px-3 text-right font-bold text-rose-700 tabular-nums">
+                                  -{formatMoney(refund.amount)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
-
-      {showDebt && debts && <DebtsReportSection debts={debts} />}
     </div>
   );
 }
@@ -920,77 +1569,91 @@ function DebtsReportSection({
     }>;
   };
 }) {
+  const [search, setSearch] = useState("");
+
+  const filteredDebtors = useMemo(() => {
+    if (!search.trim()) return debts.debtors;
+    const q = search.toLowerCase();
+    return debts.debtors.filter(
+      (d) =>
+        d.fullName.toLowerCase().includes(q) ||
+        (d.phone && d.phone.toLowerCase().includes(q))
+    );
+  }, [debts.debtors, search]);
+
   return (
-    <Card className="border-rose-200 bg-rose-50/30">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-rose-800">
-          <HandCoins className="h-5 w-5" />
-          Qarzdorlik — joriy holat
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryItem label="Jami bemorlar" value={String(debts.stats.totalPatients)} />
-          <SummaryItem label="Qarzdorlar" value={String(debts.stats.debtorCount)} />
-          <SummaryItem label="Jami qarzdorlik" value={formatMoney(debts.stats.totalDebt)} />
-          <SummaryItem label="Ochiq cheklar" value={String(debts.stats.openInvoiceCount)} />
+    <div className="rounded-3xl border border-rose-200/80 bg-white shadow-xs overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-rose-100 bg-rose-50/40">
+        <div>
+          <h3 className="font-bold text-slate-900 text-sm">Bemorlar qarzdorligi ro&apos;yxati</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Jami: <strong className="text-slate-800">{debts.stats.debtorCount}</strong> nafar qarzdor bemor
+          </p>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border bg-white">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="border-b bg-rose-50/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Bemor ismi yoki telefon..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+          />
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-xs">
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/40 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th className="py-3 px-4">Bemor</th>
+              <th className="py-3 px-4">Telefon</th>
+              <th className="py-3 px-4 text-right">Hisoblangan</th>
+              <th className="py-3 px-4 text-right">To&apos;langan</th>
+              <th className="py-3 px-4">To&apos;lov usuli</th>
+              <th className="py-3 px-4 text-right">Qarz qoldig&apos;i</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {filteredDebtors.length === 0 ? (
               <tr>
-                <th className="p-3 font-medium">Bemor</th>
-                <th className="p-3 font-medium">Telefon</th>
-                <th className="p-3 font-medium text-right">Jami</th>
-                <th className="p-3 font-medium text-right">To&apos;langan</th>
-                <th className="p-3 font-medium">To&apos;lov usuli</th>
-                <th className="p-3 font-medium text-right">Qoldiq</th>
+                <td colSpan={6} className="py-8 text-center text-muted-foreground">
+                  Hozircha qarzdorlar yo&apos;q
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y">
-              {debts.debtors.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                    Hozircha qarzdorlar yo&apos;q
+            ) : (
+              filteredDebtors.map((d) => (
+                <tr key={d.patientId} className="hover:bg-rose-50/30 transition-colors">
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-2 font-semibold text-slate-900">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-100 text-rose-700 font-bold text-[10px]">
+                        <UserRound className="h-3.5 w-3.5" />
+                      </div>
+                      {d.fullName}
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
+                    {d.phone || "—"}
+                  </td>
+                  <td className="py-3 px-4 text-right tabular-nums text-slate-700">
+                    {formatMoney(d.totalAmount)}
+                  </td>
+                  <td className="py-3 px-4 text-right tabular-nums font-semibold text-emerald-700">
+                    {formatMoney(d.paidAmount)}
+                  </td>
+                  <td className="py-3 px-4 text-slate-600">
+                    {formatPaidByMethodLabel(d.paidByMethod ?? [])}
+                  </td>
+                  <td className="py-3 px-4 text-right font-black text-rose-700 tabular-nums text-sm">
+                    {formatMoney(d.balanceDue)}
                   </td>
                 </tr>
-              ) : (
-                debts.debtors.map((d) => (
-                  <tr key={d.patientId} className="hover:bg-rose-50/30">
-                    <td className="p-3">
-                      <div className="flex items-center gap-2 font-medium">
-                        <UserRound className="h-4 w-4 text-rose-400" />
-                        {d.fullName}
-                      </div>
-                    </td>
-                    <td className="p-3 text-muted-foreground">{d.phone || "—"}</td>
-                    <td className="p-3 text-right">{formatMoney(d.totalAmount)}</td>
-                    <td className="p-3 text-right text-emerald-700">
-                      {formatMoney(d.paidAmount)}
-                    </td>
-                    <td className="p-3 text-xs text-emerald-700">
-                      {formatPaidByMethodLabel(d.paidByMethod ?? [])}
-                    </td>
-                    <td className="p-3 text-right font-semibold text-rose-600">
-                      {formatMoney(d.balanceDue)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function SummaryItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border bg-white p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-semibold">{value}</p>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

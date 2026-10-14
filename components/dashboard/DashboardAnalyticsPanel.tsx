@@ -391,8 +391,8 @@ export default function DashboardAnalyticsPanel() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 p-6 sm:p-8">
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[350px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <AreaChart data={monthly} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
@@ -448,8 +448,8 @@ export default function DashboardAnalyticsPanel() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 p-6 sm:p-8">
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[350px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={halfYear} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
@@ -482,8 +482,8 @@ export default function DashboardAnalyticsPanel() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 p-6 sm:p-8">
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[350px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={yearlySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
@@ -514,8 +514,8 @@ export default function DashboardAnalyticsPanel() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 p-6 sm:p-8">
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[350px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <PieChart>
                   <Pie
                     data={occupancyPie}

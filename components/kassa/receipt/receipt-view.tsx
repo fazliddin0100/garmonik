@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDate, formatMoney, toNumber } from "@/lib/kassa/utils";
-import { CLINIC_ADDRESS, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
+import { getBranchName, getClinicAddress, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
 import { getInvoiceItemLabel } from "@/lib/kassa/custom-service";
 import { ReceiptQrCode } from "@/components/kassa/receipt/receipt-qr";
 import { ReceiptLogo } from "@/components/kassa/receipt/receipt-logo";
@@ -43,6 +43,8 @@ export function ReceiptView({
   clinicName?: string;
 }) {
   const name = clinicName || getClinicName();
+  const branchName = getBranchName();
+  const address = getClinicAddress();
   const isRefunded = invoice.status === "REFUNDED";
   const isCancelled = invoice.status === "CANCELLED";
   const refundSummary = invoice.referralNote?.includes("Pul qaytarildi")
@@ -65,7 +67,8 @@ export function ReceiptView({
 
       <div className="border-b border-dashed border-black pb-2 pt-2 text-center">
         <p className="text-sm font-bold uppercase">{name}</p>
-        <p className="mt-1 text-[10px] leading-tight">{CLINIC_ADDRESS}</p>
+        {branchName && <p className="mt-0.5 text-[11px] font-semibold uppercase">{branchName}</p>}
+        {address && <p className="mt-1 text-[10px] leading-tight">{address}</p>}
         <p className="mt-1">Kvitansiya / Chek</p>
       </div>
 

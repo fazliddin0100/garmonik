@@ -1,6 +1,6 @@
 import { getInvoiceItemLabel } from "./custom-service";
 import { appendLogoToEscPos, getReceiptLogoEscPos } from "./receipt-logo-escpos";
-import { CLINIC_ADDRESS, getClinicName } from "./receipt-branding";
+import { CLINIC_ADDRESS, getBranchName, getClinicAddress, getClinicName } from "./receipt-branding";
 import { formatDate, formatMoney, toNumber } from "./utils";
 
 export type ReceiptPrintInvoice = {
@@ -125,10 +125,12 @@ function appendQrCode(data: string, moduleSize = 4) {
 
 export async function buildReceiptEscPos(
   invoice: ReceiptPrintInvoice,
-  options?: { width?: number; clinicName?: string }
+  options?: { width?: number; clinicName?: string; branchName?: string; clinicAddress?: string }
 ) {
   const width = options?.width ?? 40;
   const clinicName = options?.clinicName || getClinicName();
+  const branchName = options?.branchName ?? getBranchName();
+  const clinicAddress = options?.clinicAddress ?? getClinicAddress();
   const logoRaster = await getReceiptLogoEscPos(width);
   const chunks: Buffer[] = [];
 
@@ -153,8 +155,13 @@ export async function buildReceiptEscPos(
   bold(true);
   pushText(padLine(clinicName.toUpperCase(), width, "center"));
   bold(false);
-  for (const line of wrapText(CLINIC_ADDRESS, width)) {
-    pushText(padLine(line, width, "center"));
+  if (branchName) {
+    pushText(padLine(branchName.toUpperCase(), width, "center"));
+  }
+  if (clinicAddress) {
+    for (const line of wrapText(clinicAddress, width)) {
+      pushText(padLine(line, width, "center"));
+    }
   }
   pushText(padLine("Kvitansiya / Chek", width, "center"));
   align(0);

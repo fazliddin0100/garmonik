@@ -139,38 +139,38 @@ export function ReportDayCalendar({
   }
 
   return (
-    <Card className="border-violet-100">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-base">{title}</CardTitle>
-          <div className="flex items-center gap-1">
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
+      <div className="pb-2 border-b border-slate-100">
+        <div className="flex items-center justify-between gap-1.5">
+          <h3 className="text-xs font-bold text-slate-900">{title}</h3>
+          <div className="flex items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-6 w-6 rounded-md text-slate-500 hover:bg-slate-100"
               onClick={() => shiftMonth(-1)}
               aria-label="Oldingi oy"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="min-w-[9rem] text-center text-sm font-semibold">
+            <span className="min-w-[6.5rem] text-center text-xs font-bold text-slate-800">
               {MONTH_NAMES[viewMonth - 1]} {viewYear}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-6 w-6 rounded-md text-slate-500 hover:bg-slate-100"
               onClick={() => shiftMonth(1)}
               aria-label="Keyingi oy"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
         {isRangeMode && (
-          <p className="text-sm font-medium text-violet-900">
+          <p className="mt-0.5 text-[11px] font-semibold text-violet-700 leading-tight">
             {formatUzDateRangeLabel(rangeFrom, rangeEnd)}
             {rangeFrom !== rangeEnd && (
               <span className="ml-1 font-normal text-muted-foreground">
@@ -179,19 +179,20 @@ export function ReportDayCalendar({
             )}
           </p>
         )}
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground">
+      </div>
+
+      <div className="pt-2">
+        <div className="grid grid-cols-7 gap-0.5 text-center text-[9px] font-bold uppercase tracking-wider text-slate-400">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="py-1">
+            <div key={d} className="py-0.5">
               {d}
             </div>
           ))}
         </div>
-        <div className="mt-1 grid grid-cols-7 gap-1">
+        <div className="mt-0.5 grid grid-cols-7 gap-0.5">
           {cells.map((dateStr, index) => {
             if (!dateStr) {
-              return <div key={`empty-${index}`} className="aspect-square" />;
+              return <div key={`empty-${index}`} className="h-7 w-full" />;
             }
 
             const dayNum = Number(dateStr.slice(8, 10));
@@ -220,23 +221,22 @@ export function ReportDayCalendar({
                 type="button"
                 onClick={() => handleDayClick(dateStr)}
                 className={cn(
-                  "relative flex aspect-square flex-col items-center justify-center text-sm transition-colors",
-                  isRangeMode && isInRange && !isSelected && "bg-violet-100 text-violet-900",
-                  isRangeMode && isRangeStart && isRangeEnd && "rounded-lg bg-violet-600 font-semibold text-white shadow-md",
-                  isRangeMode && isRangeStart && !isRangeEnd && "rounded-l-lg bg-violet-600 font-semibold text-white shadow-md",
-                  isRangeMode && isRangeEnd && !isRangeStart && "rounded-r-lg bg-violet-600 font-semibold text-white shadow-md",
-                  isRangeMode && isAnchor && rangeFrom === rangeEnd && "rounded-lg bg-violet-600 font-semibold text-white shadow-md",
-                  !isRangeMode && isSelected && "rounded-lg bg-violet-600 font-semibold text-white shadow-md",
-                  !isSelected && !isInRange && "rounded-lg hover:bg-violet-50",
-                  isToday && !isSelected && !isInRange && "ring-2 ring-violet-300 ring-offset-1",
-                  !isSelected && !isInRange && "text-slate-700"
+                  "relative flex h-7 w-full flex-col items-center justify-center text-[11px] transition-all duration-100",
+                  isRangeMode && isInRange && !isSelected && "bg-violet-50 text-violet-950 font-medium",
+                  isRangeMode && isRangeStart && isRangeEnd && "rounded-lg bg-violet-600 font-bold text-white shadow-xs",
+                  isRangeMode && isRangeStart && !isRangeEnd && "rounded-l-lg bg-violet-600 font-bold text-white shadow-xs",
+                  isRangeMode && isRangeEnd && !isRangeStart && "rounded-r-lg bg-violet-600 font-bold text-white shadow-xs",
+                  isRangeMode && isAnchor && rangeFrom === rangeEnd && "rounded-lg bg-violet-600 font-bold text-white shadow-xs",
+                  !isRangeMode && isSelected && "rounded-lg bg-violet-600 font-bold text-white shadow-xs",
+                  !isSelected && !isInRange && "rounded-lg hover:bg-slate-100 text-slate-700",
+                  isToday && !isSelected && !isInRange && "ring-1 ring-violet-400 font-bold text-violet-900"
                 )}
               >
                 {dayNum}
                 {hasActivity && (
                   <span
                     className={cn(
-                      "absolute bottom-1 h-1 w-1 rounded-full",
+                      "absolute bottom-0.5 h-1 w-1 rounded-full",
                       isSelected ? "bg-white" : activityDotClassName
                     )}
                   />
@@ -245,28 +245,28 @@ export function ReportDayCalendar({
             );
           })}
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-slate-100 pt-2 text-[10px]">
+          <p className="text-muted-foreground truncate max-w-[200px]">
             {hint ?? defaultHint}
             {activityDates && activityDates.size > 0 && (
-              <span className="ml-1 inline-flex items-center gap-1">
-                <span className={cn("inline-block h-1.5 w-1.5 rounded-full", activityDotClassName)} />
+              <span className="ml-1 inline-flex items-center gap-0.5">
+                <span className={cn("inline-block h-1 w-1 rounded-full", activityDotClassName)} />
                 {activityHint}
               </span>
             )}
           </p>
           {isRangeMode && (
-            <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={resetRange}>
+            <Button type="button" variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] font-semibold text-violet-700 hover:bg-violet-50" onClick={resetRange}>
               Bugun
             </Button>
           )}
         </div>
         {isRangeMode && rangeAnchor && (
-          <p className="mt-1 text-xs font-medium text-violet-700">
-            Oxirgi kuni tanlang…
+          <p className="mt-0.5 text-[10px] font-semibold text-violet-700 animate-pulse">
+            Oraliq oxirgi kunini tanlang…
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

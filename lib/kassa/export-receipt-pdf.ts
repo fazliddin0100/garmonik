@@ -2,7 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { formatDate, formatMoney, toNumber } from "./utils";
 import { getInvoiceItemLabel } from "./custom-service";
-import { CLINIC_LOGO_PATH, CLINIC_ADDRESS, getClinicName, getReceiptQrValue } from "./receipt-branding";
+import { CLINIC_LOGO_PATH, getBranchName, getClinicAddress, getClinicName, getReceiptQrValue } from "./receipt-branding";
 import { createBrandedQrDataUrl } from "./receipt-qr";
 import type { ReceiptInvoice } from "@/components/kassa/receipt/receipt-view";
 
@@ -27,6 +27,8 @@ export async function downloadReceiptPdf(
   clinicName?: string
 ) {
   const name = clinicName || getClinicName();
+  const branchName = getBranchName();
+  const address = getClinicAddress();
   const doc = new jsPDF({ unit: "mm", format: [80, 250] });
   const pageWidth = 80;
   const centerX = pageWidth / 2;
@@ -41,9 +43,17 @@ export async function downloadReceiptPdf(
   doc.setFontSize(11);
   doc.text(name, centerX, y, { align: "center" });
   y += 4;
-  doc.setFontSize(7);
-  doc.text(CLINIC_ADDRESS, centerX, y, { align: "center", maxWidth: 72 });
-  y += 6;
+  if (branchName) {
+    doc.setFontSize(8);
+    doc.text(branchName, centerX, y, { align: "center" });
+    y += 4;
+  }
+  if (address) {
+    doc.setFontSize(7);
+    doc.text(address, centerX, y, { align: "center", maxWidth: 72 });
+    y += 4;
+  }
+  y += 1;
   doc.setFontSize(9);
   doc.text("Kvitansiya / Chek", centerX, y, { align: "center" });
   y += 8;

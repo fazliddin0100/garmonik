@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { LogOut, Sparkles } from "lucide-react";
+import { Building2, LogOut, Sparkles } from "lucide-react";
 import { cn } from "@/lib/kassa/utils";
 import { Button } from "@/components/kassa/ui/button";
-import { CLINIC_LOGO_PATH, getClinicName } from "@/lib/kassa/receipt-branding";
+import { CLINIC_LOGO_PATH, getBranchName, getClinicName } from "@/lib/kassa/receipt-branding";
 
 export type NavItem<T extends string> = {
   id: T;
@@ -36,6 +36,7 @@ export function WorkspaceShell<T extends string>({
   const router = useRouter();
   const isAdmin = theme === "admin";
   const clinicName = getClinicName();
+  const branchName = getBranchName();
 
   async function logout() {
     await fetch("/api/kassa/auth/logout", { method: "POST" });
@@ -72,11 +73,26 @@ export function WorkspaceShell<T extends string>({
                 isAdmin ? "ring-2 ring-white/20" : "ring-2 ring-emerald-200 shadow-sm"
               )}
             />
-            <div>
-              <p className={cn("text-[10px] font-semibold uppercase tracking-widest", isAdmin ? "text-violet-300" : "text-emerald-600")}>
-                POS Kassa
-              </p>
-              <h1 className={cn("text-sm font-bold leading-tight", isAdmin ? "text-white" : "text-slate-900")}>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <p className={cn("text-[10px] font-semibold uppercase tracking-widest", isAdmin ? "text-violet-300" : "text-emerald-600")}>
+                  POS Kassa
+                </p>
+                {branchName && (
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-semibold tracking-wide",
+                      isAdmin
+                        ? "bg-violet-400/20 text-violet-200 border border-violet-400/30"
+                        : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                    )}
+                  >
+                    <Building2 className="h-2.5 w-2.5 shrink-0" />
+                    {branchName}
+                  </span>
+                )}
+              </div>
+              <h1 className={cn("text-sm font-bold leading-tight truncate mt-0.5", isAdmin ? "text-white" : "text-slate-900")} title={clinicName}>
                 {clinicName}
               </h1>
             </div>
@@ -149,7 +165,14 @@ export function WorkspaceShell<T extends string>({
         >
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <p className="font-semibold text-slate-900">{userName}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="font-semibold text-slate-900">{userName}</p>
+                {branchName && (
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                    {branchName}
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-muted-foreground">{roleLabel}</p>
             </div>
             <Button variant="outline" size="sm" className="rounded-full" onClick={logout}>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Building2,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -13,7 +14,7 @@ import {
 import { Button } from "@/components/kassa/ui/button";
 import { Input } from "@/components/kassa/ui/input";
 import { Label } from "@/components/kassa/ui/label";
-import { CLINIC_LOGO_PATH, getClinicName } from "@/lib/kassa/receipt-branding";
+import { CLINIC_LOGO_PATH, getBranchName, getClinicName } from "@/lib/kassa/receipt-branding";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const clinicName = getClinicName();
+  const branchName = getBranchName();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,9 +66,17 @@ export default function LoginPage() {
             className="h-12 w-12 rounded-2xl object-contain ring-2 ring-white/20"
           />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
-              Professional POS
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
+                Professional POS
+              </p>
+              {branchName && (
+                <span className="inline-flex items-center gap-1 rounded bg-violet-400/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200 border border-violet-400/30">
+                  <Building2 className="h-3 w-3" />
+                  {branchName}
+                </span>
+              )}
+            </div>
             <p className="text-lg font-bold">{clinicName}</p>
           </div>
         </div>
@@ -120,12 +130,26 @@ export default function LoginPage() {
               className="mx-auto mb-4 h-14 w-14 rounded-2xl object-contain shadow-lg"
             />
             <h1 className="text-2xl font-bold text-slate-900">{clinicName}</h1>
-            <p className="text-sm text-muted-foreground">Kassir va to&apos;lov tizimi</p>
+            {branchName && (
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <Building2 className="h-3 w-3" />
+                {branchName}
+              </span>
+            )}
+            <p className="mt-1 text-sm text-muted-foreground">Kassir va to&apos;lov tizimi</p>
           </div>
 
           <div className="glass-panel rounded-3xl p-8">
             <div className="mb-8 hidden lg:block">
-              <h2 className="text-2xl font-bold text-slate-900">Tizimga kirish</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-slate-900">Tizimga kirish</h2>
+                {branchName && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <Building2 className="h-3 w-3" />
+                    {branchName}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 Login va parolingizni kiriting
               </p>
