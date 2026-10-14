@@ -3,9 +3,6 @@ import { listPatientsByClinic } from '@/lib/db/patients';
 import {
 
   readClinicResourcePayload,
-
-  upsertClinicResourcePayload,
-
 } from '@/lib/db/clinic-json-resources';
 
 import { readClinicQueueRows, writeClinicQueueRows } from '@/lib/queue/clinic-queue-store';
@@ -37,11 +34,7 @@ import {
   isWaitingPayment,
 
   isWaitingPostPayment,
-
-  normalizeQueueRow,
-
   type QueueRow,
-
 } from '@/lib/queue/types';
 
 import type { LabCategory } from '@/lib/laboratory/catalog-types';

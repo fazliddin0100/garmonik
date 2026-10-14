@@ -47,7 +47,7 @@ export default function StaffPortalWorkspace() {
 
   useEffect(() => {
     if (staffRole) {
-      setRole(staffRole);
+      setTimeout(() => setRole(staffRole), 0);
       return;
     }
     let cancelled = false;

@@ -42,13 +42,41 @@ export async function syncInvoiceFinancials(invoiceId: string) {
     throw new Error("Chek topilmadi");
   }
 
+  // Bekor qilingan qarzni qayta tiriltirmaslik
+  if (invoice.status === "CANCELLED") {
+    return prisma.invoice.findUniqueOrThrow({
+      where: { id: invoiceId },
+      include: invoiceInclude,
+    });
+  }
+
   const total = toNumber(invoice.total);
   const amountPaid =
     invoice.payments.length > 0
       ? invoice.payments.reduce((sum, payment) => sum + toNumber(payment.amount), 0)
       : toNumber(invoice.amountPaid);
-  const balanceDue = Math.max(0, total - amountPaid);
-  const status = computeInvoiceStatus(total, amountPaid);
+
+  const hasRefund =
+    invoice.status === "REFUNDED" ||
+    invoice.payments.some((p) => toNumber(p.amount) < 0) ||
+    Boolean(invoice.referralNote?.includes("Pul qaytarildi"));
+
+  let balanceDue: number;
+  let status: InvoiceStatus;
+
+  if (hasRefund) {
+    if (amountPaid <= 0) {
+      status = "REFUNDED";
+      balanceDue = 0;
+    } else {
+      // Qisman qaytarilgan chek: bemorga asossiz qarz yuklamaslik
+      status = "PAID";
+      balanceDue = 0;
+    }
+  } else {
+    balanceDue = Math.max(0, total - amountPaid);
+    status = computeInvoiceStatus(total, amountPaid);
+  }
 
   return prisma.invoice.update({
     where: { id: invoiceId },
@@ -138,9 +166,13 @@ export async function correctInvoiceAmounts(
     if (data.discount < 0) {
       throw new Error("Chegirma manfiy bo'lishi mumkin emas");
     }
-    const total = toNumber(invoice.total);
+    const currentSubtotal =
+      toNumber(invoice.subtotal) > 0
+        ? toNumber(invoice.subtotal)
+        : toNumber(invoice.total) + toNumber(invoice.discount);
     update.discount = data.discount;
-    update.subtotal = total + data.discount;
+    update.subtotal = currentSubtotal;
+    update.total = Math.max(0, currentSubtotal - data.discount);
   }
 
   if (data.amountPaid != null) {
@@ -295,7 +327,7 @@ export async function correctExpenseDetails(
       amount: data.amount,
       date: parseClinicDateString(data.date),
       description: data.description?.trim() || null,
-      payeeName: hasDebt ? data.payeeName?.trim() || null : null,
+      payeeName: data.payeeName?.trim() || null,
     },
   });
 
@@ -472,18 +504,25 @@ export async function listRefundableInvoices(params: {
     status: { in: ["PAID", "PARTIALLY_PAID"] },
   };
 
-  if (params.date) {
-    const { start, end } = getDayRangeFromDateString(params.date);
-    where.createdAt = { gte: start, lte: end };
-  } else if (params.month) {
-    const { start, end } = getMonthRangeFromString(params.month);
-    where.createdAt = { gte: start, lte: end };
-  }
+  const search = params.search?.trim();
 
-  if (params.search?.trim()) {
-    where.patient = {
-      fullName: { contains: params.search.trim(), mode: "insensitive" },
-    };
+  if (search) {
+    const searchNum = parseInt(search, 10);
+    const searchConditions: Prisma.InvoiceWhereInput[] = [
+      { patient: { fullName: { contains: search, mode: "insensitive" } } },
+    ];
+    if (!Number.isNaN(searchNum)) {
+      searchConditions.push({ invoiceNumber: searchNum });
+    }
+    where.OR = searchConditions;
+  } else {
+    if (params.date) {
+      const { start, end } = getDayRangeFromDateString(params.date);
+      where.createdAt = { gte: start, lte: end };
+    } else if (params.month) {
+      const { start, end } = getMonthRangeFromString(params.month);
+      where.createdAt = { gte: start, lte: end };
+    }
   }
 
   return prisma.invoice.findMany({

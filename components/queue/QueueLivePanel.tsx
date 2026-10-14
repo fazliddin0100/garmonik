@@ -940,10 +940,10 @@ export default function QueueLivePanel({
             </div>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/60 bg-white shadow-sm ring-1 ring-slate-900/5">
           <Table>
             <TableHeader>
-              <TableRow className="border-slate-200/80 hover:bg-transparent">
+              <TableRow className="border-b border-slate-200/60 bg-slate-50/80 hover:bg-slate-50/80">
                 <TableHead className="text-xs font-semibold text-slate-600">
                   <span className="inline-flex items-center gap-1">
                     <Activity className="size-3.5" />
@@ -1018,7 +1018,7 @@ export default function QueueLivePanel({
                   className={
                     listOnly ?
                       'border-slate-100 text-sm text-slate-700'
-                    : 'cursor-pointer border-slate-100 text-sm text-slate-700 transition-colors hover:bg-violet-50/80 focus-visible:bg-violet-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400'
+                    : 'group cursor-pointer border-b border-slate-100 text-sm transition-colors hover:bg-indigo-50/50 focus-visible:bg-indigo-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400'
                   }>
                   <TableCell className="font-mono text-xs">
                     {row.cardNumber}
@@ -1026,11 +1026,14 @@ export default function QueueLivePanel({
                   <TableCell className="font-semibold text-violet-700">
                     {row.arrivalTime}
                   </TableCell>
-                  <TableCell className="min-w-[260px] font-medium">
-                    <div className="flex items-center gap-2">
-                      <span>{row.fullName}</span>
+                  <TableCell className="min-w-[260px]">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-700 group-hover:bg-indigo-200 transition-colors">
+                        {row.fullName.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="font-semibold text-slate-800">{row.fullName}</span>
                       {row.isNew ?
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
                           Yangi
                         </span>
                       : null}
@@ -1049,7 +1052,7 @@ export default function QueueLivePanel({
                     {canChangeReferredDoctor ?
                       <NativeSelect
                         size="sm"
-                        className="w-full max-w-[220px]"
+                        className="w-full max-w-[220px] rounded-xl border-slate-200/80 bg-slate-50 shadow-xs hover:bg-white focus:ring-indigo-500"
                         value={row.referredDoctorUserId || ''}
                         disabled={updatingDoctorQueueId === row.id}
                         aria-label="Yo‘naltirilgan shifokor"

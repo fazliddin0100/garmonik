@@ -12,8 +12,8 @@ import { SUPERADMIN_LOGIN_REDIRECT } from '@/lib/auth/superadmin';
 import { getActiveDatabaseName } from '@/lib/db/request-context';
 import {
   stampDatabaseName,
-  useDatabaseForKassaLogin,
-  useDatabaseForPortalLogin,
+  selectDatabaseForKassaLogin,
+  selectDatabaseForPortalLogin,
 } from '@/lib/filials/branches';
 import {
   findAdminProfileByLogin,
@@ -122,11 +122,11 @@ export async function handleClinicAdminLogin(
 
     const passwordStr =
       typeof password === 'string' ? password.trim() : '';
-    await useDatabaseForPortalLogin(loginNorm);
+    await selectDatabaseForPortalLogin(loginNorm);
     const profile = await findAdminProfileByLogin(loginNorm);
 
     if (!profile) {
-      await useDatabaseForKassaLogin(loginTrim);
+      await selectDatabaseForKassaLogin(loginTrim);
       const kassaOnly = await authenticateKassaUser(loginTrim, passwordStr);
       if (kassaOnly) {
         return kassaSessionResponse(request, logTarget, rateKey, kassaOnly);

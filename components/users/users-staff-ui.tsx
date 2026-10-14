@@ -41,7 +41,6 @@ import {
   Plus,
   Search as SearchIcon,
   Sparkles,
-  UserRound,
   X,
   type LucideIcon,
 } from 'lucide-react';

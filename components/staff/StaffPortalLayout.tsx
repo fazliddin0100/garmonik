@@ -175,15 +175,17 @@ function StaffPortalNavItems({
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
     const N = item.icon;
-    const className = `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+    const className = `group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all ${
       active ?
-        'bg-linear-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25'
-      : 'text-slate-600 hover:bg-white hover:text-slate-900'
+        'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+      : 'text-slate-600 hover:bg-slate-100/80 hover:text-indigo-900'
     }`;
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge count={newOnlineCount} active={active} />
       : null;
+
+    const iconClass = `size-5 shrink-0 transition-transform ${active ? 'opacity-100' : 'opacity-70 group-hover:opacity-100 group-hover:scale-110 group-hover:text-indigo-600'}`;
 
     if (portalNav) {
       return (
@@ -192,7 +194,7 @@ function StaffPortalNavItems({
           type="button"
           onClick={() => portalNav.openView(item.view)}
           className={`${className} w-full text-left`}>
-          <N className="size-4 shrink-0 opacity-90" />
+          <N className={iconClass} />
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           {badge}
         </button>
@@ -201,7 +203,7 @@ function StaffPortalNavItems({
 
     return (
       <Link key={legacyHref} href={legacyHref} className={className}>
-        <N className="size-4 shrink-0 opacity-90" />
+        <N className={iconClass} />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {badge}
       </Link>
@@ -327,23 +329,27 @@ function StaffPortalShell({
     session.kind === 'staff' ? 'Xodim kabineti' : 'Administrator kabineti';
 
   return (
-    <div className="relative flex h-dvh w-full min-w-0 overflow-hidden bg-slate-100">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-violet-400/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-16 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
+    <div className="relative flex h-dvh w-full min-w-0 overflow-hidden bg-slate-50/50">
+      {/* Softer and larger premium background blur effects */}
+      <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-indigo-500/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-blue-400/10 blur-[100px]" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-violet-400/10 blur-[80px]" />
 
-      <aside className="z-30 hidden h-dvh w-56 shrink-0 flex-col overflow-hidden border-r border-white/60 bg-white/80 backdrop-blur-xl md:flex">
-        <div className="shrink-0 border-b border-white/60 px-4 py-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-600/90">
+      <aside className="z-30 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/60 bg-white/60 backdrop-blur-2xl md:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)]">
+        <div className="shrink-0 border-b border-slate-200/60 px-6 py-6">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600/80">
             {portalBadge}
           </p>
-          <p className="mt-1 text-lg font-bold text-slate-800">{title}</p>
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-violet-50 px-3 py-2 text-xs text-violet-900">
-            <NavIcon className="size-4 shrink-0" />
-            <span className="truncate font-medium">{session.fullName}</span>
+          <p className="mt-1.5 text-xl font-extrabold tracking-tight text-slate-800">{title}</p>
+          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-indigo-50/80 px-4 py-3 text-sm text-indigo-900 border border-indigo-100/50 shadow-sm">
+            <NavIcon className="size-5 shrink-0 text-indigo-600" />
+            <div className="min-w-0 flex-1">
+              <span className="block truncate font-semibold leading-none">{session.fullName}</span>
+              <span className="mt-1 block truncate text-[11px] font-medium text-indigo-600/70">{roleLine}</span>
+            </div>
           </div>
-          <p className="mt-1 px-1 text-[11px] text-slate-500">{roleLine}</p>
         </div>
-        <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-y-contain p-3">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-y-contain px-4 py-5">
           <StaffPortalNavItems
             base={base}
             isLab={isLab}
@@ -354,27 +360,27 @@ function StaffPortalShell({
             showCardsNav={showCardsNav}
           />
         </nav>
-        <div className="shrink-0 border-t border-white/60 p-3" />
+        <div className="shrink-0 border-t border-slate-200/60 p-4" />
       </aside>
 
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-20 shrink-0 border-b border-white/60 bg-white/85 shadow-sm backdrop-blur-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6 lg:px-8">
+        <header className="z-20 shrink-0 border-b border-slate-200/60 bg-white/70 shadow-sm backdrop-blur-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 md:px-8">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
                 Kabinet
               </p>
-              <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-800 md:text-3xl">
                 {portalNav && portalNav.view !== 'home' ?
                   portalNav.title
                 : title}
               </h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <RoleAwareUserMenu />
             </div>
           </div>
-          <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-2 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav className="flex gap-2 overflow-x-auto border-t border-slate-100/80 px-3 py-2.5 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-slate-50/50">
             <StaffPortalMobileNav
               base={base}
               isLab={isLab}
@@ -386,8 +392,8 @@ function StaffPortalShell({
             />
           </nav>
         </header>
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-4 md:p-6 lg:p-8">
-          <div className="w-full min-w-0">{children}</div>
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-4 md:p-8 lg:p-10">
+          <div className="w-full min-w-0 max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
     </div>

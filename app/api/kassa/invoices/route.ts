@@ -231,62 +231,55 @@ export async function POST(request: NextRequest) {
       patientPhone: data.patientPhone,
     });
 
-    const invoice = await prisma.invoice.create({
-      data: {
-        patientId: patient.id,
-        cashierId: session.id,
-        paymentTypeId: data.paymentTypeId,
-        subtotal,
-        discount,
-        total,
-        amountPaid: appliedAmount,
-        balanceDue,
-        changeAmount,
-        referralNote: data.referralNote,
-        status,
-        items: { create: lineItems },
-      },
-      include: {
-        patient: true,
-        paymentType: true,
-        cashier: { select: { fullName: true } },
-        items: { include: { service: true } },
-        payments: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            paymentType: true,
-            cashier: { select: { fullName: true } },
-          },
+    const invoiceWithPayments = await prisma.$transaction(async (tx) => {
+      const created = await tx.invoice.create({
+        data: {
+          patientId: patient.id,
+          cashierId: session.id,
+          paymentTypeId: data.paymentTypeId,
+          subtotal,
+          discount,
+          total,
+          amountPaid: appliedAmount,
+          balanceDue,
+          changeAmount,
+          referralNote: data.referralNote,
+          status,
+          items: { create: lineItems },
         },
-      },
-    });
-
-    if (appliedAmount > 0) {
-      await recordInvoicePayment({
-        invoiceId: invoice.id,
-        cashierId: session.id,
-        paymentType,
-        amount: appliedAmount,
-        changeAmount,
       });
-    }
 
-    const invoiceWithPayments = await prisma.invoice.findUnique({
-      where: { id: invoice.id },
-      include: {
-        patient: true,
-        paymentType: true,
-        cashier: { select: { fullName: true } },
-        items: { include: { service: true } },
-        payments: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            paymentType: true,
-            cashier: { select: { fullName: true } },
+      if (appliedAmount > 0) {
+        await tx.invoicePayment.create({
+          data: {
+            invoiceId: created.id,
+            cashierId: session.id,
+            paymentTypeId: paymentType.id,
+            amount: appliedAmount,
+            changeAmount,
+          },
+        });
+      }
+
+      return tx.invoice.findUniqueOrThrow({
+        where: { id: created.id },
+        include: {
+          patient: true,
+          paymentType: true,
+          cashier: { select: { fullName: true } },
+          items: { include: { service: true } },
+          payments: {
+            orderBy: { createdAt: "asc" },
+            include: {
+              paymentType: true,
+              cashier: { select: { fullName: true } },
+            },
           },
         },
-      },
+      });
     });
+
+    const invoice = invoiceWithPayments;
 
     await logAudit(
       session.id,

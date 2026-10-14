@@ -80,31 +80,43 @@ export default function StaffRoleDashboard({ role, intro }: StaffRoleDashboardPr
   ).filter((c) => !c.hidden);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div
-        className={`rounded-3xl bg-linear-to-br ${accent[role]} p-6 text-white shadow-xl shadow-violet-500/20 md:p-8`}>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
-          {STAFF_ROLE_LABELS[role]} kabineti
-        </p>
-        <h2 className="mt-2 text-2xl font-bold md:text-3xl">Xush kelibsiz</h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">{intro}</p>
+        className={`relative overflow-hidden rounded-[2rem] bg-linear-to-br ${accent[role]} p-8 text-white shadow-2xl shadow-indigo-500/10 md:p-10`}>
+        {/* Decorative subtle background shapes */}
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-10 h-64 w-64 rounded-full bg-black/10 blur-3xl" />
+        
+        <div className="relative z-10">
+          <p className="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-sm">
+            {STAFF_ROLE_LABELS[role]} kabineti
+          </p>
+          <h2 className="mt-5 text-3xl font-extrabold tracking-tight md:text-4xl">Xush kelibsiz</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg font-medium">{intro}</p>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cards.map((c) => {
           const Icon = c.icon;
           const className =
-            'group flex flex-col rounded-2xl border border-white/70 bg-white/85 p-5 shadow-lg backdrop-blur transition hover:border-violet-200 hover:shadow-violet-200/40 text-left w-full';
+            'group flex flex-col rounded-[1.5rem] border border-slate-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-indigo-100 hover:shadow-xl hover:shadow-indigo-500/10 text-left w-full relative overflow-hidden';
           const inner = (
             <>
-              <div className="flex items-start justify-between gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-                  <Icon className="size-5" />
+              {/* Soft decorative blur inside card */}
+              <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-50 blur-2xl transition-transform group-hover:scale-150" />
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-700">
+                  <Icon className="size-6 stroke-[1.5]" />
                 </span>
-                <ArrowRight className="size-5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-violet-600" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 transition-colors group-hover:bg-indigo-50">
+                  <ArrowRight className="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+                </span>
               </div>
-              <h3 className="mt-4 font-semibold text-slate-900">{c.title}</h3>
-              <p className="mt-1 text-sm text-slate-500">{c.desc}</p>
+              <div className="relative z-10 mt-6">
+                <h3 className="font-bold text-slate-800 text-lg">{c.title}</h3>
+                <p className="mt-1.5 text-sm font-medium text-slate-500">{c.desc}</p>
+              </div>
             </>
           );
           if (portalNav) {

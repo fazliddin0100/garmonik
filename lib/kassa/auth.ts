@@ -6,7 +6,7 @@ import {
   sessionCookieOptions,
 } from '@/lib/auth/session-cookie';
 import { signVerifiedSession, verifySessionToken } from '@/lib/auth/session-jwt';
-import { bindSessionDatabase, useDatabaseForKassaLogin } from '@/lib/filials/branches';
+import { bindSessionDatabase, selectDatabaseForKassaLogin } from '@/lib/filials/branches';
 import { getActiveDatabaseName } from '@/lib/db/request-context';
 import { prisma } from './prisma';
 import {
@@ -63,7 +63,7 @@ export async function loginUser(
   ipAddress?: string,
 ): Promise<{ ok: true; user: SessionUser } | { ok: false; error: string }> {
   const normalizedLogin = login.trim();
-  await useDatabaseForKassaLogin(normalizedLogin);
+  await selectDatabaseForKassaLogin(normalizedLogin);
   const user = await prisma.user.findFirst({
     where: { login: { equals: normalizedLogin, mode: 'insensitive' } },
   });

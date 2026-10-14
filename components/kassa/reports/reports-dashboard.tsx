@@ -219,7 +219,7 @@ export function ReportsDashboard() {
 
   const profit =
     (data.profit as number | undefined) ??
-    revenue.grandTotal - expenses.total - periodDebt.totalDebt;
+    revenue.grandTotal - expenses.total;
 
   const incomePayments = revenue.incomePayments ?? [];
 

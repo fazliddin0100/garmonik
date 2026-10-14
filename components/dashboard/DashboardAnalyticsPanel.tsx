@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { fetchClinicResource } from '@/lib/clinic-data/client';
 import { normalizeDepartmentGroups } from '@/lib/clinic-departments/roles';
 import { type DepartmentGroup } from '@/lib/clinic-departments/types';
@@ -9,7 +10,17 @@ import { type ContractRow } from '@/lib/contracts/types';
 import { type Partner } from '@/lib/partners/types';
 import { type PharmacyProduct } from '@/lib/pharmacy/types';
 import { type ServiceTypeRow } from '@/lib/service-types/types';
-import { Download, TrendingUp } from 'lucide-react';
+import {
+  Activity,
+  BedDouble,
+  Building2,
+  Calendar,
+  Download,
+  FileSignature,
+  TrendingUp,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { startTransition, useEffect, useMemo, useState } from 'react';
 import {
   Area,
@@ -17,6 +28,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Pie,
   PieChart,
@@ -70,6 +82,8 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+const COLORS = ['#8B5CF6', '#14B8A6', '#F59E0B', '#EC4899', '#3B82F6'];
 
 export default function DashboardAnalyticsPanel() {
   const [rooms, setRooms] = useState<ClinicRoom[]>([]);
@@ -128,7 +142,6 @@ export default function DashboardAnalyticsPanel() {
     return [...new Set([now, now - 1, ...fromContracts])].sort((a, b) => b - a);
   }, [contracts]);
 
-  /** `years` yangilanganda yoki tanlov mos kelmasa — effect siz, bitta renderda hisoblanadi */
   const resolvedYear = useMemo(() => {
     const fallback = years[0] ?? new Date().getFullYear();
     return years.includes(selectedYear) ? selectedYear : fallback;
@@ -150,7 +163,6 @@ export default function DashboardAnalyticsPanel() {
       const revenue = monthContracts.reduce((s, c) => s + moneyFromText(c.amount), 0);
       const contractsCount = monthContracts.length;
 
-      // Marketing uchun trend: mavjud ma'lumotlardan hisoblangan talab indeksi
       const season = 0.85 + ((idx % 6) * 0.07);
       const demand = Math.round(baseDemand * season + partners.length * 0.6);
 
@@ -258,26 +270,34 @@ export default function DashboardAnalyticsPanel() {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-white/70 bg-white/75 p-6 shadow-xl shadow-slate-200/60 backdrop-blur">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-8 pb-8">
+      <section className="relative overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
+        
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-violet-500">Boshqaruv paneli</p>
-            <h2 className="mt-2 text-2xl font-bold text-slate-800">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-violet-500/20">
+                <Activity className="h-4 w-4" />
+              </span>
+              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Boshqaruv paneli</p>
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Marketing va hisobot analitikasi
             </h2>
-            <p className="mt-2 max-w-3xl text-sm text-slate-500">
-              Oylik, yarim yillik va yillik kesimda dinamik ko‘rsatkichlar. Dashboard
-              ma&apos;lumotlarini yil bo‘yicha CSV (Excel) formatda yuklab olish mumkin.
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-500">
+              Oylik, yarim yillik va yillik kesimda dinamik ko‘rsatkichlar. Dashboard ma'lumotlarini yil bo‘yicha CSV formatda yuklab olish mumkin.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <select
               aria-label="Hisobot yili"
               title="Hisobot yili"
               value={resolvedYear}
               onChange={(e) => setSelectedYear(Number.parseInt(e.target.value, 10))}
-              className="h-9 rounded-lg border border-violet-200 bg-white px-3 text-sm text-slate-700 outline-none ring-violet-300 focus:ring-2">
+              className="h-11 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700 outline-none transition-all hover:bg-slate-100 focus:border-violet-300 focus:ring-4 focus:ring-violet-500/10"
+            >
               {years.map((y) => (
                 <option key={y} value={y}>
                   {y} yil
@@ -286,145 +306,269 @@ export default function DashboardAnalyticsPanel() {
             </select>
             <Button
               type="button"
-              className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+              className="h-11 gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:bg-violet-700 hover:shadow-violet-500/40"
               onClick={() => exportYearReport(resolvedYear)}>
-              <Download className="size-4" />
+              <Download className="h-4 w-4" />
               Excel (CSV) yuklab olish
             </Button>
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-        <article className="rounded-2xl border border-white/70 bg-white/75 p-5 shadow-lg backdrop-blur">
-          <p className="text-sm text-slate-500">{resolvedYear} daromad</p>
-          <p className="mt-2 text-3xl font-bold text-slate-800">
-            {selectedYearSummary.revenue.toLocaleString('ru-RU')}
-          </p>
-          <p className="mt-2 text-xs font-semibold text-emerald-600">yillik shartnomalar summasi</p>
-        </article>
-        <article className="rounded-2xl border border-white/70 bg-white/75 p-5 shadow-lg backdrop-blur">
-          <p className="text-sm text-slate-500">{resolvedYear} shartnomalar</p>
-          <p className="mt-2 text-3xl font-bold text-slate-800">{selectedYearSummary.contractsCount}</p>
-          <p className="mt-2 text-xs font-semibold text-violet-600">oylik kesim asosida</p>
-        </article>
-        <article className="rounded-2xl border border-white/70 bg-white/75 p-5 shadow-lg backdrop-blur">
-          <p className="text-sm text-slate-500">Talab indeksi</p>
-          <p className="mt-2 text-3xl font-bold text-slate-800">{selectedYearSummary.demand}</p>
-          <p className="mt-2 text-xs font-semibold text-cyan-600">xizmatlar + hamkorlar asosida</p>
-        </article>
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <CardContent className="p-6 sm:p-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">{resolvedYear} daromad</p>
+                <h3 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                  {selectedYearSummary.revenue.toLocaleString('ru-RU')}
+                </h3>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20">
+                <Wallet className="h-7 w-7" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              <TrendingUp className="h-4 w-4 text-emerald-500" />
+              <span className="font-medium text-emerald-600">Yillik shartnomalar summasi</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <CardContent className="p-6 sm:p-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">{resolvedYear} shartnomalar</p>
+                <h3 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                  {selectedYearSummary.contractsCount}
+                </h3>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-violet-500/20">
+                <FileSignature className="h-7 w-7" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              <Calendar className="h-4 w-4 text-violet-500" />
+              <span className="font-medium text-violet-600">Oylik kesim asosida</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <CardContent className="p-6 sm:p-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Talab indeksi</p>
+                <h3 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+                  {selectedYearSummary.demand}
+                </h3>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-500/20">
+                <Users className="h-7 w-7" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              <Building2 className="h-4 w-4 text-sky-500" />
+              <span className="font-medium text-sky-600">Xizmatlar va hamkorlar asosida</span>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-2">
-        <article className="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg backdrop-blur">
-          <div className="mb-4 flex items-center gap-2 text-slate-700">
-            <TrendingUp className="size-4 text-violet-600" />
-            <h3 className="font-semibold">Oylik dinamika ({resolvedYear})</h3>
-          </div>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthly}>
-                <defs>
-                  <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.04} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  name="Daromad"
-                  stroke="#7C3AED"
-                  fill="url(#revGradient)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="demand"
-                  name="Talab indeksi"
-                  stroke="#0EA5E9"
-                  fill="transparent"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
+      <section className="grid gap-6 xl:grid-cols-2">
+        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+          <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-violet-500/20">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-slate-900">Oylik dinamika ({resolvedYear})</CardTitle>
+                <CardDescription>Daromad va talab indeksi o'zgarishi</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex-1 p-6 sm:p-8">
+            <div className="h-[350px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={monthly} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.0} />
+                    </linearGradient>
+                    <linearGradient id="demandGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    name="Daromad"
+                    stroke="#7C3AED"
+                    strokeWidth={3}
+                    fill="url(#revGradient)"
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#7C3AED' }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="demand"
+                    name="Talab indeksi"
+                    stroke="#0EA5E9"
+                    strokeWidth={3}
+                    fill="url(#demandGradient)"
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#0EA5E9' }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
 
-        <article className="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg backdrop-blur">
-          <h3 className="mb-4 font-semibold text-slate-700">Yarim yillik hisobot</h3>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={halfYear}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="period" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="revenue" name="Daromad" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="demand" name="Talab" fill="#22C55E" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
+        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+          <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20">
+                <BarChart className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-slate-900">Yarim yillik hisobot</CardTitle>
+                <CardDescription>Yarim yillik bo'yicha taqqoslash</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex-1 p-6 sm:p-8">
+            <div className="h-[350px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={halfYear} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <Tooltip
+                    cursor={{ fill: '#f8fafc' }}
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+                  <Bar dataKey="revenue" name="Daromad" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="demand" name="Talab" fill="#10B981" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-2">
-        <article className="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg backdrop-blur">
-          <h3 className="mb-4 font-semibold text-slate-700">Yillik kesim</h3>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={yearlySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="year" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="revenue" name="Daromad" fill="#2563EB" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="contracts" name="Shartnomalar soni" fill="#F59E0B" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
+      <section className="grid gap-6 xl:grid-cols-2">
+        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+          <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-500/20">
+                <Calendar className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-slate-900">Yillik kesim</CardTitle>
+                <CardDescription>O'tgan yillar bo'yicha ko'rsatkichlar</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex-1 p-6 sm:p-8">
+            <div className="h-[350px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={yearlySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <Tooltip
+                    cursor={{ fill: '#f8fafc' }}
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+                  <Bar dataKey="revenue" name="Daromad" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="contracts" name="Shartnomalar soni" fill="#F59E0B" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
 
-        <article className="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg backdrop-blur">
-          <h3 className="mb-4 font-semibold text-slate-700">Xonalar bandligi</h3>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={occupancyPie}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={70}
-                  outerRadius={110}
-                  paddingAngle={3}
-                  fill="#8B5CF6"
-                  label
-                />
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
+        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+          <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 ring-1 ring-orange-500/20">
+                <BedDouble className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-slate-900">Xonalar bandligi</CardTitle>
+                <CardDescription>Bemorlar sig'imi holati</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex-1 p-6 sm:p-8">
+            <div className="h-[350px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={occupancyPie}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={80}
+                    outerRadius={120}
+                    paddingAngle={4}
+                    stroke="none"
+                    labelLine={false}
+                    label={({ cx, cy, midAngle, innerRadius, outerRadius, value, name }: any) => {
+                      if (midAngle === undefined) return null;
+                      const RADIAN = Math.PI / 180;
+                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      return (
+                        <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central" className="text-xs font-bold">
+                          {value}
+                        </text>
+                      );
+                    }}
+                  >
+                    {occupancyPie.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-lg backdrop-blur">
-        <h4 className="mb-3 text-sm font-semibold text-slate-700">Yillik hisobotlar</h4>
-        <div className="flex flex-wrap gap-2">
+      <section className="flex flex-col justify-between gap-4 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-100 sm:flex-row sm:items-center sm:p-8">
+        <div>
+          <h4 className="text-base font-semibold text-slate-900">Yillik hisobotlar arxivi</h4>
+          <p className="mt-1 text-sm text-slate-500">O'tgan davrlar uchun ma'lumotlarni yuklab olish</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
           {years.map((y) => (
             <Button
               key={y}
               type="button"
               variant="outline"
-              className="gap-1.5"
+              className="h-10 gap-2 rounded-xl border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900"
               onClick={() => exportYearReport(y)}>
-              <Download className="size-4" />
-              {y} yilni Excel (CSV) olish
+              <Download className="h-4 w-4 text-slate-400" />
+              {y} yil
             </Button>
           ))}
         </div>

@@ -1,4 +1,4 @@
-import { PaymentPlatform, Prisma } from ".prisma/kassa-client";
+import { Prisma } from ".prisma/kassa-client";
 import { prisma } from "./prisma";
 import { getInvoiceItemLabel } from "./custom-service";
 import { openPatientDebtWhere } from "./debts";

@@ -1,4 +1,4 @@
-import { query, queryOne } from './query';
+import { queryOne } from './query';
 
 export async function findStaffRegistrationByLogin(
   login: string,

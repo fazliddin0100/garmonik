@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession, logAudit } from "@/lib/kassa/auth";
 import {
+  getDateRangeFromStrings,
+  getDayRangeFromDateString,
   getMonthDateBounds,
+  getMonthRangeFromString,
   getYearDateBounds,
+  getYearRangeFromString,
   normalizeDateRange,
   parseClinicDateString,
 } from "@/lib/kassa/date";
@@ -43,24 +47,58 @@ export async function GET(request: NextRequest) {
   const where: Prisma.ExpenseWhereInput = {};
   if (from && to) {
     const [fromNorm, toNorm] = normalizeDateRange(from, to);
-    where.date = {
-      gte: parseClinicDateString(fromNorm),
-      lte: parseClinicDateString(toNorm),
-    };
+    const { start, end } = getDateRangeFromStrings(fromNorm, toNorm);
+    where.OR = [
+      {
+        date: {
+          gte: parseClinicDateString(fromNorm),
+          lte: parseClinicDateString(toNorm),
+        },
+      },
+      {
+        payments: {
+          some: { createdAt: { gte: start, lte: end } },
+        },
+      },
+    ];
   } else if (date) {
-    where.date = parseClinicDateString(date);
+    const { start, end } = getDayRangeFromDateString(date);
+    where.OR = [
+      { date: parseClinicDateString(date) },
+      { payments: { some: { createdAt: { gte: start, lte: end } } } },
+    ];
   } else if (month) {
-    const { from, to } = getMonthDateBounds(month);
-    where.date = {
-      gte: parseClinicDateString(from),
-      lte: parseClinicDateString(to),
-    };
+    const { from: mFrom, to: mTo } = getMonthDateBounds(month);
+    const { start, end } = getMonthRangeFromString(month);
+    where.OR = [
+      {
+        date: {
+          gte: parseClinicDateString(mFrom),
+          lte: parseClinicDateString(mTo),
+        },
+      },
+      {
+        payments: {
+          some: { createdAt: { gte: start, lte: end } },
+        },
+      },
+    ];
   } else if (year) {
-    const { from, to } = getYearDateBounds(year);
-    where.date = {
-      gte: parseClinicDateString(from),
-      lte: parseClinicDateString(to),
-    };
+    const { from: yFrom, to: yTo } = getYearDateBounds(year);
+    const { start, end } = getYearRangeFromString(year);
+    where.OR = [
+      {
+        date: {
+          gte: parseClinicDateString(yFrom),
+          lte: parseClinicDateString(yTo),
+        },
+      },
+      {
+        payments: {
+          some: { createdAt: { gte: start, lte: end } },
+        },
+      },
+    ];
   }
 
   try {

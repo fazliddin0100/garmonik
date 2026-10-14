@@ -101,7 +101,7 @@ export function CashierReportView({ isActive = true }: { isActive?: boolean }) {
   const expensesTotal = data.expenses?.total ?? 0;
   const periodDebtTotal = data.periodDebt?.totalDebt ?? 0;
   const profit =
-    data.profit ?? revenue.grandTotal - expensesTotal - periodDebtTotal;
+    data.profit ?? revenue.grandTotal - expensesTotal;
 
   const platforms = Object.entries(revenue.byPlatform).filter(([, v]) => v.count > 0);
   const topServices = revenue.topServices ?? [];

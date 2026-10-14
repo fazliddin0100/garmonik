@@ -7,7 +7,7 @@ import {
 } from "./date";
 import { getExpenseCategoryLabel } from "./expenses";
 import { prisma } from "./prisma";
-import { formatMoney, toNumber } from "./utils";
+import { formatMoney } from "./utils";
 
 export type AuditLogPeriod = "day" | "month" | "year" | "all";
 

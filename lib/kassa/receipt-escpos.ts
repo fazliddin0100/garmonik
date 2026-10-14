@@ -32,7 +32,6 @@ export type ReceiptPrintInvoice = {
 
 const ESC = 0x1b;
 const GS = 0x1d;
-const LF = 0x0a;
 
 function normalizeText(text: string) {
   return text

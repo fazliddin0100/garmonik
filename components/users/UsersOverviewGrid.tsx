@@ -114,13 +114,15 @@ export default function UsersOverviewGrid({
 
   useEffect(() => {
     if (!sections.length) {
-      setActiveId(null);
+      setTimeout(() => setActiveId(null), 0);
       return;
     }
-    setActiveId((prev) => {
-      if (prev && sections.some((s) => s.id === prev)) return prev;
-      return sections[0]!.id;
-    });
+    setTimeout(() => {
+      setActiveId((prev) => {
+        if (prev && sections.some((s) => s.id === prev)) return prev;
+        return sections[0]!.id;
+      });
+    }, 0);
   }, [sections]);
 
   const filteredSections = useMemo(

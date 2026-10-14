@@ -3,7 +3,6 @@ import { readClinicQueueRows } from '@/lib/queue/clinic-queue-store';
 import {
   getQueuePaymentStatusMeta,
   isVisibleToDoctor,
-  normalizeQueueRow,
   type QueueRow,
 } from '@/lib/queue/types';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';

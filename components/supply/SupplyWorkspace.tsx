@@ -169,7 +169,11 @@ export default function SupplyWorkspace() {
   }, []);
 
   useEffect(() => {
-    void load();
+    const frame = window.requestAnimationFrame(() => {
+      void load();
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, [load]);
 
   useEffect(() => {

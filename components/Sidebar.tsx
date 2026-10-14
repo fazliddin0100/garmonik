@@ -377,7 +377,7 @@ export default function Sidebar() {
 
   if (shell === 'loading') {
     return (
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-white/50 bg-white/65 backdrop-blur-xl md:flex md:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
         <div className="border-b border-white/60 px-6 py-6">
           <p className="text-sm text-slate-500">Menyu yuklanmoqda…</p>
         </div>
@@ -388,7 +388,7 @@ export default function Sidebar() {
   if (shell === 'restricted' && adminRg) {
     const links = adminRestrictedNavLinks(adminRg);
     return (
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-white/50 bg-white/65 backdrop-blur-xl md:flex md:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
         <div className="border-b border-white/60 px-6 py-6">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/80">
             Klinika
@@ -437,7 +437,7 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-white/50 bg-white/65 backdrop-blur-xl md:flex md:flex-col">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
       <div className="border-b border-white/60 px-6 py-6">
         <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/80">
           Klinika

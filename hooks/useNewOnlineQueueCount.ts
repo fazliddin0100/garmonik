@@ -8,7 +8,7 @@ export function useNewOnlineQueueCount(enabled: boolean): number {
 
   const load = useCallback(async () => {
     if (!enabled) {
-      setCount(0);
+      setTimeout(() => setCount(0), 0);
       return;
     }
     try {

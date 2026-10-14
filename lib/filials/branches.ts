@@ -114,7 +114,7 @@ export async function loginTakenInAnyDatabase(loginNorm: string): Promise<boolea
 }
 
 /** Portal login qaysi bazada ekanini topib, joriy so‘rovni shu bazaga ulaydi. */
-export async function useDatabaseForPortalLogin(loginNorm: string): Promise<void> {
+export async function selectDatabaseForPortalLogin(loginNorm: string): Promise<void> {
   const mainUrl = getMainDatabaseUrl();
   const onMain = await runWithDatabase(mainUrl, () => portalLoginExists(loginNorm));
   if (onMain) {
@@ -135,7 +135,7 @@ export async function useDatabaseForPortalLogin(loginNorm: string): Promise<void
 }
 
 /** Kassa login qaysi bazada ekanini topib, joriy so‘rovni shu bazaga ulaydi. */
-export async function useDatabaseForKassaLogin(login: string): Promise<void> {
+export async function selectDatabaseForKassaLogin(login: string): Promise<void> {
   const mainUrl = getMainDatabaseUrl();
   const onMain = await runWithDatabase(mainUrl, () => kassaLoginExists(login));
   if (onMain) {

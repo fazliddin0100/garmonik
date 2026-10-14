@@ -9,7 +9,6 @@ import {
 } from '@/lib/queue/post-payment-items';
 import {
   isReadyForLaboratory,
-  normalizeQueueRow,
   type QueueRow,
 } from '@/lib/queue/types';
 import type { LabCategory } from '@/lib/laboratory/catalog-types';

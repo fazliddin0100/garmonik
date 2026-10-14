@@ -126,7 +126,7 @@ function readRequestBody(req) {
 function writePidFile() {
   try {
     fs.writeFileSync(pidFile, String(process.pid), 'utf8');
-  } catch (e) {
+  } catch {
     // ignore
   }
 }
@@ -134,7 +134,7 @@ function writePidFile() {
 function removePidFile() {
   try {
     if (fs.existsSync(pidFile)) fs.unlinkSync(pidFile);
-  } catch (e) {
+  } catch {
     // ignore
   }
 }
@@ -153,7 +153,7 @@ function appendAgentLog(message) {
   try {
     const line = new Date().toISOString() + ' ' + message + '\n';
     fs.appendFileSync(path.join(agentDir, 'agent.log'), line, 'utf8');
-  } catch (e) {
+  } catch {
     // ignore
   }
 }
@@ -382,7 +382,7 @@ function sendToWindowsPrinter(data, printerName) {
     .finally(function () {
       try {
         if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
-      } catch (e) {
+      } catch {
         console.error("Temp faylni o'chirish xatolik: " + e.message);
       }
     });
@@ -530,7 +530,7 @@ function parsePrintPayload(req, raw) {
     try {
       const body = JSON.parse(raw.toString('utf8'));
       return body && body.data ? body.data : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -586,7 +586,7 @@ const server = http.createServer(function (req, res) {
       let buffer;
       try {
         buffer = Buffer.from(dataBase64, 'base64');
-      } catch (e) {
+      } catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: "Base64 noto'g'ri" }));
         return null;

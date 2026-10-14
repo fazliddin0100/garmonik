@@ -186,7 +186,8 @@ export async function applyInvoicePayment(params: {
         amountPaid: newAmountPaid,
         balanceDue: newBalanceDue,
         status,
-        paymentTypeId: paymentType.id,
+        paymentTypeId:
+          toNumber(invoice.amountPaid) === 0 ? paymentType.id : invoice.paymentTypeId,
         changeAmount: isCash ? changeAmount : 0,
         referralNote,
       },

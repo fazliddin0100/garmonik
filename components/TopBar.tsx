@@ -9,7 +9,7 @@ type TopBarProps = {
 
 export default function TopBar({ title }: TopBarProps) {
   return (
-    <div className="h-14 shrink-0 border-b border-white/60 bg-white/85 shadow-sm shadow-slate-200/40 backdrop-blur-xl supports-backdrop-filter:bg-white/70 md:h-20">
+    <div className="h-14 shrink-0 border-b border-slate-200/50 bg-white/80 shadow-[0_4px_20px_rgb(0,0,0,0.02)] backdrop-blur-xl supports-backdrop-filter:bg-white/60 md:h-20">
       <div className="flex h-full min-w-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:px-6">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-[0.15em] text-slate-500 sm:tracking-[0.2em]">

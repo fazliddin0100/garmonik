@@ -10,7 +10,7 @@ import {
 
 } from '@/lib/assistant/clinic-snapshot';
 
-import type { AssistantAction, AssistantReply } from '@/lib/assistant/types';
+import type { AssistantReply } from '@/lib/assistant/types';
 
 import {
 

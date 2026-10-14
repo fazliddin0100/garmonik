@@ -651,22 +651,21 @@ export default function ClinicalPatientsPanel({
         : null}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-100">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200/60 bg-white shadow-sm ring-1 ring-slate-900/5">
         <Table>
           <TableHeader>
-            <TableRow className="bg-slate-50/80">
-              <TableHead className="w-10">#</TableHead>
-              <TableHead>F.I.SH</TableHead>
-              <TableHead>ID</TableHead>
-              <TableHead>Kasallik turi</TableHead>
-              <TableHead className="text-center">Tahlillar</TableHead>
-              <TableHead className="text-center">Natijalar</TableHead>
+            <TableRow className="border-b border-slate-200/60 bg-slate-50/80 hover:bg-slate-50/80">
+              <TableHead className="w-12 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">#</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-wider text-slate-500">F.I.SH</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-wider text-slate-500">ID / Karta</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kasallik turi</TableHead>
+              <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">Holat</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {paged.length === 0 ?
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-sm text-slate-500">
+                <TableCell colSpan={5} className="py-10 text-center text-sm text-slate-500">
                   {assignedRows.length === 0 ?
                     (loadError ?
                       'Bemorlar bazasini yuklab bo‘lmadi. Sahifani yangilab ko‘ring.'
@@ -685,24 +684,49 @@ export default function ClinicalPatientsPanel({
             : paged.map((row, index) => {
                 const orderCount = row.orderedLaboratoryKeys?.length ?? 0;
                 const resultCount = row.laboratoryResults?.filter((r) => r.value.trim()).length ?? 0;
+                
+                let statusLabel = 'Kutilmoqda';
+                let statusClass = 'bg-slate-100 text-slate-600';
+                if (orderCount > 0 && resultCount === 0) {
+                  statusLabel = 'Tahlilda';
+                  statusClass = 'bg-amber-100 text-amber-700';
+                } else if (orderCount > 0 && resultCount === orderCount) {
+                  statusLabel = 'Natija tayyor';
+                  statusClass = 'bg-emerald-100 text-emerald-700';
+                } else if (resultCount > 0) {
+                  statusLabel = 'Qisman tayyor';
+                  statusClass = 'bg-blue-100 text-blue-700';
+                } else if (row.queueClinicalNote) {
+                  statusLabel = 'Ko\'rikda';
+                  statusClass = 'bg-indigo-100 text-indigo-700';
+                }
+
                 return (
                   <TableRow
                     key={row.id}
-                    className="cursor-pointer hover:bg-violet-50/60"
+                    className="group cursor-pointer transition-colors hover:bg-indigo-50/50"
                     onClick={() => setSelectedId(row.id)}>
-                    <TableCell className="text-slate-500">
+                    <TableCell className="text-center font-medium text-slate-400 transition-colors group-hover:text-indigo-600">
                       {(page - 1) * PER_PAGE + index + 1}
                     </TableCell>
-                    <TableCell className="font-medium text-slate-900">{row.fullName}</TableCell>
-                    <TableCell className="font-mono text-xs">{row.id}</TableCell>
-                    <TableCell className="max-w-[200px] whitespace-normal text-slate-600">
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-700">
+                          {row.fullName.charAt(0).toUpperCase()}
+                        </div>
+                        <span className="font-semibold text-slate-800">{row.fullName}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-mono text-[11px] font-medium text-slate-500">
+                      {row.id}
+                    </TableCell>
+                    <TableCell className="max-w-[200px] whitespace-normal text-sm font-medium text-slate-600">
                       {row.diseaseType || '—'}
                     </TableCell>
-                    <TableCell className="text-center text-violet-700">{orderCount}</TableCell>
                     <TableCell className="text-center">
-                      {resultCount > 0 ?
-                        <span className="text-emerald-700">{resultCount}</span>
-                      : <span className="text-slate-400">—</span>}
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide ${statusClass}`}>
+                        {statusLabel}
+                      </span>
                     </TableCell>
                   </TableRow>
                 );

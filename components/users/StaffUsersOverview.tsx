@@ -704,7 +704,7 @@ export default function StaffUsersOverview() {
 
     let kind = medicalStaffKind;
     let position = team?.defaultPosition;
-    let roleName = team?.defaultRoleName;
+    const roleName = team?.defaultRoleName;
     let staffRole: 'nurse' | 'head_nurse' | undefined;
 
     if (team?.staffKind === 'mixed') {

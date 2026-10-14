@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
   };
 
   try {
-    let data = await insertPatient(payload);
+    const data = await insertPatient(payload);
     try {
       await ensureKassaPatientForGarmonik({
         id: String(data.id),
