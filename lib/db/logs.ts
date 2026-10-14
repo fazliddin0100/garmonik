@@ -1,4 +1,5 @@
 import { query } from './query';
+import { quoteIdent } from './utils';
 
 type LogFilters = {
   clinicId: string;
@@ -48,8 +49,10 @@ function insertRow(table: string, row: Record<string, unknown>): Promise<void> {
   const values = keys.map((k) =>
     k === 'meta' ? JSON.stringify(row[k] ?? {}) : row[k],
   );
+  const escapedCols = keys.map(quoteIdent).join(', ');
+  const escapedTable = quoteIdent(table);
   return query(
-    `insert into public.${table} (${keys.join(', ')}) values (${placeholders})`,
+    `insert into public.${escapedTable} (${escapedCols}) values (${placeholders})`,
     values,
   ).then(() => undefined);
 }
