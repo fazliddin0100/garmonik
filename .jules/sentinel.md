@@ -1,0 +1,4 @@
+## 2024-05-15 - [SQL Injection via Dynamic Object Keys in DB Inserts/Updates]
+**Vulnerability:** Found multiple instances of SQL injection vulnerability where `Object.keys()` are directly joined to form column lists in `INSERT` and `UPDATE` queries in the database layer (`lib/db/*.ts`). For instance: `insert into public.patients (${keys.join(', ')})` and `set ${keys.map((k, i) => `${k} = $${i + 3}`).join(', ')}`.
+**Learning:** This codebase uses a custom query builder pattern with `pg` directly rather than an ORM for these operations. Because the keys are taken directly from unvalidated javascript objects and injected into SQL strings without escaping, it leaves the application vulnerable to SQL injection if payload keys are somehow derived from user input.
+**Prevention:** Always use `quoteIdent` for escaping dynamic identifiers (table names, column names) constructed from object keys before incorporating them into SQL templates.

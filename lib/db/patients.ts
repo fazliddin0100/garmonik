@@ -1,4 +1,5 @@
 import { query, queryOne } from './query';
+import { quoteIdent } from './utils';
 
 export type PatientRow = Record<string, unknown> & {
   id: string;
@@ -140,8 +141,9 @@ export async function insertPatient(
   const keys = Object.keys(payload);
   const values = Object.values(payload);
   const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+  const columns = keys.map(quoteIdent).join(', ');
   const row = await queryOne<PatientRow>(
-    `insert into public.patients (${keys.join(', ')})
+    `insert into public.patients (${columns})
      values (${placeholders})
      returning *`,
     values,
@@ -156,7 +158,7 @@ export async function updatePatient(
   patch: Record<string, unknown>,
 ): Promise<PatientRow> {
   const keys = Object.keys(patch);
-  const sets = keys.map((k, i) => `${k} = $${i + 3}`).join(', ');
+  const sets = keys.map((k, i) => `${quoteIdent(k)} = $${i + 3}`).join(', ');
   const row = await queryOne<PatientRow>(
     `update public.patients
      set ${sets}

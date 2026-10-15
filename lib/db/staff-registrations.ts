@@ -1,4 +1,5 @@
 import { queryOne } from './query';
+import { quoteIdent } from './utils';
 
 export async function findStaffRegistrationByLogin(
   login: string,
@@ -16,8 +17,9 @@ export async function insertStaffRegistration(
   const keys = Object.keys(row);
   const values = Object.values(row);
   const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+  const columns = keys.map(quoteIdent).join(', ');
   const created = await queryOne<{ id: string }>(
-    `insert into public.clinic_staff_registrations (${keys.join(', ')})
+    `insert into public.clinic_staff_registrations (${columns})
      values (${placeholders})
      returning id`,
     values,
