@@ -1,0 +1,4 @@
+## 2024-10-16 - Prevent SQL Injection in Dynamic Postgres Queries
+**Vulnerability:** SQL injection vulnerabilities existed in various database access functions (`patients.ts`, `appointment-requests.ts`, `logs.ts`, `staff-registrations.ts`, `portal-profiles.ts`) where dynamically generated object keys were directly interpolated into SQL strings (e.g. `keys.join(', ')` and `keys.map((k, i) => \`${k} = $${i + 3}\`).join(', ')`).
+**Learning:** In a codebase heavily relying on raw `pg` queries with dynamic schemas or object payloads, standard string operations to build query parts (like inserts and updates) are unsafe without proper escaping.
+**Prevention:** Always use a utility function like `quoteIdent` (from `lib/db/utils.ts`) to escape SQL identifiers when dynamically injecting object keys into raw Postgres query strings to prevent SQL injection. E.g. `keys.map(quoteIdent).join(', ')`.
