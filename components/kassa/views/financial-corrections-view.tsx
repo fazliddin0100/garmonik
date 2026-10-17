@@ -1,12 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PencilLine, Search, TrendingDown, TrendingUp } from "lucide-react";
-import { PageHeader } from "@/components/kassa/ui/page-header";
+import {
+  AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
+  PencilLine,
+  Receipt,
+  RefreshCw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  UserRound,
+  Wallet,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/kassa/ui/button";
 import { Input } from "@/components/kassa/ui/input";
 import { Label } from "@/components/kassa/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/kassa/ui/card";
 import { Badge } from "@/components/kassa/ui/badge";
 import {
   Select,
@@ -22,7 +37,8 @@ import {
   getExpenseCategoryLabel,
 } from "@/lib/kassa/expenses";
 import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
-import { formatDate, formatMoney, parseApiJson, toNumber } from "@/lib/kassa/utils";
+import { cn, formatDate, formatMoney, parseApiJson, toNumber } from "@/lib/kassa/utils";
+import { getBranchName } from "@/lib/kassa/receipt-branding";
 
 type IncomePayment = {
   id: string;
@@ -108,6 +124,8 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
   const [editDescription, setEditDescription] = useState("");
   const [editPayeeName, setEditPayeeName] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const branchName = getBranchName();
 
   const isOtherCategory = editCategory === OTHER_EXPENSE_CATEGORY;
   const editTotal = parseFloat(totalInput || "0");
@@ -217,17 +235,36 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
     () =>
       tab === "expense"
         ? {
-            hint: "Birinchi va oxirgi kuni tanlang — oralig'idagi xarajatlarni tuzatishingiz mumkin.",
-            activityHint: "— xarajat bor kunlar",
-            activityDotClassName: "bg-orange-500",
+            hint: "Oraliqdagi xarajatlarni tuzatish",
+            activityHint: "— xarajat bor",
+            activityDotClassName: "bg-amber-500",
           }
         : {
-            hint: "Birinchi va oxirgi kuni tanlang — oralig'idagi kirimlarni tuzatishingiz mumkin.",
-            activityHint: "— kirim bor kunlar",
+            hint: "Oraliqdagi kirimlarni tuzatish",
+            activityHint: "— kirim bor",
             activityDotClassName: "bg-emerald-500",
           },
     [tab]
   );
+
+  const setQuickRange = (preset: "today" | "yesterday" | "last7") => {
+    const today = new Date();
+    const todayStr = getLocalDateString(today);
+
+    if (preset === "today") {
+      setRangeFrom(todayStr);
+      setRangeTo(todayStr);
+    } else if (preset === "yesterday") {
+      const yest = new Date(today.getTime() - 86400000);
+      const yestStr = getLocalDateString(yest);
+      setRangeFrom(yestStr);
+      setRangeTo(yestStr);
+    } else if (preset === "last7") {
+      const past7 = new Date(today.getTime() - 6 * 86400000);
+      setRangeFrom(getLocalDateString(past7));
+      setRangeTo(todayStr);
+    }
+  };
 
   function resetEditor() {
     setEditingIncomePayment(null);
@@ -284,7 +321,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       });
       const data = await parseApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Kirim to'lovi yangilandi");
+      setSuccess("Kirim to'lovi muvaffaqiyatli yangilandi");
       resetEditor();
       await loadIncome();
     } catch (e) {
@@ -325,7 +362,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       });
       const data = await parseApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Chek summasi yangilandi");
+      setSuccess("Chek summasi muvaffaqiyatli yangilandi");
       resetEditor();
       await loadIncome();
     } catch (e) {
@@ -379,7 +416,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       });
       const data = await parseApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Xarajat yangilandi");
+      setSuccess("Xarajat muvaffaqiyatli yangilandi");
       resetEditor();
       await loadExpenses();
     } catch (e) {
@@ -411,7 +448,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       });
       const data = await parseApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Xarajat to'lovi yangilandi");
+      setSuccess("Xarajat to'lovi muvaffaqiyatli yangilandi");
       resetEditor();
       await loadExpenses();
     } catch (e) {
@@ -422,44 +459,93 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={PencilLine}
-        title="Summa tuzatish"
-        description="Kassir adashib kiritgan kirim yoki chiqim summalarini administrator to'g'rilaydi"
-        accent="violet"
-      />
+    <div className="space-y-5 pb-12">
+      {/* ─── 1. ZAMONAVIY HEADER VA TABLAR ──────────────────────────────── */}
+      <div className="flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              Summa tuzatish
+            </h1>
+            {branchName && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                <Building2 className="h-3 w-3" />
+                {branchName}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+              <PencilLine className="h-3 w-3 text-violet-600" />
+              Audit & Boshqaruv
+            </span>
+          </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant={tab === "income" ? "default" : "outline"}
-          onClick={() => {
-            setTab("income");
-            resetEditor();
-          }}
-        >
-          <TrendingUp className="mr-2 h-4 w-4" />
-          Kirim
-        </Button>
-        <Button
-          type="button"
-          variant={tab === "expense" ? "default" : "outline"}
-          onClick={() => {
-            setTab("expense");
-            resetEditor();
-          }}
-        >
-          <TrendingDown className="mr-2 h-4 w-4" />
-          Chiqim
-        </Button>
+          <p className="mt-1 text-xs text-slate-500">
+            Kassir xato kiritgan kirim yoki chiqim summalarini administrator tomonidan to&apos;g&apos;rilash
+          </p>
+        </div>
+
+        {/* Kirim / Chiqim Segmented Switcher */}
+        <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-100/80 p-1 shadow-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setTab("income");
+              resetEditor();
+            }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold transition-all",
+              tab === "income"
+                ? "bg-white text-emerald-800 shadow-sm shadow-slate-200"
+                : "text-slate-600 hover:text-slate-900"
+            )}
+          >
+            <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+            Kirimlar ({incomePayments.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("expense");
+              resetEditor();
+            }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold transition-all",
+              tab === "expense"
+                ? "bg-white text-amber-900 shadow-sm shadow-slate-200"
+                : "text-slate-600 hover:text-slate-900"
+            )}
+          >
+            <TrendingDown className="h-3.5 w-3.5 text-amber-600" />
+            Chiqimlar ({expenses.length})
+          </button>
+        </div>
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {success && <p className="text-sm text-emerald-700">{success}</p>}
+      {/* Xabarlar (Alerts) */}
+      {error && (
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-xs font-semibold text-rose-800 animate-fade-in shadow-xs">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <span>{error}</span>
+          <button type="button" onClick={() => setError("")} className="ml-auto text-rose-500 hover:text-rose-700">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(280px,340px)_1fr]">
-        <div className="space-y-4">
+      {success && (
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-semibold text-emerald-800 animate-fade-in shadow-xs">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span>{success}</span>
+          <button type="button" onClick={() => setSuccess("")} className="ml-auto text-emerald-500 hover:text-emerald-700">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* ─── 2. ASOSIY ISH MAYDONI: KALENDAR VA RO'YXAT ──────────────────── */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(260px,300px)_1fr]">
+        {/* Chap panel: Kalendar va Qidiruv */}
+        <div className="space-y-3">
           <ReportDayCalendar
             mode="range"
             selected={rangeFrom}
@@ -474,406 +560,621 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
             activityHint={calendarConfig.activityHint}
             activityDotClassName={calendarConfig.activityDotClassName}
           />
+
+          {/* Tezkor sana tugmalari */}
+          <div className="flex items-center justify-between gap-1 rounded-2xl border border-slate-200/80 bg-white p-2 text-xs shadow-xs">
+            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider pl-1">Tezkor:</span>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={() => setQuickRange("today")}
+                className="rounded-lg px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                Bugun
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickRange("yesterday")}
+                className="rounded-lg px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                Kecha
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickRange("last7")}
+                className="rounded-lg px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                7 kun
+              </button>
+            </div>
+          </div>
+
+          {/* Kirim rejimida bemor qidirish */}
           {tab === "income" && (
-            <Card>
-              <CardContent className="space-y-2 pt-4">
-                <Label>Bemor qidirish</Label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    className="pl-9"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Ism familiya"
-                  />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs space-y-1.5">
+              <Label className="text-xs font-semibold text-slate-700">Bemor yoki chek qidirish</Label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  className="pl-8 text-xs rounded-xl h-9"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Ism familiya..."
+                />
+              </div>
+            </div>
           )}
         </div>
 
+        {/* O'ng panel: Tanlangan davr ma'lumotlari va Tahrirlash formasi */}
         <div className="space-y-4">
-          <p className="text-sm font-medium text-violet-900">{selectedPeriodLabel}</p>
-
-      {tab === "income" ? (
-        <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Kirim to&apos;lovlari</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {loading ? (
-                <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
-              ) : incomePayments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Tanlangan davrda kirim to&apos;lovi yo&apos;q</p>
-              ) : (
-                incomePayments.map((payment) => (
-                  <div key={payment.id} className="rounded-xl border p-4 text-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-slate-900">
-                          {payment.invoice.patient.fullName}
-                        </p>
-                        <p className="text-muted-foreground">
-                          Chek #{payment.invoice.invoiceNumber} · {formatDate(payment.createdAt)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {payment.cashier.fullName} · {payment.paymentType.name}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-lg font-bold text-emerald-700">
-                          {formatMoney(payment.amount)}
-                        </p>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="mt-2"
-                          onClick={() => {
-                            setEditingIncomePayment(payment);
-                            setEditingIncomeInvoice(null);
-                            setAmountInput(String(toNumber(payment.amount)));
-                            setError("");
-                            setSuccess("");
-                          }}
-                        >
-                          Tahrirlash
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">To&apos;lovsiz cheklar</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {incomeInvoices.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">To&apos;lovsiz chek yo&apos;q</p>
-                ) : (
-                  incomeInvoices.map((invoice) => (
-                    <div key={invoice.id} className="rounded-xl border p-4 text-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold">{invoice.patient.fullName}</p>
-                          <p className="text-muted-foreground">
-                            Chek #{invoice.invoiceNumber} · Jami {formatMoney(invoice.total)}
-                          </p>
-                          <Badge variant="outline" className="mt-1 border-rose-200 text-rose-700">
-                            Qarz: {formatMoney(invoice.balanceDue)}
-                          </Badge>
-                        </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setEditingIncomeInvoice(invoice);
-                            setEditingIncomePayment(null);
-                            setTotalInput(String(toNumber(invoice.total)));
-                            setPaidInput(String(toNumber(invoice.amountPaid)));
-                            setError("");
-                            setSuccess("");
-                          }}
-                        >
-                          Tahrirlash
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-
-            {(editingIncomePayment || editingIncomeInvoice) && (
-              <Card className="border-violet-200 bg-violet-50/30">
-                <CardHeader>
-                  <CardTitle className="text-base text-violet-900">
-                    {editingIncomePayment ? "Kirim to'lovini tuzatish" : "Chek summasini tuzatish"}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {editingIncomePayment ? (
-                    <>
-                      <p className="text-sm text-muted-foreground">
-                        {editingIncomePayment.invoice.patient.fullName} · Chek #
-                        {editingIncomePayment.invoice.invoiceNumber}
-                      </p>
-                      <div className="space-y-2">
-                        <Label>To&apos;lov summasi</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={amountInput}
-                          onChange={(e) => setAmountInput(e.target.value)}
-                        />
-                      </div>
-                      <Button type="button" onClick={saveIncomePayment} disabled={saving}>
-                        {saving ? "Saqlanmoqda..." : "Saqlash"}
-                      </Button>
-                    </>
-                  ) : editingIncomeInvoice ? (
-                    <>
-                      <p className="text-sm text-muted-foreground">
-                        {editingIncomeInvoice.patient.fullName} · Chek #
-                        {editingIncomeInvoice.invoiceNumber}
-                      </p>
-                      <div className="space-y-2">
-                        <Label>Jami summa</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={totalInput}
-                          onChange={(e) => setTotalInput(e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>To&apos;langan</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={paidInput}
-                          onChange={(e) => setPaidInput(e.target.value)}
-                        />
-                      </div>
-                      <Button type="button" onClick={saveIncomeInvoice} disabled={saving}>
-                        {saving ? "Saqlanmoqda..." : "Saqlash"}
-                      </Button>
-                    </>
-                  ) : null}
-                </CardContent>
-              </Card>
-            )}
+          <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-violet-600" />
+              <span className="text-xs font-bold text-slate-800">{selectedPeriodLabel}</span>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500">
+              {tab === "income" ? `${incomePayments.length} ta to'lov` : `${expenses.length} ta xarajat`}
+            </span>
           </div>
-        </div>
-      ) : (
-        <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Xarajatlar</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {loading ? (
-                <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
-              ) : expenses.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Tanlangan davrda xarajat yo&apos;q</p>
-              ) : (
-                expenses.map((expense) => (
-                  <div key={expense.id} className="rounded-xl border p-4 text-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold">{getExpenseCategoryLabel(expense)}</p>
-                        <p className="text-muted-foreground">
-                          {new Date(expense.date).toLocaleDateString("uz-UZ")} ·{" "}
-                          {expense.createdBy.fullName}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Jami {formatMoney(expense.amount)} · To&apos;langan{" "}
-                          {formatMoney(expense.amountPaid)}
-                        </p>
-                        {expense.description && (
-                          <p className="mt-1 text-xs text-muted-foreground">{expense.description}</p>
-                        )}
-                        {expense.payments?.map((payment) => (
-                          <div
-                            key={payment.id}
-                            className="mt-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
-                          >
-                            <span className="text-xs text-muted-foreground">
-                              {payment.paymentType.name} · {payment.createdBy.fullName}
+
+          {/* TAB 1: KIRIM (INCOME) REJIMI */}
+          {tab === "income" ? (
+            <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+              {/* Kirim to'lovlari ro'yxati */}
+              <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <h3 className="text-sm font-bold text-slate-900">Kirim to&apos;lovlari</h3>
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    To&apos;langan
+                  </span>
+                </div>
+
+                <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+                  {loading ? (
+                    <div className="py-12 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+                      <RefreshCw className="h-4 w-4 animate-spin text-violet-600" />
+                      Yuklanmoqda...
+                    </div>
+                  ) : incomePayments.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-muted-foreground">
+                      Tanlangan davrda kirim to&apos;lovi mavjud emas
+                    </div>
+                  ) : (
+                    incomePayments.map((payment) => {
+                      const isEditing = editingIncomePayment?.id === payment.id;
+                      const initials = payment.invoice.patient.fullName
+                        .split(" ")
+                        .map((w) => w[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
+
+                      return (
+                        <div
+                          key={payment.id}
+                          className={cn(
+                            "flex items-center justify-between gap-3 rounded-2xl border p-3 text-xs transition-all",
+                            isEditing
+                              ? "border-violet-400 bg-violet-50/50 shadow-xs ring-1 ring-violet-400"
+                              : "border-slate-100 bg-slate-50/50 hover:bg-white hover:border-slate-200 hover:shadow-xs"
+                          )}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 font-bold text-[11px]">
+                              {initials || "B"}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">
+                                {payment.invoice.patient.fullName}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground mt-0.5">
+                                Chek #{payment.invoice.invoiceNumber} · {payment.paymentType.name} · {formatDate(payment.createdAt)}
+                              </p>
+                              <p className="text-[10px] text-slate-500">
+                                Kassir: {payment.cashier.fullName}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-1.5 shrink-0">
+                            <span className="font-black text-emerald-700 tabular-nums text-sm">
+                              {formatMoney(payment.amount)}
                             </span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium">{formatMoney(payment.amount)}</span>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isEditing ? "default" : "outline"}
+                              className={cn(
+                                "h-7 px-2.5 text-[11px] rounded-lg",
+                                isEditing ? "bg-violet-600 text-white" : "border-slate-200 text-slate-700"
+                              )}
+                              onClick={() => {
+                                setEditingIncomePayment(payment);
+                                setEditingIncomeInvoice(null);
+                                setAmountInput(String(toNumber(payment.amount)));
+                                setError("");
+                                setSuccess("");
+                              }}
+                            >
+                              <PencilLine className="mr-1 h-3 w-3" />
+                              Tuzatish
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* O'ng tomon: To'lovsiz cheklar va Tahrirlash formasi */}
+              <div className="space-y-4">
+                {/* To'lovsiz cheklar */}
+                <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h3 className="text-sm font-bold text-slate-900">To&apos;lovsiz cheklar</h3>
+                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-800">
+                      Ochiq qarz
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {incomeInvoices.length === 0 ? (
+                      <p className="py-6 text-center text-xs text-muted-foreground">To&apos;lovsiz cheklar yo&apos;q</p>
+                    ) : (
+                      incomeInvoices.map((invoice) => {
+                        const isEditing = editingIncomeInvoice?.id === invoice.id;
+                        return (
+                          <div
+                            key={invoice.id}
+                            className={cn(
+                              "flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs transition-all",
+                              isEditing
+                                ? "border-violet-400 bg-violet-50/50 shadow-xs"
+                                : "border-slate-100 bg-slate-50/40"
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <p className="font-semibold text-slate-900 truncate">{invoice.patient.fullName}</p>
+                              <p className="text-[10px] text-muted-foreground">
+                                Chek #{invoice.invoiceNumber} · Jami: {formatMoney(invoice.total)}
+                              </p>
+                              <span className="inline-block mt-1 rounded bg-rose-100/70 px-1.5 py-0.2 text-[10px] font-bold text-rose-700">
+                                Qarz: {formatMoney(invoice.balanceDue)}
+                              </span>
+                            </div>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2.5 text-[11px] rounded-lg shrink-0"
+                              onClick={() => {
+                                setEditingIncomeInvoice(invoice);
+                                setEditingIncomePayment(null);
+                                setTotalInput(String(toNumber(invoice.total)));
+                                setPaidInput(String(toNumber(invoice.amountPaid)));
+                                setError("");
+                                setSuccess("");
+                              }}
+                            >
+                              Tuzatish
+                            </Button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Tahrirlash Formasi (Kirim) */}
+                {(editingIncomePayment || editingIncomeInvoice) && (
+                  <div className="rounded-3xl border-2 border-violet-500 bg-white p-5 shadow-lg space-y-4 animate-scale-in">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
+                          <PencilLine className="h-4 w-4" />
+                        </span>
+                        <h4 className="text-sm font-bold text-slate-900">
+                          {editingIncomePayment ? "To'lov summasini tuzatish" : "Chek summasini tuzatish"}
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={resetEditor}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {editingIncomePayment ? (
+                      <div className="space-y-3">
+                        <div className="rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700 border border-slate-100">
+                          <p className="font-bold">{editingIncomePayment.invoice.patient.fullName}</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            Chek #{editingIncomePayment.invoice.invoiceNumber} · {editingIncomePayment.paymentType.name}
+                          </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Yangi to&apos;lov summasi (UZS) *</Label>
+                          <Input
+                            type="number"
+                            min={0}
+                            className="rounded-xl text-sm font-bold h-10"
+                            value={amountInput}
+                            onChange={(e) => setAmountInput(e.target.value)}
+                            placeholder="Summani kiriting..."
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <Button
+                            type="button"
+                            onClick={saveIncomePayment}
+                            disabled={saving}
+                            className="flex-1 rounded-xl bg-violet-600 hover:bg-violet-700 font-semibold"
+                          >
+                            {saving ? "Saqlanmoqda..." : "Saqlash"}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={resetEditor} className="rounded-xl">
+                            Bekor
+                          </Button>
+                        </div>
+                      </div>
+                    ) : editingIncomeInvoice ? (
+                      <div className="space-y-3">
+                        <div className="rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700 border border-slate-100">
+                          <p className="font-bold">{editingIncomeInvoice.patient.fullName}</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            Chek #{editingIncomeInvoice.invoiceNumber}
+                          </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Jami chek summasi (UZS) *</Label>
+                          <Input
+                            type="number"
+                            min={0}
+                            className="rounded-xl text-sm font-bold h-10"
+                            value={totalInput}
+                            onChange={(e) => setTotalInput(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">To&apos;langan summa (UZS) *</Label>
+                          <Input
+                            type="number"
+                            min={0}
+                            className="rounded-xl text-sm font-bold h-10"
+                            value={paidInput}
+                            onChange={(e) => setPaidInput(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <Button
+                            type="button"
+                            onClick={saveIncomeInvoice}
+                            disabled={saving}
+                            className="flex-1 rounded-xl bg-violet-600 hover:bg-violet-700 font-semibold"
+                          >
+                            {saving ? "Saqlanmoqda..." : "Saqlash"}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={resetEditor} className="rounded-xl">
+                            Bekor
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* TAB 2: CHIQIM (EXPENSE) REJIMI */
+            <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+              {/* Xarajatlar ro'yxati */}
+              <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <h3 className="text-sm font-bold text-slate-900">Chiqim xarajatlari</h3>
+                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                    Operatsion
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
+                  {loading ? (
+                    <div className="py-12 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+                      <RefreshCw className="h-4 w-4 animate-spin text-violet-600" />
+                      Yuklanmoqda...
+                    </div>
+                  ) : expenses.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-muted-foreground">
+                      Tanlangan davrda xarajat mavjud emas
+                    </div>
+                  ) : (
+                    expenses.map((expense) => {
+                      const isEditing = editingExpense?.id === expense.id && !editingExpensePaymentId;
+
+                      return (
+                        <div
+                          key={expense.id}
+                          className={cn(
+                            "rounded-2xl border p-3.5 text-xs transition-all space-y-2",
+                            isEditing
+                              ? "border-violet-400 bg-violet-50/50 shadow-xs ring-1 ring-violet-400"
+                              : "border-slate-100 bg-slate-50/50 hover:bg-white hover:border-slate-200 hover:shadow-xs"
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 text-sm">{getExpenseCategoryLabel(expense)}</p>
+                              <p className="text-[10px] text-muted-foreground mt-0.5">
+                                {new Date(expense.date).toLocaleDateString("uz-UZ")} · {expense.createdBy.fullName}
+                              </p>
+                              <p className="text-[11px] font-semibold text-slate-700 mt-1">
+                                Jami: {formatMoney(expense.amount)} · <span className="text-emerald-700">To&apos;langan: {formatMoney(expense.amountPaid)}</span>
+                              </p>
+                              {expense.description && (
+                                <p className="text-[10px] text-slate-500 italic mt-0.5">{expense.description}</p>
+                              )}
+                            </div>
+
+                            <div className="flex flex-col items-end gap-1.5 shrink-0">
+                              <span className="font-black text-amber-800 tabular-nums text-sm">
+                                {formatMoney(expense.amount)}
+                              </span>
                               <Button
                                 type="button"
                                 size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  setEditingExpense(expense);
-                                  setEditingExpensePaymentId(payment.id);
-                                  setEditingIncomePayment(null);
-                                  setEditingIncomeInvoice(null);
-                                  setAmountInput(String(toNumber(payment.amount)));
-                                  setError("");
-                                  setSuccess("");
-                                }}
+                                variant={isEditing ? "default" : "outline"}
+                                className={cn(
+                                  "h-7 px-2.5 text-[11px] rounded-lg",
+                                  isEditing ? "bg-violet-600 text-white" : "border-slate-200 text-slate-700"
+                                )}
+                                onClick={() => openExpenseEditor(expense)}
                               >
+                                <PencilLine className="mr-1 h-3 w-3" />
                                 Tahrirlash
                               </Button>
                             </div>
                           </div>
-                        ))}
+
+                          {/* Xarajat to'lovlari (payments) */}
+                          {expense.payments && expense.payments.length > 0 && (
+                            <div className="border-t border-slate-200/60 pt-2 space-y-1">
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                To&apos;lovlar ({expense.payments.length}):
+                              </p>
+                              {expense.payments.map((payment) => {
+                                const isPaymentEditing = editingExpensePaymentId === payment.id;
+                                return (
+                                  <div
+                                    key={payment.id}
+                                    className="flex items-center justify-between rounded-xl bg-white p-2 border border-slate-100"
+                                  >
+                                    <span className="text-[10px] text-slate-600">
+                                      {payment.paymentType.name} · {payment.createdBy.fullName}
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-bold text-slate-800 tabular-nums">
+                                        {formatMoney(payment.amount)}
+                                      </span>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        className="h-6 px-2 text-[10px] text-violet-700 hover:bg-violet-50"
+                                        onClick={() => {
+                                          setEditingExpense(expense);
+                                          setEditingExpensePaymentId(payment.id);
+                                          setEditingIncomePayment(null);
+                                          setEditingIncomeInvoice(null);
+                                          setAmountInput(String(toNumber(payment.amount)));
+                                          setError("");
+                                          setSuccess("");
+                                        }}
+                                      >
+                                        Tuzatish
+                                      </Button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Tahrirlash Formasi (Chiqim) */}
+              <div>
+                {editingExpense ? (
+                  <div className="rounded-3xl border-2 border-violet-500 bg-white p-5 shadow-lg space-y-4 animate-scale-in">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
+                          <PencilLine className="h-4 w-4" />
+                        </span>
+                        <h4 className="text-sm font-bold text-slate-900">
+                          {editingExpensePaymentId
+                            ? "Xarajat to'lovini tuzatish"
+                            : "Xarajatni to'liq tuzatish"}
+                        </h4>
                       </div>
-                      <Button
+                      <button
                         type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openExpenseEditor(expense)}
+                        onClick={resetEditor}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                       >
-                        Tahrirlash
-                      </Button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-
-          {editingExpense && (
-            <Card className="border-violet-200 bg-violet-50/30">
-              <CardHeader>
-                <CardTitle className="text-base text-violet-900">
-                  {editingExpensePaymentId
-                    ? "Xarajat to'lovini tuzatish"
-                    : "Xarajatni tuzatish"}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {editingExpensePaymentId ? (
-                  <>
-                    <p className="text-sm text-muted-foreground">
-                      {getExpenseCategoryLabel(editingExpense)}
-                    </p>
-                    <div className="space-y-2">
-                      <Label>To&apos;lov summasi</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={amountInput}
-                        onChange={(e) => setAmountInput(e.target.value)}
-                      />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="button" onClick={saveExpensePayment} disabled={saving}>
-                        {saving ? "Saqlanmoqda..." : "Saqlash"}
-                      </Button>
-                      <Button type="button" variant="ghost" onClick={resetEditor}>
-                        Bekor
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="space-y-2">
-                      <Label>Kategoriya</Label>
-                      <Select
-                        value={editCategory}
-                        onValueChange={(value) => {
-                          setEditCategory(value);
-                          if (value !== OTHER_EXPENSE_CATEGORY) {
-                            setEditCategoryDetail("");
-                          }
-                        }}
-                      >
-                        <SelectTrigger className="bg-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categoryOptions.map((c) => (
-                            <SelectItem key={c} value={c}>
-                              {c}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        <X className="h-4 w-4" />
+                      </button>
                     </div>
 
-                    {isOtherCategory && (
-                      <div className="space-y-2">
-                        <Label>Boshqa xarajat turi *</Label>
-                        <Input
-                          value={editCategoryDetail}
-                          onChange={(e) => setEditCategoryDetail(e.target.value)}
-                          placeholder="Masalan: Ofis jihozlari"
-                        />
+                    {editingExpensePaymentId ? (
+                      <div className="space-y-3">
+                        <p className="text-xs text-muted-foreground">
+                          {getExpenseCategoryLabel(editingExpense)}
+                        </p>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">To&apos;lov summasi (UZS) *</Label>
+                          <Input
+                            type="number"
+                            min={0}
+                            className="rounded-xl text-sm font-bold h-10"
+                            value={amountInput}
+                            onChange={(e) => setAmountInput(e.target.value)}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2 pt-2">
+                          <Button
+                            type="button"
+                            onClick={saveExpensePayment}
+                            disabled={saving}
+                            className="flex-1 rounded-xl bg-violet-600 hover:bg-violet-700 font-semibold"
+                          >
+                            {saving ? "Saqlanmoqda..." : "Saqlash"}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={resetEditor} className="rounded-xl">
+                            Bekor
+                          </Button>
+                        </div>
                       </div>
-                    )}
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Kategoriya *</Label>
+                          <Select
+                            value={editCategory}
+                            onValueChange={(value) => {
+                              setEditCategory(value);
+                              if (value !== OTHER_EXPENSE_CATEGORY) {
+                                setEditCategoryDetail("");
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="rounded-xl text-xs h-10">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {categoryOptions.map((c) => (
+                                <SelectItem key={c} value={c} className="text-xs">
+                                  {c}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label>Jami summa (UZS) *</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={totalInput}
-                          onChange={(e) => setTotalInput(e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>To&apos;langan summa (UZS) *</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          value={paidInput}
-                          onChange={(e) => setPaidInput(e.target.value)}
-                          disabled={editMultiplePayments}
-                        />
-                        {editMultiplePayments && (
-                          <p className="text-xs text-amber-700">
-                            Bir nechta to&apos;lov bor — har birini ro&apos;yxatdan alohida
-                            tahrirlang
-                          </p>
+                        {isOtherCategory && (
+                          <div className="space-y-1.5">
+                            <Label className="text-xs font-semibold">Boshqa xarajat turi *</Label>
+                            <Input
+                              className="rounded-xl text-xs h-10"
+                              value={editCategoryDetail}
+                              onChange={(e) => setEditCategoryDetail(e.target.value)}
+                              placeholder="Ofis jihozlari, reklama..."
+                            />
+                          </div>
                         )}
-                      </div>
-                    </div>
 
-                    {(editWillHaveDebt || editPayeeName) && (
-                      <div className="space-y-2">
-                        <Label>Kimga qarz? {editWillHaveDebt ? "*" : ""}</Label>
-                        <Input
-                          value={editPayeeName}
-                          onChange={(e) => setEditPayeeName(e.target.value)}
-                          placeholder="Masalan: Yetkazib beruvchi"
-                          required={editWillHaveDebt}
-                        />
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs font-semibold">Jami summa *</Label>
+                            <Input
+                              type="number"
+                              min={0}
+                              className="rounded-xl text-xs font-bold h-10"
+                              value={totalInput}
+                              onChange={(e) => setTotalInput(e.target.value)}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs font-semibold">To&apos;langan *</Label>
+                            <Input
+                              type="number"
+                              min={0}
+                              className="rounded-xl text-xs font-bold h-10"
+                              value={paidInput}
+                              onChange={(e) => setPaidInput(e.target.value)}
+                              disabled={editMultiplePayments}
+                            />
+                          </div>
+                        </div>
+
+                        {(editWillHaveDebt || editPayeeName) && (
+                          <div className="space-y-1.5">
+                            <Label className="text-xs font-semibold">
+                              Kimga qarz? {editWillHaveDebt ? "*" : ""}
+                            </Label>
+                            <Input
+                              className="rounded-xl text-xs h-10"
+                              value={editPayeeName}
+                              onChange={(e) => setEditPayeeName(e.target.value)}
+                              placeholder="Yetkazib beruvchi..."
+                              required={editWillHaveDebt}
+                            />
+                          </div>
+                        )}
+
+                        {editWillHaveDebt && (
+                          <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+                            Qolgan qarz: <strong>{formatMoney(editTotal - editPaid)}</strong>
+                          </div>
+                        )}
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Xarajat sanasi *</Label>
+                          <Input
+                            type="date"
+                            className="rounded-xl text-xs h-10"
+                            value={editDate}
+                            onChange={(e) => setEditDate(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Izoh</Label>
+                          <Input
+                            className="rounded-xl text-xs h-10"
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Qo'shimcha izoh..."
+                          />
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-2">
+                          <Button
+                            type="button"
+                            onClick={saveExpense}
+                            disabled={saving}
+                            className="flex-1 rounded-xl bg-violet-600 hover:bg-violet-700 font-semibold"
+                          >
+                            {saving ? "Saqlanmoqda..." : "Saqlash"}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={resetEditor} className="rounded-xl">
+                            Bekor
+                          </Button>
+                        </div>
                       </div>
                     )}
-
-                    {editWillHaveDebt && (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                        Qolgan qarz: {formatMoney(editTotal - editPaid)}
-                      </div>
-                    )}
-
-                    <div className="space-y-2">
-                      <Label>Xarajat sanasi *</Label>
-                      <Input
-                        type="date"
-                        value={editDate}
-                        onChange={(e) => setEditDate(e.target.value)}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Izoh</Label>
-                      <Input
-                        value={editDescription}
-                        onChange={(e) => setEditDescription(e.target.value)}
-                        placeholder="Qo'shimcha ma'lumot"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="button" onClick={saveExpense} disabled={saving}>
-                        {saving ? "Saqlanmoqda..." : "Saqlash"}
-                      </Button>
-                      <Button type="button" variant="ghost" onClick={resetEditor}>
-                        Bekor
-                      </Button>
-                    </div>
-                  </>
+                  </div>
+                ) : (
+                  <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center text-xs text-muted-foreground">
+                    <PencilLine className="mx-auto h-7 w-7 text-slate-300 mb-2" />
+                    Ro&apos;yxatdan birorta xarajat yoki kirimni tanlang va summasini to&apos;g&apos;rilang
+                  </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           )}
-        </div>
-      )}
         </div>
       </div>
     </div>

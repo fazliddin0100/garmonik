@@ -603,19 +603,25 @@ export async function refundInvoiceAmount(params: {
     : invoice.referralNote;
 
   return prisma.$transaction(async (tx) => {
+    const matchedPayment = params.paymentId
+      ? invoice.payments.find((item) => item.id === params.paymentId)
+      : invoice.payments[0];
+
     const paymentTypeId =
-      (params.paymentId
-        ? invoice.payments.find((item) => item.id === params.paymentId)?.paymentTypeId
-        : invoice.payments[0]?.paymentTypeId) ?? invoice.paymentTypeId;
+      (matchedPayment ? matchedPayment.paymentTypeId : undefined) ?? invoice.paymentTypeId;
 
     if (!paymentTypeId) {
       throw new Error("To'lov turi topilmadi");
     }
 
+    // Qaytarilgan summa chekni qabul qilgan kassir hisobotidan kamayishi uchun
+    // to'lovni asl kassirga bog'laymiz (agar topilmasa, adminId)
+    const cashierIdForRefund = matchedPayment?.cashierId || invoice.cashierId || params.adminId;
+
     await tx.invoicePayment.create({
       data: {
         invoiceId: params.invoiceId,
-        cashierId: params.adminId,
+        cashierId: cashierIdForRefund,
         paymentTypeId,
         amount: -params.refundAmount,
         changeAmount: 0,

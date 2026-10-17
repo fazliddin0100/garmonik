@@ -25,7 +25,8 @@ export async function GET() {
     revenue: revenue.grandTotal,
     expenses: expenses.total,
     invoiceCount: paymentCount,
-    profit: revenue.grandTotal - expenses.total - periodDebt.totalDebt,
+    profit: revenue.grandTotal - expenses.total,
+    periodDebt: periodDebt.totalDebt,
     debtStats,
   });
 }

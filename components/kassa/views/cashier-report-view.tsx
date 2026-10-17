@@ -98,10 +98,11 @@ export function CashierReportView({ isActive = true }: { isActive?: boolean }) {
   }
 
   const { revenue } = data;
+  const cashRevenue = revenue.byPlatform?.CASH?.total ?? 0;
+  const cardRevenue = Math.max(0, revenue.grandTotal - cashRevenue);
   const expensesTotal = data.expenses?.total ?? 0;
   const periodDebtTotal = data.periodDebt?.totalDebt ?? 0;
-  const profit =
-    data.profit ?? revenue.grandTotal - expensesTotal;
+  const profit = data.profit ?? revenue.grandTotal - expensesTotal;
 
   const platforms = Object.entries(revenue.byPlatform).filter(([, v]) => v.count > 0);
   const topServices = revenue.topServices ?? [];
@@ -109,27 +110,84 @@ export function CashierReportView({ isActive = true }: { isActive?: boolean }) {
 
   return (
     <div className="space-y-6">
+      {/* Smenani topshirish (Kassa xulosasi) */}
+      <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-emerald-800">
+              <Banknote className="h-5 w-5" />
+              <h2 className="text-base font-bold">Kassani topshirish (Smena naqd qoldig&apos;i)</h2>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Kassir smenani yopishda buxgalteriyaga topshirishi kerak bo&apos;lgan haqiqiy naqd pul
+            </p>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="text-xs uppercase tracking-wider text-muted-foreground">Topshiriladigan naqd:</span>
+            <span className="text-2xl font-black text-emerald-700 md:text-3xl">
+              {formatMoney(cashRevenue)}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-emerald-100 pt-4 sm:grid-cols-4">
+          <div>
+            <p className="text-[11px] text-muted-foreground">Naqd pul tushumi</p>
+            <p className="text-sm font-semibold text-emerald-700">{formatMoney(cashRevenue)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">Karta & Ilovalar (Click/Humo)</p>
+            <p className="text-sm font-semibold text-sky-700">{formatMoney(cardRevenue)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">Jami tushum (barcha to&apos;lovlar)</p>
+            <p className="text-sm font-semibold text-slate-800">{formatMoney(revenue.grandTotal)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">Bugungi xarajat</p>
+            <p className="text-sm font-semibold text-amber-700">{formatMoney(expensesTotal)}</p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Bugungi tushum"
-          value={formatMoney(revenue.grandTotal)}
-          icon={TrendingUp}
+          label="Topshiriladigan naqd pul"
+          value={formatMoney(cashRevenue)}
+          icon={Banknote}
           variant="emerald"
           delay={0}
+        />
+        <StatCard
+          label="Karta va ilovalar"
+          value={formatMoney(cardRevenue)}
+          icon={CreditCard}
+          variant="sky"
+          delay={40}
+        />
+        <StatCard
+          label="Jami tushum"
+          value={formatMoney(revenue.grandTotal)}
+          icon={TrendingUp}
+          variant="violet"
+          delay={80}
         />
         <StatCard
           label="Bugungi xarajat"
           value={formatMoney(expensesTotal)}
           icon={TrendingDown}
           variant="amber"
-          delay={60}
+          delay={120}
         />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Bugungi qarzdorlik"
           value={formatMoney(periodDebtTotal)}
           icon={HandCoins}
           variant="rose"
-          delay={120}
+          delay={160}
         />
         <StatCard
           label="Sof foyda"
@@ -137,24 +195,14 @@ export function CashierReportView({ isActive = true }: { isActive?: boolean }) {
           icon={PieChart}
           variant={profit >= 0 ? "emerald" : "rose"}
           negative={profit < 0}
-          delay={180}
+          delay={200}
         />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
-          label="Tranzaksiyalar"
-          value={String(revenue.transactionCount)}
+          label="Tranzaksiyalar soni"
+          value={`${revenue.transactionCount} ta (${formatMoney(revenue.averagePayment)} o'rtacha)`}
           icon={Receipt}
-          variant="violet"
-          delay={220}
-        />
-        <StatCard
-          label="O'rtacha to'lov"
-          value={formatMoney(revenue.averagePayment)}
-          icon={Calculator}
-          variant="sky"
-          delay={260}
+          variant="slate"
+          delay={240}
         />
       </div>
 
