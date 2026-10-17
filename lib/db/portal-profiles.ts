@@ -8,7 +8,7 @@ import {
 import { staffAuthEmail } from '@/lib/staff-portal/auth-email';
 import { isStaffRole, type StaffRole } from '@/lib/staff-portal/types';
 import { parseNarrowSpecialistIdFromDepartment } from '@/lib/patients/specialist-staff';
-import { query, queryOne } from './query';
+import { query, queryOne, quoteIdent } from './query';
 
 export type PortalProfileRow = {
   user_id: string;
@@ -148,7 +148,7 @@ export async function insertPortalProfile(
   const values = Object.values(profile);
   const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
   await query(
-    `insert into public.portal_user_profiles (${keys.join(', ')})
+    `insert into public.portal_user_profiles (${keys.map(quoteIdent).join(', ')})
      values (${placeholders})`,
     values,
   );
@@ -161,7 +161,7 @@ export async function updatePortalProfile(
 ): Promise<void> {
   const keys = Object.keys(patch);
   if (!keys.length) return;
-  const sets = keys.map((k, i) => `${k} = $${i + 3}`).join(', ');
+  const sets = keys.map((k, i) => `${quoteIdent(k)} = $${i + 3}`).join(', ');
   await query(
     `update public.portal_user_profiles
      set ${sets}, updated_at = now()
