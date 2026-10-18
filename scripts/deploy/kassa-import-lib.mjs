@@ -286,10 +286,6 @@ function runAsPostgres(args) {
   runShell(`sudo -u postgres psql ${args}`, `sudo postgres psql ${args}`);
 }
 
-function sanitizeDbName(name) {
-  return name.replace(/[^a-zA-Z0-9_]/g, '');
-}
-
 async function createTempImportDatabase(tempDb, appUser) {
   const sanitizedDb = sanitizeDbName(tempDb);
   if (sanitizedDb !== tempDb) {
