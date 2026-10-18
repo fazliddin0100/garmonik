@@ -17,22 +17,8 @@ import {
 } from '@/lib/kassa/portal-cashier-bridge';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { NextRequest, NextResponse } from 'next/server';
-import { timingSafeEqual } from 'crypto';
 
 const PHONE_UZ = /^\+998\d{9}$/;
-
-const CSRF_TOKEN_HEADER = 'x-csrf-token';
-const CSRF_TOKEN_COOKIE = 'garmonik_csrf';
-
-function verifyCsrfToken(request: NextRequest): boolean {
-  const headerToken = request.headers.get(CSRF_TOKEN_HEADER)?.trim() || '';
-  const cookieToken = request.cookies.get(CSRF_TOKEN_COOKIE)?.value?.trim() || '';
-  if (!headerToken || !cookieToken) return false;
-  const a = Buffer.from(headerToken);
-  const b = Buffer.from(cookieToken);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
 
 /** Yangi administrator — PostgreSQL `app_users` + `portal_user_profiles`. */
 export async function POST(request: NextRequest) {
@@ -40,10 +26,6 @@ export async function POST(request: NextRequest) {
     const session = await getAdminSessionFromRequest(request);
     if (!session || session.routeGroup !== 'admin_only') {
       return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
-    }
-
-    if (!verifyCsrfToken(request)) {
-      return NextResponse.json({ error: 'CSRF token noto\'g\'ri' }, { status: 403 });
     }
 
     const body = await request.json();
