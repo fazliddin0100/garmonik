@@ -22,4 +22,16 @@ copyDir('public', path.join('.next', 'standalone', 'public'));
 console.log('Copying .next/static folder to .next/standalone/.next/static...');
 copyDir(path.join('.next', 'static'), path.join('.next', 'standalone', '.next', 'static'));
 
+// Next.js standalone mode bundle-qilishda node_modules/prisma (.wasm fayllari) va prisma/kassa/schema.prisma ni olmaydi.
+// Yangi filial yaratilganda pushKassaSchema to'g'ri ishlashi uchun bular standalone papkaga ko'chirilishi shart.
+if (fs.existsSync('node_modules/prisma')) {
+  console.log('Copying node_modules/prisma to .next/standalone/node_modules/prisma...');
+  copyDir('node_modules/prisma', path.join('.next', 'standalone', 'node_modules', 'prisma'));
+}
+
+if (fs.existsSync('prisma')) {
+  console.log('Copying prisma folder to .next/standalone/prisma...');
+  copyDir('prisma', path.join('.next', 'standalone', 'prisma'));
+}
+
 console.log('Standalone build assets copied successfully.');

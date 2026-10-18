@@ -13,6 +13,7 @@ import { query, queryOne } from '@/lib/db/query';
 import { runWithDatabase } from '@/lib/db/request-context';
 import { ensureKassaPaymentTypesAvailable } from '@/lib/kassa/ensure-payment-types';
 import { spawnSync } from 'child_process';
+import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
 import { randomBytes } from 'crypto';
@@ -113,12 +114,31 @@ async function dropPhysicalDatabase(databaseName: string): Promise<void> {
 }
 
 export function pushKassaSchema(url: string): void {
-  const cli = path.join(process.cwd(), 'node_modules/prisma/build/index.js');
-  const schema = path.join(process.cwd(), 'prisma/kassa/schema.prisma');
+  const possibleRoots = [
+    process.cwd(),
+    path.resolve(process.cwd(), '../..'),
+    path.resolve(process.cwd(), '..'),
+  ];
+
+  let cli = path.join(process.cwd(), 'node_modules/prisma/build/index.js');
+  let schema = path.join(process.cwd(), 'prisma/kassa/schema.prisma');
+
+  for (const root of possibleRoots) {
+    const candidateCli = path.join(root, 'node_modules/prisma/build/index.js');
+    const candidateWasm = path.join(root, 'node_modules/prisma/build/prisma_schema_build_bg.wasm');
+    const candidateSchema = path.join(root, 'prisma/kassa/schema.prisma');
+    if (fs.existsSync(candidateCli) && fs.existsSync(candidateWasm) && fs.existsSync(candidateSchema)) {
+      cli = candidateCli;
+      schema = candidateSchema;
+      break;
+    }
+  }
+
   const result = spawnSync(
     process.execPath,
     [cli, 'db', 'push', '--schema', schema, '--skip-generate', '--accept-data-loss'],
     {
+      cwd: path.dirname(path.dirname(schema)),
       env: { ...process.env, DATABASE_URL: url },
       encoding: 'utf8',
     },
