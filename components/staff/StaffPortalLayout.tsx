@@ -13,6 +13,7 @@ import {
   type StaffRole,
 } from '@/lib/staff-portal/types';
 import {
+  BedDouble,
   Building2,
   ClipboardList,
   CreditCard,
@@ -106,25 +107,41 @@ type StaffPortalLayoutProps = {
   showOnlineNavbatBadge?: boolean;
   /** Kabinet: Hisobotlar o‘rniga Kartalar bo‘limi */
   showCardsNav?: boolean;
+  /** Kabinet / Qabul: Gormonik Plus (Joylar, CRM, kalendar, moliya) bo'limi */
+  showGormonikPlusNav?: boolean;
   children: ReactNode;
 };
 
 function staffPortalTrailingNavItems(
   showCardsNav: boolean,
+  showGormonikPlusNav = false,
 ): { view: StaffPortalViewId; label: string; icon: LucideIcon }[] {
+  const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [];
   if (showCardsNav) {
-    return [{ view: 'kartalar', label: 'Kartalar', icon: CreditCard }];
+    items.push({ view: 'kartalar', label: 'Kartalar', icon: CreditCard });
+  } else {
+    items.push({ view: 'hisobotlar', label: 'Hisobotlar', icon: FileBarChart2 });
   }
-  return [{ view: 'hisobotlar', label: 'Hisobotlar', icon: FileBarChart2 }];
+  if (showGormonikPlusNav) {
+    items.push({ view: 'joylar', label: 'Gormonik Plus', icon: BedDouble });
+  }
+  return items;
 }
 
 function staffPortalMobileTrailingNavItems(
   showCardsNav: boolean,
+  showGormonikPlusNav = false,
 ): { view: StaffPortalViewId; label: string; icon: LucideIcon }[] {
+  const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [];
   if (showCardsNav) {
-    return [{ view: 'kartalar', label: 'Kartalar', icon: CreditCard }];
+    items.push({ view: 'kartalar', label: 'Kartalar', icon: CreditCard });
+  } else {
+    items.push({ view: 'hisobotlar', label: 'Hisobot', icon: FileBarChart2 });
   }
-  return [{ view: 'hisobotlar', label: 'Hisobot', icon: FileBarChart2 }];
+  if (showGormonikPlusNav) {
+    items.push({ view: 'joylar', label: 'Gormonik+', icon: BedDouble });
+  }
+  return items;
 }
 
 function StaffPortalNavItems({
@@ -135,6 +152,7 @@ function StaffPortalNavItems({
   showQueueNav = true,
   showOnlineNavbatBadge = false,
   showCardsNav = false,
+  showGormonikPlusNav = false,
 }: {
   base: string;
   isLab: boolean;
@@ -143,6 +161,7 @@ function StaffPortalNavItems({
   showQueueNav?: boolean;
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
+  showGormonikPlusNav?: boolean;
 }) {
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
@@ -165,7 +184,7 @@ function StaffPortalNavItems({
         },
       ]
     : []),
-    ...staffPortalTrailingNavItems(showCardsNav),
+    ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav),
   ];
 
   return items.map((item) => {
@@ -219,6 +238,7 @@ function StaffPortalMobileNav({
   showQueueNav = true,
   showOnlineNavbatBadge = false,
   showCardsNav = false,
+  showGormonikPlusNav = false,
 }: {
   base: string;
   isLab: boolean;
@@ -227,6 +247,7 @@ function StaffPortalMobileNav({
   showQueueNav?: boolean;
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
+  showGormonikPlusNav?: boolean;
 }) {
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
@@ -249,7 +270,7 @@ function StaffPortalMobileNav({
         },
       ]
     : []),
-    ...staffPortalMobileTrailingNavItems(showCardsNav),
+    ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav),
   ];
 
   return items.map((item) => {
@@ -303,6 +324,7 @@ function StaffPortalShell({
   showQueueNav,
   showOnlineNavbatBadge,
   showCardsNav,
+  showGormonikPlusNav = false,
   children,
 }: {
   session: PortalSession;
@@ -312,6 +334,7 @@ function StaffPortalShell({
   showQueueNav: boolean;
   showOnlineNavbatBadge: boolean;
   showCardsNav: boolean;
+  showGormonikPlusNav?: boolean;
   children: ReactNode;
 }) {
   const portalNav = useStaffPortalViewOptional();
@@ -358,6 +381,7 @@ function StaffPortalShell({
             showQueueNav={showQueueNav}
             showOnlineNavbatBadge={showOnlineNavbatBadge}
             showCardsNav={showCardsNav}
+            showGormonikPlusNav={showGormonikPlusNav}
           />
         </nav>
         <div className="shrink-0 border-t border-slate-200/60 p-4" />
@@ -389,6 +413,7 @@ function StaffPortalShell({
               showQueueNav={showQueueNav}
               showOnlineNavbatBadge={showOnlineNavbatBadge}
               showCardsNav={showCardsNav}
+              showGormonikPlusNav={showGormonikPlusNav}
             />
           </nav>
         </header>
@@ -413,6 +438,7 @@ export default function StaffPortalLayout({
   patientsMode = 'default',
   showOnlineNavbatBadge = false,
   showCardsNav = false,
+  showGormonikPlusNav = false,
   children,
 }: StaffPortalLayoutProps) {
   const router = useRouter();
@@ -505,7 +531,8 @@ export default function StaffPortalLayout({
       showServicesNav={showServicesNav}
       showQueueNav={showQueueNav}
       showOnlineNavbatBadge={showOnlineNavbatBadge}
-      showCardsNav={showCardsNav}>
+      showCardsNav={showCardsNav}
+      showGormonikPlusNav={showGormonikPlusNav}>
       {children}
     </StaffPortalShell>
   );

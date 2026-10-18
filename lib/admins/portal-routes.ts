@@ -242,6 +242,7 @@ export function adminRestrictedNavLinks(
       return [
         { href: '/patients', label: 'Bemorlar' },
         { href: '/appointments', label: 'Navbat' },
+        { href: '/kabinet/joylar', label: 'Gormonik Plus' },
       ];
     case 'it':
       return [{ href: '/settings', label: 'Sozlamalar' }];

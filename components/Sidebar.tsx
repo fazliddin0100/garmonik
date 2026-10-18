@@ -8,6 +8,7 @@ import {
 } from '@/lib/admins/portal-routes';
 import {
   Bandage,
+  BedDouble,
   Briefcase,
   Building2,
   CalendarDays,
@@ -409,6 +410,7 @@ export default function Sidebar() {
               : item.href.startsWith('/taminot') ? Briefcase
               : item.href.startsWith('/patients') ? Users
               : item.href.startsWith('/appointments') ? CalendarDays
+              : item.href.startsWith('/kabinet') ? BedDouble
               : item.href.startsWith('/settings') ? Settings
               : LayoutDashboard;
             return (

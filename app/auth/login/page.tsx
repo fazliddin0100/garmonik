@@ -9,7 +9,6 @@ export default function Login() {
   const [loginValue, setLoginValue] = useState('');
   const [password, setPassword] = useState('');
   const { login, loading, error, clearError } = useLogin();
-  const branchName = process.env.NEXT_PUBLIC_CLINIC_BRANCH?.trim() || '';
 
   async function handleSubmit() {
     try {
@@ -184,11 +183,6 @@ export default function Login() {
           <h1 className="font-syne font-bold text-3xl text-slate-800 leading-tight">
             Tizimga kirish
           </h1>
-          {branchName && (
-            <span className="inline-flex items-center rounded-md border border-slate-200 bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs">
-              {branchName}
-            </span>
-          )}
         </div>
         <p className="font-dm text-sm text-slate-500 font-light mb-8">
           Shaxsiy kabinetingizga kiring
