@@ -16,6 +16,12 @@ export async function queryOne<T extends QueryResultRow = QueryResultRow>(
   return result.rows[0] ?? null;
 }
 
+export function quoteIdent(name: string): string {
+  // basic check to prevent quotes breaking out
+  const safe = name.replace(/"/g, '""');
+  return `"${safe}"`;
+}
+
 export async function withTransaction<T>(
   fn: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
