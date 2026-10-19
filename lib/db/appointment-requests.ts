@@ -2,7 +2,7 @@ import type {
   AppointmentRequestRow,
   AppointmentRequestStatus,
 } from '@/lib/appointment-requests/types';
-import { query, queryOne } from './query';
+import { query, queryOne , quoteIdent} from './query';
 
 export type { AppointmentRequestRow };
 
@@ -23,7 +23,7 @@ export async function insertAppointmentRequest(
   const values = Object.values(payload);
   const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
   const row = await queryOne<AppointmentRequestRow>(
-    `insert into public.appointment_requests (${keys.join(', ')})
+    `insert into public.appointment_requests (${keys.map(quoteIdent).join(', ')})
      values (${placeholders})
      returning *`,
     values,
@@ -108,7 +108,7 @@ export async function updateAppointmentRequest(
   patch: Record<string, unknown>,
 ): Promise<AppointmentRequestRow> {
   const keys = Object.keys(patch);
-  const sets = keys.map((k, i) => `${k} = $${i + 3}`).join(', ');
+  const sets = keys.map((k, i) => `${quoteIdent(k)} = $${i + 3}`).join(', ');
   const row = await queryOne<AppointmentRequestRow>(
     `update public.appointment_requests
      set ${sets}
