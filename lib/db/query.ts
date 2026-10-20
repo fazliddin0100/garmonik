@@ -16,6 +16,10 @@ export async function queryOne<T extends QueryResultRow = QueryResultRow>(
   return result.rows[0] ?? null;
 }
 
+export function quoteIdent(ident: string): string {
+  return '"' + ident.replace(/"/g, '""') + '"';
+}
+
 export async function withTransaction<T>(
   fn: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
