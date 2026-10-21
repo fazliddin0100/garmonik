@@ -124,17 +124,19 @@ export async function PUT(request: NextRequest) {
             continue;
           }
           const sets = keys.map((k, i) => `"${k}" = $${i + 3}`).join(', ');
+          const values = keys.map(k => (patch as Record<string, unknown>)[k]);
           await client.query(
             `update public.patients set ${sets} where clinic_id = $1 and id = $2`,
-            [clinicId, id, ...Object.values(patch)],
+            [clinicId, id, ...values],
           );
           updated++;
         } else {
           const keys = Object.keys(payload).filter(k => IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]));
           const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
+          const values = keys.map(k => (payload as Record<string, unknown>)[k]);
           await client.query(
             `insert into public.patients (${keys.map(k => `"${k}"`).join(', ')}) values (${placeholders})`,
-            Object.values(payload),
+            values,
           );
           imported++;
         }
