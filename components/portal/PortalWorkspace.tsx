@@ -8,6 +8,7 @@ import QueueLivePanel from '@/components/queue/QueueLivePanel';
 import ServicesPricingCatalog from '@/components/services/ServicesPricingCatalog';
 import ClinicSettingsPanel from '@/components/settings/ClinicSettingsPanel';
 import UsersWorkspace from '@/components/users/UsersWorkspace';
+import GormonikPlusWorkspace from '@/components/gormonik-plus/GormonikPlusWorkspace';
 import { usePortalNav } from '@/components/portal/PortalNavContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PORTAL_SECTION_META } from '@/lib/portal/sections';
@@ -41,6 +42,8 @@ export default function PortalWorkspace() {
             </TabsContent>
           </Tabs>
         );
+      case 'joylar':
+        return <GormonikPlusWorkspace />;
       case 'services':
         return <ServicesPricingCatalog />;
       case 'reports':

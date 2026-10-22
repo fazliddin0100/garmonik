@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/sheet';
 import { UzPhoneInput } from '@/components/ui/uz-phone-input';
 import { adminDisplayName, type AdminUser } from '@/lib/admins/types';
+import { normalizeDepartmentGroups } from '@/lib/clinic-departments/roles';
 import {
   fetchClinicResource,
   saveClinicResource,
@@ -375,11 +376,12 @@ export default function StaffUsersOverview() {
   }
 
   async function reloadAdminsAndSettings() {
-    const [adminsRaw, settingsRaw] = await Promise.all([
+    const [adminsRaw, settingsRaw, departmentsRaw] = await Promise.all([
       fetchClinicResource<AdminUser[]>('admins').catch(() => [] as AdminUser[]),
       fetchClinicResource<ClinicSettings>('clinic-settings').catch(
         () => DEFAULT_CLINIC_SETTINGS,
       ),
+      fetchClinicResource<unknown>('departments').catch(() => []),
     ]);
     setAdmins(asArray(adminsRaw));
     const titles = Array.isArray(settingsRaw?.adminSupportRoleTitles)
@@ -387,7 +389,11 @@ export default function StaffUsersOverview() {
           .map((t) => (typeof t === 'string' ? t.trim() : ''))
           .filter(Boolean)
       : [];
-    setCustomRoleTitles(titles);
+    const deptTitles = normalizeDepartmentGroups(departmentsRaw)
+      .map((d) => d.title.trim())
+      .filter(Boolean);
+    const allTitles = Array.from(new Set([...titles, ...deptTitles]));
+    setCustomRoleTitles(allTitles);
   }
 
   useEffect(() => {

@@ -25,6 +25,7 @@ const BASE_KADRLAR_ROLE_OPTIONS: KadrlarRoleOption[] = [
   { key: 'nurse', label: 'Hamshira', group: 'clinical', accountKind: 'staff', staffRole: 'nurse' },
   { key: 'head_nurse', label: 'Bosh hamshira', group: 'clinical', accountKind: 'staff', staffRole: 'head_nurse' },
   { key: 'kabinet', label: 'Kabinet', group: 'clinical', accountKind: 'staff', staffRole: 'kabinet' },
+  { key: 'joylar', label: 'Joylar (Statsionar)', group: 'clinical', accountKind: 'admin', roleLabel: 'Joylar (Statsionar)', adminRouteGroup: 'office' },
   {
     key: 'farmatsevt',
     label: 'Farmatsevt',
@@ -71,6 +72,7 @@ const BASE_KADRLAR_ROLE_OPTIONS: KadrlarRoleOption[] = [
     roleLabel: 'Registrator / qabul',
     adminRouteGroup: 'reception',
   },
+  { key: 'call_center', label: 'Call-markaz', group: 'office', accountKind: 'admin', staffRole: 'call_center', roleLabel: 'Call-markaz', adminRouteGroup: 'call_center' },
   {
     key: 'it',
     label: 'IT / texnik yordam',
@@ -202,6 +204,7 @@ export const KADRLAR_MANAGED_ADMIN_ROUTE_GROUPS: readonly AdminJwtRouteGroup[] =
   'hr',
   'marketing',
   'reception',
+  'call_center',
   'it',
   'supply',
   'kassa',
@@ -244,6 +247,8 @@ export function kadrlarRoleKeyFromAdminProfile(input: {
   }
   if (label.includes('Kadrlar') || rg === 'hr') return 'hr';
   if (label.includes('Marketing') || rg === 'marketing') return 'marketing';
+  if (folded.includes('call') || folded.includes('operator') || folded.includes('kol markaz') || rg === 'call_center') return 'call_center';
+  if (folded.includes('joylar') || folded.includes('statsionar')) return 'joylar';
   if (label.includes('Registrator') || rg === 'reception') return 'reception';
   if (label.includes('IT') || rg === 'it') return 'it';
   if (folded.includes('taminot') || folded.includes('xarid') || rg === 'supply') {

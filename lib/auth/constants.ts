@@ -12,6 +12,7 @@ export const ADMIN_ONLY_PREFIXES = [
   '/kadrlar',
   '/patients',
   '/appointments',
+  '/joylar',
   '/services',
   '/settings',
   '/taminot',
@@ -31,6 +32,7 @@ export const ROLE_ROUTE_PREFIXES = {
   specialist: ['/mutaxassis'],
   pharmacy: ['/farmatsevt'],
   kitchen: ['/oshxona'],
+  call_center: ['/call-center', '/callcenter'],
 } as const;
 
 export type StaffRouteGroup = keyof typeof ROLE_ROUTE_PREFIXES;
@@ -45,4 +47,5 @@ export const STAFF_ROLES_BY_ROUTE_GROUP: Record<StaffRouteGroup, readonly StaffR
   specialist: ['specialist'],
   pharmacy: ['farmatsevt'],
   kitchen: ['oshpaz'],
+  call_center: ['call_center'],
 };

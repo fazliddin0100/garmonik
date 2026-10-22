@@ -27,6 +27,8 @@ function sectionToUsersView(
       return 'laboratory';
     case 'reception':
       return 'reception';
+    case 'call_center':
+      return 'call_center';
     case 'pharmacists':
       return 'pharmacists';
     case 'kitchen':

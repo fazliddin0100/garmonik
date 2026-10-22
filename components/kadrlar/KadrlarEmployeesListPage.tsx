@@ -20,9 +20,12 @@ import type { KadrlarDepartmentUser } from '@/lib/kadrlar/department-users';
 import { formatBirthDateForDisplay } from '@/lib/patients/birth-display';
 import { cn } from '@/lib/utils';
 import { Building2, ExternalLink, FileText, Pencil, Users } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { startTransition, useCallback, useEffect, useState } from 'react';
 
 export default function KadrlarEmployeesListPage() {
+  const searchParams = useSearchParams();
+  const queryDeptId = searchParams?.get('dept') || searchParams?.get('departmentId');
   const [departments, setDepartments] = useState<DepartmentGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -44,6 +47,7 @@ export default function KadrlarEmployeesListPage() {
       const list = Array.isArray(data.departments) ? data.departments : [];
       setDepartments(list);
       setSelectedId((prev) => {
+        if (queryDeptId && list.some((row) => row.id === queryDeptId)) return queryDeptId;
         if (prev && list.some((row) => row.id === prev)) return prev;
         return list[0]?.id ?? null;
       });

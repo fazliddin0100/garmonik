@@ -12,6 +12,8 @@ import { listNurseStaffAccounts } from '@/lib/nurses/db-nurses';
 import { listReceptionStaffAccounts } from '@/lib/reception/db-reception-staff';
 import { listKitchenStaffAccounts } from '@/lib/kitchen/db-kitchen-staff';
 import type { KitchenStaffRow } from '@/lib/kitchen/types';
+import { listCallCenterStaffAccounts } from '@/lib/call-center/db-call-center-staff';
+import type { CallCenterStaffMember } from '@/lib/call-center/db-call-center-staff';
 import { listPharmacistStaffAccounts } from '@/lib/pharmacists/db-pharmacists';
 import type { PharmacistRow } from '@/lib/pharmacists/types';
 import type { ReceptionUser } from '@/lib/reception/types';
@@ -32,6 +34,7 @@ export type KadrlarOverviewSectionId =
   | 'laboratory'
   | 'reception'
   | 'pharmacists'
+  | 'call_center'
   | 'kitchen';
 
 export type KadrlarOverviewSection = {
@@ -147,6 +150,16 @@ function kitchenUser(row: KitchenStaffRow): KadrlarOverviewUser {
   };
 }
 
+function callCenterUser(row: CallCenterStaffMember): KadrlarOverviewUser {
+  return {
+    id: row.id,
+    fullName: row.fullName.trim(),
+    position: row.roleName.trim() || 'Call-markaz operatori',
+    login: row.login.trim(),
+    department: (row.department || 'Call-markaz').trim(),
+  };
+}
+
 export async function listKadrlarUsersOverview(): Promise<KadrlarOverviewSection[]> {
   const [
     adminsRaw,
@@ -156,6 +169,7 @@ export async function listKadrlarUsersOverview(): Promise<KadrlarOverviewSection
     receptionRaw,
     pharmacistsRaw,
     kitchenRaw,
+    callCenterRaw,
     departmentsRaw,
   ] = await Promise.all([
     readClinicResource('admins'),
@@ -165,6 +179,7 @@ export async function listKadrlarUsersOverview(): Promise<KadrlarOverviewSection
     listReceptionStaffAccounts(),
     listPharmacistStaffAccounts(),
     listKitchenStaffAccounts(),
+    listCallCenterStaffAccounts(),
     readClinicResource('departments'),
   ]);
 
@@ -247,6 +262,11 @@ export async function listKadrlarUsersOverview(): Promise<KadrlarOverviewSection
     .map(kitchenUser)
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'uz'));
 
+  const callCenter = callCenterRaw
+    .filter((row) => row.fullName?.trim())
+    .map(callCenterUser)
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, 'uz'));
+
   /** Bo‘sh bo‘limlar ham tugma sifatida ko‘rinsin */
   return [
     { id: 'admins', title: 'Administratorlar', users: admins },
@@ -259,6 +279,7 @@ export async function listKadrlarUsersOverview(): Promise<KadrlarOverviewSection
     { id: 'nurses', title: 'Hamshiralar', users: nursesUsers },
     { id: 'laboratory', title: 'Laboratoriya', users: laboratoryUsers },
     { id: 'reception', title: 'Qabul', users: reception },
+    { id: 'call_center', title: 'Call-markaz', users: callCenter },
     { id: 'pharmacists', title: 'Farmatsevtlar', users: pharmacists },
     { id: 'kitchen', title: 'Oshxona', users: kitchen },
   ];

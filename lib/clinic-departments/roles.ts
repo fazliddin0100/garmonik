@@ -39,6 +39,7 @@ export const DEPARTMENT_ROLE_SECTIONS: {
       'nurse',
       'head_nurse',
       'kabinet',
+      'joylar',
       'chief_doctor',
       'lab_manager',
       'lab_results',
@@ -59,6 +60,7 @@ export const DEPARTMENT_ROLE_SECTIONS: {
     label: "Ma'muriy",
     roleKeys: [
       'reception',
+      'call_center',
       'kassir',
       'finance',
       'hr',

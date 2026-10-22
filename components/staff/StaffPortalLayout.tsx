@@ -26,6 +26,7 @@ import {
   Pill,
   Stethoscope,
   UserRound,
+  PhoneCall,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -54,6 +55,7 @@ const staffRoleIcon: Record<StaffRole, LucideIcon> = {
   specialist: Stethoscope,
   farmatsevt: Pill,
   oshpaz: CookingPot,
+  call_center: PhoneCall,
 };
 
 const groupIcon: Record<StaffRouteGroup, LucideIcon> = {
@@ -65,6 +67,7 @@ const groupIcon: Record<StaffRouteGroup, LucideIcon> = {
   specialist: Stethoscope,
   pharmacy: Pill,
   kitchen: CookingPot,
+  call_center: PhoneCall,
 };
 
 type MeStaff = {
@@ -109,17 +112,20 @@ type StaffPortalLayoutProps = {
   showCardsNav?: boolean;
   /** Kabinet / Qabul: Gormonik Plus (Joylar, CRM, kalendar, moliya) bo'limi */
   showGormonikPlusNav?: boolean;
+  /** Hisobotlar bo‘limi (Call-markazda o‘chirilishi mumkin) */
+  showReportsNav?: boolean;
   children: ReactNode;
 };
 
 function staffPortalTrailingNavItems(
   showCardsNav: boolean,
   showGormonikPlusNav = false,
+  showReportsNav = true,
 ): { view: StaffPortalViewId; label: string; icon: LucideIcon }[] {
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [];
   if (showCardsNav) {
     items.push({ view: 'kartalar', label: 'Kartalar', icon: CreditCard });
-  } else {
+  } else if (showReportsNav) {
     items.push({ view: 'hisobotlar', label: 'Hisobotlar', icon: FileBarChart2 });
   }
   if (showGormonikPlusNav) {
@@ -131,11 +137,12 @@ function staffPortalTrailingNavItems(
 function staffPortalMobileTrailingNavItems(
   showCardsNav: boolean,
   showGormonikPlusNav = false,
+  showReportsNav = true,
 ): { view: StaffPortalViewId; label: string; icon: LucideIcon }[] {
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [];
   if (showCardsNav) {
     items.push({ view: 'kartalar', label: 'Kartalar', icon: CreditCard });
-  } else {
+  } else if (showReportsNav) {
     items.push({ view: 'hisobotlar', label: 'Hisobot', icon: FileBarChart2 });
   }
   if (showGormonikPlusNav) {
@@ -153,6 +160,7 @@ function StaffPortalNavItems({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showReportsNav = true,
 }: {
   base: string;
   isLab: boolean;
@@ -162,6 +170,7 @@ function StaffPortalNavItems({
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
+  showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
@@ -184,7 +193,7 @@ function StaffPortalNavItems({
         },
       ]
     : []),
-    ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav),
+    ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
   return items.map((item) => {
@@ -194,17 +203,13 @@ function StaffPortalNavItems({
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
     const N = item.icon;
-    const className = `group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all ${
-      active ?
-        'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-      : 'text-slate-600 hover:bg-slate-100/80 hover:text-indigo-900'
-    }`;
+    const className = `workspace-nav-item workspace-focus-ring group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${active ? 'is-active' : ''}`;
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge count={newOnlineCount} active={active} />
       : null;
 
-    const iconClass = `size-5 shrink-0 transition-transform ${active ? 'opacity-100' : 'opacity-70 group-hover:opacity-100 group-hover:scale-110 group-hover:text-indigo-600'}`;
+    const iconClass = `size-5 shrink-0 transition-transform ${active ? 'opacity-100' : 'opacity-70 group-hover:opacity-100 group-hover:scale-105 group-hover:text-[var(--workspace-accent)]'}`;
 
     if (portalNav) {
       return (
@@ -239,6 +244,7 @@ function StaffPortalMobileNav({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showReportsNav = true,
 }: {
   base: string;
   isLab: boolean;
@@ -248,6 +254,7 @@ function StaffPortalMobileNav({
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
+  showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
@@ -270,7 +277,7 @@ function StaffPortalMobileNav({
         },
       ]
     : []),
-    ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav),
+    ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
   return items.map((item) => {
@@ -280,9 +287,7 @@ function StaffPortalMobileNav({
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
     const N = item.icon;
-    const className = `flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-      active ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'
-    }`;
+    const className = `workspace-nav-item workspace-focus-ring flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold ${active ? 'is-active' : 'bg-white'}`;
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge
@@ -325,6 +330,7 @@ function StaffPortalShell({
   showOnlineNavbatBadge,
   showCardsNav,
   showGormonikPlusNav = false,
+  showReportsNav = true,
   children,
 }: {
   session: PortalSession;
@@ -335,6 +341,7 @@ function StaffPortalShell({
   showOnlineNavbatBadge: boolean;
   showCardsNav: boolean;
   showGormonikPlusNav?: boolean;
+  showReportsNav?: boolean;
   children: ReactNode;
 }) {
   const portalNav = useStaffPortalViewOptional();
@@ -350,25 +357,40 @@ function StaffPortalShell({
     session.kind === 'staff' ? STAFF_ROLE_LABELS[session.role] : session.roleLabel;
   const portalBadge =
     session.kind === 'staff' ? 'Xodim kabineti' : 'Administrator kabineti';
+  const workspaceKey =
+    session.kind === 'staff' ?
+      session.role === 'doctor' || session.role === 'shifokor' ? 'doctor'
+      : session.role === 'nurse' ? 'nurse'
+      : session.role === 'head_nurse' ? 'head_nurse'
+      : session.role === 'laboratory' ? 'laboratory'
+      : (session.role === 'kabinet' || session.role === 'call_center') ? 'reception'
+      : session.role
+    : session.routeGroup === 'clinical' ? 'doctor'
+    : session.routeGroup === 'nursing' ? 'nurse'
+    : session.routeGroup === 'head_nursing' ? 'head_nurse'
+    : session.routeGroup === 'laboratory' ? 'laboratory'
+    : (session.routeGroup === 'office' || session.routeGroup === 'call_center') ? 'office'
+    : session.routeGroup === 'specialist' ? 'specialist'
+    : session.routeGroup === 'pharmacy' ? 'pharmacy'
+    : session.routeGroup === 'kitchen' ? 'kitchen'
+    : session.routeGroup;
 
   return (
-    <div className="relative flex h-dvh w-full min-w-0 overflow-hidden bg-slate-50/50">
-      {/* Softer and larger premium background blur effects */}
-      <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-indigo-500/10 blur-[100px]" />
-      <div className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-blue-400/10 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-violet-400/10 blur-[80px]" />
+    <div className="workspace-theme relative flex h-dvh w-full min-w-0 overflow-hidden bg-[var(--background)]" data-workspace={workspaceKey}>
+      <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.07] blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.05] blur-[100px]" />
 
-      <aside className="z-30 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/60 bg-white/60 backdrop-blur-2xl md:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)]">
-        <div className="shrink-0 border-b border-slate-200/60 px-6 py-6">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-600/80">
+      <aside className="z-30 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.08)] backdrop-blur-2xl md:flex">
+        <div className="shrink-0 border-b border-slate-200/70 px-5 py-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">
             {portalBadge}
           </p>
-          <p className="mt-1.5 text-xl font-extrabold tracking-tight text-slate-800">{title}</p>
-          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-indigo-50/80 px-4 py-3 text-sm text-indigo-900 border border-indigo-100/50 shadow-sm">
-            <NavIcon className="size-5 shrink-0 text-indigo-600" />
+          <p className="mt-1.5 text-lg font-bold tracking-tight text-slate-900">{title}</p>
+          <div className="workspace-role-card mt-4 flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-sm">
+            <NavIcon className="workspace-role-accent size-5 shrink-0" />
             <div className="min-w-0 flex-1">
               <span className="block truncate font-semibold leading-none">{session.fullName}</span>
-              <span className="mt-1 block truncate text-[11px] font-medium text-indigo-600/70">{roleLine}</span>
+              <span className="mt-1 block truncate text-[11px] font-medium opacity-75">{roleLine}</span>
             </div>
           </div>
         </div>
@@ -382,19 +404,20 @@ function StaffPortalShell({
             showOnlineNavbatBadge={showOnlineNavbatBadge}
             showCardsNav={showCardsNav}
             showGormonikPlusNav={showGormonikPlusNav}
+            showReportsNav={showReportsNav}
           />
         </nav>
         <div className="shrink-0 border-t border-slate-200/60 p-4" />
       </aside>
 
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-20 shrink-0 border-b border-slate-200/60 bg-white/70 shadow-sm backdrop-blur-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 md:px-8">
+        <header className="z-20 shrink-0 border-b border-slate-200/70 bg-white/90 shadow-[0_8px_28px_-26px_rgba(15,23,42,0.5)] backdrop-blur-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8 md:py-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">
                 Kabinet
               </p>
-              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-800 md:text-3xl">
+              <h1 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
                 {portalNav && portalNav.view !== 'home' ?
                   portalNav.title
                 : title}
@@ -404,7 +427,7 @@ function StaffPortalShell({
               <RoleAwareUserMenu />
             </div>
           </div>
-          <nav className="flex gap-2 overflow-x-auto border-t border-slate-100/80 px-3 py-2.5 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-slate-50/50">
+          <nav aria-label="Kabinet navigatsiyasi" className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/75 px-3 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <StaffPortalMobileNav
               base={base}
               isLab={isLab}
@@ -414,10 +437,11 @@ function StaffPortalShell({
               showOnlineNavbatBadge={showOnlineNavbatBadge}
               showCardsNav={showCardsNav}
               showGormonikPlusNav={showGormonikPlusNav}
+              showReportsNav={showReportsNav}
             />
           </nav>
         </header>
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-4 md:p-8 lg:p-10">
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3 sm:p-4 md:p-7 lg:p-8">
           <div className="w-full min-w-0 max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
@@ -439,6 +463,7 @@ export default function StaffPortalLayout({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showReportsNav = true,
   children,
 }: StaffPortalLayoutProps) {
   const router = useRouter();
@@ -532,7 +557,8 @@ export default function StaffPortalLayout({
       showQueueNav={showQueueNav}
       showOnlineNavbatBadge={showOnlineNavbatBadge}
       showCardsNav={showCardsNav}
-      showGormonikPlusNav={showGormonikPlusNav}>
+      showGormonikPlusNav={showGormonikPlusNav}
+      showReportsNav={showReportsNav}>
       {children}
     </StaffPortalShell>
   );

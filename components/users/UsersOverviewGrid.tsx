@@ -25,6 +25,7 @@ import {
   Microscope,
   Pencil,
   Pill,
+  PhoneCall,
   Search,
   Stethoscope,
   UserRoundCog,
@@ -64,6 +65,11 @@ const SECTION_META: Record<
     icon: IdCard,
     accent: 'from-amber-500 to-orange-600',
     btn: 'border-orange-200 bg-orange-50/70 hover:border-orange-400 data-[active=true]:border-orange-500 data-[active=true]:bg-orange-100',
+  },
+  call_center: {
+    icon: PhoneCall,
+    accent: 'from-blue-600 to-indigo-600',
+    btn: 'border-blue-200 bg-blue-50/70 hover:border-blue-400 data-[active=true]:border-blue-500 data-[active=true]:bg-blue-100',
   },
   pharmacists: {
     icon: Pill,

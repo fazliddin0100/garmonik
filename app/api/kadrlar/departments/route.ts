@@ -7,7 +7,11 @@ import { NextRequest, NextResponse } from 'next/server';
 function canAccessKadrlarDepartments(
   session: NonNullable<Awaited<ReturnType<typeof getAdminSessionFromRequest>>>,
 ): boolean {
-  return session.routeGroup === 'admin_only' || session.routeGroup === 'hr';
+  return (
+    session.routeGroup === 'superadmin' ||
+    session.routeGroup === 'admin_only' ||
+    session.routeGroup === 'hr'
+  );
 }
 
 export async function GET(request: NextRequest) {

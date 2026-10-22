@@ -71,11 +71,7 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
 
   const navClass = useMemo(
     () => (active: boolean) =>
-      `flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-        active ?
-          'bg-linear-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-500/25'
-        : 'text-slate-600 hover:bg-white hover:text-slate-900'
-      }`,
+      `workspace-nav-item workspace-focus-ring flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${active ? 'is-active' : ''}`,
     [],
   );
 
@@ -88,15 +84,15 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
   }
 
   return (
-    <div className="relative flex h-dvh w-full min-w-0 overflow-hidden bg-slate-100">
-      <aside className="z-30 hidden h-dvh w-56 shrink-0 flex-col overflow-hidden border-r border-white/60 bg-white/80 backdrop-blur-xl md:flex">
-        <div className="shrink-0 border-b border-white/60 px-4 py-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-600/90">
+    <div className="workspace-theme relative flex h-dvh w-full min-w-0 overflow-hidden bg-[var(--background)]" data-workspace="head_nurse">
+      <aside className="z-30 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/90 backdrop-blur-xl md:flex">
+        <div className="shrink-0 border-b border-slate-200/70 px-4 py-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">
             Xodim kabineti
           </p>
-          <p className="mt-1 text-lg font-bold text-slate-800">Bosh hamshira</p>
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-900">
-            <LayoutGrid className="size-4 shrink-0" />
+          <p className="mt-1 text-lg font-bold text-slate-900">Bosh hamshira</p>
+          <div className="workspace-role-card mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs">
+            <LayoutGrid className="workspace-role-accent size-4 shrink-0" />
             <span className="truncate font-medium">{session.fullName}</span>
           </div>
           <p className="mt-1 px-1 text-[11px] text-slate-500">
@@ -121,17 +117,17 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-20 shrink-0 border-b border-white/60 bg-white/85 shadow-sm backdrop-blur-xl">
+        <header className="z-20 shrink-0 border-b border-slate-200/70 bg-white/90 shadow-[0_8px_28px_-26px_rgba(15,23,42,0.5)] backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-6 lg:px-8">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">Kabinet</p>
-              <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">Kabinet</p>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
                 {view === 'home' ? 'Bosh hamshira kabineti' : title}
               </h1>
             </div>
             <RoleAwareUserMenu />
           </div>
-          <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-2 py-2 md:hidden">
+          <nav aria-label="Kabinet navigatsiyasi" className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/75 px-3 py-2 md:hidden">
             {NAV.map((item) => {
               const Icon = item.icon;
               return (
@@ -139,8 +135,8 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
                   key={item.view}
                   type="button"
                   onClick={() => setView(item.view)}
-                  className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-                    view === item.view ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'
+                  className={`workspace-nav-item workspace-focus-ring flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold ${
+                    view === item.view ? 'is-active' : 'bg-white'
                   }`}>
                   <Icon className="size-3.5" />
                   {item.label}

@@ -101,11 +101,17 @@ const SLOT_STATUS_LABELS: Record<string, string> = {
   otmen: 'Bekor',
 };
 
-export default function GormonikPlusWorkspace() {
+export default function GormonikPlusWorkspace({
+  defaultRole,
+  defaultTab,
+}: {
+  defaultRole?: string;
+  defaultTab?: TabId;
+} = {}) {
   const [data, setData] = useState(() => loadGormonikPlusData());
   const [branch, setBranch] = useState<BranchId>('tsh');
-  const [activeTab, setActiveTab] = useState<TabId>('joy');
-  const [activeRole, setActiveRole] = useState('asoschi');
+  const [activeTab, setActiveTab] = useState<TabId>(() => defaultTab ?? (defaultRole === 'call' ? 'bem' : 'joy'));
+  const [activeRole, setActiveRole] = useState(() => defaultRole ?? 'asoschi');
   const [userName, setUserName] = useState('');
 
   // Filtrlash va qidiruv holatlari

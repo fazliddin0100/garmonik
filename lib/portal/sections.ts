@@ -4,6 +4,7 @@ export type PortalMainSectionId =
   | 'users'
   | 'patients'
   | 'appointments'
+  | 'joylar'
   | 'services'
   | 'reports'
   | 'settings';
@@ -12,6 +13,7 @@ export const PORTAL_SHELL_PATHS = [
   '/users',
   '/patients',
   '/appointments',
+  '/joylar',
   '/services',
   '/reports',
   '/settings',
@@ -29,16 +31,33 @@ export const PORTAL_SECTION_META: Record<
   users: { title: 'Xodimlar', gate: {} },
   patients: {
     title: 'Bemorlar',
-    gate: { allowedAdminRouteGroups: ['admin_only', 'reception'] },
+    gate: { allowedAdminRouteGroups: ['admin_only', 'reception', 'call_center'] },
   },
   appointments: {
     title: 'Navbat',
-    gate: { allowedAdminRouteGroups: ['admin_only', 'reception'] },
+    gate: { allowedAdminRouteGroups: ['admin_only', 'reception', 'call_center'] },
+  },
+  joylar: {
+    title: 'Joylar (Statsionar)',
+    gate: {
+      allowedAdminRouteGroups: [
+        'admin_only',
+        'reception',
+        'call_center',
+        'office',
+        'clinical',
+        'nursing',
+        'head_nursing',
+        'specialist',
+        'finance',
+        'kassa',
+      ],
+    },
   },
   services: { title: 'Xizmatlar', gate: {} },
   reports: {
     title: 'Hisobotlar',
-    gate: { deniedAdminRouteGroups: ['hr', 'reception', 'it'] },
+    gate: { deniedAdminRouteGroups: ['hr', 'reception', 'call_center', 'it'] },
   },
   settings: {
     title: 'Sozlamalar',
@@ -59,6 +78,9 @@ export function mainSectionFromPath(pathname: string): PortalMainSectionId | nul
   }
   if (pathname === '/appointments' || pathname.startsWith('/appointments/')) {
     return 'appointments';
+  }
+  if (pathname === '/joylar' || pathname.startsWith('/joylar/')) {
+    return 'joylar';
   }
   if (pathname === '/services' || pathname.startsWith('/services/')) {
     return 'services';
@@ -84,6 +106,7 @@ export const PORTAL_SECTION_ENTRY_PATH: Record<PortalMainSectionId, string> = {
   users: '/users',
   patients: '/patients',
   appointments: '/appointments',
+  joylar: '/joylar',
   services: '/services',
   reports: '/reports',
   settings: '/settings',

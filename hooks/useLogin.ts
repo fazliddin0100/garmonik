@@ -41,6 +41,9 @@ const SAFE_POST_LOGIN_PREFIXES = [
   '/oshxona',
   '/taminot',
   '/portal-unavailable',
+  '/joylar',
+  '/call-center',
+  '/callcenter',
 ] as const;
 
 function isSafeInternalRedirect(path: string): boolean {

@@ -8,7 +8,8 @@ export type StaffRole =
   | 'kabinet'
   | 'specialist'
   | 'farmatsevt'
-  | 'oshpaz';
+  | 'oshpaz'
+  | 'call_center';
 
 export type StaffAccount = {
   id: string;
@@ -44,6 +45,7 @@ export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   specialist: 'Tor mutaxassis',
   farmatsevt: 'Farmatsevt',
   oshpaz: 'Oshpaz',
+  call_center: 'Call-markaz',
 };
 
 const STAFF_ROLE_SET = new Set<string>(

@@ -17,6 +17,7 @@ const FULL_NAV: { href: string; label: string; prefix?: string }[] = [
   { href: '/patients', label: 'Bemorlar', prefix: '/patients' },
   { href: '/appointments', label: 'Navbat', prefix: '/appointments' },
   { href: '/users', label: 'Xodimlar', prefix: '/users' },
+  { href: '/joylar', label: 'Joylar', prefix: '/joylar' },
   { href: '/services', label: 'Xizmatlar', prefix: '/services' },
   { href: '/settings', label: 'Sozlamalar', prefix: '/settings' },
 ];

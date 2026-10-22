@@ -94,7 +94,7 @@ function adminCaps(rg: AdminJwtRouteGroup): Set<AssistantCapability> {
       'clinic_overview',
     );
   }
-  if (rg === 'reception' || rg === 'office') {
+  if (rg === 'reception' || rg === 'office' || rg === 'call_center') {
     return caps(
       'patients_all',
       'queue_all',

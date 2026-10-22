@@ -5,6 +5,7 @@ export type UsersViewId =
   | 'nurses'
   | 'laboratory'
   | 'reception'
+  | 'call_center'
   | 'pharmacists'
   | 'staff';
 
@@ -19,6 +20,10 @@ export const USERS_VIEW_META: Record<UsersViewId, { title: string; legacyPath: s
       legacyPath: '/users/laboratory',
     },
     reception: { title: 'Qabul xodimlari', legacyPath: '/users/reception' },
+    call_center: {
+      title: 'Call-markaz xodimlari',
+      legacyPath: '/users/call-center',
+    },
     pharmacists: { title: 'Farmatsevtlar', legacyPath: '/users/pharmacists' },
     staff: { title: 'Klinika xodimlari', legacyPath: '/users/staff' },
   };
@@ -30,6 +35,7 @@ export const usersSubNavItems = (
     'nurses',
     'laboratory',
     'reception',
+    'call_center',
     'pharmacists',
     'staff',
   ] as const

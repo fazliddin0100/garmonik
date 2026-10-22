@@ -23,6 +23,10 @@ export type PortalLoginProfile = PortalProfileRow;
 export { findPortalLoginByCredential };
 
 export function portalLoginRedirect(row: PortalLoginProfile, loginNorm: string): string {
+  const roleStr = (row.role_label || '').toLowerCase();
+  if (row.staff_role === 'call_center' || roleStr.includes('call') || roleStr.includes('operator')) {
+    return '/call-center';
+  }
   if (row.account_kind === 'staff' && isStaffRole(row.staff_role || '')) {
     return staffHomePath(row.staff_role as StaffRole);
   }

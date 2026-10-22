@@ -11,6 +11,7 @@ export type AdminJwtRouteGroup =
   | 'hr'
   | 'marketing'
   | 'reception'
+  | 'call_center'
   | 'it'
   | 'supply'
   | 'kassa'
@@ -56,6 +57,7 @@ export function isAdminJwtRouteGroup(s: string): s is AdminJwtRouteGroup {
     s === 'hr' ||
     s === 'marketing' ||
     s === 'reception' ||
+    s === 'call_center' ||
     s === 'it' ||
     s === 'supply' ||
     s === 'kassa' ||
@@ -95,6 +97,13 @@ export function adminRoleLabelToJwtRouteGroup(
   }
   if (HR.has(t)) return 'hr';
   if (MARKETING.has(t)) return 'marketing';
+  if (
+    folded.includes('call') ||
+    folded.includes('operator') ||
+    folded.includes('kol markaz')
+  ) {
+    return 'call_center';
+  }
   if (RECEPTION.has(t)) return 'reception';
   if (IT.has(t)) return 'it';
   if (SUPPLY.has(t) || folded.includes('taminot') || folded.includes('xarid')) {
@@ -140,6 +149,8 @@ export function adminHomePathForRouteGroup(rg: AdminJwtRouteGroup): string {
       return '/kadrlar';
     case 'reception':
       return '/patients';
+    case 'call_center':
+      return '/call-center';
     case 'it':
       return '/settings';
     case 'supply':
@@ -199,10 +210,24 @@ export function adminRouteGroupsAllowedForPath(pathname: string): AdminJwtRouteG
     return ['admin_only', 'hr'];
   }
   if (pathUnderAdminPrefix(pathname, '/patients')) {
-    return ['admin_only', 'reception'];
+    return ['admin_only', 'reception', 'call_center'];
   }
   if (pathUnderAdminPrefix(pathname, '/appointments')) {
-    return ['admin_only', 'reception'];
+    return ['admin_only', 'reception', 'call_center'];
+  }
+  if (pathUnderAdminPrefix(pathname, '/joylar')) {
+    return [
+      'admin_only',
+      'reception',
+      'call_center',
+      'clinical',
+      'nursing',
+      'head_nursing',
+      'office',
+      'finance',
+      'kassa',
+      'specialist',
+    ];
   }
   if (pathUnderAdminPrefix(pathname, '/services')) {
     return ['admin_only'];
@@ -242,7 +267,13 @@ export function adminRestrictedNavLinks(
       return [
         { href: '/patients', label: 'Bemorlar' },
         { href: '/appointments', label: 'Navbat' },
-        { href: '/kabinet/joylar', label: 'Gormonik Plus' },
+        { href: '/joylar', label: 'Joylar (Statsionar)' },
+      ];
+    case 'call_center':
+      return [
+        { href: '/call-center', label: 'Call-markaz' },
+        { href: '/patients', label: 'Bemorlar' },
+        { href: '/appointments', label: 'Navbat' },
       ];
     case 'it':
       return [{ href: '/settings', label: 'Sozlamalar' }];
@@ -263,6 +294,7 @@ export function adminUsesRestrictedShell(rg: AdminJwtRouteGroup): boolean {
     rg === 'hr' ||
     rg === 'marketing' ||
     rg === 'reception' ||
+    rg === 'call_center' ||
     rg === 'it' ||
     rg === 'supply' ||
     rg === 'kassa' ||
@@ -316,7 +348,7 @@ export function adminCanAccessClinicResource(
   }
 
   if (rg === 'hr') return key === 'patients';
-  if (rg === 'reception') return key === 'patients' || key === 'queue';
+  if (rg === 'reception' || rg === 'call_center') return key === 'patients' || key === 'queue';
   if (rg === 'it') return key === 'clinic-settings';
 
   // clinical / laboratory / nursing / office adminlar staff kabinetidagi o'z qoidalariga o'tadi
@@ -363,5 +395,7 @@ export function staffGroupBasePath(group: StaffRouteGroup): string {
       return '/farmatsevt';
     case 'kitchen':
       return '/oshxona';
+    case 'call_center':
+      return '/call-center';
   }
 }

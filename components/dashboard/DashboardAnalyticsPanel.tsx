@@ -83,7 +83,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
   URL.revokeObjectURL(url);
 }
 
-const COLORS = ['#8B5CF6', '#14B8A6', '#F59E0B', '#EC4899', '#3B82F6'];
+const COLORS = ['#0f766e', '#d6a56f', '#5a8790', '#d67d63', '#6f9e86'];
 
 export default function DashboardAnalyticsPanel() {
   const [rooms, setRooms] = useState<ClinicRoom[]>([]);
@@ -270,24 +270,25 @@ export default function DashboardAnalyticsPanel() {
   }
 
   return (
-    <div className="space-y-8 pb-8">
-      <section className="relative overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
+    <div className="dashboard-analytics space-y-8 pb-8">
+      <section className="dashboard-hero relative overflow-hidden rounded-[2rem] p-6 shadow-xl sm:p-8 lg:p-10">
+        <div className="dashboard-hero-orbit dashboard-hero-orbit-one pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full blur-3xl" />
+        <div className="dashboard-hero-orbit dashboard-hero-orbit-two pointer-events-none absolute -bottom-28 left-[30%] h-64 w-64 rounded-full blur-3xl" />
+        <div className="dashboard-hero-grid pointer-events-none absolute inset-0 opacity-20" />
         
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-violet-500/20">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-emerald-300 ring-1 ring-white/15">
                 <Activity className="h-4 w-4" />
               </span>
-              <p className="text-xs font-bold uppercase tracking-widest text-violet-600">Boshqaruv paneli</p>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">Klinika · boshqaruv markazi</p>
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Marketing va hisobot analitikasi
+            <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Klinika faoliyati <span className="dashboard-hero-highlight">bir qarashda.</span>
             </h2>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-500">
-              Oylik, yarim yillik va yillik kesimda dinamik ko‘rsatkichlar. Dashboard ma'lumotlarini yil bo‘yicha CSV formatda yuklab olish mumkin.
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              Daromad, shartnomalar va xizmatlarga bo‘lgan talabni yil kesimida kuzating. Hisobotlarni bir zumda eksport qiling.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -296,7 +297,7 @@ export default function DashboardAnalyticsPanel() {
               title="Hisobot yili"
               value={resolvedYear}
               onChange={(e) => setSelectedYear(Number.parseInt(e.target.value, 10))}
-              className="h-11 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700 outline-none transition-all hover:bg-slate-100 focus:border-violet-300 focus:ring-4 focus:ring-violet-500/10"
+              className="dashboard-year-select h-11 cursor-pointer rounded-xl border px-4 text-sm font-semibold outline-none transition-all focus:ring-4"
             >
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -306,7 +307,7 @@ export default function DashboardAnalyticsPanel() {
             </select>
             <Button
               type="button"
-              className="h-11 gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:bg-violet-700 hover:shadow-violet-500/40"
+              className="dashboard-export-button h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-lg transition-all"
               onClick={() => exportYearReport(resolvedYear)}>
               <Download className="h-4 w-4" />
               Excel (CSV) yuklab olish
@@ -316,7 +317,7 @@ export default function DashboardAnalyticsPanel() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+        <Card className="dashboard-metric-card dashboard-metric-revenue overflow-hidden transition-all">
           <CardContent className="p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <div>
@@ -336,7 +337,7 @@ export default function DashboardAnalyticsPanel() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+        <Card className="dashboard-metric-card dashboard-metric-contracts overflow-hidden transition-all">
           <CardContent className="p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <div>
@@ -356,7 +357,7 @@ export default function DashboardAnalyticsPanel() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+        <Card className="dashboard-metric-card dashboard-metric-demand overflow-hidden transition-all">
           <CardContent className="p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <div>
@@ -378,7 +379,7 @@ export default function DashboardAnalyticsPanel() {
       </section>
 
       <section className="grid gap-6 xl:grid-cols-2">
-        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+        <Card className="dashboard-chart-card flex flex-col">
           <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-violet-500/20">
@@ -396,15 +397,15 @@ export default function DashboardAnalyticsPanel() {
                 <AreaChart data={monthly} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#0f766e" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#0f766e" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="demandGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#d6a56f" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#d6a56f" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8efec" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                   <Tooltip
@@ -415,19 +416,19 @@ export default function DashboardAnalyticsPanel() {
                     type="monotone"
                     dataKey="revenue"
                     name="Daromad"
-                    stroke="#7C3AED"
+                    stroke="#0f766e"
                     strokeWidth={3}
                     fill="url(#revGradient)"
-                    activeDot={{ r: 6, strokeWidth: 0, fill: '#7C3AED' }}
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#0f766e' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="demand"
                     name="Talab indeksi"
-                    stroke="#0EA5E9"
+                    stroke="#d6a56f"
                     strokeWidth={3}
                     fill="url(#demandGradient)"
-                    activeDot={{ r: 6, strokeWidth: 0, fill: '#0EA5E9' }}
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#d6a56f' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -435,7 +436,7 @@ export default function DashboardAnalyticsPanel() {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+        <Card className="dashboard-chart-card flex flex-col">
           <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20">
@@ -451,7 +452,7 @@ export default function DashboardAnalyticsPanel() {
             <div className="h-[350px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={halfYear} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8efec" />
                   <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                   <Tooltip
@@ -459,8 +460,8 @@ export default function DashboardAnalyticsPanel() {
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="revenue" name="Daromad" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="demand" name="Talab" fill="#10B981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" name="Daromad" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="demand" name="Talab" fill="#d6a56f" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -469,7 +470,7 @@ export default function DashboardAnalyticsPanel() {
       </section>
 
       <section className="grid gap-6 xl:grid-cols-2">
-        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+        <Card className="dashboard-chart-card flex flex-col">
           <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-500/20">
@@ -485,7 +486,7 @@ export default function DashboardAnalyticsPanel() {
             <div className="h-[350px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={yearlySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={32}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8efec" />
                   <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                   <Tooltip
@@ -493,15 +494,15 @@ export default function DashboardAnalyticsPanel() {
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="revenue" name="Daromad" fill="#3B82F6" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="contracts" name="Shartnomalar soni" fill="#F59E0B" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" name="Daromad" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="contracts" name="Shartnomalar soni" fill="#d6a56f" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col border-none bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-100">
+        <Card className="dashboard-chart-card flex flex-col">
           <CardHeader className="border-b border-slate-50/80 px-6 py-5 sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 ring-1 ring-orange-500/20">
@@ -554,7 +555,7 @@ export default function DashboardAnalyticsPanel() {
         </Card>
       </section>
 
-      <section className="flex flex-col justify-between gap-4 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-100 sm:flex-row sm:items-center sm:p-8">
+      <section className="dashboard-archive flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <h4 className="text-base font-semibold text-slate-900">Yillik hisobotlar arxivi</h4>
           <p className="mt-1 text-sm text-slate-500">O'tgan davrlar uchun ma'lumotlarni yuklab olish</p>

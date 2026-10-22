@@ -27,6 +27,7 @@ import { listLaboratoryStaffAccounts } from '@/lib/laboratory-staff/db-lab-staff
 import { listKitchenStaffAccounts } from '@/lib/kitchen/db-kitchen-staff';
 import { listNurseStaffAccounts } from '@/lib/nurses/db-nurses';
 import { listPharmacistStaffAccounts } from '@/lib/pharmacists/db-pharmacists';
+import { listCallCenterStaffAccounts } from '@/lib/call-center/db-call-center-staff';
 import { listReceptionStaffAccounts } from '@/lib/reception/db-reception-staff';
 
 export type KadrlarDepartmentUser = KadrlarEnrichedEmployee;
@@ -89,6 +90,7 @@ export async function listAllKadrlarDepartmentUsers(): Promise<{
     receptionRaw,
     pharmacistsRaw,
     kitchenRaw,
+    callCenterRaw,
     departmentsRaw,
   ] = await Promise.all([
     readClinicResource('admins'),
@@ -98,6 +100,7 @@ export async function listAllKadrlarDepartmentUsers(): Promise<{
     listReceptionStaffAccounts(),
     listPharmacistStaffAccounts(),
     listKitchenStaffAccounts(),
+    listCallCenterStaffAccounts(),
     readClinicResource('departments'),
   ]);
 
@@ -211,7 +214,7 @@ export async function listAllKadrlarDepartmentUsers(): Promise<{
       activityDirection: row.roleName.trim() || 'Registrator',
       position: row.roleName.trim() || 'Registrator',
       login: row.username.trim(),
-      departmentRaw: '',
+      departmentRaw: (row.department || row.roleName || '').trim(),
       roleKey,
     });
   }
@@ -240,6 +243,20 @@ export async function listAllKadrlarDepartmentUsers(): Promise<{
       position: row.specialty.trim() || 'Oshpaz',
       login: row.login.trim(),
       departmentRaw: row.department.trim(),
+      roleKey,
+    });
+  }
+
+  for (const row of callCenterRaw.filter((item) => item.fullName?.trim())) {
+    const roleKey = 'call_center';
+    pushUser(users, {
+      id: row.id,
+      staffKind: kadrlarStaffKindFromRoleKey(roleKey),
+      fullName: row.fullName.trim(),
+      activityDirection: row.roleName.trim() || 'Call-markaz operatori',
+      position: row.roleName.trim() || 'Call-markaz operatori',
+      login: row.login.trim(),
+      departmentRaw: (row.department || 'Call-markaz').trim(),
       roleKey,
     });
   }

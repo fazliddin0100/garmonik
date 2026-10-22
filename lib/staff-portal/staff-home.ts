@@ -19,5 +19,7 @@ export function staffHomePath(role: StaffRole): string {
       return '/farmatsevt';
     case 'oshpaz':
       return '/oshxona';
+    case 'call_center':
+      return '/call-center';
   }
 }

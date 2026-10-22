@@ -8,7 +8,7 @@ export function canManageDepartmentStaff(
   departmentGroups: AdminJwtRouteGroup | readonly AdminJwtRouteGroup[],
 ): boolean {
   if (!session) return false;
-  if (session.routeGroup === 'admin_only') return true;
+  if (session.routeGroup === 'admin_only' || session.routeGroup === 'superadmin') return true;
   const allowed: readonly AdminJwtRouteGroup[] = Array.isArray(
     departmentGroups,
   )

@@ -4,6 +4,7 @@ import { staffHomePath } from '@/lib/staff-portal/staff-home';
 
 /** Kadrlar xodimi kirgandan keyin yo‘naltirish */
 export function kadrlarHomePath(roleKey: string, login = ''): string {
+  if (roleKey === 'call_center' || roleKey.includes('call')) return '/call-center';
   const resolved = resolveKadrlarRole(roleKey, login);
   if (resolved.accountKind === 'staff' && resolved.staffRole) {
     return staffHomePath(resolved.staffRole);

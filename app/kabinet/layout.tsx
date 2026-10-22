@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 export default function KabinetLayout({ children }: { children: ReactNode }) {
   return (
     <StaffPortalLayout
-      allowedRoles={['kabinet']}
-      allowAdminRouteGroups={['office']}
+      allowedRoles={['kabinet', 'call_center']}
+      allowAdminRouteGroups={['office', 'call_center']}
       showPatientsNav={false}
       showServicesNav={false}
       showOnlineNavbatBadge

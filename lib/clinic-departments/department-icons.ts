@@ -9,6 +9,7 @@ import {
   Laptop,
   Microscope,
   Pill,
+  PhoneCall,
   ShieldCheck,
   Stethoscope,
   UserCog,
@@ -35,6 +36,9 @@ export function departmentIconForRole(roleKey: string): LucideIcon {
     case 'kabinet':
     case 'reception':
       return IdCard;
+    case 'call_center':
+      return PhoneCall;
+
     case 'farmatsevt':
       return Pill;
     case 'oshpaz':
@@ -94,6 +98,13 @@ export function departmentAccentForRole(roleKey: string): {
       gradient: 'from-emerald-500 to-teal-600',
       ring: 'ring-emerald-300',
       soft: 'border-emerald-200 bg-emerald-50/80 hover:border-emerald-300 hover:bg-emerald-50',
+    };
+  }
+  if (['call_center'].includes(key)) {
+    return {
+      gradient: 'from-blue-600 to-indigo-600',
+      ring: 'ring-blue-300',
+      soft: 'border-blue-200 bg-blue-50/80 hover:border-blue-300 hover:bg-blue-50',
     };
   }
   if (['oshpaz', 'facilities'].includes(key)) {

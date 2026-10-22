@@ -47,9 +47,10 @@ export function WorkspaceShell<T extends string>({
   return (
     <div
       className={cn(
-        "flex h-dvh overflow-hidden",
+        "workspace-theme flex h-dvh overflow-hidden",
         isAdmin ? "mesh-admin" : "mesh-cashier"
       )}
+      data-workspace={isAdmin ? "cashier_admin" : "cashier"}
     >
       <aside
         className={cn(

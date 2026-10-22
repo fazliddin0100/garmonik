@@ -1,6 +1,7 @@
 'use client';
 
 import AdminsPanel from '@/components/admins/AdminsPanel';
+import CallCenterStaffPanel from '@/components/call-center/CallCenterStaffPanel';
 import DoctorsPanel from '@/components/doctors/DoctorsPanel';
 import LaboratoryStaffPanel from '@/components/laboratory-staff/LaboratoryStaffPanel';
 import NursesPanel from '@/components/nurses/NursesPanel';
@@ -40,6 +41,12 @@ export default function UsersWorkspace() {
       return (
         <div className="space-y-5">
           <ReceptionStaffPanel />
+        </div>
+      );
+    case 'call_center':
+      return (
+        <div className="space-y-5">
+          <CallCenterStaffPanel />
         </div>
       );
     case 'pharmacists':

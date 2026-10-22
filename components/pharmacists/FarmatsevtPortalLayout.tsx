@@ -81,7 +81,7 @@ export default function FarmatsevtPortalLayout({
   }
 
   return (
-    <div className="flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-slate-950">
+    <div className="workspace-theme flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-slate-950" data-workspace="pharmacy">
       {/* Ixcham header — 44px */}
       <header className="z-30 flex h-11 shrink-0 items-center border-b border-slate-800/80 bg-slate-900/95 px-3 backdrop-blur-md">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">

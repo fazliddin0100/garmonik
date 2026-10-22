@@ -3,7 +3,11 @@ import { listKadrlarUsersForDepartment } from '@/lib/kadrlar/department-users';
 import { NextRequest, NextResponse } from 'next/server';
 
 function canAccess(session: NonNullable<Awaited<ReturnType<typeof getAdminSessionFromRequest>>>) {
-  return session.routeGroup === 'admin_only' || session.routeGroup === 'hr';
+  return (
+    session.routeGroup === 'superadmin' ||
+    session.routeGroup === 'admin_only' ||
+    session.routeGroup === 'hr'
+  );
 }
 
 export async function GET(request: NextRequest) {

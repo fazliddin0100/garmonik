@@ -41,10 +41,9 @@ function DashboardLayoutInner({
   })();
 
   return (
-    <div className="relative flex h-dvh w-full min-w-0 overflow-hidden bg-slate-50">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-violet-400/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-16 h-96 w-96 rounded-full bg-sky-300/15 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-300/15 blur-3xl" />
+    <div className="workspace-theme relative flex h-dvh w-full min-w-0 overflow-hidden bg-[var(--background)]" data-workspace="office">
+      <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.07] blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-16 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.045] blur-3xl" />
       <Sidebar />
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col md:pl-45">
         <header className="fixed top-0 right-0 left-0 z-50 shrink-0 md:left-45">
