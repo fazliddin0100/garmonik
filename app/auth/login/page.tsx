@@ -14,10 +14,10 @@ export default function Login() {
     try {
       if (!loginValue.trim() || !password.trim()) return;
       await login({ login: loginValue, password });
-    } catch (error) {
-      console.error('Login xatoligi:', error);
+    } catch (err) {
+      console.error('Login xatoligi:', err);
       toast.error(
-        error instanceof Error ? error.message : 'Kutilmagan xatolik yuz berdi',
+        err instanceof Error ? err.message : 'Kutilmagan xatolik yuz berdi',
       );
     }
   }
@@ -27,101 +27,97 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-dvh w-full min-w-0 items-center justify-center overflow-hidden p-4 sm:p-8">
+    <div className="workspace-theme relative flex min-h-dvh w-full min-w-0 items-center justify-center overflow-hidden p-4 sm:p-8" data-workspace="office">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap');
-        .font-syne { font-family: 'Syne', sans-serif; }
-        .font-dm   { font-family: 'DM Sans', sans-serif; }
-
+        .login-surface {
+          --login-ink: #0f2a2f;
+          --login-accent: #0d8f86;
+          --login-deep: #085a5c;
+          --login-soft: #e7f7f4;
+        }
         .field-input {
           width: 100%;
           border-radius: 12px;
-          padding: 12px 14px 12px 42px;
-          font-family: 'DM Sans', sans-serif;
+          padding: 12px 14px 12px 40px;
           font-size: 14px;
           outline: none;
-          transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-          background: rgb(255 255 255 / 0.6);
-          border: 1px solid rgb(0 0 0 / 0.1);
-          color: #1e1e2e;
+          transition: border-color 0.25s, background 0.25s, box-shadow 0.25s, transform 0.25s;
+          background: rgb(255 255 255 / 0.72);
+          border: 1px solid rgb(15 42 47 / 0.12);
+          color: var(--login-ink);
         }
-        .field-input::placeholder { color: rgb(0 0 0 / 0.3); }
+        .field-input::placeholder { color: rgb(15 42 47 / 0.35); }
         .field-input:focus {
-          border-color: rgb(99 77 220 / 0.6);
-          background: rgb(255 255 255 / 0.85);
-          box-shadow: 0 0 0 3px rgb(99 77 220 / 0.15);
+          border-color: color-mix(in srgb, var(--login-accent) 70%, white);
+          background: rgb(255 255 255 / 0.92);
+          box-shadow: 0 0 0 4px color-mix(in srgb, var(--login-accent) 18%, transparent);
+          transform: translateY(-1px);
         }
         .field-input.error {
-          border-color: rgb(239 68 68 / 0.6);
-          box-shadow: 0 0 0 3px rgb(239 68 68 / 0.1);
+          border-color: rgb(220 38 38 / 0.55);
+          box-shadow: 0 0 0 3px rgb(220 38 38 / 0.12);
         }
-
         @keyframes cardIn {
-          from { opacity: 0; transform: translateY(32px) scale(0.97); }
+          from { opacity: 0; transform: translateY(28px) scale(0.97); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes fieldIn {
-          from { opacity: 0; transform: translateX(-12px); }
+          from { opacity: 0; transform: translateX(-10px); }
           to   { opacity: 1; transform: translateX(0); }
         }
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
-          20%      { transform: translateX(-6px); }
-          40%      { transform: translateX(6px); }
-          60%      { transform: translateX(-4px); }
-          80%      { transform: translateX(4px); }
+          20% { transform: translateX(-6px); }
+          40% { transform: translateX(6px); }
+          60% { transform: translateX(-4px); }
+          80% { transform: translateX(4px); }
         }
-
-        .anim-card    { animation: cardIn  0.7s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-1 { animation: fieldIn 0.5s 0.10s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-2 { animation: fieldIn 0.5s 0.17s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-3 { animation: fieldIn 0.5s 0.24s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-4 { animation: fieldIn 0.5s 0.31s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-5 { animation: fieldIn 0.5s 0.38s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-btn-1   { animation: fieldIn 0.5s 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-btn-2   { animation: fieldIn 0.5s 0.52s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-shake   { animation: shake 0.4s cubic-bezier(0.22,1,0.36,1); }
-
+        @keyframes brandFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+        .anim-card { animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1) both; }
+        .anim-field-1 { animation: fieldIn 0.5s 0.12s cubic-bezier(0.22,1,0.36,1) both; }
+        .anim-field-2 { animation: fieldIn 0.5s 0.2s cubic-bezier(0.22,1,0.36,1) both; }
+        .anim-btn { animation: fieldIn 0.5s 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+        .anim-shake { animation: shake 0.4s cubic-bezier(0.22,1,0.36,1); }
+        .brand-float { animation: brandFloat 3.6s ease-in-out infinite; }
         .btn-login {
+          position: relative;
+          overflow: hidden;
           width: 100%;
           padding: 13px;
           border: none;
           border-radius: 12px;
           color: #fff;
-          font-family: 'Syne', sans-serif;
+          font-family: var(--font-syne), var(--font-roboto), sans-serif;
           font-weight: 700;
           font-size: 15px;
-          letter-spacing: 0.3px;
+          letter-spacing: 0.2px;
           cursor: pointer;
-          background: linear-gradient(135deg, #634DCC 0%, #4a3aad 100%);
-          box-shadow: 0 4px 24px rgb(99 77 220 / 0.35);
-          transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+          background: linear-gradient(135deg, var(--login-deep) 0%, var(--login-accent) 100%);
+          box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--login-accent) 70%, transparent);
+          transition: transform 0.2s, box-shadow 0.25s, opacity 0.2s;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
         }
-        .btn-login:hover:not(:disabled)  { transform: translateY(-1px); box-shadow: 0 6px 28px rgb(99 77 220 / 0.5); }
+        .btn-login::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+          transform: translateX(-120%);
+          transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
+        }
+        .btn-login:hover:not(:disabled)::after { transform: translateX(120%); }
+        .btn-login:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 16px 34px -12px color-mix(in srgb, var(--login-accent) 80%, transparent);
+        }
         .btn-login:active:not(:disabled) { transform: scale(0.98); }
         .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
-
-        .btn-register {
-          width: 100%;
-          padding: 12px;
-          background: transparent;
-          border: 1px solid rgb(99 77 220 / 0.3);
-          border-radius: 12px;
-          color: rgb(99 77 220);
-          font-family: 'DM Sans', sans-serif;
-          font-size: 14px;
-          cursor: pointer;
-          transition: border-color 0.2s, color 0.2s, background 0.2s;
-        }
-        .btn-register:hover {
-          border-color: rgb(99 77 220 / 0.6);
-          background: rgb(99 77 220 / 0.06);
-        }
-
         .error-box {
           display: flex;
           align-items: center;
@@ -131,128 +127,87 @@ export default function Login() {
           background: rgb(239 68 68 / 0.08);
           border: 1px solid rgb(239 68 68 / 0.2);
           color: #dc2626;
-          font-family: 'DM Sans', sans-serif;
           font-size: 13px;
           margin-bottom: 16px;
         }
-
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
         .spinner {
-          width: 16px; height: 16px;
+          width: 15px; height: 15px;
           border: 2px solid rgba(255,255,255,0.3);
           border-top-color: #fff;
           border-radius: 50%;
           animation: spin 0.7s linear infinite;
           flex-shrink: 0;
         }
+        @media (prefers-reduced-motion: reduce) {
+          .anim-card, .anim-field-1, .anim-field-2, .anim-btn, .brand-float, .btn-login::after { animation: none !important; transition: none !important; }
+        }
       `}</style>
 
-      {/* Background */}
       <div className="absolute inset-0 -z-20">
         <Image
           src="/image/bagr2.jpg"
-          alt="background"
+          alt=""
           fill
-          className="object-cover object-center"
+          className="object-cover object-center scale-105"
           priority
         />
       </div>
-      <div className="absolute inset-0 -z-10 backdrop-blur-sm bg-white/30" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(8,42,47,0.55),rgba(13,143,134,0.35))]" />
+      <div className="pointer-events-none absolute -left-24 top-16 -z-10 size-72 rounded-full bg-teal-300/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-10 -z-10 size-80 rounded-full bg-cyan-200/20 blur-3xl" />
 
-      {/* Card */}
-      <div className="anim-card relative z-10 w-full max-w-md rounded-3xl border border-white/60 bg-white/75 p-6 shadow-2xl backdrop-blur-xl sm:p-10">
-        <div className="absolute -inset-px -z-10 rounded-3xl bg-linear-to-br from-violet-200/40 via-white/10 to-emerald-100/30 opacity-60" />
+      <div className="login-surface anim-card relative z-10 w-full max-w-md overflow-hidden rounded-[1.6rem] border border-white/50 bg-white/80 p-6 shadow-[0_30px_80px_-28px_rgba(8,42,47,0.55)] backdrop-blur-xl sm:p-9">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-cyan-400 to-emerald-400" />
 
-        {/* Logo */}
-        <div className="flex items-center justify-center mb-6">
+        <div className="brand-float mb-5 flex items-center justify-center">
           <Image
             src="/garmonik-logo-user.png"
-            alt="Klinika"
-            width={120}
-            height={120}
+            alt="Garmonik"
+            width={108}
+            height={108}
             priority
-            className="h-auto w-auto"
+            className="h-auto w-auto drop-shadow-sm"
             style={{ width: 'auto', height: 'auto' }}
           />
         </div>
 
-        {/* Heading */}
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <h1 className="font-syne font-bold text-3xl text-slate-800 leading-tight">
-            Tizimga kirish
-          </h1>
-        </div>
-        <p className="font-dm text-sm text-slate-500 font-light mb-8">
-          Shaxsiy kabinetingizga kiring
+        <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700/80">
+          Garmonik Medical
+        </p>
+        <h1 className="font-display text-center text-3xl font-extrabold leading-tight text-slate-900">
+          Tizimga kirish
+        </h1>
+        <p className="mb-7 mt-2 text-center text-sm font-light text-slate-500">
+          Shaxsiy kabinetingizga kiring — ish maydoningiz sizni kutmoqda
         </p>
 
-        {/* Error xabari */}
         {error && (
           <div className="error-box anim-shake">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 15 15"
-              fill="none"
-              style={{ flexShrink: 0 }}>
-              <circle
-                cx="7.5"
-                cy="7.5"
-                r="6.5"
-                stroke="#dc2626"
-                strokeWidth="1.3"
-              />
-              <path
-                d="M7.5 4.5v3.5"
-                stroke="#dc2626"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-              />
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={{ flexShrink: 0 }}>
+              <circle cx="7.5" cy="7.5" r="6.5" stroke="#dc2626" strokeWidth="1.3" />
+              <path d="M7.5 4.5v3.5" stroke="#dc2626" strokeWidth="1.3" strokeLinecap="round" />
               <circle cx="7.5" cy="10.5" r="0.7" fill="#dc2626" />
             </svg>
             <span>{error.message}</span>
             <button
+              type="button"
               onClick={clearError}
-              style={{
-                marginLeft: 'auto',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: '#dc2626',
-                padding: '0 2px',
-                lineHeight: 1,
-              }}>
+              style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', padding: '0 2px', lineHeight: 1 }}
+            >
               ✕
             </button>
           </div>
         )}
 
-        {/* Fields */}
-        <div className="flex flex-col gap-3.5 mb-6">
-          {/* Login */}
-          <div className="anim-field-4">
-            <p className="font-dm text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-1.5">
-              Login
-            </p>
+        <div className="mb-6 flex flex-col gap-3.5">
+          <div className="anim-field-1">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Login</p>
             <div className="relative flex items-center">
-              <span className="absolute left-3.5 pointer-events-none text-slate-400">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <rect
-                    x="1"
-                    y="3"
-                    width="14"
-                    height="10"
-                    rx="2"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
-                  <path
-                    d="M1.5 4L8 9L14.5 4"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
+              <span className="pointer-events-none absolute left-3.5 text-teal-700/55">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.3" />
+                  <path d="M1.5 4L8 9L14.5 4" stroke="currentColor" strokeWidth="1.3" />
                 </svg>
               </span>
               <input
@@ -271,29 +226,13 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Parol */}
-          <div className="anim-field-5">
-            <p className="font-dm text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-1.5">
-              Parol
-            </p>
+          <div className="anim-field-2">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Parol</p>
             <div className="relative flex items-center">
-              <span className="absolute left-3.5 pointer-events-none text-slate-400">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <rect
-                    x="3"
-                    y="7"
-                    width="10"
-                    height="7"
-                    rx="2"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
-                  <path
-                    d="M5 7V5a3 3 0 0 1 6 0v2"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                  />
+              <span className="pointer-events-none absolute left-3.5 text-teal-700/55">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                  <rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" strokeWidth="1.3" />
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
                   <circle cx="8" cy="10.5" r="1" fill="currentColor" />
                 </svg>
               </span>
@@ -314,13 +253,8 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Login tugmasi */}
-        <div className="anim-btn-1 mb-3">
-          <button
-            className="btn-login"
-            onClick={handleSubmit}
-            // disabled={loading || !loginValue.trim() || !password.trim()}
-          >
+        <div className="anim-btn mb-3">
+          <button type="button" className="btn-login" onClick={() => void handleSubmit()}>
             {loading ?
               <>
                 <span className="spinner" />
@@ -330,13 +264,12 @@ export default function Login() {
           </button>
         </div>
 
-        {/* Badges */}
-        <div className="flex items-center justify-center gap-3 mt-6">
+        <div className="mt-6 flex items-center justify-center gap-3">
           {['256-bit SSL', 'Xavfsiz ulanish'].map((label, i) => (
             <div key={label} className="flex items-center gap-1.5">
               {i > 0 && <span className="text-[11px] text-slate-300">•</span>}
-              <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                <div className="size-1.5 rounded-full bg-emerald-500/70" />
+              <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                <div className="size-1.5 rounded-full bg-teal-500/80" />
                 {label}
               </div>
             </div>

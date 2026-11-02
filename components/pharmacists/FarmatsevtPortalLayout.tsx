@@ -81,18 +81,17 @@ export default function FarmatsevtPortalLayout({
   }
 
   return (
-    <div className="workspace-theme flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-slate-950" data-workspace="pharmacy">
-      {/* Ixcham header — 44px */}
-      <header className="z-30 flex h-11 shrink-0 items-center border-b border-slate-800/80 bg-slate-900/95 px-3 backdrop-blur-md">
+    <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-[linear-gradient(165deg,#07140f_0%,#0c1f18_45%,#10261d_100%)]" data-workspace="pharmacy">
+      <header className="z-30 flex h-11 shrink-0 items-center border-b border-emerald-500/20 bg-[#0b1a14]/90 px-3 backdrop-blur-md">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-[0_8px_18px_-10px_rgba(16,185,129,0.8)] transition-transform hover:scale-105">
             <Pill className="size-3.5" />
           </span>
           <div className="flex min-w-0 items-baseline gap-2">
-            <h1 className="truncate text-[13px] font-semibold text-slate-100">
+            <h1 className="font-display truncate text-[13px] font-bold text-emerald-50">
               Dorixona
             </h1>
-            <span className="hidden truncate text-[11px] text-slate-500 sm:inline">
+            <span className="hidden truncate text-[11px] text-emerald-200/60 sm:inline">
               {session.fullName || STAFF_ROLE_LABELS.farmatsevt}
               {session.login ? ` \u00B7 ${session.login}` : ''}
             </span>
@@ -101,8 +100,7 @@ export default function FarmatsevtPortalLayout({
         <RoleAwareUserMenu />
       </header>
 
-      {/* Butun qolgan joy — workspace */}
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className="page-enter min-h-0 flex-1">{children}</div>
     </div>
   );
 }

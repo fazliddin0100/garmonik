@@ -47,7 +47,7 @@ export function WorkspaceShell<T extends string>({
   return (
     <div
       className={cn(
-        "workspace-theme flex h-dvh overflow-hidden",
+        "workspace-theme workspace-atmosphere flex h-dvh overflow-hidden",
         isAdmin ? "mesh-admin" : "mesh-cashier"
       )}
       data-workspace={isAdmin ? "cashier_admin" : "cashier"}
@@ -133,7 +133,7 @@ export function WorkspaceShell<T extends string>({
                 )}
                 style={{ animationDelay: `${i * 40}ms` }}
               >
-                <Icon className={cn("h-5 w-5", active && "drop-shadow-sm")} />
+                <Icon className={cn("h-3.5 w-3.5", active && "drop-shadow-sm")} />
                 {item.label}
               </button>
             );
@@ -221,7 +221,7 @@ export function WorkspaceShell<T extends string>({
           {!isAdmin && (
             <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-emerald-400/5 blur-3xl" />
           )}
-          <div className="relative">{children}</div>
+          <div className="page-enter relative">{children}</div>
         </main>
       </div>
     </div>

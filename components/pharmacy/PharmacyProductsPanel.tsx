@@ -41,12 +41,10 @@ import {
 } from '@/lib/clinic-data/client';
 import {
   PHARMACY_CATEGORY_DEFS,
-  mergePharmacyCatalog,
   normalizePharmacyCategory,
   type PharmacyCategoryId,
   type PharmacyProduct,
 } from '@/lib/pharmacy/types';
-import { INITIAL_PHARMACY_PRODUCTS } from '@/lib/pharmacy/initial-data';
 import {
   Boxes,
   Layers,
@@ -60,7 +58,7 @@ import {
   Tags,
   Trash2,
 } from 'lucide-react';
-import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 const ALL_TAB = 'all';
@@ -112,8 +110,12 @@ function productSearchHaystack(p: PharmacyProduct): string {
 export default function PharmacyProductsPanel() {
   const [products, setProducts] = useState<PharmacyProduct[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<string>(ALL_TAB);
+  const [pageIndex, setPageIndex] = useState(0);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -121,7 +123,6 @@ export default function PharmacyProductsPanel() {
   const [formError, setFormError] = useState('');
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const skipFirstPersist = useRef(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,26 +132,21 @@ export default function PharmacyProductsPanel() {
           const next =
             await fetchClinicResource<PharmacyProduct[]>('pharmacy-products');
           const existing = Array.isArray(next) ? next : [];
-          const { products: merged, added } = mergePharmacyCatalog(
-            existing,
-            INITIAL_PHARMACY_PRODUCTS,
-          );
           startTransition(() => {
             if (cancelled) return;
-            setProducts(merged);
+            setProducts(existing);
+            setLoadError('');
             setHydrated(true);
           });
-          if (added > 0) {
-            try {
-              await saveClinicResource('pharmacy-products', merged);
-            } catch {
-              /* keyingi persist effect saqlashi mumkin */
-            }
-          }
-        } catch {
+        } catch (error) {
           startTransition(() => {
             if (cancelled) return;
-            setProducts([...INITIAL_PHARMACY_PRODUCTS]);
+            setProducts([]);
+            setLoadError(
+              error instanceof Error
+                ? error.message
+                : 'Mahsulotlar bazadan yuklanmadi.',
+            );
             setHydrated(true);
           });
         }
@@ -159,22 +155,19 @@ export default function PharmacyProductsPanel() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadAttempt]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    if (skipFirstPersist.current) {
-      skipFirstPersist.current = false;
-      return;
-    }
+    if (!hydrated || !hasUnsavedChanges) return;
     void (async () => {
       try {
         await saveClinicResource('pharmacy-products', products);
+        setHasUnsavedChanges(false);
       } catch {
         toast.error('Mahsulotlarni saqlab bo‘lmadi');
       }
     })();
-  }, [products, hydrated]);
+  }, [products, hydrated, hasUnsavedChanges]);
 
   const tabFiltered = useMemo(() => {
     if (activeTab === ALL_TAB) return products;
@@ -186,6 +179,12 @@ export default function PharmacyProductsPanel() {
     if (!q) return tabFiltered;
     return tabFiltered.filter((p) => productSearchHaystack(p).includes(q));
   }, [tabFiltered, searchQuery]);
+  const pageSize = 100;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageProducts = filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+
+  useEffect(() => { setPageIndex(0); }, [activeTab, searchQuery]);
+  useEffect(() => { setPageIndex(current => Math.min(current, pageCount - 1)); }, [pageCount]);
 
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -255,6 +254,7 @@ export default function PharmacyProductsPanel() {
     } else {
       setProducts((prev) => [...prev, payload]);
     }
+    setHasUnsavedChanges(true);
     setEditOpen(false);
     setEditingId(null);
   }
@@ -262,6 +262,7 @@ export default function PharmacyProductsPanel() {
   function confirmDelete() {
     if (!deleteId) return;
     setProducts((prev) => prev.filter((p) => p.id !== deleteId));
+    setHasUnsavedChanges(true);
     setDeleteId(null);
   }
 
@@ -292,6 +293,26 @@ export default function PharmacyProductsPanel() {
           Yangi mahsulot
         </Button>
       </div>
+
+      {loadError ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">Mahsulotlar bazadan yuklanmadi</p>
+            <p className="mt-0.5 text-amber-800">
+              {loadError} Boshlang‘ich ro‘yxat noto‘g‘ri son ko‘rsatmasligi uchun yashirildi.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0 border-amber-300 bg-white text-amber-950 hover:bg-amber-100"
+            onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+            Qayta yuklash
+          </Button>
+        </div>
+      ) : null}
 
       {/* Category Pills Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-3">
@@ -394,7 +415,7 @@ export default function PharmacyProductsPanel() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filtered.map((p) => (
+                pageProducts.map((p) => (
                   <TableRow
                     key={p.id}
                     className="border-b border-slate-100 text-sm text-slate-700 transition-colors hover:bg-teal-50/30">
@@ -486,10 +507,15 @@ export default function PharmacyProductsPanel() {
         {/* Table Footer Summary */}
         <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
           <span>
-            Ko‘rsatilmoqda: <strong className="font-semibold text-slate-800">{filtered.length}</strong> ta mahsulot (jami {products.length} tadan)
+            Ko‘rsatilmoqda: <strong className="font-semibold text-slate-800">{filtered.length===0?0:pageIndex*pageSize+1}–{Math.min((pageIndex+1)*pageSize,filtered.length)}</strong> / {filtered.length} ta mahsulot (jami {products.length} ta)
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
-            <Layers className="size-3.5" /> Dorixona & Mahsulotlar bazasi
+          <span className="flex items-center gap-2">
+            {pageCount>1&&<>
+              <Button type="button" variant="outline" size="sm" disabled={pageIndex===0} onClick={()=>setPageIndex(current=>Math.max(0,current-1))} className="h-7 px-2 text-xs">Олдинги</Button>
+              <span className="tabular-nums text-slate-500">{pageIndex+1} / {pageCount}</span>
+              <Button type="button" variant="outline" size="sm" disabled={pageIndex>=pageCount-1} onClick={()=>setPageIndex(current=>Math.min(pageCount-1,current+1))} className="h-7 px-2 text-xs">Кейинги</Button>
+            </>}
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400"><Layers className="size-3.5" /> Dorixona & Mahsulotlar bazasi</span>
           </span>
         </div>
       </div>

@@ -76,6 +76,9 @@ export default function StaffPortalWorkspace() {
 
   switch (view) {
     case 'home':
+      if (patientsMode === 'doctor') {
+        return <DoctorGormonikPlusPanel />;
+      }
       return (
         <StaffRoleDashboard
           role={role}

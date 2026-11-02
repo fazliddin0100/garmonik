@@ -13,19 +13,19 @@ export default function TopBar({ title }: TopBarProps) {
     title.toLowerCase().includes('taminot');
 
   return (
-    <div className="h-14 shrink-0 border-b border-slate-200/70 bg-white/85 shadow-[0_4px_24px_rgba(15,23,42,0.03)] backdrop-blur-xl supports-backdrop-filter:bg-white/70 md:h-20">
+    <div className="shell-header h-14 shrink-0 md:h-[4.5rem]">
       <div className="flex h-full min-w-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:px-6">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50/90 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-500/20 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="ui-chip hidden sm:inline-flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--workspace-accent)]" />
               Tizim faol
             </span>
-            <p className="truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--workspace-accent)]">
               {isTaminot ? 'Xodim kabineti' : 'Garmonik Medical · Markaz'}
             </p>
           </div>
-          <h1 className="mt-0.5 truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg md:mt-1 md:text-2xl">
+          <h1 className="font-display headline-reveal mt-0.5 truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg md:mt-1 md:text-xl">
             {title}
           </h1>
         </div>

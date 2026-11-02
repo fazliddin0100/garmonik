@@ -9,6 +9,7 @@ export const PHARMACY_CATEGORY_DEFS = [
   { id: 'pain', label: "Og'riq qoldiruvchilar" },
   { id: 'emergency', label: 'Shoshilinch yordam dorilari' },
   { id: 'thyroid', label: 'Qalqonsimon bez dorilari' },
+  { id: 'other', label: 'Boshqa dori vositalari' },
 ] as const;
 
 export type PharmacyCategoryId = (typeof PHARMACY_CATEGORY_DEFS)[number]['id'];

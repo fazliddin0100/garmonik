@@ -209,13 +209,13 @@ function StaffPortalNavItems({
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
     const N = item.icon;
-    const className = `workspace-nav-item workspace-focus-ring group flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${active ? 'is-active' : ''}`;
+    const className = `workspace-nav-item workspace-focus-ring group flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold ${active ? 'is-active' : ''}`;
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge count={newOnlineCount} active={active} />
       : null;
 
-    const iconClass = `size-5 shrink-0 transition-transform ${active ? 'opacity-100' : 'opacity-70 group-hover:opacity-100 group-hover:scale-105 group-hover:text-[var(--workspace-accent)]'}`;
+    const iconClass = `nav-icon transition-transform duration-300 ${active ? 'opacity-100' : 'opacity-65 group-hover:opacity-100 group-hover:scale-110 group-hover:text-[var(--workspace-accent)]'}`;
 
     if (portalNav) {
       return (
@@ -298,7 +298,7 @@ function StaffPortalMobileNav({
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
     const N = item.icon;
-    const className = `workspace-nav-item workspace-focus-ring flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold ${active ? 'is-active' : 'bg-white'}`;
+    const className = `workspace-nav-item workspace-focus-ring flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-2.5 py-1.5 text-xs font-semibold ${active ? 'is-active' : 'bg-white/90'}`;
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge
@@ -389,25 +389,24 @@ function StaffPortalShell({
     : session.routeGroup;
 
   return (
-    <div className="workspace-theme relative flex h-dvh w-full min-w-0 overflow-hidden bg-[var(--background)]" data-workspace={workspaceKey}>
-      <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.07] blur-[100px]" />
-      <div className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-[var(--workspace-accent)] opacity-[0.05] blur-[100px]" />
-
-      <aside className="z-30 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.08)] backdrop-blur-2xl md:flex">
-        <div className="shrink-0 border-b border-slate-200/70 px-5 py-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">
+    <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace={workspaceKey}>
+      <aside className="shell-aside z-30 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden md:flex">
+        <div className="shrink-0 border-b border-[var(--workspace-border)] px-4 py-4">
+          <p className="ui-chip border-0 bg-[var(--workspace-soft)] px-2 py-0.5 text-[var(--workspace-accent)]">
             {portalBadge}
           </p>
-          <p className="mt-1.5 text-lg font-bold tracking-tight text-slate-900">{title}</p>
-          <div className="workspace-role-card mt-4 flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-sm">
-            <NavIcon className="workspace-role-accent size-5 shrink-0" />
+          <p className="font-display mt-2 text-base font-bold tracking-tight text-slate-900">{title}</p>
+          <div className="workspace-role-card mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm">
+            <span className="grid size-7 place-items-center rounded-lg bg-white/80 shadow-sm">
+              <NavIcon className="workspace-role-accent size-3.5 shrink-0" />
+            </span>
             <div className="min-w-0 flex-1">
-              <span className="block truncate font-semibold leading-none">{session.fullName}</span>
-              <span className="mt-1 block truncate text-[11px] font-medium opacity-75">{roleLine}</span>
+              <span className="block truncate text-[13px] font-semibold leading-none">{session.fullName}</span>
+              <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] opacity-70">{roleLine}</span>
             </div>
           </div>
         </div>
-        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-y-contain px-4 py-5">
+        <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-y-contain px-3 py-4">
           <StaffPortalNavItems
             base={base}
             isLab={isLab}
@@ -421,17 +420,17 @@ function StaffPortalShell({
             showReportsNav={showReportsNav}
           />
         </nav>
-        <div className="shrink-0 border-t border-slate-200/60 p-4" />
+        <div className="shrink-0 border-t border-[var(--workspace-border)] p-3" />
       </aside>
 
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-20 shrink-0 border-b border-slate-200/70 bg-white/90 shadow-[0_8px_28px_-26px_rgba(15,23,42,0.5)] backdrop-blur-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8 md:py-4">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">
+        <header className="shell-header z-20 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-7 md:py-3.5">
+            <div className="page-enter">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--workspace-accent)]">
                 Kabinet
               </p>
-              <h1 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
+              <h1 className="font-display headline-reveal mt-0.5 text-lg font-bold tracking-tight text-slate-900 md:text-xl">
                 {portalNav && portalNav.view !== 'home' ?
                   portalNav.title
                 : title}
@@ -441,7 +440,7 @@ function StaffPortalShell({
               <RoleAwareUserMenu />
             </div>
           </div>
-          <nav aria-label="Kabinet navigatsiyasi" className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/75 px-3 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav aria-label="Kabinet navigatsiyasi" className="flex gap-1.5 overflow-x-auto border-t border-slate-100/80 bg-[var(--workspace-soft)] px-3 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <StaffPortalMobileNav
               base={base}
               isLab={isLab}
@@ -456,8 +455,8 @@ function StaffPortalShell({
             />
           </nav>
         </header>
-        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3 sm:p-4 md:p-7 lg:p-8">
-          <div className="w-full min-w-0 max-w-7xl mx-auto">{children}</div>
+        <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3 sm:p-4 md:p-6 lg:p-7">
+          <div className="page-enter mx-auto w-full min-w-0 max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

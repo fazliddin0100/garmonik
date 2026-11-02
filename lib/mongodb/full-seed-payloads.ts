@@ -7,6 +7,7 @@ import type { ClinicResourceKey } from '@/lib/clinic-data/keys';
 import { CLINIC_RESOURCE_KEYS } from '@/lib/clinic-data/keys';
 import type { AdminUser } from '@/lib/admins/types';
 import { INITIAL_PHARMACY_PRODUCTS } from '@/lib/pharmacy/initial-data';
+import importedPharmacyProducts from '@/lib/pharmacy/imported-products.json';
 import { DEFAULT_CLINIC_SETTINGS } from '@/lib/settings/types';
 
 export function getSeedAdminsJson(): AdminUser[] {
@@ -24,7 +25,10 @@ export function getFullSeedPayloads(): Record<ClinicResourceKey, unknown> {
     'service-prices': [],
     partners: [],
     contracts: [],
-    'pharmacy-products': structuredClone(INITIAL_PHARMACY_PRODUCTS),
+    'pharmacy-products': [
+      ...structuredClone(INITIAL_PHARMACY_PRODUCTS),
+      ...structuredClone(importedPharmacyProducts),
+    ],
     'kitchen-products': [],
     'kitchen-staff': [],
     doctors: [],

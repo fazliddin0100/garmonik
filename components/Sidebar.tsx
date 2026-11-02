@@ -482,7 +482,7 @@ export default function Sidebar() {
       <div className="border-b border-slate-200/60 bg-gradient-to-b from-teal-50/50 to-transparent px-4 py-5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-md shadow-teal-500/20">
-            <LayoutDashboard className="h-5 w-5" />
+            <LayoutDashboard className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">

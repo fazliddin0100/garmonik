@@ -100,18 +100,18 @@ export default function OshxonaPortalLayout({
   }
 
   return (
-    <div className="workspace-theme flex min-h-dvh w-full min-w-0 flex-col bg-linear-to-br from-orange-50/90 via-white to-amber-50/70" data-workspace="kitchen">
-      <header className="sticky top-0 z-30 border-b border-orange-100/80 bg-white/80 backdrop-blur-xl">
+    <div className="workspace-theme workspace-atmosphere relative flex min-h-dvh w-full min-w-0 flex-col" data-workspace="kitchen">
+      <header className="shell-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/25">
-              <CookingPot className="size-5" />
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/25 transition-transform hover:scale-105 hover:rotate-[-4deg]">
+              <CookingPot className="size-3.5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-orange-700/80">
+              <p className="ui-chip border-orange-200 bg-orange-50 text-orange-800">
                 Oshxona
               </p>
-              <h1 className="truncate text-base font-bold text-slate-900 md:text-lg">
+              <h1 className="font-display truncate text-base font-bold text-slate-900 md:text-lg">
                 Oshxona kabineti
               </h1>
               <p className="truncate text-xs text-slate-500">
@@ -123,7 +123,7 @@ export default function OshxonaPortalLayout({
           <RoleAwareUserMenu />
         </div>
       </header>
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8">
+      <main className="page-enter mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8">
         {children}
       </main>
     </div>

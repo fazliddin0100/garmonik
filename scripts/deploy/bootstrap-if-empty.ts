@@ -86,6 +86,7 @@ async function main() {
 
   if (count > 0 && !force) {
     console.log(`[bootstrap] Admin allaqachon bor (${count} ta) — seed o\'tkazildi`);
+    runSeed('Dorilar katalogini qo\'shish', 'scripts/deploy/seed-pharmacy-catalog.ts');
     return;
   }
 
@@ -103,6 +104,8 @@ async function main() {
   } else {
     runSeed('Kassa seed', 'prisma/kassa/seed.ts');
   }
+
+  runSeed('Dorilar katalogini qo\'shish', 'scripts/deploy/seed-pharmacy-catalog.ts');
 
   printCredentials();
 }
