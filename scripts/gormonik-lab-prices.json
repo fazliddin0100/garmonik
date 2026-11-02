@@ -1,0 +1,1316 @@
+[
+  {
+    "name": "Tomirdan qon olish",
+    "price": 20000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00001"
+  },
+  {
+    "name": "Umumiy qon tahlili",
+    "price": 71000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00002"
+  },
+  {
+    "name": "Umumiy siydik tahlili",
+    "price": 51000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00003"
+  },
+  {
+    "name": "Nichiporenko sinamasi",
+    "price": 51000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00004"
+  },
+  {
+    "name": "Umumiy bilirubin",
+    "price": 78000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "ALT (Alaninaminotransferaza)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "AST (Aspartataminotransferaza)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Alfa-amilaza",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Ishqoriy fosfataza",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Lipaza",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Mochevina",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Kreatinin",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Glyukoza",
+    "price": 39000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Umumiy oqsil",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Albumin",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Globulin",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "O't kislotasi",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Siydik kislotasi",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Glikirlangan gemoglobin (HbA1C)",
+    "price": 121000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "CK Kreatinkinaza",
+    "price": 39000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "CK-MB Kreatinfosfokinaza",
+    "price": 39000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "LDG Laktatdegidrogenaza (LDH)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "GGT (Gamma-glutamiltransferaza)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "HOMA indeksi",
+    "price": 140000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Antitrombin III",
+    "price": 179000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "OJSS (Zardobning umumiy temir bog'lash qobiliyati)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Transferrin",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Gemoglobin",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "SKF (CKD-EPI)",
+    "price": 41000,
+    "group_name": "Qonning biokimyoviy tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Kaliy",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Kalsiy",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Magniy",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Natriy",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Temir",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Fosfor",
+    "price": 41000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Sink (Zn)",
+    "price": 79000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "Mis (Cu)",
+    "price": 99000,
+    "group_name": "Mikroelementlar",
+    "prep": ""
+  },
+  {
+    "name": "PTI (Protrombin indeksi)",
+    "price": 49000,
+    "group_name": "Koagulogramma",
+    "prep": ""
+  },
+  {
+    "name": "AChTV (Qisman faollashgan tromboplastin vaqti)",
+    "price": 49000,
+    "group_name": "Koagulogramma",
+    "prep": ""
+  },
+  {
+    "name": "Fibrinogen",
+    "price": 49000,
+    "group_name": "Koagulogramma",
+    "prep": ""
+  },
+  {
+    "name": "Xolesterin",
+    "price": 39000,
+    "group_name": "Lipid spektri",
+    "prep": ""
+  },
+  {
+    "name": "Xolesterin LPVP",
+    "price": 41000,
+    "group_name": "Lipid spektri",
+    "prep": ""
+  },
+  {
+    "name": "Xolesterin LPNP",
+    "price": 43000,
+    "group_name": "Lipid spektri",
+    "prep": ""
+  },
+  {
+    "name": "Triglitserid",
+    "price": 39000,
+    "group_name": "Lipid spektri",
+    "prep": ""
+  },
+  {
+    "name": "Aterogenlik indeksi",
+    "price": 55000,
+    "group_name": "Lipid spektri",
+    "prep": ""
+  },
+  {
+    "name": "Rezus antitela",
+    "price": 49000,
+    "group_name": "Qon guruhi va rezus faktorni aniqlash",
+    "prep": ""
+  },
+  {
+    "name": "T3",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "T4",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "fT3",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "fT4",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "TTG",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "TG (Tireoglobulin)",
+    "price": 79000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "Anti-TG",
+    "price": 83000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "Anti-TPO",
+    "price": 87000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "Kalsitonin",
+    "price": 169000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "Prokalsitonin",
+    "price": 189000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "Paratireoid gormon",
+    "price": 179000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "TTG retseptoriga antitela",
+    "price": 179000,
+    "group_name": "Qalqonsimon bez gormonlari",
+    "prep": ""
+  },
+  {
+    "name": "25-OH Vitamin D (Kalsiferol)",
+    "price": 199000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Vitamin B9 (Folat kislotasi)",
+    "price": 133000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Vitamin B12 (Sianokobalamin)",
+    "price": 139000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Ferritin",
+    "price": 79000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Vitamin B6 (Piridoksin)",
+    "price": 299000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Eritrotsitlar tarkibidagi folat kislotasi (Vit B9)",
+    "price": 299000,
+    "group_name": "Vitaminlar va anemiya IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Testosteron",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Erkin testosteron",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Prolaktin",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "LG (Lyuteinlovchi gormon)",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "FSG (Follikula stimullovchi gormon)",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Progesteron (PRG)",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Estradiol",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "XGCH / beta-XGCH (Xorionik gonadotropin)",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "DHEA-S (Digidroepiandrosteron sulfat)",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "AMG (Antimyullerov gormoni)",
+    "price": 299000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Kortizol",
+    "price": 92000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Renin",
+    "price": 199000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Aldosteron",
+    "price": 199000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Insulin",
+    "price": 99000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "S-peptid",
+    "price": 99000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "IFR-1 (Insulinsimon o'sish omili)",
+    "price": 199000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Estriol",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "GSPG / SHBG (Jinsiy gormonlarni bog'lovchi globulin)",
+    "price": 79000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "17-OH progesteron (17-gidroksiprogesteron)",
+    "price": 79000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Somatotropin (O'sish gormoni)",
+    "price": 99000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "AKTG (Adrenokortikotrop gormon)",
+    "price": 179000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Digidrotestosteron",
+    "price": 179000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "So'lakda kortizol",
+    "price": 169000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Sutkalik siydikda kortizol",
+    "price": 179000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Androstendion",
+    "price": 179000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "So'lakda kortizol (soat 6:00–10:00)",
+    "price": 170000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "So'lakda kortizol (soat 10:00–14:00)",
+    "price": 170000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Siydikda 17-gidroksiprogesteron",
+    "price": 81000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Anti-GAD (Glutamatdekarboksilazaga qarshi antitela)",
+    "price": 399000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Gialuron kislotasi",
+    "price": 299000,
+    "group_name": "Gormonlar IXLA (CLIA)",
+    "prep": ""
+  },
+  {
+    "name": "Xulosa",
+    "price": 99000,
+    "group_name": "Glyukozaga tolerantlik test tahlili",
+    "prep": ""
+  },
+  {
+    "name": "Metanefrin qon plazmasida",
+    "price": 499000,
+    "group_name": "Katexolaminlar",
+    "prep": ""
+  },
+  {
+    "name": "Sutkalik siydikda metanefrin",
+    "price": 499000,
+    "group_name": "Katexolaminlar",
+    "prep": ""
+  },
+  {
+    "name": "D-dimer",
+    "price": 179000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Prokalsitonin",
+    "price": 179000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Kalprotektin",
+    "price": 299000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Gomotsistein",
+    "price": 299000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Troponin I",
+    "price": 99000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Pepsinogen I",
+    "price": 99000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Pepsinogen II",
+    "price": 99000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Ingibin B (Inhibin B)",
+    "price": 499000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Kalprotektin (Calprotectin)",
+    "price": 299000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "Sistatin S",
+    "price": 149000,
+    "group_name": "Immunoferment tahlillar (IFA)",
+    "prep": ""
+  },
+  {
+    "name": "S-reaktiv oqsil",
+    "price": 55000,
+    "group_name": "Revmoproba",
+    "prep": ""
+  },
+  {
+    "name": "Antistreptolizin",
+    "price": 49000,
+    "group_name": "Revmoproba",
+    "prep": ""
+  },
+  {
+    "name": "Revmatoid omili",
+    "price": 49000,
+    "group_name": "Revmoproba",
+    "prep": ""
+  },
+  {
+    "name": "VSK (Qon ivish vaqti)",
+    "price": 29000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00018"
+  },
+  {
+    "name": "IgE (Immunoglobulin E)",
+    "price": 89000,
+    "group_name": "Immunoglobulinlar",
+    "prep": ""
+  },
+  {
+    "name": "Allergik panel Protia 645",
+    "price": 799000,
+    "group_name": "Immunoglobulinlar",
+    "prep": ""
+  },
+  {
+    "name": "Ko'rsatkich",
+    "price": 29000,
+    "group_name": "Eritrotsitlar cho'kish tezligi (EChT, SOE)",
+    "prep": ""
+  },
+  {
+    "name": "Glyukoza",
+    "price": 39000,
+    "group_name": "HOMA va CARO indeksi",
+    "prep": ""
+  },
+  {
+    "name": "Insulin",
+    "price": 99000,
+    "group_name": "HOMA va CARO indeksi",
+    "prep": ""
+  },
+  {
+    "name": "Lyambliya IgG; IgM; IgA",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Askarida IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Exinokokk IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Opistorxoz IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Trixinella IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Toksokar IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Xelikobakter pilori IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Brutsella IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Brutsella IgM",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Kandida IgG",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Kandida IgM",
+    "price": 79000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Ureaza C14 nafas testi",
+    "price": 499000,
+    "group_name": "Infeksiya va parazitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit A antigeni (HAV)",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit B virusi antigeni (HBs-Ag)",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit C virusiga antitela (Anti-HCV)",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit D virusiga antitela",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Virusli gepatit E (VGE) IgM",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit A IgG",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit A virusi IgM",
+    "price": 79000,
+    "group_name": "IFA gepatitlar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit A",
+    "price": 39000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit B",
+    "price": 39000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit C",
+    "price": 39000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Sifilis (RW)",
+    "price": 49000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "OIV (VICh)",
+    "price": 49000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Axlatni yashirin qonga tekshirish",
+    "price": 99000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Tuberkulyoz",
+    "price": 99000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "Xelikobakter pilori antigeni",
+    "price": 99000,
+    "group_name": "Ekspress tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "TOXO IgM (Toksoplazma)",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Ureaplazma IgM",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Xlamidiya IgM",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Mikoplazma IgM",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "VPG IgM — oddiy gerpes virusi 1/2 tip",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "SMV IgM (Sitomegalovirus)",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Rubella IgM (Qizilcha)",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Epshteyn-Barr virusi IgM",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Sitomegalovirus IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Oddiy gerpes IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Toksoplazmoz IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Qizilcha (Krasnuxa) IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Xlamidioz IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Mikoplazma IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Ureaplazma IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "Epshteyn-Barr IgG",
+    "price": 79000,
+    "group_name": "TORCH infeksiyalari IgM",
+    "prep": ""
+  },
+  {
+    "name": "ANA (Antinuklear antitela skrining)",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "AMA-M2 IgG (Antimitoxondrial antitela)",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Anti-dsDNA IgG",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Anti-SSP (Siklik sitrullin peptidga antitela)",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Antifosfolipid skrining (AFS) IgM",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Antifosfolipid skrining (AFS) IgG",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Anti-LKM-1 (Jigar va buyrak mikrosomalariga qarshi)",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Antispermal antitela",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Antikardiolipin IgM",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Antikardiolipin IgG",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Beta-2 glikoprotein I ga qarshi antitela IgG",
+    "price": 199000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "HLA B27 (PSR tekshiruvi)",
+    "price": 399000,
+    "group_name": "Autoimmun tekshiruvlar",
+    "prep": ""
+  },
+  {
+    "name": "Sistatin S",
+    "price": 149000,
+    "group_name": "Immunofluoressent tahlillar",
+    "prep": ""
+  },
+  {
+    "name": "REA (Rak embrional antigeni)",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "CA-125",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "CA-15,3",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "CA-19,9",
+    "price": 129000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "CA-72,4",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "PSA",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "Erkin PSA",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "AFP (Alfa-fetoprotein)",
+    "price": 99000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "HE-4",
+    "price": 129000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "NSE (Neyrospetsifik enolaza)",
+    "price": 129000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "Cyfra 21-1",
+    "price": 129000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "Biomaterial olish uchun to'lov",
+    "price": 19000,
+    "group_name": "Onkomarkerlar",
+    "prep": ""
+  },
+  {
+    "name": "Mikroalbumin",
+    "price": 149000,
+    "group_name": "Siydik bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Siydik kislotasi",
+    "price": 49000,
+    "group_name": "Siydik bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Siydik orqali sutkalik oqsil yo'qotish",
+    "price": 129000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00033"
+  },
+  {
+    "name": "MAR TEST (Mixed Antiglobulin Reaction)",
+    "price": 299000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00035"
+  },
+  {
+    "name": "DNK fragmentatsiyasi",
+    "price": 1999000,
+    "group_name": "DNK fragmentatsiyasini aniqlash testi",
+    "prep": ""
+  },
+  {
+    "name": "VGV (Gepatit B) — sifat tahlili",
+    "price": 169000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "VGV (Gepatit B) — miqdor tahlili",
+    "price": 311000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "VGS (Gepatit C) — sifat tahlili",
+    "price": 169000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "VGS (Gepatit C) — miqdor tahlili",
+    "price": 311000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "Gepatit C genotipi",
+    "price": 311000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "VGD (Gepatit D) — sifat tahlili",
+    "price": 169000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "VGD (Gepatit D) — miqdor tahlili",
+    "price": 299000,
+    "group_name": "Gepatit virusini PSR usulida tekshirish",
+    "prep": ""
+  },
+  {
+    "name": "Xlamidiya (Chlamydia trachomatis)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Mikoplazma (Mycoplasma genitalium)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Ureaplazma (Ureaplasma urealyticum)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Toksoplazma",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Oddiy gerpes virusi (VPG)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Sitomegalovirus (SMV)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Rubella (Qizilcha)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Gardnerella (Gardnerella vaginalis)",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Adenovirus DNKsi",
+    "price": 149000,
+    "group_name": "PSR tahlillar (qon plazmasi)",
+    "prep": ""
+  },
+  {
+    "name": "Xulosa",
+    "price": 279000,
+    "group_name": "PSR — Odam papilloma virusi (VPCH), qon zardobi",
+    "prep": ""
+  },
+  {
+    "name": "HOS Test (Hypo-osmotic swelling test)",
+    "price": 149000,
+    "group_name": "Spermatozoidlarning hayotiyligini aniqlash testlari",
+    "prep": ""
+  },
+  {
+    "name": "Sperm Vitality (sperma strukturaviy butunligi testi)",
+    "price": 149000,
+    "group_name": "Spermatozoidlarning hayotiyligini aniqlash testlari",
+    "prep": ""
+  },
+  {
+    "name": "Fruktoza",
+    "price": 99000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Sink",
+    "price": 99000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Sitrat",
+    "price": 99000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "DNK-fragmentatsiya",
+    "price": 1999000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "HOS test",
+    "price": 149000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Sperm vitality",
+    "price": 149000,
+    "group_name": "Spermogramma va sperma bioximiyasi",
+    "prep": ""
+  },
+  {
+    "name": "Urug' suyuqligida yadro oqsili (protamin) miqdorini aniqlash",
+    "price": 199000,
+    "group_name": "Laboratoriya asosiy",
+    "prep": "Kod: 00047"
+  },
+  {
+    "name": "Kalprotektin",
+    "price": 299000,
+    "group_name": "Oshqozon-ichak kasalliklari diagnostikasi",
+    "prep": ""
+  },
+  {
+    "name": "Pepsinogen I",
+    "price": 99000,
+    "group_name": "Oshqozon-ichak kasalliklari diagnostikasi",
+    "prep": ""
+  },
+  {
+    "name": "Elastaza",
+    "price": 299000,
+    "group_name": "Oshqozon-ichak kasalliklari diagnostikasi",
+    "prep": ""
+  },
+  {
+    "name": "Pepsinogen II",
+    "price": 99000,
+    "group_name": "Oshqozon-ichak kasalliklari diagnostikasi",
+    "prep": ""
+  }
+]

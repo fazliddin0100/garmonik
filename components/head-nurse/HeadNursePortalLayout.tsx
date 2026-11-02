@@ -86,14 +86,14 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
   return (
     <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace="head_nurse">
       <aside className="shell-aside z-30 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden md:flex">
-        <div className="shrink-0 border-b border-[var(--workspace-border)] px-4 py-4">
+        <div className="shrink-0 border-b border-white/10 px-4 py-4">
           <p className="ui-chip">Xodim kabineti</p>
-          <p className="font-display mt-2 text-base font-bold text-slate-900">Bosh hamshira</p>
+          <p className="font-display mt-2 text-base font-bold text-white">Bosh hamshira</p>
           <div className="workspace-role-card mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs">
             <LayoutGrid className="workspace-role-accent size-3.5 shrink-0" />
-            <span className="truncate font-medium">{session.fullName}</span>
+            <span className="truncate font-medium text-white">{session.fullName}</span>
           </div>
-          <p className="mt-1 px-1 text-[11px] text-slate-500">
+          <p className="mt-1 px-1 text-[11px] text-white/65">
             {STAFF_ROLE_LABELS.head_nurse}
           </p>
         </div>

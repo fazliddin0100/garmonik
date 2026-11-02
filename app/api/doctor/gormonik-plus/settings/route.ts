@@ -1,4 +1,5 @@
 import { getDoctorToolsSession, doctorUserId } from '@/lib/gormonik-plus/doctor-access';
+import { ensureDoctorGormonikSchema } from '@/lib/gormonik-plus/ensure-doctor-schema';
 import { readDoctorSettings, writeDoctorSetting } from '@/lib/gormonik-plus/doctor-repository';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -6,6 +7,7 @@ export async function GET(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   try {
+    await ensureDoctorGormonikSchema();
     return NextResponse.json({ settings: await readDoctorSettings(session.clinicId) });
   } catch (error) {
     console.error('doctor gormonik settings GET:', error);
@@ -17,6 +19,7 @@ export async function PUT(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   try {
+    await ensureDoctorGormonikSchema();
     const body = await request.json() as { protocols?: unknown; videos?: unknown; field_templates?: unknown };
     for (const [key, value] of Object.entries({ protocols: body.protocols, videos: body.videos })) {
       if (value === undefined) continue;
@@ -49,6 +52,12 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('doctor gormonik settings PUT:', error);
-    return NextResponse.json({ error: 'Sozlamalarni saqlab bo‘lmadi' }, { status: 500 });
+    const message = error instanceof Error ? error.message : '';
+    const missingTable = /doctor_gormonik_settings|does not exist|relation/i.test(message);
+    return NextResponse.json({
+      error: missingTable
+        ? 'Шаблон жадвали топилмади. Серверда миграция қўлланг ёки саҳифани янгилаб қайта урининг.'
+        : 'Sozlamalarni saqlab bo‘lmadi',
+    }, { status: 500 });
   }
 }

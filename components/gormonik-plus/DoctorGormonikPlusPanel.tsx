@@ -5,7 +5,7 @@ import LabOrderPanel from '@/components/laboratory/LabOrderPanel';
 import { parseOtherLabResults } from '@/lib/gormonik-plus/other-lab-results';
 import { downloadGormonikDocx, loadGormonikDocxAssets, type GormonikWordBlock } from '@/lib/gormonik-plus/word-export';
 import { buildPatientPlanBlocks } from '@/lib/gormonik-plus/word-plan-template';
-import { BookOpen, CheckCircle2, ClipboardList, FileImage, FileText, LoaderCircle, Pill, Settings, ShieldCheck, Sparkles, Stethoscope, Table2, Upload } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardList, FileImage, FileText, LoaderCircle, Pill, Settings, ShieldCheck, Sparkles, Stethoscope, Table2, Trash2, Upload } from 'lucide-react';
 import type { PharmacyProduct } from '@/lib/pharmacy/types';
 
 type Tab = 'qabul' | 'dorilar' | 'laboratoriya' | 'tekshiruv' | 'arxiv' | 'nazorat' | 'sozlama';
@@ -13,6 +13,8 @@ type Visit = { id: string; patient_name: string; patient_byear: string; category
 type Drug = { id?: string; inn: string; trade: string; dose: string; group_name: string; note: string; pharmacy: boolean; max_months: number | null; max_daily_dose: number | null };
 type PrescriptionItem = { id: string; product_id: string; name: string; unit: string; type: string; dose: string; route: string; schedule: string; duration: string; quantity: string; instructions: string };
 type FieldTemplate = { id: string; title: string; content: string };
+type DiagnosisSuggestion = { diagnosis: string; category: string; goal: string; period: string; plan: string; report: string; basis: string };
+const emptyDiagnosis = { diagnosis: '', goal: '', period: '', plan: '', category: 'Консультация', report: '' };
 const blankDrug: Drug = { inn: '', trade: '', dose: '', group_name: '', note: '', pharmacy: false, max_months: null, max_daily_dose: null };
 function normalizePrescriptions(value: unknown): PrescriptionItem[] {
   if (!Array.isArray(value)) return [];
@@ -41,7 +43,7 @@ const fields = [
 ] as const;
 const resultKeys = new Set(['hba1c','glucose','insulin','c_peptide','tsh','ft4','tpo','hemoglobin','creatinine','ferritin','mcv','b12','vitamin_d','gad','ketones','potassium','sodium','calcium','phosphorus','acr','ldl','alt','testosterone','prolactin','hematocrit','pbf','smm','visceral_fat']);
 const missingResultSuggestions = (label:string) => [`Юкланган ҳужжатда «${label}» натижаси топилмади`, `«${label}» натижасини ҳужжатдан қўлда текшириш керак`, `«${label}» натижасини қўлда киритиш кутилмоқда`];
-const draftableFields = new Set(['allergy','complaint','objective']);
+const templateFields = new Set(['allergy','complaint','objective']);
 function normalizeFieldTemplates(value:unknown):Record<string,FieldTemplate[]> {
   if(!value||typeof value!=='object'||Array.isArray(value))return {};
   const allowed=new Set(['allergy','complaint','objective']);
@@ -62,7 +64,10 @@ const card = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5';
 export default function DoctorGormonikPlusPanel() {
   const [tab,setTab] = useState<Tab>('qabul');
   const [clinical,setClinical] = useState<Record<string,string>>({});
-  const [diagnosis,setDiagnosis] = useState<Record<string,string>>({ diagnosis:'', goal:'', period:'', plan:'', category:'Консультация', report:'' });
+  const [diagnosis,setDiagnosis] = useState<Record<string,string>>({ ...emptyDiagnosis });
+  const [diagnosisSuggestions,setDiagnosisSuggestions] = useState<DiagnosisSuggestion[]>([]);
+  const [diagnosisSuggestBusy,setDiagnosisSuggestBusy] = useState(false);
+  const [diagnosisSuggestNote,setDiagnosisSuggestNote] = useState('');
   const [patient,setPatient] = useState({name:'',year:''});
   const [visits,setVisits] = useState<Visit[]>([]);
   const [drugs,setDrugs] = useState<Drug[]>([]);
@@ -85,9 +90,6 @@ export default function DoctorGormonikPlusPanel() {
   const [hasExtractedReport,setHasExtractedReport] = useState(false);
   const [extractedFields,setExtractedFields] = useState<Set<string>>(new Set());
   const [activeSuggestion,setActiveSuggestion] = useState<string | null>(null);
-  const [fieldDrafts,setFieldDrafts] = useState<Record<string,{text:string;basis:string}[]>>({});
-  const [draftBusyKey,setDraftBusyKey] = useState<string | null>(null);
-  const [draftError,setDraftError] = useState<Record<string,string>>({});
   const num = (k:string) => {
     const raw = clinical[k]?.trim().replace(',', '.');
     if (!raw) return Number.NaN;
@@ -121,8 +123,74 @@ export default function DoctorGormonikPlusPanel() {
     setPharmacyProducts(Array.isArray(p.data)?p.data:[]);
   }
   useEffect(()=>{ void load(); },[]);
-  useEffect(()=>{ setFieldDrafts({}); setDraftError({}); },[clinical,diagnosis]);
-  function openVisit(v:Visit) { setHasExtractedReport(false); setActiveSuggestion(null); setFieldDrafts({}); setPatient({name:v.patient_name,year:v.patient_byear}); setClinical(Object.fromEntries(Object.entries(v.clinical_data ?? {}).map(([k,x])=>[k,String(x ?? '')]))); setDiagnosis(Object.fromEntries(Object.entries(v.diagnosis_data ?? {}).filter(([key])=>key!=='prescriptions').map(([k,x])=>[k,String(x ?? '')])) as Record<string,string>); setPrescriptions(normalizePrescriptions(v.diagnosis_data?.prescriptions)); setTab('qabul'); }
+  function openVisit(v:Visit) {
+    setHasExtractedReport(false);
+    setActiveSuggestion(null);
+    setDiagnosisSuggestions([]);
+    setDiagnosisSuggestNote('');
+    setPatient({name:v.patient_name,year:v.patient_byear});
+    setClinical(Object.fromEntries(Object.entries(v.clinical_data ?? {}).map(([k,x])=>[k,String(x ?? '')])));
+    setDiagnosis({
+      ...emptyDiagnosis,
+      ...Object.fromEntries(Object.entries(v.diagnosis_data ?? {}).filter(([key])=>key!=='prescriptions').map(([k,x])=>[k,String(x ?? '')])),
+    } as Record<string,string>);
+    setPrescriptions(normalizePrescriptions(v.diagnosis_data?.prescriptions));
+    setTab('qabul');
+  }
+  function hasLabFindings(data: Record<string, string>) {
+    return Object.entries(data).some(([key, value]) => (resultKeys.has(key) || key === 'other_labs') && String(value ?? '').trim());
+  }
+  function clearDiagnosisFields() {
+    const hadFindings = hasLabFindings(clinical) || Boolean(clinical.complaint?.trim() || clinical.objective?.trim());
+    setDiagnosis({ ...emptyDiagnosis, category: diagnosis.category || 'Консультация' });
+    setDiagnosisSuggestions([]);
+    setDiagnosisSuggestNote(hadFindings
+      ? 'Аввалги ташхис тозаланди. Натижалар асосида AI қораламаси олинмоқда…'
+      : 'Аввалги ташхис тозаланди. Натижалар бўлса, «AI: ташхис таклифи»ни босинг.');
+    if (hadFindings) {
+      window.setTimeout(() => { void suggestDiagnosisFromResults(); }, 0);
+    }
+  }
+  async function suggestDiagnosisFromResults() {
+    if (!hasLabFindings(clinical) && !clinical.complaint?.trim() && !clinical.objective?.trim()) {
+      setDiagnosisSuggestNote('Аввал таҳлил натижаларини юкланг ёки клиник майдонларни тўлдиринг.');
+      return;
+    }
+    setDiagnosisSuggestBusy(true);
+    setDiagnosisSuggestNote('');
+    try {
+      const form = new FormData();
+      form.set('action', 'suggest-diagnosis');
+      form.set('clinical', JSON.stringify({
+        patient_name: patient.name,
+        patient_byear: patient.year,
+        clinical_data: clinical,
+        previous_diagnosis_cleared: !diagnosis.diagnosis?.trim(),
+        current_category: diagnosis.category,
+      }));
+      const response = await fetch('/api/doctor/gormonik-plus/assist', { method: 'POST', body: form });
+      const data = await response.json() as { suggestions?: DiagnosisSuggestion[]; review_note?: string; error?: string };
+      if (!response.ok) throw new Error(data.error ?? 'AI ташхис таклифини олиб бўлмади');
+      setDiagnosisSuggestions(data.suggestions ?? []);
+      setDiagnosisSuggestNote(data.review_note || ((data.suggestions?.length ?? 0) ? 'Қораламалар тайёр. Қўллаш, ўзгартириш ёки ўчириш мумкин.' : 'Етарли маълумот йўқ — қўлда киритинг.'));
+    } catch (error) {
+      setDiagnosisSuggestNote(error instanceof Error ? error.message : 'AI ташхис таклифини олиб бўлмади');
+    } finally {
+      setDiagnosisSuggestBusy(false);
+    }
+  }
+  function applyDiagnosisSuggestion(item: DiagnosisSuggestion) {
+    setDiagnosis(previous => ({
+      ...previous,
+      diagnosis: item.diagnosis || previous.diagnosis,
+      category: item.category || previous.category,
+      goal: item.goal || previous.goal,
+      period: item.period || previous.period,
+      plan: item.plan || previous.plan,
+      report: item.report || previous.report,
+    }));
+    setDiagnosisSuggestNote('Таклиф майдонларга қўйилди. Керак бўлса қўлда тўлдиринг ёки ўзгартиринг.');
+  }
   async function extractResults(files: File[]) {
     if (!files.length) return;
     setExtractBusy(true);
@@ -155,26 +223,6 @@ export default function DoctorGormonikPlusPanel() {
       setExtractBusy(false);
     }
   }
-  async function generateFieldDrafts(key:string) {
-    if (!draftableFields.has(key) || fieldDrafts[key]?.length || draftBusyKey) return;
-    const hasContext = Object.entries(clinical).some(([field,value])=>field!==key&&String(value??'').trim()) || Object.entries(diagnosis).some(([field,value])=>field!=='category'&&String(value??'').trim());
-    if (!hasContext) { setDraftError(previous=>({...previous,[key]:'Аввал таҳлил натижасини юкланг ёки клиник маълумот киритинг.'})); return; }
-    setDraftBusyKey(key); setDraftError(previous=>({...previous,[key]:''}));
-    try {
-      const form=new FormData();
-      form.set('action','draft-field');
-      form.set('field',key);
-      form.set('clinical',JSON.stringify({clinical_data:clinical,diagnosis_data:diagnosis}));
-      const response=await fetch('/api/doctor/gormonik-plus/assist',{method:'POST',body:form});
-      const data=await response.json() as {drafts?:{text:string;basis:string}[];review_note?:string;error?:string};
-      if(!response.ok)throw new Error(data.error??'AI қораламаларини олиб бўлмади');
-      const drafts=data.drafts??[];
-      setFieldDrafts(previous=>({...previous,[key]:drafts}));
-      if(!drafts.length)setDraftError(previous=>({...previous,[key]:data.review_note??'Қоралама тузиш учун маълумот етарли эмас.'}));
-    } catch(error) {
-      setDraftError(previous=>({...previous,[key]:error instanceof Error?error.message:'AI қораламаларини олиб бўлмади'}));
-    } finally { setDraftBusyKey(null); }
-  }
   async function saveCurrentFieldTemplate(key:string) {
     const content=clinical[key]?.trim();
     const title=templateName.trim();
@@ -187,7 +235,8 @@ export default function DoctorGormonikPlusPanel() {
     setTemplateSavingKey(key);setTemplateMessage(previous=>({...previous,[key]:''}));
     try {
       const response=await fetch('/api/doctor/gormonik-plus/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({field_templates:next})});
-      if(!response.ok)throw new Error('Шаблонни сақлаб бўлмади');
+      const data=await response.json().catch(()=>({})) as {error?:string};
+      if(!response.ok)throw new Error(data.error??'Шаблонни сақлаб бўлмади');
       setFieldTemplates(next);
       setTemplateMessage(previous=>({...previous,[key]:'Шаблон базага сақланди'}));
       setTemplateSaveField(null);setTemplateName('');
@@ -281,25 +330,16 @@ export default function DoctorGormonikPlusPanel() {
       <div className={`${card} grid gap-3 sm:grid-cols-2 lg:grid-cols-3`}>
         {fields.map(([key,label])=>{
           const wide=['allergy','complaint','objective','other_labs'].includes(key);
-          const showSuggestions=activeSuggestion===key&&!clinical[key]?.trim()&&(resultKeys.has(key)?hasExtractedReport:draftableFields.has(key));
+          const showSuggestions=activeSuggestion===key&&!clinical[key]?.trim()&&resultKeys.has(key)&&hasExtractedReport;
           return <div key={key} className={`text-sm text-slate-600 ${wide?'sm:col-span-2 lg:col-span-3':''}`}>
             <label htmlFor={`clinical-${key}`}>{label}</label>
-            {key==='sex'||key==='dmtype'||key==='preg'?<select id={`clinical-${key}`} className={`${cls} mt-1 ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} value={clinical[key]??''} onChange={e=>setClinical({...clinical,[key]:e.target.value})}>{(key==='sex'?['','эркак','аёл']:key==='dmtype'?['','номаълум','1-тур','2-тур','LADA','MODY','Гестацион','Предиабет','Иккиламчи']:['йўқ','ҳа']).map(option=><option key={option} value={option}>{option||'—'}</option>)}</select>:['complaint','objective','allergy','other_labs'].includes(key)?<textarea id={`clinical-${key}`} className={`${cls} mt-1 resize-y leading-6 ${key==='other_labs'?'min-h-72 whitespace-pre-wrap':''} ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} rows={key==='other_labs'?12:4} placeholder={key==='other_labs'?'Қолган таҳлил натижалари, меъёрлари ва изоҳлар шу ерда кўринади…':''} value={clinical[key]??''} onFocus={()=>{if(draftableFields.has(key)&&!clinical[key]?.trim()){setActiveSuggestion(key);void generateFieldDrafts(key);}else setActiveSuggestion(null);}} onChange={e=>setClinical({...clinical,[key]:e.target.value})}/>:<input id={`clinical-${key}`} className={`${cls} mt-1 ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} value={clinical[key]??''} onFocus={()=>{if(resultKeys.has(key)&&!clinical[key]?.trim())setActiveSuggestion(key);else setActiveSuggestion(null);}} onChange={e=>setClinical({...clinical,[key]:e.target.value})}/>}
+            {key==='sex'||key==='dmtype'||key==='preg'?<select id={`clinical-${key}`} className={`${cls} mt-1 ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} value={clinical[key]??''} onChange={e=>setClinical({...clinical,[key]:e.target.value})}>{(key==='sex'?['','эркак','аёл']:key==='dmtype'?['','номаълум','1-тур','2-тур','LADA','MODY','Гестацион','Предиабет','Иккиламчи']:['йўқ','ҳа']).map(option=><option key={option} value={option}>{option||'—'}</option>)}</select>:['complaint','objective','allergy','other_labs'].includes(key)?<textarea id={`clinical-${key}`} className={`${cls} mt-1 resize-y leading-6 ${key==='other_labs'?'min-h-72 whitespace-pre-wrap':''} ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} rows={key==='other_labs'?12:4} placeholder={key==='other_labs'?'Қолган таҳлил натижалари, меъёрлари ва изоҳлар шу ерда кўринади…':''} value={clinical[key]??''} onFocus={()=>setActiveSuggestion(null)} onChange={e=>setClinical({...clinical,[key]:e.target.value})}/>:<input id={`clinical-${key}`} className={`${cls} mt-1 ${extractedFields.has(key)?'bg-yellow-50 border-amber-400':''}`} value={clinical[key]??''} onFocus={()=>{if(resultKeys.has(key)&&!clinical[key]?.trim())setActiveSuggestion(key);else setActiveSuggestion(null);}} onChange={e=>setClinical({...clinical,[key]:e.target.value})}/>}
             {key==='other_labs'&&Boolean(clinical.other_labs?.trim())&&<div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-emerald-50/70 px-3 py-2"><div><p className="text-xs font-semibold text-emerald-900">Бошқа натижалар — тушунарли жадвал</p><p className="mt-0.5 text-[11px] text-slate-500">Изоҳлар натижани талқин қилмайди; қийматларни лаборатория меъёрлари билан шифокор баҳолайди.</p></div><span className="rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-600">{parseOtherLabResults(clinical.other_labs).length} та кўрсаткич</span></div><div className="overflow-x-auto"><table className="min-w-[760px] w-full text-left text-xs"><thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-2">Таҳлил</th><th className="px-3 py-2">Натижа ва бирлик</th><th className="px-3 py-2">Гуруҳ</th><th className="px-3 py-2">Содда изоҳ</th></tr></thead><tbody className="divide-y divide-slate-100">{parseOtherLabResults(clinical.other_labs).map((item,index)=><tr key={`${item.name}-${index}`} className="align-top"><td className="whitespace-normal px-3 py-2 font-semibold text-slate-800">{item.name}</td><td className="whitespace-normal px-3 py-2 font-medium tabular-nums text-slate-700">{item.value||'—'}</td><td className="whitespace-normal px-3 py-2 text-slate-600">{item.group}</td><td className="min-w-72 whitespace-normal px-3 py-2 leading-5 text-slate-600">{item.purpose}</td></tr>)}</tbody></table></div></div>}
-            {showSuggestions&&<div className="mt-1.5 rounded-xl border border-emerald-100 bg-white p-2 shadow-lg" role="group" aria-label={`${label}: AI қораламалари ва сақланган шаблонлар`}>
-              {draftableFields.has(key)?<>
-                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Таҳлил ва киритилган маълумотлар асосидаги AI қораламалари</p>
-                <p className="px-2 pb-2 text-[11px] leading-4 text-slate-500">Қораламани текшириб таҳрирланг; AI берилмаган клиник фактларни қўшмайди.</p>
-                {(fieldTemplates[key]??[]).length>0&&<div className="mb-2 border-b border-slate-100 pb-2"><p className="px-2 pb-1 text-[11px] font-semibold text-emerald-800">Сақланган шаблонлар</p>{fieldTemplates[key].map(template=><button key={template.id} type="button" onClick={()=>{setClinical(previous=>({...previous,[key]:template.content}));setActiveSuggestion(null);}} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-emerald-50"><span className="block text-xs font-semibold text-slate-700">{template.title}</span><span className="mt-0.5 block text-xs text-slate-500">{template.content}</span></button>)}</div>}
-                {draftBusyKey===key&&<p className="px-2 py-2 text-xs text-slate-500">Клиник маълумотлар асосида қораламалар тайёрланмоқда…</p>}
-                {fieldDrafts[key]?.map((draft,index)=><button key={`${index}-${draft.text}`} type="button" onClick={()=>{setClinical(previous=>({...previous,[key]:draft.text}));setActiveSuggestion(null);}} className="mb-1 block w-full rounded-lg px-2 py-2 text-left hover:bg-emerald-50"><span className="block text-sm text-slate-800">{draft.text}</span>{draft.basis&&<span className="mt-1 block text-[11px] text-slate-500">Асос: {draft.basis}</span>}</button>)}
-                {draftError[key]&&<div className="mx-2 my-1 rounded-lg bg-amber-50 px-2 py-2 text-xs text-amber-800">{draftError[key]}{draftBusyKey!==key&&<button type="button" onClick={()=>void generateFieldDrafts(key)} className="ml-2 font-semibold underline">Қайта уриниш</button>}</div>}
-              </>:<>
-                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Киритиш вариантлари · натижа қиймати эмас</p>
-                {missingResultSuggestions(label).map(suggestion=><button key={suggestion} type="button" onClick={()=>{setClinical(previous=>({...previous,[key]:suggestion}));setActiveSuggestion(null);}} className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">{suggestion}</button>)}
-              </>}
+            {showSuggestions&&<div className="mt-1.5 rounded-xl border border-emerald-100 bg-white p-2 shadow-lg" role="group" aria-label={`${label}: киритиш вариантлари`}>
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Киритиш вариантлари · натижа қиймати эмас</p>
+              {missingResultSuggestions(label).map(suggestion=><button key={suggestion} type="button" onClick={()=>{setClinical(previous=>({...previous,[key]:suggestion}));setActiveSuggestion(null);}} className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">{suggestion}</button>)}
             </div>}
-            {draftableFields.has(key)&&<div className="mt-2 space-y-2">
+            {templateFields.has(key)&&<div className="mt-2 space-y-2">
               {(fieldTemplates[key]??[]).length>0&&<select aria-label={`${label}: сақланган шаблонни танлаш`} className={`${cls} text-xs`} value="" onChange={event=>{const template=fieldTemplates[key].find(item=>item.id===event.target.value);if(template)setClinical(previous=>({...previous,[key]:template.content}));}}><option value="">Сақланган шаблондан танлаш…</option>{fieldTemplates[key].map(template=><option key={template.id} value={template.id}>{template.title}</option>)}</select>}
               {Boolean(clinical[key]?.trim())&&<div className="flex flex-wrap items-center gap-2">
                 {templateSaveField===key?<div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-2">
@@ -341,7 +381,47 @@ export default function DoctorGormonikPlusPanel() {
         </div>
         {prescriptions.length>0&&<p className="text-xs text-slate-500">{prescriptions.length} та дори тайинлови. Ташрифни сақлаганда бемор тарихига қўшилади.</p>}
       </section>
-      <LabOrderPanel mode="order" patient={{name:patient.name,year:patient.year,complaint:clinical.complaint??'',objective:clinical.objective??'',clinical_data:clinical}} />
+      {(() => {
+        const readyForDiagnosis = hasLabFindings(clinical) || hasExtractedReport;
+        const hasLoadedDiagnosis = Boolean(diagnosis.diagnosis?.trim());
+        if (readyForDiagnosis) {
+          return (
+            <div className={`${card} flex flex-wrap items-center justify-between gap-3 border-violet-100 bg-violet-50/40`}>
+              <div>
+                <p className="text-sm font-semibold text-violet-950">2-қабул: лабораториядан қайтиб келди</p>
+                <p className="mt-1 text-xs leading-5 text-violet-900/80">
+                  {hasLoadedDiagnosis
+                    ? 'Сақланган ташхис ва таҳлил натижалари бор. Кейинги қадам — ташхис қўйиш / янгилаш.'
+                    : 'Таҳлил натижалари юкланган. Бемор ташхис олиш учун қайтиб келган.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const section = document.getElementById('doctor-diagnosis-section');
+                  section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  if (!diagnosis.diagnosis?.trim()) void suggestDiagnosisFromResults();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800"
+              >
+                <Sparkles className="size-4" aria-hidden="true" />
+                Ташхис қўйиш
+              </button>
+            </div>
+          );
+        }
+        return (
+          <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+            <div>
+              <p className="text-sm font-semibold text-slate-800">1-қабул: лабораторияга йўналтириш</p>
+              <p className="mt-1 text-xs leading-5 text-slate-500">Шикоят ва объектив кўрик асосида AI таҳлилларни «Лаборатория» бўлимида таклиф қилади.</p>
+            </div>
+            <button type="button" onClick={()=>setTab('laboratoriya')} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+              Лабораторияга ўтиш
+            </button>
+          </div>
+        );
+      })()}
       </div>
       <div className="space-y-4">
       <div className={`${card} grid gap-3 sm:grid-cols-3`}>
@@ -350,7 +430,48 @@ export default function DoctorGormonikPlusPanel() {
         <div className="rounded-xl bg-violet-50 p-3">eGFR (taxminiy): <b>{egfr?egfr.toFixed(1):'—'}</b></div>
         <p className="sm:col-span-3 text-xs text-slate-500">Ҳисоблар клиник қарор ўрнини босмайди; натижани шифокор текширади.</p>
       </div>
-      <div className={`${card} grid gap-3 sm:grid-cols-2`}>
+      <div id="doctor-diagnosis-section" className={`${card} grid gap-3 sm:grid-cols-2`}>
+        <div className="sm:col-span-2 rounded-xl border border-violet-100 bg-violet-50/60 p-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold text-violet-950">2-қабул: таҳлил натижаларидан ташхис қораламаси</p>
+              <p className="mt-1 text-xs leading-5 text-violet-900/80">Аввалги ташхисни тозаланг → AI натижаларни ўқиб қоралама беради. Қўшиш, ўзгартириш ва ўчириш сизда.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={clearDiagnosisFields} className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-900 hover:bg-violet-50">Ташхисни тозалаш</button>
+              <button type="button" disabled={diagnosisSuggestBusy} onClick={()=>void suggestDiagnosisFromResults()} className="inline-flex items-center gap-1.5 rounded-xl bg-violet-700 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-800 disabled:opacity-60">
+                {diagnosisSuggestBusy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+                {diagnosisSuggestBusy ? 'AI ўқияпти…' : 'AI: ташхис таклифи'}
+              </button>
+            </div>
+          </div>
+          {diagnosisSuggestNote ? <p className="mt-2 text-xs leading-5 text-violet-900">{diagnosisSuggestNote}</p> : null}
+          {diagnosisSuggestions.length > 0 ? (
+            <div className="mt-3 space-y-2">
+              {diagnosisSuggestions.map((item, index) => (
+                <div key={`${item.diagnosis}-${index}`} className="rounded-xl border border-violet-100 bg-white p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <input className={cls} value={item.diagnosis} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,diagnosis:e.target.value}:row))} placeholder="Ташхис қораламаси" />
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <select className={cls} value={item.category} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,category:e.target.value}:row))}>{['Консультация','Диабет','Қалқонсимон без','Семизлик','Текширув','Бошқа'].map(x=><option key={x}>{x}</option>)}</select>
+                        <input className={cls} value={item.goal} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,goal:e.target.value}:row))} placeholder="Мақсад" />
+                        <input className={cls} value={item.period} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,period:e.target.value}:row))} placeholder="Назорат муддати" />
+                        <input className={cls} value={item.basis} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,basis:e.target.value}:row))} placeholder="Асос (қайси натижа)" />
+                      </div>
+                      <textarea className={cls} rows={2} value={item.plan} onChange={e=>setDiagnosisSuggestions(prev=>prev.map((row,i)=>i===index?{...row,plan:e.target.value}:row))} placeholder="Даволаш режаси қораламаси" />
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button type="button" onClick={()=>applyDiagnosisSuggestion(item)} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800">Қўллаш</button>
+                      <button type="button" aria-label="Таклифни ўчириш" onClick={()=>setDiagnosisSuggestions(prev=>prev.filter((_,i)=>i!==index))} className="rounded-lg border border-slate-200 px-2.5 py-2 text-slate-400 hover:border-rose-200 hover:text-rose-600"><Trash2 className="size-3.5" /></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <button type="button" onClick={()=>setDiagnosisSuggestions([])} className="text-xs font-semibold text-violet-800 hover:underline">Барча таклифларни ўчириш</button>
+            </div>
+          ) : null}
+        </div>
         <label className="text-sm">Бўлим/тур<select className={`${cls} mt-1`} value={diagnosis.category} onChange={e=>setDiagnosis({...diagnosis,category:e.target.value})}>{['Консультация','Диабет','Қалқонсимон без','Семизлик','Текширув','Бошқа'].map(x=><option key={x}>{x}</option>)}</select></label>
         <label className="text-sm">Ташхис<input className={`${cls} mt-1`} value={diagnosis.diagnosis} onChange={e=>setDiagnosis({...diagnosis,diagnosis:e.target.value})}/></label>
         <label className="text-sm">Даволаш мақсади<input className={`${cls} mt-1`} value={diagnosis.goal} onChange={e=>setDiagnosis({...diagnosis,goal:e.target.value})}/></label>
@@ -370,7 +491,18 @@ export default function DoctorGormonikPlusPanel() {
       <div className={card}><h2 className="font-semibold">Шифокорнинг қўшимча дорилари</h2><input className={`${cls} mt-3`} placeholder="Qo‘shimcha dori qidirish" value={search} onChange={e=>setSearch(e.target.value)}/><div className="mt-3 divide-y">{filteredDrugs.map(d=><div key={d.id??d.inn} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"><span><b>{d.inn}</b> {d.trade&&`· ${d.trade}`} <span className="text-slate-500">{d.dose} {d.group_name}</span>{d.pharmacy&&<span className="ml-2 text-emerald-700">Dorixonada</span>}</span><button onClick={async()=>{await fetch(`/api/doctor/gormonik-plus/drugs?id=${d.id}`,{method:'DELETE'});await load();}} className="text-rose-600">O‘chirish</button></div>)}</div>{!filteredDrugs.length&&<p className="mt-3 text-sm text-slate-500">Qo‘shimcha dori yozuvi topilmadi.</p>}</div>
       <div className={`${card} space-y-3`}><div><h2 className="font-semibold">Дорихонадаги дорилар каталоги</h2><p className="mt-1 text-xs text-slate-500">Юкланган каталогдан қидиринг ва бемор қабулидаги дори тайинловига қўшинг.</p></div><input className={cls} placeholder="Дори номи, гуруҳи ёки тури бўйича қидиринг" value={pharmacySearch} onChange={event=>setPharmacySearch(event.target.value)}/><p className="text-xs text-slate-500">{pharmacyProducts.length.toLocaleString('uz-UZ')} та ёзув · қидирувда {matchingPharmacyProducts.length.toLocaleString('uz-UZ')} та мос келди</p><div className="divide-y rounded-xl border border-slate-100">{filteredPharmacyProducts.map(product=>{const added=prescriptions.some(item=>item.product_id===product.id);return <div key={product.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5"><div className="min-w-0"><p className="text-sm font-medium text-slate-800">{product.name}</p><p className="mt-0.5 text-xs text-slate-500">{[product.type,product.group,product.unit,product.packageCount>1&&`№${product.packageCount}`].filter(Boolean).join(' · ')}</p></div><button type="button" disabled={added} onClick={()=>addPrescription(product)} className="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">{added?'Retseptda bor':'Retseptga qo‘shish'}</button></div>;})}{pharmacySearch.trim()&&!matchingPharmacyProducts.length&&<p className="px-3 py-4 text-sm text-slate-500">Mos dori topilmadi.</p>}</div>{matchingPharmacyProducts.length>100&&<p className="text-xs text-slate-500">Биринчи 100 та кўрсатилмоқда; аниқроқ қидиринг.</p>}</div>
     </div>}
-    {tab==='laboratoriya'&&<LabOrderPanel mode="catalog"/>}
+    {tab==='laboratoriya'&&(
+      <LabOrderPanel
+        mode="all"
+        patient={{
+          name: patient.name,
+          year: patient.year,
+          complaint: clinical.complaint ?? '',
+          objective: clinical.objective ?? '',
+          clinical_data: clinical,
+        }}
+      />
+    )}
     {tab==='tekshiruv'&&<div className={card}><h2 className="font-semibold">Текширувлар ва ҳисобот</h2><p className="my-2 text-sm text-slate-500">PDF ёки расмдаги таҳлил натижасини «Бемор» бўлимида юкланг. AI кўрсаткичларни ажратади; ҳар бир қийматни шифокор текширади. Матн/CSV натижаларини қуйида қўшиш мумкин.</p><label className="mb-3 block text-sm">Текширув тури<select className={`${cls} mt-1`} value={diagnosis.category} onChange={e=>setDiagnosis({...diagnosis,category:e.target.value})}>{['Консультация','InBody','Расм натижаси','Таҳлил ҳисоботи','Бошқа'].map(x=><option key={x}>{x}</option>)}</select></label><input className={`${cls} mb-3`} type="file" accept=".txt,.csv,text/plain,text/csv" onChange={e=>{const file=e.target.files?.[0];if(file)void file.text().then(text=>setDiagnosis(prev=>({...prev,report:`${prev.report}${prev.report?'\n':''}${text}`})));}}/><textarea className={cls} rows={8} placeholder="Шифокор киритадиган кўрик / текширув хулосаси" value={diagnosis.report} onChange={e=>setDiagnosis({...diagnosis,report:e.target.value})}/><button onClick={()=>void saveVisit()} className="mt-3 rounded-xl bg-emerald-700 px-4 py-2 text-sm text-white">Бемор маълумотини сақлаш</button></div>}
     {tab==='arxiv'&&<div className={`${card} divide-y`}><h2 className="mb-2 font-semibold">Tashriflar arxivi</h2>{visits.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><b>{v.patient_name}</b><span className="ml-2 text-sm text-slate-500">{v.patient_byear} · {v.category} · {new Date(v.created_at).toLocaleString('uz-UZ')}</span>{v.pending&&<span className="ml-2 text-xs text-amber-700">kutilmoqda</span>}</div><div className="flex gap-2"><button onClick={()=>openVisit(v)} className="rounded-lg border px-3 py-1.5 text-sm">Ochish</button><button onClick={async()=>{await fetch(`/api/doctor/gormonik-plus/visits?id=${v.id}`,{method:'DELETE'});await load();}} className="rounded-lg border px-3 py-1.5 text-sm text-rose-600">O‘chirish</button></div></div>)}{!visits.length&&<p className="py-6 text-sm text-slate-500">Arxiv bo‘sh.</p>}</div>}
     {tab==='nazorat'&&<div className={`${card} divide-y`}><h2 className="mb-2 font-semibold">Blankalar nazorati</h2>{reviews.map(r=><div key={r.id} className="flex items-center justify-between gap-3 py-3"><span>{r.patient_name}</span><button onClick={async()=>{await fetch(`/api/doctor/gormonik-plus/reviews?id=${r.id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({reviewed:!r.reviewed,note:r.note})});await load();}} className="rounded-lg border px-3 py-1.5 text-sm">{r.reviewed?'Ko‘rib chiqildi':'Ko‘rib chiqildi deb belgilash'}</button></div>)}{!reviews.length&&<p className="py-6 text-sm text-slate-500">Nazorat ro‘yxati bo‘sh.</p>}</div>}

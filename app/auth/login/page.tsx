@@ -30,10 +30,10 @@ export default function Login() {
     <div className="workspace-theme relative flex min-h-dvh w-full min-w-0 items-center justify-center overflow-hidden p-4 sm:p-8" data-workspace="office">
       <style>{`
         .login-surface {
-          --login-ink: #0f2a2f;
-          --login-accent: #0d8f86;
-          --login-deep: #085a5c;
-          --login-soft: #e7f7f4;
+          --login-ink: #041526;
+          --login-accent: #0ea5e9;
+          --login-deep: #0369a1;
+          --login-soft: #bae6fd;
         }
         .field-input {
           width: 100%;
@@ -153,12 +153,12 @@ export default function Login() {
           priority
         />
       </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(8,42,47,0.55),rgba(13,143,134,0.35))]" />
-      <div className="pointer-events-none absolute -left-24 top-16 -z-10 size-72 rounded-full bg-teal-300/25 blur-3xl" />
-      <div className="pointer-events-none absolute -right-16 bottom-10 -z-10 size-80 rounded-full bg-cyan-200/20 blur-3xl" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(3,21,38,0.72),rgba(14,165,233,0.45),rgba(37,99,235,0.4))]" />
+      <div className="pointer-events-none absolute -left-24 top-16 -z-10 size-72 rounded-full bg-sky-400/40 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-10 -z-10 size-80 rounded-full bg-blue-500/35 blur-3xl" />
 
-      <div className="login-surface anim-card relative z-10 w-full max-w-md overflow-hidden rounded-[1.6rem] border border-white/50 bg-white/80 p-6 shadow-[0_30px_80px_-28px_rgba(8,42,47,0.55)] backdrop-blur-xl sm:p-9">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-cyan-400 to-emerald-400" />
+      <div className="login-surface anim-card relative z-10 w-full max-w-md overflow-hidden rounded-[1.6rem] border border-sky-200/60 bg-white/85 p-6 shadow-[0_30px_80px_-24px_rgba(3,105,161,0.65)] backdrop-blur-xl sm:p-9">
+        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-600 via-sky-400 to-cyan-300" />
 
         <div className="brand-float mb-5 flex items-center justify-center">
           <Image
@@ -172,7 +172,7 @@ export default function Login() {
           />
         </div>
 
-        <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-teal-700/80">
+        <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-sky-700">
           Garmonik Medical
         </p>
         <h1 className="font-display text-center text-3xl font-extrabold leading-tight text-slate-900">
@@ -204,7 +204,7 @@ export default function Login() {
           <div className="anim-field-1">
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Login</p>
             <div className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3.5 text-teal-700/55">
+              <span className="pointer-events-none absolute left-3.5 text-sky-600/70">
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                   <rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.3" />
                   <path d="M1.5 4L8 9L14.5 4" stroke="currentColor" strokeWidth="1.3" />
@@ -229,7 +229,7 @@ export default function Login() {
           <div className="anim-field-2">
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Parol</p>
             <div className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3.5 text-teal-700/55">
+              <span className="pointer-events-none absolute left-3.5 text-sky-600/70">
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                   <rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" strokeWidth="1.3" />
                   <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -269,7 +269,7 @@ export default function Login() {
             <div key={label} className="flex items-center gap-1.5">
               {i > 0 && <span className="text-[11px] text-slate-300">•</span>}
               <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                <div className="size-1.5 rounded-full bg-teal-500/80" />
+                <div className="size-1.5 rounded-full bg-sky-500" />
                 {label}
               </div>
             </div>

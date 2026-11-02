@@ -1,4 +1,5 @@
 ﻿import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
+import { ensureLabModuleSchema } from '@/lib/laboratory/ensure-lab-schema';
 import {
   deleteLabOrder,
   insertLabOrder,
@@ -22,6 +23,7 @@ export async function GET(request: NextRequest) {
   const onlyMine = url.searchParams.get('mine') === '1';
 
   try {
+    await ensureLabModuleSchema();
     const orders = await listLabOrders(session.clinicId, {
       doctorUserId: onlyMine ? session.id : undefined,
       status,
@@ -41,6 +43,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    await ensureLabModuleSchema();
     const body = (await request.json()) as {
       patient_id?: string | null;
       patient_name?: string;

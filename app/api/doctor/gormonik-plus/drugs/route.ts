@@ -1,4 +1,5 @@
 import { getDoctorToolsSession } from '@/lib/gormonik-plus/doctor-access';
+import { ensureDoctorGormonikSchema } from '@/lib/gormonik-plus/ensure-doctor-schema';
 import {
   deleteDoctorDrug,
   listDoctorDrugs,
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   try {
+    await ensureDoctorGormonikSchema();
     return NextResponse.json({ items: await listDoctorDrugs(session.clinicId) });
   } catch (error) {
     console.error('doctor gormonik drugs GET:', error);

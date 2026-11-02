@@ -1,4 +1,5 @@
 import { getDoctorToolsSession, doctorDisplayName, doctorUserId } from '@/lib/gormonik-plus/doctor-access';
+import { ensureDoctorGormonikSchema } from '@/lib/gormonik-plus/ensure-doctor-schema';
 import {
   createDoctorReview,
   listDoctorReviews,
@@ -10,6 +11,7 @@ export async function GET(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   try {
+    await ensureDoctorGormonikSchema();
     return NextResponse.json({ reviews: await listDoctorReviews(session.clinicId) });
   } catch (error) {
     console.error('doctor gormonik reviews GET:', error);
@@ -21,6 +23,7 @@ export async function POST(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   try {
+    await ensureDoctorGormonikSchema();
     const body = await request.json() as { visit_id?: string | null; patient_name?: string };
     const review = await createDoctorReview({
       clinicId: session.clinicId,

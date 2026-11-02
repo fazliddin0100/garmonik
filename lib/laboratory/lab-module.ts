@@ -1,4 +1,5 @@
 ﻿import { query, queryOne } from '@/lib/db/query';
+import gormonikLabPrices from '@/lib/laboratory/gormonik-lab-prices.json';
 
 // в”Ђв”Ђв”Ђ Types в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
 
@@ -101,6 +102,41 @@ export async function deleteLabPriceItem(id: string, clinicId: string): Promise<
     [id, clinicId],
   );
   return (res.rowCount ?? 0) > 0;
+}
+
+type SeedPriceRow = { name: string; price: number; group_name: string; prep?: string };
+
+/** Gormonik PDF narxnomasini klinikaga yuklaydi. */
+export async function seedGormonikLabPrices(
+  clinicId: string,
+  opts?: { replace?: boolean },
+): Promise<{ inserted: number; total: number }> {
+  const catalog = (gormonikLabPrices as SeedPriceRow[]).filter(
+    (row) => typeof row.name === 'string' && row.name.trim() && Number.isFinite(Number(row.price)),
+  );
+  if (opts?.replace) {
+    await query(`delete from public.lab_price_items where clinic_id = $1`, [clinicId]);
+  }
+  let inserted = 0;
+  for (const row of catalog) {
+    if (!opts?.replace) {
+      const existing = await queryOne<{ id: string }>(
+        `select id from public.lab_price_items
+         where clinic_id = $1 and lower(name) = lower($2)
+         limit 1`,
+        [clinicId, row.name.trim()],
+      );
+      if (existing) continue;
+    }
+    await insertLabPriceItem(clinicId, {
+      name: row.name,
+      price: Number(row.price) || 0,
+      group_name: row.group_name || 'Boshqa',
+      prep: row.prep || '',
+    });
+    inserted += 1;
+  }
+  return { inserted, total: catalog.length };
 }
 
 // в”Ђв”Ђв”Ђ Lab Orders в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ

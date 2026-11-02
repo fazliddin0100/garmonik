@@ -84,6 +84,7 @@ function PriceTab() {
   const [newGroup, setNewGroup] = useState('Boshqa');
   const [newPrep, setNewPrep] = useState('');
   const [replaceExisting, setReplaceExisting] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   async function importPriceList(files: File[], replace: boolean) {
     setMsg('Narxnoma fayli o‘qilmoqda…');
@@ -152,6 +153,27 @@ function PriceTab() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function seedGormonikPrices(replace: boolean) {
+    setSeeding(true);
+    setMsg(replace ? 'Gormonik narxnoma almashtirilmoqda…' : 'Gormonik narxnoma qo‘shilmoqda…');
+    try {
+      const response = await fetch('/api/lab-price', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: 'gormonik', replace }),
+      });
+      const data = await response.json() as { items?: PriceItem[]; inserted?: number; total?: number; error?: string };
+      if (!response.ok) throw new Error(data.error ?? 'Narxnoma yuklanmadi');
+      setItems(data.items ?? []);
+      setMsg(`Gormonik narxnoma: ${data.inserted ?? 0} ta qo‘shildi (jami ${data.total ?? data.items?.length ?? 0})`);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Narxnoma yuklanmadi');
+    } finally {
+      setSeeding(false);
+    }
+  }
 
   async function addItem() {
     if (!newName.trim()) { setMsg('Таҳлил номини киритинг'); return; }
@@ -230,7 +252,16 @@ function PriceTab() {
           >
             <Plus className="size-4" /> Қўшиш
           </button>
-          <button onClick={load} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={() => void seedGormonikPrices(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800 disabled:opacity-60"
+          >
+            {seeding ? <RefreshCw className="size-4 animate-spin" /> : <FlaskConical className="size-4" />}
+            Gormonik narxnomani yuklash
+          </button>
+          <button onClick={load} className="text-slate-400 hover:text-slate-600 transition-colors" aria-label="Yangilash">
             <RefreshCw className="size-4" />
           </button>
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
@@ -247,6 +278,9 @@ function PriceTab() {
           </label>
           {msg && <span className="text-xs text-emerald-700">{msg}</span>}
         </div>
+        <p className="text-xs text-slate-500">
+          «Gormonik narxnomani yuklash» — PDF dagi laboratoriya tahlillarini (қон, сийдик, гемоглобин, ТТГ…) Нархномага киритади.
+        </p>
       </div>
 
       {/* Ro'yxat */}
@@ -334,6 +368,9 @@ function NewOrderTab({
   const [aiPreparation, setAiPreparation] = useState('');
   const [aiSuggestions, setAiSuggestions] = useState<{ name: string; why: string }[]>([]);
   const [msg, setMsg] = useState('');
+  const [manualTouched, setManualTouched] = useState(false);
+  const lastAutoKey = useRef('');
+  const recommendRef = useRef<(opts?: { silent?: boolean }) => Promise<void>>(async () => {});
 
   useEffect(() => {
     if (!patient) return;
@@ -351,6 +388,7 @@ function NewOrderTab({
   }, []);
 
   function toggleItem(item: PriceItem) {
+    setManualTouched(true);
     setSelected(prev => {
       const ex = prev.find(s => s.id === item.id);
       if (ex) return prev.filter(s => s.id !== item.id);
@@ -364,17 +402,35 @@ function NewOrderTab({
     !search || i.name.toLowerCase().includes(search.toLowerCase()) || i.group_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  async function recommendTests() {
-    if (!patientName.trim()) { setMsg('Аввал бемор Ф.И.Ш.ни киритинг'); return; }
-    if (!priceItems.length) { setMsg('Аввал лаборатория нархномасини тўлдиринг'); return; }
+  async function recommendTests(opts?: { silent?: boolean }) {
+    if (!patientName.trim()) {
+      if (!opts?.silent) setMsg('Аввал бемор Ф.И.Ш.ни киритинг');
+      return;
+    }
+    if (!complaint.trim() && !objective.trim()) {
+      if (!opts?.silent) setMsg('Аввал «Шикоят ва анамнез» ёки «Объектив кўрик»ни киритинг');
+      return;
+    }
+    if (!priceItems.length) {
+      if (!opts?.silent) setMsg('Аввал лаборатория нархномасини тўлдиринг');
+      return;
+    }
     setRecommending(true);
-    setMsg('');
+    if (!opts?.silent) setMsg('');
     setAiSummary('');
     setAiSuggestions([]);
     try {
       const form = new FormData();
       form.set('action', 'recommend');
-      form.set('clinical', JSON.stringify({ patient_name: patientName, patient_byear: patientByear, complaint, objective, note, clinical_data: patient?.clinical_data ?? {} }));
+      form.set('clinical', JSON.stringify({
+        patient_name: patientName,
+        patient_byear: patientByear,
+        complaint,
+        objective,
+        note,
+        clinical_data: patient?.clinical_data ?? {},
+        visit_stage: 'first_visit_no_diagnosis',
+      }));
       form.set('catalog', JSON.stringify(priceItems));
       form.set('instruction', note);
       const response = await fetch('/api/doctor/gormonik-plus/assist', { method: 'POST', body: form });
@@ -393,26 +449,46 @@ function NewOrderTab({
         const offIds = new Set(previous.filter(item => !item.on).map(item => item.id));
         const suggested = recommendations.filter(item => !offIds.has(item.id)).map(item => {
           const prior = previousById.get(item.id);
-          return { ...item, on: prior ? prior.on : item.zarur };
+          return {
+            ...item,
+            on: prior ? prior.on : true,
+            why: prior?.why?.trim() ? prior.why : item.why,
+            zarur: prior ? prior.zarur : item.zarur,
+          };
         });
         const keepManual = previous.filter(item => item.on && !suggested.some(next => next.id === item.id));
         return [...suggested, ...keepManual];
       });
       setShowCatalog(true);
       setAiSuggestions(suggestions);
-      setAiSummary(recommendations.length
-        ? `Нархномадан ${recommendations.length} та мос таҳлил топилди. Якуний танлов шифокор томонидан текширилади.`
-        : suggestions.length
-          ? 'Нархномада мос таҳлил топилмади. Қуйидагилар ихтиёрий таклифлар; кераклисини изоҳ майдонига қўшишингиз мумкин.'
-          : 'Маълумот асосида аниқ таклиф топилмади. Нархномадан таҳлилни қўлда танлашингиз мумкин.');
+      setAiSummary(data.initial_thought?.trim()
+        || (recommendations.length
+          ? `Шикоят/кўрик асосида нархномадан ${recommendations.length} та таҳлил таклиф қилинди. Қўшиш, ўзгартириш ёки ўчириш мумкин.`
+          : suggestions.length
+            ? 'Нархномада мос таҳлил топилмади. Қуйидагилар ихтиёрий таклифлар; кераклисини қўшишингиз мумкин.'
+            : 'Маълумот асосида аниқ таклиф топилмади. Нархномадан таҳлилни қўлда танлашингиз мумкин.'));
       setAiPreparation(data.preparation ?? '');
-      setMsg(recommendations.length ? `${recommendations.length} та таҳлил танланди` : 'AI таҳлили тайёр');
+      setMsg(recommendations.length ? `${recommendations.length} та таҳлил таклиф қилинди` : 'AI таҳлили тайёр');
     } catch (error) {
       setMsg(error instanceof Error ? error.message : 'AI хизматига уланиб бўлмади');
     } finally {
       setRecommending(false);
     }
   }
+
+  recommendRef.current = recommendTests;
+
+  useEffect(() => {
+    const key = `${patientName.trim()}|${complaint.trim()}|${objective.trim()}|${priceItems.length}`;
+    if (!patientName.trim() || (!complaint.trim() && !objective.trim()) || !priceItems.length) return;
+    if (manualTouched) return;
+    if (key === lastAutoKey.current) return;
+    const timer = window.setTimeout(() => {
+      lastAutoKey.current = key;
+      void recommendRef.current({ silent: true });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [patientName, complaint, objective, priceItems.length, manualTouched]);
 
   async function save() {
     const active = selected.filter(s => s.on);
@@ -488,7 +564,13 @@ function NewOrderTab({
     <div className="gormonik-plus-theme space-y-4">
       {/* Бемор маълумотлари */}
       {showPatientFields && <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-        <h3 className="font-semibold text-slate-800 text-sm">Бемор маълумотлари</h3>
+        <div>
+          <h3 className="font-semibold text-slate-800 text-sm">Бемор шикояти ва кўрик</h3>
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            Қуйидаги шикоят ва объектив кўрикка қараб AI клиникада топширилиши керак бўлган таҳлилларни
+            (масалан: умумий қон таҳлили, сийдик, гемоглобин, глюкоза, ТТГ ва б.) таклиф қилади.
+          </p>
+        </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none"
@@ -503,20 +585,26 @@ function NewOrderTab({
             onChange={e => setPatientByear(e.target.value)}
           />
         </div>
-        <textarea
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none resize-none"
-          rows={2}
-          placeholder="Шикоят ва анамнез"
-          value={complaint}
-          onChange={e => setComplaint(e.target.value)}
-        />
-        <textarea
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none resize-none"
-          rows={2}
-          placeholder="Объектив кўрик"
-          value={objective}
-          onChange={e => setObjective(e.target.value)}
-        />
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-slate-600">Шикоят ва анамнез</span>
+          <textarea
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none resize-y"
+            rows={3}
+            placeholder="Масалан: чарчоқ, оғиз қуриши, тез-тез сийиш…"
+            value={complaint}
+            onChange={e => { setManualTouched(false); setComplaint(e.target.value); }}
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-slate-600">Объектив кўрик (қисқача)</span>
+          <textarea
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none resize-y"
+            rows={3}
+            placeholder="Масалан: АҚБ, пульс, тери, шиш…"
+            value={objective}
+            onChange={e => { setManualTouched(false); setObjective(e.target.value); }}
+          />
+        </label>
       </div>}
 
       {/* Таҳлилларни танлаш */}
@@ -539,14 +627,18 @@ function NewOrderTab({
         <div className="border-t border-slate-100 px-4 py-3">
           <button
             type="button"
-            onClick={() => void recommendTests()}
+            onClick={() => { setManualTouched(false); void recommendTests(); }}
             disabled={recommending}
             className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
             {recommending ? <RefreshCw className="size-4 animate-spin" /> : <FlaskConical className="size-4" />}
-            {recommending ? 'Таҳлил қилинмоқда…' : 'AI: керакли таҳлилларни танлаш'}
+            {recommending ? 'Таҳлиллар танланмоқда…' : 'AI: керакли лаборатория таҳлилларини чиқариш'}
           </button>
-          <p className="mt-2 text-xs text-slate-500">Тавсия фақат нархномадаги таҳлиллардан тузилади. Якуний танловни шифокор текширади.</p>
+          <p className="mt-2 text-xs text-slate-500">
+            Шикоят асосида қон, сийдик, гемоглобин ва бошқа нархномадаги таҳлиллар таклиф қилинади.
+            Кейин шифокор танлайди, қўшади, ўзгартиради ёки ўчиради.
+          </p>
+          {aiSummary ? <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{aiSummary}</p> : null}
         </div>
 
         {showCatalog && (
@@ -596,24 +688,60 @@ function NewOrderTab({
           </div>
           <div className="divide-y divide-emerald-50">
             {selected.map((s, i) => (
-              <div key={s.id} className="flex items-center gap-3 px-4 py-2.5">
-                <input
-                  type="checkbox"
-                  checked={s.on}
-                  className="accent-emerald-600"
-                  onChange={e => setSelected(prev => prev.map((x, xi) => xi === i ? { ...x, on: e.target.checked } : x))}
-                />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium text-slate-800">{s.name}</span>
-                  {s.prep && <span className="block text-xs text-slate-400">{s.prep}</span>}
-                </span>
-                <span className="shrink-0 tabular-nums text-xs text-slate-600">{fmt(s.price)}</span>
-                <button
-                  onClick={() => setSelected(prev => prev.filter((_, xi) => xi !== i))}
-                  className="text-slate-300 hover:text-red-500 transition-colors"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+              <div key={s.id} className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-start">
+                <div className="flex flex-1 items-start gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={s.on}
+                    className="mt-1 accent-emerald-600"
+                    aria-label={`${s.name} танланган`}
+                    onChange={e => {
+                      setManualTouched(true);
+                      setSelected(prev => prev.map((x, xi) => xi === i ? { ...x, on: e.target.checked } : x));
+                    }}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-slate-800">{s.name}</span>
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                        <input
+                          type="checkbox"
+                          checked={s.zarur}
+                          className="accent-emerald-600"
+                          onChange={e => {
+                            setManualTouched(true);
+                            setSelected(prev => prev.map((x, xi) => xi === i ? { ...x, zarur: e.target.checked } : x));
+                          }}
+                        />
+                        Зарур
+                      </label>
+                    </div>
+                    {s.prep ? <p className="text-xs text-slate-400">{s.prep}</p> : null}
+                    <input
+                      className="w-full rounded-lg border border-emerald-100 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-400"
+                      placeholder="Нега бу таҳлил? (ўзгартириш мумкин)"
+                      value={s.why}
+                      onChange={e => {
+                        setManualTouched(true);
+                        setSelected(prev => prev.map((x, xi) => xi === i ? { ...x, why: e.target.value } : x));
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 self-end sm:self-start">
+                  <span className="tabular-nums text-xs text-slate-600">{fmt(s.price)}</span>
+                  <button
+                    type="button"
+                    aria-label={`${s.name}ни ўчириш`}
+                    onClick={() => {
+                      setManualTouched(true);
+                      setSelected(prev => prev.filter((_, xi) => xi !== i));
+                    }}
+                    className="text-slate-300 hover:text-red-500 transition-colors"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -636,13 +764,26 @@ function NewOrderTab({
                   <p className="text-sm font-semibold text-slate-800">{suggestion.name}</p>
                   {suggestion.why && <p className="mt-0.5 text-xs leading-5 text-slate-500">{suggestion.why}</p>}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setNote(previous => previous.includes(suggestion.name) ? previous : `${previous}${previous.trim() ? '\n' : ''}${suggestion.name}${suggestion.why ? ` — ${suggestion.why}` : ''}`)}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50"
-                >
-                  <Plus className="size-3.5" /> Изоҳга қўшиш
-                </button>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setManualTouched(true);
+                      setNote(previous => previous.includes(suggestion.name) ? previous : `${previous}${previous.trim() ? '\n' : ''}${suggestion.name}${suggestion.why ? ` — ${suggestion.why}` : ''}`);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50"
+                  >
+                    <Plus className="size-3.5" /> Изоҳга қўшиш
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${suggestion.name} таклифини ўчириш`}
+                    onClick={() => setAiSuggestions(prev => prev.filter((_, i) => i !== index))}
+                    className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-2.5 py-2 text-slate-400 transition hover:border-rose-200 hover:text-rose-600"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1005,13 +1146,13 @@ export default function LabOrderPanel({
   mode?: 'all' | 'catalog' | 'order';
   patient?: OrderPatient;
 }) {
-  const [tab, setTab] = useState<Tab>('yangi');
+  const [tab, setTab] = useState<Tab>('narxnoma');
   const historyKey = useRef(0);
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: 'yangi', label: 'Янги буюртма' },
-    { id: 'tarix', label: 'Буюртмалар тарихи' },
     { id: 'narxnoma', label: 'Нархнома' },
+    { id: 'yangi', label: 'AI таҳлил таклифи' },
+    { id: 'tarix', label: 'Буюртмалар тарихи' },
   ];
 
   if (mode === 'order') {
@@ -1019,7 +1160,7 @@ export default function LabOrderPanel({
       <div className="gormonik-plus-theme space-y-3 border-t border-slate-200 pt-4">
         <div>
           <h3 className="font-semibold text-slate-900">Таҳлил буюртмаси</h3>
-          <p className="text-xs text-slate-500">Шикоят ва объектив кўрикдан кейин</p>
+          <p className="text-xs text-slate-500">Биринчи қабул: шикоят ва объектив кўрик асосида AI таҳлилларни таклиф қилади — қўшиш/ўзгартириш/ўчириш мумкин</p>
         </div>
         <NewOrderTab onSaved={() => {}} patient={patient} showPatientFields={false} />
       </div>
@@ -1037,20 +1178,21 @@ export default function LabOrderPanel({
 
   return (
     <div className="gormonik-plus-theme space-y-4">
-      {/* Header */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3.5">
         <FlaskConical className="size-5 text-emerald-600 shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Лаборатория модули</p>
-          <p className="text-sm text-emerald-800">Таҳлил буюртмаси — нархнома, танлаш ва архив</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Лаборатория</p>
+          <p className="text-sm text-emerald-800">
+            Шикоят ва объектив кўрикка қараб AI керакли таҳлилларни (қон, сийдик, гемоглобин ва б.) таклиф қилади — танлаш, қўшиш, ўзгартириш, ўчириш мумкин
+          </p>
         </div>
       </div>
 
-      {/* Tab navigation */}
       <div className="flex gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-1">
         {tabs.map(t => (
           <button
             key={t.id}
+            type="button"
             onClick={() => setTab(t.id)}
             className={`flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
               tab === t.id
@@ -1063,12 +1205,13 @@ export default function LabOrderPanel({
         ))}
       </div>
 
-      {/* Tab content */}
       {tab === 'narxnoma' && <PriceTab />}
       {tab === 'yangi' && (
         <NewOrderTab
           key={historyKey.current}
           onSaved={() => { historyKey.current += 1; setTab('tarix'); }}
+          patient={patient}
+          showPatientFields
         />
       )}
       {tab === 'tarix' && <OrderHistoryTab key={historyKey.current} />}

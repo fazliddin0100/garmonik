@@ -391,18 +391,16 @@ function StaffPortalShell({
   return (
     <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace={workspaceKey}>
       <aside className="shell-aside z-30 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden md:flex">
-        <div className="shrink-0 border-b border-[var(--workspace-border)] px-4 py-4">
-          <p className="ui-chip border-0 bg-[var(--workspace-soft)] px-2 py-0.5 text-[var(--workspace-accent)]">
-            {portalBadge}
-          </p>
-          <p className="font-display mt-2 text-base font-bold tracking-tight text-slate-900">{title}</p>
+        <div className="shrink-0 border-b border-white/10 px-4 py-4">
+          <p className="ui-chip">{portalBadge}</p>
+          <p className="font-display mt-2 text-base font-bold tracking-tight text-white">{title}</p>
           <div className="workspace-role-card mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm">
-            <span className="grid size-7 place-items-center rounded-lg bg-white/80 shadow-sm">
+            <span className="grid size-7 place-items-center rounded-lg bg-white/15 shadow-sm ring-1 ring-white/20">
               <NavIcon className="workspace-role-accent size-3.5 shrink-0" />
             </span>
             <div className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold leading-none">{session.fullName}</span>
-              <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] opacity-70">{roleLine}</span>
+              <span className="block truncate text-[13px] font-semibold leading-none text-white">{session.fullName}</span>
+              <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] text-white/70">{roleLine}</span>
             </div>
           </div>
         </div>

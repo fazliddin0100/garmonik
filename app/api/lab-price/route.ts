@@ -1,8 +1,10 @@
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
+import { ensureLabModuleSchema } from '@/lib/laboratory/ensure-lab-schema';
 import {
   deleteLabPriceItem,
   insertLabPriceItem,
   listLabPriceItems,
+  seedGormonikLabPrices,
   updateLabPriceItem,
 } from '@/lib/laboratory/lab-module';
 import { NextRequest, NextResponse } from 'next/server';
@@ -17,14 +19,19 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const items = await listLabPriceItems(session.clinicId);
+    await ensureLabModuleSchema();
+    let items = await listLabPriceItems(session.clinicId);
+    if (items.length === 0) {
+      await seedGormonikLabPrices(session.clinicId, { replace: false });
+      items = await listLabPriceItems(session.clinicId);
+    }
     return NextResponse.json({ items });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }
 }
 
-// POST /api/lab-price  – yangi tahlil qo'shish
+// POST /api/lab-price  – yangi tahlil qo'shish yoki Gormonik narxnoma seed
 export async function POST(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
   if (!session || session.kind !== 'staff' || !ALLOWED_ROLES.has(session.role)) {
@@ -32,12 +39,22 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    await ensureLabModuleSchema();
     const body = (await request.json()) as {
+      seed?: string;
+      replace?: boolean;
       name?: string;
       price?: number;
       group_name?: string;
       prep?: string;
     };
+
+    if (body.seed === 'gormonik') {
+      const result = await seedGormonikLabPrices(session.clinicId, { replace: Boolean(body.replace) });
+      const items = await listLabPriceItems(session.clinicId);
+      return NextResponse.json({ ...result, items });
+    }
+
     if (!body.name?.trim()) {
       return NextResponse.json({ error: 'name majburiy' }, { status: 400 });
     }

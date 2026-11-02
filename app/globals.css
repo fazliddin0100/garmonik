@@ -7,12 +7,16 @@
 
 /* Tailwind utility colors scoped to the original Gormonik Plus visual palette. */
 .gormonik-plus-page {
-  --workspace-accent: #00523a;
-  --workspace-deep: #003f2d;
-  --workspace-soft: #e2f0e7;
-  --workspace-border: #d7e0d6;
-  background: #f3f6f2;
-  color: #16251b;
+  --workspace-accent: #059669;
+  --workspace-deep: #064e3b;
+  --workspace-soft: #a7f3d0;
+  --workspace-border: #34d399;
+  --workspace-panel: #022c22;
+  --workspace-panel-2: #047857;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.18), transparent 40%),
+    linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 45%, #e7f9f1 100%);
+  color: #064e3b;
   border-radius: 16px;
   padding: 8px;
   font-family: "Golos Text", var(--font-roboto), system-ui, sans-serif;
@@ -23,24 +27,24 @@
 .gormonik-plus-page [class~="bg-slate-50"] { background-color: #fbfcfa; }
 .gormonik-plus-page [class~="bg-slate-100"] { background-color: #eef4ed; }
 .gormonik-plus-page [class~="bg-emerald-600"],
-.gormonik-plus-page [class~="bg-emerald-500"] { background-color: #00523a; }
-.gormonik-plus-page [class~="bg-emerald-700"] { background-color: #00523a; }
-.gormonik-plus-page [class~="bg-emerald-50"] { background-color: #e2f0e7; }
-.gormonik-plus-page [class~="bg-emerald-100"] { background-color: #eef4ed; }
+.gormonik-plus-page [class~="bg-emerald-500"] { background-color: #059669; }
+.gormonik-plus-page [class~="bg-emerald-700"] { background: linear-gradient(135deg, #064e3b, #059669); }
+.gormonik-plus-page [class~="bg-emerald-50"] { background-color: #d1fae5; }
+.gormonik-plus-page [class~="bg-emerald-100"] { background-color: #a7f3d0; }
 .gormonik-plus-page [class~="text-slate-900"],
-.gormonik-plus-page [class~="text-slate-800"] { color: #16251b; }
+.gormonik-plus-page [class~="text-slate-800"] { color: #064e3b; }
 .gormonik-plus-page [class~="text-slate-700"],
 .gormonik-plus-page [class~="text-slate-600"],
 .gormonik-plus-page [class~="text-slate-500"],
-.gormonik-plus-page [class~="text-slate-400"] { color: #5e6e63; }
+.gormonik-plus-page [class~="text-slate-400"] { color: #047857; }
 .gormonik-plus-page [class~="text-emerald-600"],
 .gormonik-plus-page [class~="text-emerald-700"],
-.gormonik-plus-page [class~="text-emerald-800"] { color: #00523a; }
+.gormonik-plus-page [class~="text-emerald-800"] { color: #047857; }
 .gormonik-plus-page [class~="border-slate-200"],
 .gormonik-plus-page [class~="border-slate-100"],
 .gormonik-plus-page [class~="border-slate-300"],
 .gormonik-plus-page [class~="border-emerald-100"],
-.gormonik-plus-page [class~="border-emerald-200"] { border-color: #d7e0d6; }
+.gormonik-plus-page [class~="border-emerald-200"] { border-color: #6ee7b7; }
 .gormonik-plus-page [class~="bg-amber-50"] { background-color: #fff3d6; }
 .gormonik-plus-page [class~="text-amber-700"],
 .gormonik-plus-page [class~="text-amber-900"] { color: #8a5a00; }
@@ -51,12 +55,12 @@
 .gormonik-plus-page [class~="bg-violet-50"] { background-color: #eef4ed; }
 .gormonik-plus-page [class~="bg-yellow-50"] { background-color: #fff6c9; }
 .gormonik-plus-page [class~="border-amber-400"] { border-color: #8a5a00; }
-.gormonik-plus-page [class~="hover:bg-emerald-700"]:hover { background-color: #003f2d; }
-.gormonik-plus-page [class~="hover:bg-emerald-50"]:hover { background-color: #e2f0e7; }
-.gormonik-plus-page [class~="hover:bg-slate-50"]:hover { background-color: #fbfcfa; }
-.gormonik-plus-page [class~="accent-emerald-600"] { accent-color: #00523a; }
+.gormonik-plus-page [class~="hover:bg-emerald-700"]:hover { background-color: #047857; }
+.gormonik-plus-page [class~="hover:bg-emerald-50"]:hover { background-color: #a7f3d0; }
+.gormonik-plus-page [class~="hover:bg-slate-50"]:hover { background-color: #ecfdf5; }
+.gormonik-plus-page [class~="accent-emerald-600"] { accent-color: #059669; }
 .gormonik-plus-page [class~="focus:border-emerald-400"]:focus,
-.gormonik-plus-page [class~="focus:border-emerald-500"]:focus { border-color: #00523a; }
+.gormonik-plus-page [class~="focus:border-emerald-500"]:focus { border-color: #059669; }
 
 @theme inline {
   --color-background: var(--background);
@@ -103,118 +107,158 @@
 }
 
 :root {
-  --background: oklch(0.978 0.008 205);
-  --foreground: oklch(0.22 0.025 225);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.025 225);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.025 225);
-  --primary: oklch(0.48 0.105 190);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.952 0.012 195);
-  --secondary-foreground: oklch(0.3 0.04 205);
-  --muted: oklch(0.955 0.009 210);
-  --muted-foreground: oklch(0.49 0.025 225);
-  --accent: oklch(0.94 0.03 190);
-  --accent-foreground: oklch(0.32 0.075 190);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.014 210);
-  --input: oklch(0.9 0.014 210);
-  --ring: oklch(0.63 0.105 190);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #f4f7fb;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #0b5fff;
+  --primary-foreground: #ffffff;
+  --secondary: #e8efff;
+  --secondary-foreground: #102a56;
+  --muted: #eef2f8;
+  --muted-foreground: #4b5b76;
+  --accent: #dcebff;
+  --accent-foreground: #0a3d91;
+  --destructive: #e11d48;
+  --border: #d5deeb;
+  --input: #d5deeb;
+  --ring: #0b5fff;
+  --chart-1: #0b5fff;
+  --chart-2: #12b886;
+  --chart-3: #f59f00;
+  --chart-4: #ae3ec9;
+  --chart-5: #e03131;
   --radius: 0.625rem;
-  --sidebar: oklch(0.988 0.006 205);
-  --sidebar-foreground: oklch(0.22 0.025 225);
-  --sidebar-primary: oklch(0.48 0.105 190);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.03 190);
-  --sidebar-accent-foreground: oklch(0.32 0.075 190);
-  --sidebar-border: oklch(0.91 0.014 210);
-  --sidebar-ring: oklch(0.63 0.105 190);
-  --workspace-accent: oklch(0.48 0.105 190);
-  --workspace-deep: oklch(0.36 0.09 195);
-  --workspace-soft: oklch(0.95 0.025 190);
-  --workspace-border: oklch(0.88 0.04 190);
-  --workspace-glow: color-mix(in oklch, var(--workspace-accent) 28%, transparent);
-  --workspace-mesh-a: color-mix(in oklch, var(--workspace-accent) 18%, transparent);
-  --workspace-mesh-b: color-mix(in oklch, var(--workspace-deep) 12%, transparent);
+  --sidebar: #07111f;
+  --sidebar-foreground: #e8eefc;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #132338;
+  --sidebar-accent-foreground: #e8eefc;
+  --sidebar-border: #1c2d45;
+  --sidebar-ring: #3b82f6;
+  --workspace-accent: #0b5fff;
+  --workspace-deep: #062a6e;
+  --workspace-soft: #dcebff;
+  --workspace-border: #9ec0ff;
+  --workspace-ink: #06101f;
+  --workspace-panel: #0a1628;
+  --workspace-panel-2: #12233b;
+  --workspace-glow: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
+  --workspace-mesh-a: color-mix(in srgb, var(--workspace-accent) 35%, transparent);
+  --workspace-mesh-b: color-mix(in srgb, var(--workspace-deep) 28%, transparent);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
+/* Doctor — deep electric blue */
 .workspace-theme[data-workspace="doctor"] {
-  --workspace-accent: oklch(0.52 0.15 242);
-  --workspace-deep: oklch(0.34 0.12 250);
-  --workspace-soft: oklch(0.955 0.03 240);
-  --workspace-border: oklch(0.86 0.05 240);
+  --workspace-accent: #2563eb;
+  --workspace-deep: #1e3a8a;
+  --workspace-soft: #dbeafe;
+  --workspace-border: #60a5fa;
+  --workspace-panel: #0b1c3d;
+  --workspace-panel-2: #163064;
 }
 
+/* Laboratory — vivid violet */
 .workspace-theme[data-workspace="laboratory"] {
-  --workspace-accent: oklch(0.5 0.16 295);
-  --workspace-deep: oklch(0.33 0.13 300);
-  --workspace-soft: oklch(0.955 0.03 295);
-  --workspace-border: oklch(0.86 0.05 295);
+  --workspace-accent: #7c3aed;
+  --workspace-deep: #4c1d95;
+  --workspace-soft: #ede9fe;
+  --workspace-border: #a78bfa;
+  --workspace-panel: #1a0b33;
+  --workspace-panel-2: #2e1065;
 }
 
+/* Nurse — rich teal */
 .workspace-theme[data-workspace="nurse"],
 .workspace-theme[data-workspace="head_nurse"] {
-  --workspace-accent: oklch(0.52 0.14 170);
-  --workspace-deep: oklch(0.34 0.11 175);
-  --workspace-soft: oklch(0.955 0.035 168);
-  --workspace-border: oklch(0.86 0.055 168);
+  --workspace-accent: #0d9488;
+  --workspace-deep: #115e59;
+  --workspace-soft: #ccfbf1;
+  --workspace-border: #2dd4bf;
+  --workspace-panel: #042f2e;
+  --workspace-panel-2: #0f766e;
 }
 
+/* Office / reception — cyan blue */
 .workspace-theme[data-workspace="office"],
 .workspace-theme[data-workspace="reception"] {
-  --workspace-accent: oklch(0.52 0.12 210);
-  --workspace-deep: oklch(0.34 0.1 215);
-  --workspace-soft: oklch(0.955 0.03 208);
-  --workspace-border: oklch(0.86 0.05 208);
+  --workspace-accent: #0891b2;
+  --workspace-deep: #155e75;
+  --workspace-soft: #cffafe;
+  --workspace-border: #22d3ee;
+  --workspace-panel: #083344;
+  --workspace-panel-2: #0e7490;
 }
 
+/* Specialist — amber gold */
 .workspace-theme[data-workspace="specialist"] {
-  --workspace-accent: oklch(0.6 0.15 72);
-  --workspace-deep: oklch(0.4 0.13 65);
-  --workspace-soft: oklch(0.965 0.04 78);
-  --workspace-border: oklch(0.88 0.06 72);
+  --workspace-accent: #d97706;
+  --workspace-deep: #92400e;
+  --workspace-soft: #fef3c7;
+  --workspace-border: #fbbf24;
+  --workspace-panel: #3b2208;
+  --workspace-panel-2: #b45309;
 }
 
+/* Pharmacy — emerald */
 .workspace-theme[data-workspace="pharmacy"] {
-  --workspace-accent: oklch(0.5 0.145 152);
-  --workspace-deep: oklch(0.33 0.12 155);
-  --workspace-soft: oklch(0.955 0.035 150);
-  --workspace-border: oklch(0.86 0.055 150);
+  --workspace-accent: #059669;
+  --workspace-deep: #065f46;
+  --workspace-soft: #d1fae5;
+  --workspace-border: #34d399;
+  --workspace-panel: #022c22;
+  --workspace-panel-2: #047857;
 }
 
+/* Kitchen — vivid orange */
 .workspace-theme[data-workspace="kitchen"] {
-  --workspace-accent: oklch(0.64 0.17 52);
-  --workspace-deep: oklch(0.42 0.14 48);
-  --workspace-soft: oklch(0.965 0.045 70);
-  --workspace-border: oklch(0.88 0.07 58);
+  --workspace-accent: #ea580c;
+  --workspace-deep: #9a3412;
+  --workspace-soft: #ffedd5;
+  --workspace-border: #fb923c;
+  --workspace-panel: #3b1506;
+  --workspace-panel-2: #c2410c;
 }
 
+/* Cashier — mint green */
 .workspace-theme[data-workspace="cashier"] {
-  --workspace-accent: oklch(0.52 0.14 168);
-  --workspace-deep: oklch(0.33 0.11 172);
-  --workspace-soft: oklch(0.955 0.035 165);
-  --workspace-border: oklch(0.86 0.055 165);
+  --workspace-accent: #10b981;
+  --workspace-deep: #047857;
+  --workspace-soft: #d1fae5;
+  --workspace-border: #34d399;
+  --workspace-panel: #022c22;
+  --workspace-panel-2: #059669;
 }
 
+/* Cashier admin — fuchsia indigo */
 .workspace-theme[data-workspace="cashier_admin"] {
-  --workspace-accent: oklch(0.5 0.14 288);
-  --workspace-deep: oklch(0.33 0.12 292);
-  --workspace-soft: oklch(0.955 0.03 288);
-  --workspace-border: oklch(0.86 0.05 288);
+  --workspace-accent: #9333ea;
+  --workspace-deep: #581c87;
+  --workspace-soft: #f3e8ff;
+  --workspace-border: #c084fc;
+  --workspace-panel: #1e0b36;
+  --workspace-panel-2: #6b21a8;
 }
 
 .workspace-theme {
-  --workspace-glow: color-mix(in oklch, var(--workspace-accent) 30%, transparent);
-  --workspace-mesh-a: color-mix(in oklch, var(--workspace-accent) 20%, transparent);
-  --workspace-mesh-b: color-mix(in oklch, var(--workspace-deep) 14%, transparent);
+  --workspace-glow: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
+  --workspace-mesh-a: color-mix(in srgb, var(--workspace-accent) 40%, transparent);
+  --workspace-mesh-b: color-mix(in srgb, var(--workspace-deep) 35%, transparent);
+  --primary: var(--workspace-accent);
+  --ring: var(--workspace-accent);
+  --sidebar-primary: var(--workspace-accent);
+}
+
+.workspace-atmosphere {
+  background:
+    radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--workspace-accent) 28%, transparent), transparent 38%),
+    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--workspace-deep) 24%, transparent), transparent 40%),
+    linear-gradient(165deg, color-mix(in srgb, var(--workspace-soft) 70%, white) 0%, #f8fafc 48%, color-mix(in srgb, var(--workspace-soft) 55%, #eef2ff) 100%);
 }
 
 .workspace-atmosphere::before,
@@ -223,80 +267,31 @@
   pointer-events: none;
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
+  filter: blur(70px);
   z-index: 0;
 }
 
 .workspace-atmosphere::before {
-  top: -8rem;
-  left: -6rem;
-  width: 22rem;
-  height: 22rem;
+  top: -6rem;
+  left: -4rem;
+  width: 24rem;
+  height: 24rem;
   background: var(--workspace-mesh-a);
+  opacity: 0.85;
 }
 
 .workspace-atmosphere::after {
-  top: 30%;
-  right: -8rem;
-  width: 24rem;
-  height: 24rem;
+  top: 35%;
+  right: -7rem;
+  width: 26rem;
+  height: 26rem;
   background: var(--workspace-mesh-b);
-}
-
-.workspace-atmosphere[data-workspace="doctor"] {
-  background-image:
-    radial-gradient(circle at 12% 18%, color-mix(in oklch, var(--workspace-accent) 10%, transparent), transparent 42%),
-    linear-gradient(180deg, oklch(0.985 0.01 240), oklch(0.97 0.012 230));
-}
-
-.workspace-atmosphere[data-workspace="laboratory"] {
-  background-image:
-    radial-gradient(circle at 88% 12%, color-mix(in oklch, var(--workspace-accent) 12%, transparent), transparent 40%),
-    linear-gradient(180deg, oklch(0.985 0.012 295), oklch(0.97 0.014 285));
-}
-
-.workspace-atmosphere[data-workspace="nurse"],
-.workspace-atmosphere[data-workspace="head_nurse"] {
-  background-image:
-    radial-gradient(circle at 20% 80%, color-mix(in oklch, var(--workspace-accent) 12%, transparent), transparent 45%),
-    linear-gradient(180deg, oklch(0.985 0.012 170), oklch(0.97 0.014 165));
-}
-
-.workspace-atmosphere[data-workspace="office"],
-.workspace-atmosphere[data-workspace="reception"] {
-  background-image:
-    radial-gradient(circle at 70% 20%, color-mix(in oklch, var(--workspace-accent) 11%, transparent), transparent 42%),
-    linear-gradient(180deg, oklch(0.985 0.01 210), oklch(0.97 0.012 205));
-}
-
-.workspace-atmosphere[data-workspace="specialist"] {
-  background-image:
-    radial-gradient(circle at 30% 10%, color-mix(in oklch, var(--workspace-accent) 14%, transparent), transparent 40%),
-    linear-gradient(180deg, oklch(0.99 0.02 80), oklch(0.975 0.02 70));
-}
-
-.workspace-atmosphere[data-workspace="pharmacy"] {
-  background-image:
-    radial-gradient(circle at 15% 25%, color-mix(in oklch, var(--workspace-accent) 12%, transparent), transparent 42%),
-    linear-gradient(180deg, oklch(0.985 0.014 150), oklch(0.97 0.016 155));
-}
-
-.workspace-atmosphere[data-workspace="kitchen"] {
-  background-image:
-    radial-gradient(circle at 80% 15%, color-mix(in oklch, var(--workspace-accent) 16%, transparent), transparent 42%),
-    linear-gradient(180deg, oklch(0.99 0.025 70), oklch(0.975 0.03 55));
-}
-
-.workspace-atmosphere[data-workspace="cashier"],
-.workspace-atmosphere[data-workspace="cashier_admin"] {
-  background-image:
-    radial-gradient(circle at 50% 0%, color-mix(in oklch, var(--workspace-accent) 12%, transparent), transparent 45%),
-    linear-gradient(180deg, oklch(0.985 0.012 175), oklch(0.97 0.014 170));
+  opacity: 0.75;
 }
 
 .workspace-nav-item {
   position: relative;
-  color: oklch(0.42 0.03 225);
+  color: #334155;
   transition:
     background 0.25s var(--ease-out-expo),
     color 0.25s var(--ease-out-expo),
@@ -314,8 +309,8 @@
   background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent));
   color: white;
   box-shadow:
-    0 10px 22px -12px color-mix(in oklch, var(--workspace-accent) 55%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.22);
+    0 12px 28px -10px color-mix(in srgb, var(--workspace-accent) 70%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
 
 .workspace-nav-item.is-active:hover {
@@ -323,16 +318,29 @@
   color: white;
 }
 
+.shell-aside .workspace-nav-item {
+  color: rgb(226 232 240 / 0.82);
+}
+
+.shell-aside .workspace-nav-item:hover {
+  background: color-mix(in srgb, var(--workspace-accent) 24%, transparent);
+  color: #ffffff;
+}
+
+.shell-aside .workspace-nav-item.is-active {
+  background: linear-gradient(135deg, var(--workspace-accent), color-mix(in srgb, var(--workspace-accent) 55%, #22d3ee));
+  color: #fff;
+}
+
 .workspace-role-card {
-  border-color: var(--workspace-border);
-  background:
-    linear-gradient(145deg, color-mix(in oklch, white 72%, var(--workspace-soft)), var(--workspace-soft));
-  color: var(--workspace-deep);
-  box-shadow: 0 10px 24px -18px color-mix(in oklch, var(--workspace-accent) 45%, transparent);
+  border-color: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--workspace-accent) 28%, #0b1220), color-mix(in srgb, var(--workspace-deep) 55%, #000));
+  color: #f8fafc;
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--workspace-accent) 65%, transparent);
 }
 
 .workspace-role-accent {
-  color: var(--workspace-accent);
+  color: #ffffff;
 }
 
 .workspace-hero {
@@ -340,9 +348,11 @@
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 90% 10%, rgb(255 255 255 / 0.18), transparent 45%),
-    linear-gradient(125deg, var(--workspace-deep) 0%, var(--workspace-accent) 58%, color-mix(in oklch, var(--workspace-accent) 70%, white) 100%);
-  box-shadow: 0 28px 56px -34px color-mix(in oklch, var(--workspace-accent) 70%, transparent);
+    radial-gradient(ellipse at 88% 8%, rgb(255 255 255 / 0.22), transparent 42%),
+    linear-gradient(128deg, var(--workspace-panel) 0%, var(--workspace-deep) 42%, var(--workspace-accent) 100%);
+  box-shadow:
+    0 30px 60px -28px color-mix(in srgb, var(--workspace-accent) 75%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 
 .workspace-hero::before {
@@ -402,8 +412,12 @@
 }
 
 .workspace-action-card {
-  border-color: oklch(0.92 0.012 215);
-  box-shadow: 0 3px 12px -8px oklch(0.25 0.04 220 / 0.24);
+  border-color: color-mix(in srgb, var(--workspace-accent) 22%, #e2e8f0);
+  background:
+    linear-gradient(165deg, #ffffff 0%, color-mix(in srgb, var(--workspace-soft) 55%, white) 100%);
+  box-shadow:
+    0 8px 24px -16px color-mix(in srgb, var(--workspace-deep) 45%, transparent),
+    inset 0 1px 0 #fff;
   transition:
     transform 0.35s var(--ease-out-expo),
     border-color 0.35s var(--ease-out-expo),
@@ -411,22 +425,23 @@
 }
 
 .workspace-action-card:hover {
-  border-color: var(--workspace-border);
-  transform: translateY(-4px);
+  border-color: var(--workspace-accent);
+  transform: translateY(-5px);
   box-shadow:
-    0 22px 40px -28px color-mix(in oklch, var(--workspace-accent) 55%, transparent),
-    0 0 0 1px color-mix(in oklch, var(--workspace-accent) 12%, transparent);
+    0 26px 44px -22px color-mix(in srgb, var(--workspace-accent) 65%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--workspace-accent) 35%, transparent);
 }
 
 .workspace-action-icon {
-  background: var(--workspace-soft);
-  color: var(--workspace-accent);
-  transition: transform 0.35s var(--ease-spring), background 0.25s ease;
+  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent));
+  color: #ffffff;
+  box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--workspace-accent) 70%, transparent);
+  transition: transform 0.35s var(--ease-spring), filter 0.25s ease;
 }
 
 .workspace-action-card:hover .workspace-action-icon {
   transform: scale(1.08) rotate(-3deg);
-  background: color-mix(in oklch, var(--workspace-soft) 70%, white);
+  filter: brightness(1.08);
 }
 
 .workspace-focus-ring:focus-visible {
@@ -485,23 +500,25 @@
 }
 
 .ui-btn-primary {
-  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent));
+  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent) 55%, color-mix(in srgb, var(--workspace-accent) 70%, #22d3ee));
   color: white;
-  box-shadow: 0 12px 28px -16px color-mix(in oklch, var(--workspace-accent) 65%, transparent);
+  box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--workspace-accent) 75%, transparent);
 }
 
 .ui-btn-primary:hover {
-  box-shadow: 0 16px 32px -14px color-mix(in oklch, var(--workspace-accent) 75%, transparent);
+  box-shadow: 0 18px 36px -10px color-mix(in srgb, var(--workspace-accent) 85%, transparent);
+  filter: saturate(1.08) brightness(1.05);
 }
 
 .ui-btn-ghost {
-  border: 1px solid var(--workspace-border);
-  background: white;
+  border: 1px solid color-mix(in srgb, var(--workspace-accent) 45%, #cbd5e1);
+  background: color-mix(in srgb, var(--workspace-soft) 65%, white);
   color: var(--workspace-deep);
 }
 
 .ui-btn-ghost:hover {
   background: var(--workspace-soft);
+  border-color: var(--workspace-accent);
 }
 
 .ui-chip {
@@ -509,14 +526,14 @@
   align-items: center;
   gap: 0.35rem;
   border-radius: 9999px;
-  border: 1px solid var(--workspace-border);
-  background: color-mix(in oklch, var(--workspace-soft) 80%, white);
+  border: 1px solid color-mix(in srgb, var(--workspace-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--workspace-accent) 18%, transparent);
   padding: 0.25rem 0.65rem;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--workspace-deep);
+  color: #fff;
 }
 
 .ui-card-lift {
@@ -596,29 +613,35 @@
 @keyframes ctaPulse {
   0%,
   100% {
-    box-shadow: 0 10px 24px -14px color-mix(in oklch, var(--workspace-accent) 55%, transparent);
+    box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--workspace-accent) 70%, transparent);
   }
   50% {
     box-shadow:
-      0 14px 30px -12px color-mix(in oklch, var(--workspace-accent) 70%, transparent),
-      0 0 0 6px color-mix(in oklch, var(--workspace-accent) 10%, transparent);
+      0 16px 34px -10px color-mix(in srgb, var(--workspace-accent) 85%, transparent),
+      0 0 0 7px color-mix(in srgb, var(--workspace-accent) 18%, transparent);
   }
 }
 
 .shell-aside {
+  color: #e8eefc;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.82)),
-    var(--workspace-soft);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid color-mix(in oklch, var(--workspace-border) 70%, transparent);
-  box-shadow: 6px 0 28px -20px color-mix(in oklch, var(--workspace-accent) 35%, transparent);
+    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--workspace-accent) 35%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--workspace-panel) 0%, var(--workspace-panel-2) 55%, #050b14 100%);
+  border-right: 1px solid color-mix(in srgb, var(--workspace-accent) 35%, #1e293b);
+  box-shadow: 10px 0 40px -18px color-mix(in srgb, var(--workspace-accent) 55%, transparent);
+}
+
+.shell-aside .font-display,
+.shell-aside .text-slate-900 {
+  color: #f8fafc !important;
 }
 
 .shell-header {
-  background: rgb(255 255 255 / 0.88);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--workspace-soft) 55%, white), #ffffff 40%, color-mix(in srgb, var(--workspace-soft) 40%, white));
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid color-mix(in oklch, var(--workspace-border) 65%, transparent);
-  box-shadow: 0 10px 30px -28px color-mix(in oklch, var(--workspace-deep) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--workspace-accent) 28%, #e2e8f0);
+  box-shadow: 0 12px 32px -24px color-mix(in srgb, var(--workspace-deep) 55%, transparent);
 }
 
 .dark {
@@ -781,19 +804,19 @@
 
 /* Dashboard analytics: modern clinical intelligence visual system */
 .dashboard-analytics {
-  --dashboard-ink: #0f172a;
-  --dashboard-teal: #0d9488;
-  --dashboard-mint: #10b981;
+  --dashboard-ink: #041526;
+  --dashboard-teal: #0284c7;
+  --dashboard-mint: #06b6d4;
 }
 
 .dashboard-hero {
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 85% 20%, rgba(20, 184, 166, 0.28), transparent 45%),
-    radial-gradient(ellipse at 15% 85%, rgba(6, 182, 212, 0.2), transparent 40%),
-    linear-gradient(135deg, #082129 0%, #0c353e 50%, #094049 100%);
-  border: 1px solid rgba(45, 212, 191, 0.22);
-  box-shadow: 0 20px 40px -15px rgba(8, 33, 41, 0.4);
+    radial-gradient(ellipse at 85% 20%, rgba(56, 189, 248, 0.4), transparent 45%),
+    radial-gradient(ellipse at 15% 85%, rgba(37, 99, 235, 0.35), transparent 40%),
+    linear-gradient(135deg, #041526 0%, #0b3d6e 48%, #0369a1 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 24px 48px -14px rgba(3, 105, 161, 0.55);
 }
 
 .dashboard-hero::after {
