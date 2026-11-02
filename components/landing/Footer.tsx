@@ -1,6 +1,16 @@
 'use client';
 
-import { Clock3, Instagram, MapPin, Phone, Send } from 'lucide-react';
+import { Clock3, MapPin, Phone, Send } from 'lucide-react';
+
+function InstagramGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   return (
@@ -21,7 +31,7 @@ export default function Footer() {
               <Send className="size-4" />
             </a>
             <a href="https://instagram.com/" aria-label="Instagram" className="grid size-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-3 focus-visible:outline-[var(--highlight)] focus-visible:outline-offset-2">
-              <Instagram className="size-4" />
+              <InstagramGlyph className="size-4" />
             </a>
           </div>
         </div>
