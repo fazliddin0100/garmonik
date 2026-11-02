@@ -25,6 +25,7 @@ import {
   Pill,
   PhoneCall,
   Settings,
+  Plus,
   Stethoscope,
   Tags,
   UserRoundCog,
@@ -50,7 +51,7 @@ import {
   usersViewPath,
   type UsersViewId,
 } from '@/lib/users/views';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import OnlineNavbatCountBadge from '@/components/appointment-requests/OnlineNavbatCountBadge';
 import { useNewOnlineQueueCount } from '@/hooks/useNewOnlineQueueCount';
 import { useClinicDepartments } from '@/hooks/useClinicDepartments';
@@ -129,7 +130,7 @@ function SubMenuPanel({
   pathname: string;
 }) {
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-violet-200/80 py-1 pl-3">
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-200/70 py-1 pl-3">
       {items.map((sub) => {
         const subActive =
           pathname === sub.href || pathname.startsWith(`${sub.href}/`);
@@ -140,7 +141,7 @@ function SubMenuPanel({
             href={sub.href}
             className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
               subActive ?
-                'bg-violet-100 text-violet-900'
+                'bg-teal-50 text-teal-900 font-medium ring-1 ring-teal-500/20'
               : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
             }`}>
             <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -153,60 +154,72 @@ function SubMenuPanel({
 }
 
 function UsersSubMenuPanel({
-  activeView,
-  onSelect,
+  pathname,
 }: {
-  activeView: UsersViewId;
-  onSelect: (view: UsersViewId) => void;
+  pathname: string;
 }) {
-  const { departments } = useClinicDepartments();
+  const searchParams = useSearchParams();
+  const currentDept = searchParams?.get('dept') || searchParams?.get('departmentId');
+  const { departments, loading } = useClinicDepartments();
+
+  if (loading) {
+    return (
+      <div className="ml-2 border-l-2 border-teal-200/70 py-1.5 pl-3">
+        <p className="px-2.5 py-1 text-xs text-slate-400">Bo‘limlar yuklanmoqda…</p>
+      </div>
+    );
+  }
+
+  if (departments.length === 0) {
+    return (
+      <div className="ml-2 space-y-1 border-l-2 border-teal-200/70 py-1 pl-3">
+        <p className="px-2.5 py-1 text-xs text-slate-500">Bo‘limlar yo‘q</p>
+        <Link
+          href="/dashboard?view=departments"
+          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+          <Plus className="h-3.5 w-3.5" />
+          <span>Bo‘lim yaratish</span>
+        </Link>
+        <Link
+          href="/kadrlar"
+          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 transition-colors duration-200 hover:bg-white/90 hover:text-slate-900">
+          <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span className="leading-tight">Kadrlar bo‘limi</span>
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-violet-200/80 py-1 pl-3">
-      {usersSubNavItems.map((sub) => {
-        const subActive = activeView === sub.view;
-        const SubIcon = usersSubIcons[sub.view];
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-200/70 py-1 pl-3">
+      {departments.map((dept) => {
+        const Icon = departmentIconForRole(dept.roleKey || '');
+        const isDeptActive =
+          pathname.startsWith('/kadrlar') && currentDept === dept.id;
         return (
-          <button
-            key={sub.view}
-            type="button"
-            onClick={() => onSelect(sub.view)}
-            className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors duration-200 ${
-              subActive ?
-                'bg-violet-100 text-violet-900'
-              : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
+          <Link
+            key={dept.id}
+            href={`/kadrlar/xodimlar?dept=${encodeURIComponent(dept.id)}`}
+            className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
+              isDeptActive
+                ? 'bg-teal-50 text-teal-900 font-medium ring-1 ring-teal-500/20'
+                : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
             }`}>
-            <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
-            <span className="leading-tight">{sub.label}</span>
-          </button>
+            <Icon className="h-3.5 w-3.5 shrink-0 opacity-80 text-teal-600" />
+            <span className="truncate leading-tight">{dept.title}</span>
+          </Link>
         );
       })}
       <Link
         href="/kadrlar"
-        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 transition-colors duration-200 hover:bg-white/90 hover:text-slate-900">
-        <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-80" />
+        className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
+          pathname === '/kadrlar'
+            ? 'bg-teal-50 text-teal-900 font-medium ring-1 ring-teal-500/20'
+            : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
+        }`}>
+        <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-80 text-teal-600" />
         <span className="leading-tight">Kadrlar bo‘limi</span>
       </Link>
-
-      {departments.length > 0 && (
-        <div className="pt-2 mt-2 border-t border-violet-200/60 space-y-0.5">
-          <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-600/90">
-            Bo‘limlar ({departments.length})
-          </p>
-          {departments.map((dept) => {
-            const Icon = departmentIconForRole(dept.roleKey || '');
-            return (
-              <Link
-                key={dept.id}
-                href={`/kadrlar/xodimlar?dept=${encodeURIComponent(dept.id)}`}
-                className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors duration-200 hover:bg-white/90 hover:text-slate-900">
-                <Icon className="h-3.5 w-3.5 shrink-0 opacity-80 text-violet-600" />
-                <span className="truncate leading-tight">{dept.title}</span>
-              </Link>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
@@ -219,7 +232,7 @@ function DashboardSubMenuPanel({
   onSelect: (view: DashboardViewId) => void;
 }) {
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-violet-200/80 py-1 pl-3">
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-200/70 py-1 pl-3">
       {dashboardSubNavItems.map((sub) => {
         if (sub.view === 'overview') return null;
         const subActive = activeView === sub.view;
@@ -231,7 +244,7 @@ function DashboardSubMenuPanel({
             onClick={() => onSelect(sub.view)}
             className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors duration-200 ${
               subActive ?
-                'bg-violet-100 text-violet-900'
+                'bg-teal-50 text-teal-900 font-medium ring-1 ring-teal-500/20'
               : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
             }`}>
             <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -284,7 +297,7 @@ function AccordionRow({
     <div
       className={`flex items-stretch gap-0.5 overflow-hidden rounded-xl transition-all ${
         treeActive ?
-          'bg-linear-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30'
+          'bg-linear-to-r from-teal-600 to-cyan-700 text-white shadow-md shadow-teal-700/25'
         : 'text-slate-600'
       }`}>
       {onMainClick ?
@@ -295,7 +308,7 @@ function AccordionRow({
             treeActive ? 'text-white' : 'hover:bg-white/90 hover:text-slate-900'
           }`}>
           {!treeActive && (
-            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-violet-400/80" />
+            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-500/80" />
           )}
           <Icon className="h-4 w-4 shrink-0" />
           <span className="truncate font-medium">{label}</span>
@@ -306,7 +319,7 @@ function AccordionRow({
             treeActive ? 'text-white' : 'hover:bg-white/90 hover:text-slate-900'
           } rounded-l-xl`}>
           {!treeActive && (
-            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-violet-400/80" />
+            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-500/80" />
           )}
           <Icon className="h-4 w-4 shrink-0" />
           <span className="truncate font-medium">{label}</span>
@@ -404,7 +417,7 @@ export default function Sidebar() {
 
   if (shell === 'loading') {
     return (
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/60 bg-white/85 shadow-[4px_0_24px_rgba(15,23,42,0.03)] backdrop-blur-xl md:flex md:flex-col">
         <div className="border-b border-white/60 px-6 py-6">
           <p className="text-sm text-slate-500">Menyu yuklanmoqda…</p>
         </div>
@@ -415,9 +428,9 @@ export default function Sidebar() {
   if (shell === 'restricted' && adminRg) {
     const links = adminRestrictedNavLinks(adminRg);
     return (
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/60 bg-white/85 shadow-[4px_0_24px_rgba(15,23,42,0.03)] backdrop-blur-xl md:flex md:flex-col">
         <div className="border-b border-white/60 px-6 py-6">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/80">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-teal-700/90">
             Klinika
           </p>
           <h2 className="text-xl font-bold text-slate-800">Kabinet</h2>
@@ -445,7 +458,7 @@ export default function Sidebar() {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive ?
-                    'bg-linear-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30'
+                    'bg-linear-to-r from-teal-600 to-cyan-700 text-white shadow-md shadow-teal-700/25'
                   : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
                 }`}>
                 <SubIcon className="h-4 w-4 shrink-0" />
@@ -465,13 +478,20 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/50 bg-white/70 shadow-[4px_0_24px_rgb(0,0,0,0.01)] backdrop-blur-xl md:flex md:flex-col">
-      <div className="border-b border-white/60 px-6 py-6">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/80">
-          Klinika
-        </p>
-        <h2 className="text-xl font-bold text-slate-800">Klinika Paneli</h2>
-        <p className="mt-1 text-sm text-slate-500">Boshqaruv markazi</p>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden border-r border-slate-200/60 bg-white/85 shadow-[4px_0_24px_rgba(15,23,42,0.03)] backdrop-blur-xl md:flex md:flex-col">
+      <div className="border-b border-slate-200/60 bg-gradient-to-b from-teal-50/50 to-transparent px-4 py-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-md shadow-teal-500/20">
+            <LayoutDashboard className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-bold tracking-wider text-teal-700 uppercase">Garmonik</span>
+              <span className="rounded-full bg-teal-100 px-1.5 py-0.2 text-[8px] font-bold text-teal-800 uppercase">Klinika</span>
+            </div>
+            <h2 className="truncate text-sm font-bold text-slate-900">Boshqaruv Paneli</h2>
+          </div>
+        </div>
       </div>
 
       <nav className="flex-1 space-y-1.5 overflow-y-auto p-4">
@@ -537,16 +557,7 @@ export default function Sidebar() {
               staffOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
             }`}>
             <div className="min-h-0">
-              <UsersSubMenuPanel
-                activeView={portalNav?.usersView ?? 'hub'}
-                onSelect={(view) => {
-                  if (portalNav) {
-                    portalNav.openUsersView(view);
-                    return;
-                  }
-                  router.push(usersViewPath(view));
-                }}
-              />
+              <UsersSubMenuPanel pathname={pathname} />
             </div>
           </div>
         </div>
@@ -573,11 +584,11 @@ export default function Sidebar() {
               }}
               className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-left text-sm transition-all ${
                 isActive ?
-                  'bg-linear-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30'
+                  'bg-linear-to-r from-teal-600 to-cyan-700 text-white shadow-md shadow-teal-700/25'
                 : 'text-slate-600 hover:bg-white/90 hover:text-slate-900'
               }`}>
               {!isActive && (
-                <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-violet-400/80" />
+                <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-500/80" />
               )}
               <Icon className="h-4 w-4" />
               <span className="min-w-0 flex-1 font-medium">{item.label}</span>
@@ -586,7 +597,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* <div className="m-4 rounded-2xl border border-violet-200/60 bg-linear-to-br from-violet-50 to-indigo-50 p-4">
+      {/* <div className="m-4 rounded-2xl border border-teal-200/60 bg-linear-to-br from-violet-50 to-indigo-50 p-4">
         <p className="text-xs text-violet-700/80">Faol sessiya</p>
         <p className="mt-1 text-sm font-semibold text-slate-800">
           Admin portal xavfsiz rejimda ishlamoqda

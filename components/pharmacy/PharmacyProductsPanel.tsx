@@ -53,6 +53,7 @@ import {
   LayoutGrid,
   Package,
   Pencil,
+  Plus,
   Ruler,
   Search,
   Shapes,
@@ -63,19 +64,6 @@ import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 const ALL_TAB = 'all';
-
-const ACTION_BTN_BASE =
-  'size-8 shrink-0 rounded-lg border shadow-sm transition-all duration-150';
-
-const ACTION_EDIT_CLASS = cn(
-  ACTION_BTN_BASE,
-  'border-violet-200/80 bg-violet-50 text-violet-700 hover:border-violet-300 hover:bg-violet-100 hover:text-violet-800',
-);
-
-const ACTION_DELETE_CLASS = cn(
-  ACTION_BTN_BASE,
-  'border-rose-200/80 bg-rose-50 text-rose-600 hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700',
-);
 
 type PharmacyProductForm = {
   name: string;
@@ -278,40 +266,44 @@ export default function PharmacyProductsPanel() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-3">
+    <div className="space-y-6">
+      {/* Top Search & Actions Bar */}
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between pt-1">
         <div className="relative w-full max-w-md min-w-0 sm:flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
             aria-hidden
           />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Qidirish: nom, guruh, tur, holat, kategoriya…"
-            className="h-10 rounded-xl border-violet-200/80 bg-white pl-9 shadow-sm"
+            placeholder="Nomi, guruhi, turi yoki shtrix-kod bo‘yicha qidiruv…"
+            className="h-11 rounded-xl border-slate-200/90 bg-white pl-10 text-sm shadow-xs outline-none transition-all focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
             aria-label="Mahsulotlar bo‘yicha qidiruv"
             autoComplete="off"
           />
         </div>
+
         <Button
           type="button"
-          size="sm"
-          className="shrink-0 bg-violet-600 text-white hover:bg-violet-700"
+          className="h-11 shrink-0 gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 text-sm font-semibold text-white shadow-md shadow-teal-600/20 transition-all hover:from-teal-700 hover:to-cyan-700 hover:scale-[1.01] active:scale-[0.99]"
           onClick={openCreate}>
-          ➕ Yangi qator
+          <Plus className="size-4" />
+          Yangi mahsulot
         </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
+      {/* Category Pills Navigation */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-3">
         <TabsList
           variant="line"
           className="!h-auto !w-full flex-wrap justify-start gap-2 overflow-visible bg-transparent p-0">
           <TabsTrigger
             value={ALL_TAB}
-            className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:border-violet-200 hover:bg-violet-50/60 data-[state=active]:border-violet-600 data-[state=active]:bg-violet-600 data-[state=active]:!text-black data-active:!text-black data-[state=active]:shadow-md">
+            className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 data-[state=active]:border-transparent data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-cyan-700 data-[state=active]:!text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/20">
+            <LayoutGrid className="size-3.5 opacity-80 group-data-[state=active]:text-white" />
             Barchasi
-            <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-semibold text-slate-600 group-data-[state=active]:bg-white/90 group-data-[state=active]:!text-black group-data-active:!text-black">
+            <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-bold text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:!text-white">
               {products.length}
             </span>
           </TabsTrigger>
@@ -321,9 +313,9 @@ export default function PharmacyProductsPanel() {
               <TabsTrigger
                 key={c.id}
                 value={c.id}
-                className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:border-violet-200 hover:bg-violet-50/60 data-[state=active]:border-violet-600 data-[state=active]:bg-violet-600 data-[state=active]:!text-black data-active:!text-black data-[state=active]:shadow-md">
+                className="group inline-flex !h-auto min-h-10 !flex-none items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-900 data-[state=active]:border-transparent data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-cyan-700 data-[state=active]:!text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/20">
                 {c.label}
-                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-semibold text-slate-600 group-data-[state=active]:bg-white/90 group-data-[state=active]:!text-black group-data-active:!text-black">
+                <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[10px] font-bold text-slate-600 group-data-[state=active]:bg-white/20 group-data-[state=active]:!text-white">
                   {count}
                 </span>
               </TabsTrigger>
@@ -332,111 +324,177 @@ export default function PharmacyProductsPanel() {
         </TabsList>
       </Tabs>
 
-      <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/75 shadow-lg backdrop-blur">
-        <div className="max-h-[calc(100dvh-18rem)] overflow-auto">
+      {/* Modern Medical Table Container */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className="max-h-[calc(100dvh-18.5rem)] overflow-auto">
           <Table>
-            <TableHeader className="sticky top-0 z-10 bg-white/95 shadow-sm backdrop-blur-md supports-backdrop-filter:bg-white/90">
-            <TableRow className="border-slate-200/80 hover:bg-transparent">
-              <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600">
-                T/r
-              </TableHead>
-              <TableHead className="min-w-45 text-xs font-semibold text-slate-600">
-                Nomi
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600">
-                O&apos;lchov
-              </TableHead>
-              <TableHead className="min-w-30 text-xs font-semibold text-slate-600">
-                Guruh
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600">
-                Turi
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600">
-                Upakovka
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600">
-                Holati
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-right text-xs font-semibold text-slate-600">
-                Amallar
-              </TableHead>
-            </TableRow>
+            <TableHeader className="sticky top-0 z-10 bg-slate-50/95 border-b border-slate-200/80 shadow-2xs backdrop-blur-md">
+              <TableRow className="border-none hover:bg-transparent">
+                <TableHead className="w-14 whitespace-nowrap text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  #
+                </TableHead>
+                <TableHead className="min-w-52 text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  Mahsulot Nomi
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  O‘lchov
+                </TableHead>
+                <TableHead className="min-w-36 text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  Guruh
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  Turi
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  Upakovka
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  Holati
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-right text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5 pr-5">
+                  Amallar
+                </TableHead>
+              </TableRow>
             </TableHeader>
             <TableBody>
-            {products.length === 0 ?
-              <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="py-10 text-center text-sm text-slate-500">
-                  Hozircha mahsulot yozuvi yo&apos;q.
-                </TableCell>
-              </TableRow>
-            : tabFiltered.length === 0 ?
-              <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="py-10 text-center text-sm text-slate-500">
-                  Bu kategoriyada yozuv yo&apos;q.
-                </TableCell>
-              </TableRow>
-            : filtered.length === 0 ?
-              <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="py-10 text-center text-sm text-slate-500">
-                  Qidiruv bo‘yicha natija yo‘q.
-                </TableCell>
-              </TableRow>
-            : filtered.map((p) => (
-                <TableRow
-                  key={p.id}
-                  className="border-slate-100 text-sm text-slate-700">
-                  <TableCell className="tabular-nums">{p.rowNum}</TableCell>
-                  <TableCell className="font-medium">{p.name}</TableCell>
-                  <TableCell className="text-xs">{p.unit}</TableCell>
-                  <TableCell className="text-xs">{p.group}</TableCell>
-                  <TableCell className="text-xs">{p.type}</TableCell>
-                  <TableCell className="tabular-nums">
-                    {p.packageCount}
-                  </TableCell>
-                  <TableCell className="text-xs ">
-                    <span className="bg-green-200/50 text-green-800 rounded p-1">
-                      {p.status}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 p-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        className={ACTION_EDIT_CLASS}
-                        aria-label="Tahrirlash"
-                        title="Tahrirlash"
-                        onClick={() => openEdit(p)}>
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        className={ACTION_DELETE_CLASS}
-                        aria-label="Ochirish"
-                        title="O‘chirish"
-                        onClick={() => setDeleteId(p.id)}>
-                        <Trash2 className="size-3.5" />
-                      </Button>
+              {products.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-500/20 mb-3">
+                        <Package className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800">Hozircha mahsulot yozuvi yo‘q</p>
+                      <p className="text-xs text-slate-500 mt-1">Yangi mahsulot tugmasi orqali katalogga birinchi pozitsiyani qo‘shing.</p>
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
-            }
+              ) : tabFiltered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 ring-1 ring-slate-200 mb-3">
+                        <Layers className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800">Bu kategoriyada mahsulot mavjud emas</p>
+                      <p className="text-xs text-slate-500 mt-1">Boshqa kategoriyani tanlang yoki yangi qator qo‘shing.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 ring-1 ring-slate-200 mb-3">
+                        <Search className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800">Qidiruv bo‘yicha hech narsa topilmadi</p>
+                      <p className="text-xs text-slate-500 mt-1">So‘rovingizni tekshirib, qaytadan urinib ko‘ring.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filtered.map((p) => (
+                  <TableRow
+                    key={p.id}
+                    className="border-b border-slate-100 text-sm text-slate-700 transition-colors hover:bg-teal-50/30">
+                    <TableCell className="text-center font-mono text-xs font-semibold text-slate-400 tabular-nums py-3.5">
+                      {p.rowNum}
+                    </TableCell>
+                    <TableCell className="py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-500/15">
+                          <Package className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 leading-snug">{p.name}</p>
+                          {p.barcode ? (
+                            <p className="mt-0.5 text-[11px] font-mono text-slate-400">
+                              {p.barcode}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-3.5">
+                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                        {p.unit || '—'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3.5 text-xs font-medium text-slate-600">
+                      {p.group || '—'}
+                    </TableCell>
+                    <TableCell className="py-3.5 text-xs font-medium text-slate-600">
+                      {p.type || '—'}
+                    </TableCell>
+                    <TableCell className="py-3.5">
+                      <div className="flex items-center gap-1.5 tabular-nums text-xs font-semibold text-slate-800">
+                        <Boxes className="size-3.5 text-slate-400" />
+                        <span>{p.packageCount} ta</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-3.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
+                          p.status === 'Актив' || p.status === 'Faol'
+                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-500/20'
+                            : 'bg-slate-100 text-slate-700 ring-slate-400/20',
+                        )}>
+                        <span
+                          className={cn(
+                            'size-1.5 rounded-full',
+                            p.status === 'Актив' || p.status === 'Faol'
+                              ? 'bg-emerald-500'
+                              : 'bg-slate-400',
+                          )}
+                        />
+                        {p.status}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3.5 text-right pr-5">
+                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-1 shadow-2xs">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className="size-8 rounded-lg border border-teal-200/80 bg-white text-teal-700 shadow-2xs hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-all"
+                          aria-label="Tahrirlash"
+                          title="Tahrirlash"
+                          onClick={() => openEdit(p)}>
+                          <Pencil className="size-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className="size-8 rounded-lg border border-rose-200/80 bg-white text-rose-600 shadow-2xs hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition-all"
+                          aria-label="O‘chirish"
+                          title="O‘chirish"
+                          onClick={() => setDeleteId(p.id)}>
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>
+
+        {/* Table Footer Summary */}
+        <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
+          <span>
+            Ko‘rsatilmoqda: <strong className="font-semibold text-slate-800">{filtered.length}</strong> ta mahsulot (jami {products.length} tadan)
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
+            <Layers className="size-3.5" /> Dorixona & Mahsulotlar bazasi
+          </span>
+        </div>
       </div>
 
+      {/* Edit / Create Dialog */}
       <UsersStaffFormDialog
         open={editOpen}
         onOpenChange={(open) => {
@@ -452,7 +510,7 @@ export default function PharmacyProductsPanel() {
         createSaveLabel="Mahsulot qo‘shish"
         onSave={saveProduct}
         error={formError || undefined}>
-        <UsersStaffFormSection title="Asosiy ma’lumotlar" icon={Package} variant="violet">
+        <UsersStaffFormSection title="Asosiy ma’lumotlar" icon={Package} variant="neutral">
           <div className="grid gap-4">
             <div className="space-y-2">
               <UsersStaffFieldLabel htmlFor="ph-name" icon={Tags}>
@@ -498,7 +556,7 @@ export default function PharmacyProductsPanel() {
           </div>
         </UsersStaffFormSection>
 
-        <UsersStaffFormSection title="Tafsilotlar" icon={Layers}>
+        <UsersStaffFormSection title="Tafsilotlar" icon={Layers} variant="neutral">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <UsersStaffFieldLabel htmlFor="ph-unit" icon={Ruler}>
@@ -561,12 +619,13 @@ export default function PharmacyProductsPanel() {
         </UsersStaffFormSection>
       </UsersStaffFormDialog>
 
+      {/* Delete Confirmation Alert */}
       <AlertDialog
         open={!!deleteId}
         onOpenChange={(o) => !o && setDeleteId(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Mahsulotni o&apos;chirish</AlertDialogTitle>
+            <AlertDialogTitle>Mahsulotni o‘chirish</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget ?
                 `“${deleteTarget.name}” o‘chirilsinmi? Bu amalni qaytarib bo‘lmaydi.`
@@ -574,11 +633,11 @@ export default function PharmacyProductsPanel() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl">Bekor qilish</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="rounded-xl bg-rose-600 text-white shadow-sm hover:bg-rose-700"
               onClick={confirmDelete}>
-              O&apos;chirish
+              O‘chirish
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

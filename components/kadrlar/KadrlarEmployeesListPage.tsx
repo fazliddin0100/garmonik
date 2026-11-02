@@ -1,6 +1,7 @@
 'use client';
 
 import KadrlarEmployeeProfileDialog from '@/components/kadrlar/KadrlarEmployeeProfileDialog';
+import KadrlarEmployeeDialog from '@/components/kadrlar/KadrlarEmployeeDialog';
 import {
   departmentAccentForRole,
   departmentIconForRole,
@@ -19,9 +20,9 @@ import {
 import type { KadrlarDepartmentUser } from '@/lib/kadrlar/department-users';
 import { formatBirthDateForDisplay } from '@/lib/patients/birth-display';
 import { cn } from '@/lib/utils';
-import { Building2, ExternalLink, FileText, Pencil, Users } from 'lucide-react';
+import { Building2, ExternalLink, FileText, Pencil, Plus, Users } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { startTransition, useCallback, useEffect, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 
 export default function KadrlarEmployeesListPage() {
   const searchParams = useSearchParams();
@@ -31,8 +32,11 @@ export default function KadrlarEmployeesListPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [departmentUsers, setDepartmentUsers] = useState<KadrlarDepartmentUser[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
+  const [usersError, setUsersError] = useState('');
   const [editUser, setEditUser] = useState<KadrlarDepartmentUser | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const usersRequestId = useRef(0);
 
   const loadDepartments = useCallback(async () => {
     try {
@@ -59,22 +63,33 @@ export default function KadrlarEmployeesListPage() {
   }, []);
 
   const loadDepartmentUsers = useCallback(async (departmentId: string) => {
+    const requestId = ++usersRequestId.current;
     setUsersLoading(true);
+    setUsersError('');
     try {
       const res = await fetch(
         `/api/kadrlar/department-users?departmentId=${encodeURIComponent(departmentId)}`,
         { credentials: 'include' },
       );
       if (!res.ok) {
-        setDepartmentUsers([]);
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        if (requestId === usersRequestId.current) {
+          setDepartmentUsers([]);
+          setUsersError(data.error || 'Xodimlar ro‘yxatini yuklab bo‘lmadi.');
+        }
         return;
       }
       const data = (await res.json()) as { users?: KadrlarDepartmentUser[] };
-      setDepartmentUsers(Array.isArray(data.users) ? data.users : []);
+      if (requestId === usersRequestId.current) {
+        setDepartmentUsers(Array.isArray(data.users) ? data.users : []);
+      }
     } catch {
-      setDepartmentUsers([]);
+      if (requestId === usersRequestId.current) {
+        setDepartmentUsers([]);
+        setUsersError('Server bilan bog‘lanib bo‘lmadi. Sahifani yangilab ko‘ring.');
+      }
     } finally {
-      setUsersLoading(false);
+      if (requestId === usersRequestId.current) setUsersLoading(false);
     }
   }, []);
 
@@ -95,9 +110,13 @@ export default function KadrlarEmployeesListPage() {
 
   useEffect(() => {
     if (!selectedId) {
+      usersRequestId.current += 1;
       setDepartmentUsers([]);
+      setUsersError('');
+      setUsersLoading(false);
       return;
     }
+    setDepartmentUsers([]);
     void loadDepartmentUsers(selectedId);
   }, [selectedId, loadDepartmentUsers]);
 
@@ -109,6 +128,10 @@ export default function KadrlarEmployeesListPage() {
   }
 
   function handleSaved() {
+    if (selectedId) void loadDepartmentUsers(selectedId);
+  }
+
+  function handleCreated() {
     if (selectedId) void loadDepartmentUsers(selectedId);
   }
 
@@ -201,25 +224,38 @@ export default function KadrlarEmployeesListPage() {
       {selected ?
         <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
           <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-4">
-            <h3 className="text-base font-semibold text-slate-900">
-              {selected.title} — xodimlar
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Rol: {departmentRoleLabel(selected.roleKey || null)}
-              {!usersLoading ?
-                ` · ${departmentUsers.length} ta xodim`
-              : ''}
-            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  {selected.title} — xodimlar
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Rol: {departmentRoleLabel(selected.roleKey || null)}
+                  {!usersLoading ? ` · ${departmentUsers.length} ta xodim` : ''}
+                </p>
+              </div>
+              <Button
+                type="button"
+                className="rounded-xl bg-violet-600 hover:bg-violet-700"
+                onClick={() => setCreateOpen(true)}>
+                <Plus className="size-4" />
+                Shu bo‘limga xodim qo‘shish
+              </Button>
+            </div>
           </div>
 
-          {usersLoading ?
+          {usersError ?
+            <p role="alert" className="px-4 py-12 text-center text-sm text-red-600">
+              {usersError}
+            </p>
+          : usersLoading ?
             <p className="px-4 py-12 text-center text-sm text-slate-500">
               Xodimlar yuklanmoqda…
             </p>
           : departmentUsers.length === 0 ?
             <p className="px-4 py-12 text-center text-sm text-slate-500">
-              Bu bo‘lim uchun xodim topilmadi. Xodimlarni /users sahifasida
-              bo‘limga biriktiring.
+              Bu bo‘limda hozircha xodim yo‘q. “Shu bo‘limga xodim qo‘shish”
+              tugmasidan yangi xodim yarating.
             </p>
           : <div className="overflow-x-auto">
               <Table>
@@ -317,6 +353,13 @@ export default function KadrlarEmployeesListPage() {
         onOpenChange={setDialogOpen}
         employee={editUser}
         onSaved={handleSaved}
+      />
+      <KadrlarEmployeeDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={handleCreated}
+        initialDepartmentId={selected?.id ?? ''}
+        initialRoleKey={selected?.roleKey || 'shifokor'}
       />
     </div>
   );

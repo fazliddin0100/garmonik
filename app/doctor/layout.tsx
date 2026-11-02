@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import StaffPortalLayout from '@/components/staff/StaffPortalLayout';
 import type { ReactNode } from 'react';
@@ -11,8 +11,10 @@ export default function DoctorLayout({ children }: { children: ReactNode }) {
       title="Shifokor kabineti"
       shellBasePath="/doctor"
       patientsMode="doctor"
-      showServicesNav={false}>
+      showServicesNav={false}
+      showLabOrderNav={true}>
       {children}
     </StaffPortalLayout>
   );
 }
+

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -28,12 +29,23 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import {
   fetchClinicResource,
   saveClinicResource,
 } from '@/lib/clinic-data/client';
 import { type Partner, type PartnerSortKey } from '@/lib/partners/types';
-import { ArrowUpDown, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Building2,
+  FileText,
+  Handshake,
+  Pencil,
+  Phone,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -64,7 +76,7 @@ export default function PartnersPanel() {
   const [rows, setRows] = useState<Partner[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sort, setSort] = useState<SortState>({ key: 'id', direction: 'asc' });
+  const [sort, setSort] = useState<SortState>({ key: 'name', direction: 'asc' });
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -172,7 +184,7 @@ export default function PartnersPanel() {
   function saveRow() {
     const name = form.name.trim();
     if (!name) {
-      setFormError('Nom majburiy.');
+      setFormError('Tashkilot nomi majburiy.');
       return;
     }
 
@@ -193,7 +205,7 @@ export default function PartnersPanel() {
       (r) => r.id === payload.id && (!editingId || r.id !== editingId),
     );
     if (dup) {
-      setFormError('Bu ID allaqachon mavjud.');
+      setFormError('Bu tashkilot allaqachon mavjud.');
       return;
     }
 
@@ -214,168 +226,266 @@ export default function PartnersPanel() {
   }
 
   return (
-    <div className="space-y-5 mt-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6 pt-1">
+      {/* Top Search & Actions Bar */}
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-md min-w-0 sm:flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
             aria-hidden
           />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Qidirish: nomi, STIR, bog‘lanish, holat, ID…"
-            className="h-10 rounded-xl border-violet-200/80 bg-white pl-9 shadow-sm"
+            placeholder="Hamkor nomi, STIR yoki telefon bo‘yicha qidirish…"
+            className="h-11 rounded-xl border-slate-200/90 bg-white pl-10 text-sm shadow-xs outline-none transition-all focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
             aria-label="Hamkorlar bo‘yicha qidiruv"
             autoComplete="off"
           />
         </div>
+
         <Button
           type="button"
-          size="sm"
-          className="gap-1.5 bg-violet-600 text-white hover:bg-violet-700"
+          className="h-11 shrink-0 gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 text-sm font-semibold text-white shadow-md shadow-teal-600/20 transition-all hover:from-teal-700 hover:to-cyan-700 hover:scale-[1.01] active:scale-[0.99]"
           onClick={openCreate}>
           <Plus className="size-4" />
           Yangi hamkor
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/80 shadow-lg backdrop-blur">
-        <div className="max-h-[calc(100dvh-18rem)] overflow-auto">
+      {/* Modern Medical Table Container */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+        <div className="max-h-[calc(100dvh-18.5rem)] overflow-auto">
           <Table>
-            <TableHeader className="sticky top-0 z-10 bg-white/95 shadow-sm backdrop-blur-md supports-backdrop-filter:bg-white/90">
-              <TableRow className="border-slate-200/80 hover:bg-transparent">
-                <TableHead className="text-xs font-semibold text-slate-600">
-                  <button
-                    type="button"
-                    onClick={() => changeSort('id')}
-                    className="inline-flex items-center gap-1 hover:text-slate-900">
-                    ID <ArrowUpDown className="size-3.5" />
-                  </button>
+            <TableHeader className="sticky top-0 z-10 bg-slate-50/95 border-b border-slate-200/80 shadow-2xs backdrop-blur-md">
+              <TableRow className="border-none hover:bg-transparent">
+                <TableHead className="w-14 whitespace-nowrap text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  #
                 </TableHead>
-                <TableHead className="min-w-[280px] text-xs font-semibold text-slate-600">
+                <TableHead className="min-w-64 text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
                   <button
                     type="button"
                     onClick={() => changeSort('name')}
-                    className="inline-flex items-center gap-1 hover:text-slate-900">
-                    Nomi <ArrowUpDown className="size-3.5" />
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                    Hamkor Tashkilot Nomi
+                    <ArrowUpDown className="size-3.5 text-slate-400" />
                   </button>
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-slate-600">
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
                   <button
                     type="button"
                     onClick={() => changeSort('stir')}
-                    className="inline-flex items-center gap-1 hover:text-slate-900">
-                    STIR <ArrowUpDown className="size-3.5" />
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                    STIR / INN
+                    <ArrowUpDown className="size-3.5 text-slate-400" />
                   </button>
                 </TableHead>
-                <TableHead className="min-w-[200px] text-xs font-semibold text-slate-600">
+                <TableHead className="min-w-44 text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
                   <button
                     type="button"
                     onClick={() => changeSort('contact')}
-                    className="inline-flex items-center gap-1 hover:text-slate-900">
-                    Bog&apos;lanish <ArrowUpDown className="size-3.5" />
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                    Bog‘lanish
+                    <ArrowUpDown className="size-3.5 text-slate-400" />
                   </button>
                 </TableHead>
-                <TableHead className="text-right text-xs font-semibold text-slate-600">
+                <TableHead className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => changeSort('status')}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-900">
+                    Holati
+                    <ArrowUpDown className="size-3.5 text-slate-400" />
+                  </button>
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-right text-[11px] font-bold uppercase tracking-wider text-slate-500 py-3.5 pr-5">
                   Amallar
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.length === 0 ?
+              {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="py-10 text-center text-sm text-slate-500">
-                    Hozircha yozuv yo&apos;q.
+                  <TableCell colSpan={6} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-500/20 mb-3">
+                        <Handshake className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800">Hozircha hamkorlar mavjud emas</p>
+                      <p className="text-xs text-slate-500 mt-1">Yangi hamkor tugmasi orqali tashkilot qo‘shing.</p>
+                    </div>
                   </TableCell>
                 </TableRow>
-              : sorted.length === 0 ?
+              ) : sorted.length === 0 ? (
                 <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="py-10 text-center text-sm text-slate-500">
-                    Qidiruv bo‘yicha natija yo‘q.
+                  <TableCell colSpan={6} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 ring-1 ring-slate-200 mb-3">
+                        <Search className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-slate-800">Qidiruv bo‘yicha natija topilmadi</p>
+                      <p className="text-xs text-slate-500 mt-1">Boshqa so‘z yoki STIR raqam kiritib ko‘ring.</p>
+                    </div>
                   </TableCell>
                 </TableRow>
-              : sorted.map((row) => (
+              ) : (
+                sorted.map((row, index) => (
                   <TableRow
                     key={row.id}
-                    className="border-slate-100 text-sm text-slate-700">
-                    <TableCell className="font-mono text-xs">
-                      {row.id}
+                    className="border-b border-slate-100 text-sm text-slate-700 transition-colors hover:bg-teal-50/30">
+                    <TableCell className="text-center font-mono text-xs font-semibold text-slate-400 tabular-nums py-3.5">
+                      {index + 1}
                     </TableCell>
-                    <TableCell className="font-medium">{row.name}</TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {row.stir || '—'}
+                    <TableCell className="py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-500/15">
+                          <Building2 className="size-4.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 leading-snug">{row.name}</p>
+                          <span className="text-[11px] text-slate-400">Hamkor muassasa</span>
+                        </div>
+                      </div>
                     </TableCell>
-                    <TableCell className="text-xs">
-                      {row.contact || '—'}
+                    <TableCell className="py-3.5">
+                      {row.stir ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-medium text-slate-700">
+                          <FileText className="size-3 text-slate-400" />
+                          {row.stir}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
+                    <TableCell className="py-3.5">
+                      {row.contact ? (
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                          <Phone className="size-3.5 text-teal-600 shrink-0" />
+                          <span>{row.contact}</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="py-3.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
+                          row.status === 'Актив' || row.status === 'Faol'
+                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-500/20'
+                            : 'bg-slate-100 text-slate-700 ring-slate-400/20',
+                        )}>
+                        <span
+                          className={cn(
+                            'size-1.5 rounded-full',
+                            row.status === 'Актив' || row.status === 'Faol'
+                              ? 'bg-emerald-500'
+                              : 'bg-slate-400',
+                          )}
+                        />
+                        {row.status}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-3.5 text-right pr-5">
+                      <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-1 shadow-2xs">
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon-xs"
-                          className="text-slate-600 hover:bg-violet-50 hover:text-violet-700"
+                          className="size-8 rounded-lg border border-teal-200/80 bg-white text-teal-700 shadow-2xs hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-all"
                           onClick={() => openEdit(row)}
-                          aria-label="Tahrirlash">
+                          aria-label="Tahrirlash"
+                          title="Tahrirlash">
                           <Pencil className="size-3.5" />
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon-xs"
-                          className="text-red-600 hover:bg-red-50"
+                          className="size-8 rounded-lg border border-rose-200/80 bg-white text-rose-600 shadow-2xs hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition-all"
                           onClick={() => setDeleteId(row.id)}
-                          aria-label="O'chirish">
+                          aria-label="O‘chirish"
+                          title="O‘chirish">
                           <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </TableCell>
                   </TableRow>
                 ))
-              }
+              )}
             </TableBody>
           </Table>
         </div>
+
+        {/* Table Footer Summary */}
+        <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/70 px-5 py-3 text-xs text-slate-500">
+          <span>
+            Ko‘rsatilmoqda: <strong className="font-semibold text-slate-800">{sorted.length}</strong> ta hamkor (jami {rows.length} tadan)
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400">
+            <Handshake className="size-3.5" /> Hamkorlik tarmog‘i
+          </span>
+        </div>
       </div>
 
+      {/* Create / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {editingId ? 'Hamkorni tahrirlash' : 'Yangi hamkor'}
-            </DialogTitle>
+            <div className="flex items-center gap-2.5 mb-1">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-500/20">
+                <Building2 className="size-4.5" />
+              </span>
+              <div>
+                <DialogTitle className="text-base font-bold text-slate-900">
+                  {editingId ? 'Hamkorni tahrirlash' : 'Yangi hamkor qo‘shish'}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
+                  Hamkor tashkilot ma’lumotlarini to‘ldiring.
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
 
-          <div className="grid gap-3 py-2 sm:grid-cols-2">
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label htmlFor="p-name">Nomi</Label>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="p-name" className="text-xs font-semibold text-slate-700">
+                Tashkilot nomi <span className="text-rose-500">*</span>
+              </Label>
               <Input
                 id="p-name"
+                placeholder="Masalan: MedTech Diagnostics MCHJ"
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/60 focus:bg-white text-sm"
                 value={form.name}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, name: e.target.value }))
                 }
               />
             </div>
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label htmlFor="p-stir">INN</Label>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="p-stir" className="text-xs font-semibold text-slate-700">
+                STIR / INN
+              </Label>
               <Input
                 id="p-stir"
+                placeholder="9 xonali STIR raqami"
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/60 focus:bg-white font-mono text-sm"
                 value={form.stir}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, stir: e.target.value }))
                 }
               />
             </div>
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label htmlFor="p-contact">Bog&apos;lanish</Label>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="p-contact" className="text-xs font-semibold text-slate-700">
+                Bog‘lanish (Telefon / Mas’ul shaxs)
+              </Label>
               <Input
                 id="p-contact"
+                placeholder="+998 90 123 45 67 yoki info@medtech.uz"
+                className="h-11 rounded-xl border-slate-200 bg-slate-50/60 focus:bg-white text-sm"
                 value={form.contact}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, contact: e.target.value }))
@@ -383,21 +493,24 @@ export default function PartnersPanel() {
               />
             </div>
 
-            {formError ?
-              <p className="text-sm text-red-600 sm:col-span-2">{formError}</p>
-            : null}
+            {formError ? (
+              <p className="rounded-lg bg-rose-50 p-2.5 text-xs font-medium text-rose-600 border border-rose-200">
+                {formError}
+              </p>
+            ) : null}
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter className="gap-2 sm:gap-2 border-t border-slate-100 pt-3">
             <Button
               type="button"
               variant="outline"
+              className="rounded-xl h-10 px-4 text-xs font-medium"
               onClick={() => setDialogOpen(false)}>
               Bekor qilish
             </Button>
             <Button
               type="button"
-              className="bg-violet-600 text-white hover:bg-violet-700"
+              className="rounded-xl h-10 px-5 text-xs font-semibold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md shadow-teal-600/20 hover:from-teal-700 hover:to-cyan-700"
               onClick={saveRow}>
               Saqlash
             </Button>
@@ -405,24 +518,25 @@ export default function PartnersPanel() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation Alert */}
       <AlertDialog
         open={!!deleteId}
         onOpenChange={(o) => !o && setDeleteId(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Hamkorni o&apos;chirish</AlertDialogTitle>
+            <AlertDialogTitle>Hamkorni o‘chirish</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget ?
-                `“${deleteTarget.name}” (ID: ${deleteTarget.id}) o&apos;chirilsinmi?`
+                `“${deleteTarget.name}” tashkiloti ro‘yxatdan o‘chirilsinmi? Bu amalni qaytarib bo‘lmaydi.`
               : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl">Bekor qilish</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="rounded-xl bg-rose-600 text-white shadow-sm hover:bg-rose-700"
               onClick={confirmDelete}>
-              O&apos;chirish
+              O‘chirish
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useStaffPortalViewOptional } from '@/components/staff/StaffPortalViewContext';
 import { STAFF_ROLE_LABELS, type StaffRole } from '@/lib/staff-portal/types';
@@ -55,9 +55,9 @@ const WORKSPACE_COPY: Record<StaffRole, WorkspaceCopy> = {
     theme: 'laboratory',
     icon: Microscope,
     focus: 'Tahlil jarayonini kuzating',
-    description: 'To‘langan tahlil buyurtmalarini ko‘rib, natijalarni bemor kartasiga kiriting.',
+    description: 'ToвЂlangan tahlil buyurtmalarini koвЂrib, natijalarni bemor kartasiga kiriting.',
     patientDescription: 'Natija kiritilishi kutilayotgan bemorlar',
-    queueDescription: 'Laboratoriya bo‘yicha to‘langan bemorlar navbati',
+    queueDescription: 'Laboratoriya boвЂyicha toвЂlangan bemorlar navbati',
   },
   nurse: {
     theme: 'nurse',
@@ -70,42 +70,42 @@ const WORKSPACE_COPY: Record<StaffRole, WorkspaceCopy> = {
   head_nurse: {
     theme: 'head_nurse',
     icon: HeartPulse,
-    focus: 'Bo‘lim ishini muvofiqlashtiring',
+    focus: 'BoвЂlim ishini muvofiqlashtiring',
     description: 'Statsionar qabul, palata bandligi va kuzatuv ishlarini boshqaring.',
-    patientDescription: 'Statsionar bemorlar ro‘yxati',
-    queueDescription: 'Yotqizish va bo‘lim navbati',
+    patientDescription: 'Statsionar bemorlar roвЂyxati',
+    queueDescription: 'Yotqizish va boвЂlim navbati',
   },
   kabinet: {
     theme: 'reception',
     icon: ClipboardList,
     focus: 'Qabul oqimini boshqaring',
-    description: 'Bemorlarni ro‘yxatdan o‘tkazing va kerakli xizmatga yo‘naltiring.',
-    patientDescription: 'Bemor kartotekasi va qabul ma’lumotlari',
-    queueDescription: 'Navbatni ko‘rish va bemorlarni yo‘naltirish',
+    description: 'Bemorlarni roвЂyxatdan oвЂtkazing va kerakli xizmatga yoвЂnaltiring.',
+    patientDescription: 'Bemor kartotekasi va qabul maвЂ™lumotlari',
+    queueDescription: 'Navbatni koвЂrish va bemorlarni yoвЂnaltirish',
   },
   specialist: {
     theme: 'specialist',
     icon: Stethoscope,
-    focus: 'Yo‘naltirilgan bemorlarni qabul qiling',
-    description: 'Konsultatsiya uchun yuborilgan bemorlarni ko‘rib, xulosani qayd eting.',
-    patientDescription: 'Sizga yo‘naltirilgan bemorlar va konsultatsiya qaydlari',
-    queueDescription: 'Ko‘rik navbatidagi bemorlar',
+    focus: 'YoвЂnaltirilgan bemorlarni qabul qiling',
+    description: 'Konsultatsiya uchun yuborilgan bemorlarni koвЂrib, xulosani qayd eting.',
+    patientDescription: 'Sizga yoвЂnaltirilgan bemorlar va konsultatsiya qaydlari',
+    queueDescription: 'KoвЂrik navbatidagi bemorlar',
   },
   farmatsevt: {
     theme: 'pharmacy',
     icon: Pill,
     focus: 'Dorixona zaxirasini boshqaring',
-    description: 'Dori qoldig‘i va ta’minot buyurtmalarini dorixona ish maydonida kuzating.',
+    description: 'Dori qoldigвЂi va taвЂ™minot buyurtmalarini dorixona ish maydonida kuzating.',
     patientDescription: 'Dorixona mahsulotlari va qoldiqlar',
-    queueDescription: 'Ta’minot buyurtmalari holati',
+    queueDescription: 'TaвЂ™minot buyurtmalari holati',
   },
   oshpaz: {
     theme: 'kitchen',
     icon: CookingPot,
     focus: 'Oshxona zaxirasini rejalang',
-    description: 'Mahsulot qoldig‘i, kunlik taomlar va ta’minot buyurtmalarini boshqaring.',
+    description: 'Mahsulot qoldigвЂi, kunlik taomlar va taвЂ™minot buyurtmalarini boshqaring.',
     patientDescription: 'Oshxona mahsulotlari va qoldiqlar',
-    queueDescription: 'Oshxona ta’minot buyurtmalari',
+    queueDescription: 'Oshxona taвЂ™minot buyurtmalari',
   },
   call_center: {
     theme: 'reception',
@@ -147,13 +147,19 @@ export default function StaffRoleDashboard({ role, intro }: StaffRoleDashboardPr
     ...(portalNav?.showServicesNav === false ? [] : [{
       view: 'xizmatlar' as const,
       title: role === 'laboratory' ? 'Tahlillar katalogi' : 'Xizmatlar',
-      desc: 'Xizmatlar, narxlar va kerakli ish ma’lumotlari',
+      desc: 'Xizmatlar, narxlar va kerakli ish maвЂ™lumotlari',
       icon: FlaskConical,
     }]),
+    ...(portalNav?.showLabOrderNav ? [{
+      view: 'tahlil-buyurtmasi' as const,
+      title: 'Gormonik Plus',
+      desc: 'Endokrinologik qabul, dorilar, laboratoriya buyurtmalari va arxiv',
+      icon: Microscope,
+    }] : []),
     {
       view: 'hisobotlar',
       title: 'Hisobotlar',
-      desc: role === 'laboratory' ? 'Kiritilgan tahlil natijalari' : 'Ish faoliyati bo‘yicha ko‘rsatkichlar',
+      desc: role === 'laboratory' ? 'Kiritilgan tahlil natijalari' : 'Ish faoliyati boвЂyicha koвЂrsatkichlar',
       icon: FileBarChart2,
     },
   ];
@@ -197,8 +203,8 @@ export default function StaffRoleDashboard({ role, intro }: StaffRoleDashboardPr
 
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">Ish bo‘limlari</p>
-          <h3 className="mt-1 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Kerakli ishga o‘ting</h3>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--workspace-accent)]">Ish boвЂlimlari</p>
+          <h3 className="mt-1 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Kerakli ishga oвЂting</h3>
         </div>
         <span className="hidden text-xs font-medium text-slate-500 sm:block">Sizning rolingizga mos</span>
       </div>
@@ -227,3 +233,4 @@ export default function StaffRoleDashboard({ role, intro }: StaffRoleDashboardPr
     </section>
   );
 }
+

@@ -32,6 +32,7 @@ type StaffPortalViewContextValue = {
   showPatientsNav: boolean;
   showServicesNav: boolean;
   showQueueNav: boolean;
+  showLabOrderNav: boolean;
   staffRole: StaffRole | null;
   patientsMode: StaffPortalPatientsMode;
   focusPatientId: string | undefined;
@@ -51,6 +52,7 @@ type StaffPortalViewProviderProps = {
   showPatientsNav?: boolean;
   showServicesNav?: boolean;
   showQueueNav?: boolean;
+  showLabOrderNav?: boolean;
   defaultView?: StaffPortalViewId;
   staffRole?: StaffRole | null;
   patientsMode?: StaffPortalPatientsMode;
@@ -62,6 +64,7 @@ export function StaffPortalViewProvider({
   showPatientsNav = true,
   showServicesNav = true,
   showQueueNav = true,
+  showLabOrderNav = false,
   defaultView = 'home',
   staffRole = null,
   patientsMode = 'default',
@@ -143,6 +146,7 @@ export function StaffPortalViewProvider({
       showPatientsNav,
       showServicesNav,
       showQueueNav,
+      showLabOrderNav,
       staffRole,
       patientsMode,
       focusPatientId,
@@ -160,6 +164,7 @@ export function StaffPortalViewProvider({
       showPatientsNav,
       showServicesNav,
       showQueueNav,
+      showLabOrderNav,
       staffRole,
       patientsMode,
       focusPatientId,

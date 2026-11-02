@@ -83,7 +83,7 @@ export default function DashboardMobileNav() {
   return (
     <nav
       aria-label="Asosiy navigatsiya"
-      className="flex gap-1.5 overflow-x-auto border-t border-white/60 bg-white/90 px-2 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      className="flex gap-1.5 overflow-x-auto border-t border-slate-200/60 bg-white/95 px-2 py-2 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {links.map((item) => {
         const hrefPath = item.href.split('?')[0] ?? item.href;
         const active = isActive(pathname, item.href, hrefPath);
@@ -91,10 +91,10 @@ export default function DashboardMobileNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
               active ?
-                'bg-violet-600 text-white shadow-sm'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                'bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-sm shadow-teal-700/20'
+              : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900'
             }`}>
             <span>{item.label}</span>
             {item.href.startsWith('/appointments') ?

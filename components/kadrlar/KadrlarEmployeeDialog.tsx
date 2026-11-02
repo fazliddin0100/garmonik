@@ -298,15 +298,20 @@ type KadrlarEmployeeDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  initialDepartmentId?: string;
+  initialRoleKey?: string;
 };
 
 export default function KadrlarEmployeeDialog({
   open,
   onOpenChange,
   onCreated,
+  initialDepartmentId = '',
+  initialRoleKey = 'shifokor',
 }: KadrlarEmployeeDialogProps) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [error, setError] = useState('');
+  const [departmentLoadError, setDepartmentLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [departments, setDepartments] = useState<DepartmentGroup[]>([]);
 
@@ -335,20 +340,42 @@ export default function KadrlarEmployeeDialog({
 
   useEffect(() => {
     if (!open) return;
+    setForm({
+      ...emptyForm(),
+      departmentId: initialDepartmentId,
+      roleKey: initialRoleKey,
+    });
+    setError('');
+    setDepartmentLoadError('');
     let cancelled = false;
     void (async () => {
       try {
-        const raw = await fetchClinicResource<unknown>('departments');
+        const res = await fetch('/api/kadrlar/departments', {
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          departments?: unknown;
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(data.error || 'Bo‘limlarni yuklab bo‘lmadi.');
+        }
         if (cancelled) return;
-        setDepartments(normalizeDepartmentGroups(raw));
-      } catch {
-        if (!cancelled) setDepartments([]);
+        setDepartments(normalizeDepartmentGroups(data.departments));
+      } catch (e) {
+        if (!cancelled) {
+          setDepartments([]);
+          setDepartmentLoadError(
+            e instanceof Error ? e.message : 'Bo‘limlarni yuklab bo‘lmadi.',
+          );
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, initialDepartmentId, initialRoleKey]);
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next);
@@ -486,6 +513,11 @@ export default function KadrlarEmployeeDialog({
                   }
                 </SelectContent>
               </Select>
+              {departmentLoadError ?
+                <p role="alert" className="text-xs text-red-600">
+                  {departmentLoadError}
+                </p>
+              : null}
             </div>
           : null}
 

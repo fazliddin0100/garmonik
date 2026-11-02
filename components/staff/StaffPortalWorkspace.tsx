@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import ClinicalPatientsRouteView from '@/components/patients/ClinicalPatientsRouteView';
 import PatientsRouteView from '@/components/patients/PatientsRouteView';
@@ -10,17 +10,18 @@ import ReportsFinancialPanel from '@/components/reports/ReportsFinancialPanel';
 import ServicesPricingCatalog from '@/components/services/ServicesPricingCatalog';
 import SpecialistPatientsPanel from '@/components/patients/SpecialistPatientsPanel';
 import StaffRoleDashboard from '@/components/staff/StaffRoleDashboard';
+import DoctorGormonikPlusPanel from '@/components/gormonik-plus/DoctorGormonikPlusPanel';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
 import { useEffect, useState } from 'react';
 
 const INTRO: Partial<Record<StaffRole, string>> = {
   doctor:
-    'Bemorlar kartotekasi, jonli navbat va hisobotlar — barchasi shifokor kabinetidan.',
+    'Bemorlar kartotekasi, jonli navbat va hisobotlar вЂ” barchasi shifokor kabinetidan.',
   shifokor:
-    'Bemorlar kartotekasi, jonli navbat va hisobotlar — barchasi shifokor kabinetidan.',
+    'Bemorlar kartotekasi, jonli navbat va hisobotlar вЂ” barchasi shifokor kabinetidan.',
   laboratory:
-    'Kassa to‘lovi qilingan bemorlar va tahlil natijalarini kiritish.',
+    'Kassa toвЂlovi qilingan bemorlar va tahlil natijalarini kiritish.',
   nurse:
     'Protseduralar, navbat va bemorlar bilan ishlash. Shifokorlar bilan bir xil modullarga cheklangan kabinet orqali kirish.',
   head_nurse:
@@ -87,14 +88,14 @@ export default function StaffPortalWorkspace() {
         <div className="space-y-4">
           <p className="text-sm text-slate-500">
             {patientsMode === 'doctor' ?
-              'Bemorlar bazasi — tavsiya, tashxis, tahlillar, dorilar va to‘liq tibbiy tarix modullari orqali'
+              'Bemorlar bazasi вЂ” tavsiya, tashxis, tahlillar, dorilar va toвЂliq tibbiy tarix modullari orqali'
             : patientsMode === 'laboratory' ?
-              'To‘langan bemorlar — natijalar kiritilgach ro‘yxatdan chiqadi'
+              'ToвЂlangan bemorlar вЂ” natijalar kiritilgach roвЂyxatdan chiqadi'
             : patientsMode === 'nurse' ?
-              'Bemorlar — tahlil natijalarini kiritish'
+              'Bemorlar вЂ” tahlil natijalarini kiritish'
             : patientsMode === 'specialist' ?
-              'Sizga yo\'naltirilgan bemorlar — tekshiruv natijasini kiriting'
-            : 'Bemorlar (tahlil buyurtmalari bilan bog‘liq)'}
+              'Sizga yo\'naltirilgan bemorlar вЂ” tekshiruv natijasini kiriting'
+            : 'Bemorlar (tahlil buyurtmalari bilan bogвЂliq)'}
           </p>
           {patientsMode === 'doctor' ?
             <ClinicalPatientsRouteView
@@ -147,20 +148,22 @@ export default function StaffPortalWorkspace() {
           <ServicesPricingCatalog />
         </div>
       );
+    case 'tahlil-buyurtmasi':
+      return <DoctorGormonikPlusPanel />;
     case 'hisobotlar':
       return (
         <div className="space-y-4">
           {patientsMode === 'doctor' ?
             <>
               <p className="text-sm text-slate-500">
-                Siz qabul qilgan bemorlar va belgilangan tahlillar bo‘yicha hisobot
+                Siz qabul qilgan bemorlar va belgilangan tahlillar boвЂyicha hisobot
               </p>
               <DoctorReportsPanel />
             </>
           : patientsMode === 'laboratory' ?
             <>
               <p className="text-sm text-slate-500">
-                Siz kiritgan laboratoriya natijalari bo‘yicha qisqa hisobot
+                Siz kiritgan laboratoriya natijalari boвЂyicha qisqa hisobot
               </p>
               <LaboratoryReportsPanel />
             </>
@@ -175,3 +178,4 @@ export default function StaffPortalWorkspace() {
       return null;
   }
 }
+

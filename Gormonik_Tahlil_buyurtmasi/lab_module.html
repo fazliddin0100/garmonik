@@ -1,0 +1,35 @@
+<!-- ============ 1. Навбат тугмаси (header .tabs ичига) ============ -->
+<button role="tab" aria-selected="false" data-tab="lab">Лаборатория</button>
+
+<!-- ============ 2. «Лаборатория прайси» бўлими (<main> ичига) ============ -->
+<section id="lab" hidden>
+  <div class="card" style="padding:16px 18px">
+    <p class="hint" style="margin-top:0">Лаборатория нархномаси. Дастур таҳлил буюртмасини фақат шу рўйхатдан тузади ва нархини ҳисоблайди.</p>
+    <div class="drop" id="ldrop" style="margin-bottom:12px">
+      <div class="dropText"><b>Лаборатория нархномасини ташланг</b><span>Excel, CSV, PDF ёки расм — таҳлиллар, нархлар ва тайёргарлик ўзи ажратилади</span></div>
+      <input type="file" id="lfile" accept=".xlsx,.xls,.ods,.csv,.txt,application/pdf,image/*" multiple hidden>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="lreplace" style="width:auto"> Эски нархномани алмаштириш</label>
+      <button type="button" id="lpick">Файл танлаш</button>
+    </div>
+    <div id="l_msg" class="hint" style="margin:-4px 0 12px"></div>
+    <div class="row"><label>Таҳлил номи<input id="l_name"></label><label style="flex:0 0 140px">Нархи, сўм<input id="l_price" type="number"></label><label style="flex:0 0 180px">Гуруҳ<input id="l_group" placeholder="Гормонлар"></label><label>Тайёргарлик<input id="l_prep" placeholder="оч қоринга, эрталаб"></label><button type="button" class="primary" id="l_add">Қўшиш</button></div>
+    <div class="row" style="margin:12px 0"><label>Қидириш<input id="l_q"></label><span class="hint" id="l_count"></span></div>
+    <div class="drugwrap"><table class="dlist"><thead><tr><th>Таҳлил</th><th>Нархи</th><th>Гуруҳ</th><th>Тайёргарлик</th><th></th></tr></thead><tbody id="l_body"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ 3. Бемор формасига: пульс ва объектив кўрик майдонлари ============ -->
+<label>Пульс, /дақ<input name="pulse" type="number"></label>
+<label style="margin-top:10px">Объектив кўрик (қисқача)<input name="objective" placeholder="масалан: тери намли, қалқонсимон без II даража, оёқларда шиш йўқ"></label>
+
+<!-- ============ 4. Бемор формасига: «Таҳлил буюртмаси» блоки ============ -->
+<fieldset>
+  <legend>Таҳлил буюртмаси <small>шикоят ва объектив кўрикдан кейин</small></legend>
+    <div class="actions" style="margin-top:0"><button type="button" class="primary" id="labPick">Керакли таҳлилларни танлаш</button><span class="hint" id="labMsg"></span></div>
+    <div id="labList" style="margin-top:10px"></div>
+    <div id="labEdit" hidden>
+      <div class="row" style="margin-top:8px"><label>Нархномадан таҳлил қўшиш<input id="labAdd" list="labNames" placeholder="номини ёзинг ва рўйхатдан танланг"></label><datalist id="labNames"></datalist></div>
+      <div class="row" style="margin-top:8px"><label>Изоҳ (қайта тайёрлаш учун)<input id="labNote" placeholder="масалан: гормонлар тўлиқ бўлсин, қимматларини камайтир"></label><button type="button" id="labRedo">Қайта тайёрлаш</button></div>
+    </div>
+    <div class="actions" id="labAct" hidden><button type="button" class="primary" id="labWord">Йўлланма ва чек (Word)</button><span class="hint" id="labTotal"></span></div>
+  </fieldset>

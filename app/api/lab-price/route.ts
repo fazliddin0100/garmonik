@@ -1,0 +1,98 @@
+import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
+import {
+  deleteLabPriceItem,
+  insertLabPriceItem,
+  listLabPriceItems,
+  updateLabPriceItem,
+} from '@/lib/laboratory/lab-module';
+import { NextRequest, NextResponse } from 'next/server';
+
+const ALLOWED_ROLES = new Set(['doctor', 'shifokor', 'laboratory', 'nurse', 'head_nurse']);
+
+// GET /api/lab-price  – narxnomani olish
+export async function GET(request: NextRequest) {
+  const session = await getVerifiedSessionFromRequest(request);
+  if (!session || session.kind !== 'staff' || !ALLOWED_ROLES.has(session.role)) {
+    return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
+  }
+
+  try {
+    const items = await listLabPriceItems(session.clinicId);
+    return NextResponse.json({ items });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
+// POST /api/lab-price  – yangi tahlil qo'shish
+export async function POST(request: NextRequest) {
+  const session = await getVerifiedSessionFromRequest(request);
+  if (!session || session.kind !== 'staff' || !ALLOWED_ROLES.has(session.role)) {
+    return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
+  }
+
+  try {
+    const body = (await request.json()) as {
+      name?: string;
+      price?: number;
+      group_name?: string;
+      prep?: string;
+    };
+    if (!body.name?.trim()) {
+      return NextResponse.json({ error: 'name majburiy' }, { status: 400 });
+    }
+    const item = await insertLabPriceItem(session.clinicId, {
+      name: body.name,
+      price: Number(body.price) || 0,
+      group_name: body.group_name ?? 'Boshqa',
+      prep: body.prep ?? '',
+    });
+    return NextResponse.json({ item }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
+// PATCH /api/lab-price?id=...  – tahrirlash
+export async function PATCH(request: NextRequest) {
+  const session = await getVerifiedSessionFromRequest(request);
+  if (!session || session.kind !== 'staff' || !ALLOWED_ROLES.has(session.role)) {
+    return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
+  }
+
+  const id = request.nextUrl.searchParams.get('id');
+  if (!id) return NextResponse.json({ error: 'id kerak' }, { status: 400 });
+
+  try {
+    const body = (await request.json()) as Partial<{
+      name: string;
+      price: number;
+      group_name: string;
+      prep: string;
+    }>;
+    const item = await updateLabPriceItem(id, session.clinicId, body);
+    if (!item) return NextResponse.json({ error: 'Topilmadi' }, { status: 404 });
+    return NextResponse.json({ item });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
+// DELETE /api/lab-price?id=...  – o'chirish
+export async function DELETE(request: NextRequest) {
+  const session = await getVerifiedSessionFromRequest(request);
+  if (!session || session.kind !== 'staff' || !ALLOWED_ROLES.has(session.role)) {
+    return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
+  }
+
+  const id = request.nextUrl.searchParams.get('id');
+  if (!id) return NextResponse.json({ error: 'id kerak' }, { status: 400 });
+
+  try {
+    const ok = await deleteLabPriceItem(id, session.clinicId);
+    if (!ok) return NextResponse.json({ error: 'Topilmadi' }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import RoleAwareUserMenu from '@/components/auth/RoleAwareUserMenu';
 import {
@@ -99,21 +99,22 @@ type StaffPortalLayoutProps = {
   title: string;
   showPatientsNav?: boolean;
   showServicesNav?: boolean;
-  /** Navbat bo‘limi (laboratoriya kabinetida o‘chiriladi) */
+  /** Navbat boвЂlimi (laboratoriya kabinetida oвЂchiriladi) */
   showQueueNav?: boolean;
-  /** Birinchi ochiladigan bo‘lim */
+  /** Birinchi ochiladigan boвЂlim */
   defaultView?: StaffPortalViewId;
-  /** `/doctor` kabi — bo‘limlar URL emas, state orqali almashadi */
+  /** `/doctor` kabi вЂ” boвЂlimlar URL emas, state orqali almashadi */
   shellBasePath?: string;
   patientsMode?: StaffPortalPatientsMode;
   /** Navbat menyusida yangi onlayn arizalar soni */
   showOnlineNavbatBadge?: boolean;
-  /** Kabinet: Hisobotlar o‘rniga Kartalar bo‘limi */
+  /** Kabinet: Hisobotlar oвЂrniga Kartalar boвЂlimi */
   showCardsNav?: boolean;
   /** Kabinet / Qabul: Gormonik Plus (Joylar, CRM, kalendar, moliya) bo'limi */
   showGormonikPlusNav?: boolean;
-  /** Hisobotlar bo‘limi (Call-markazda o‘chirilishi mumkin) */
+  /** Hisobotlar boвЂlimi (Call-markazda oвЂchirilishi mumkin) */
   showReportsNav?: boolean;
+  showLabOrderNav?: boolean;
   children: ReactNode;
 };
 
@@ -157,6 +158,7 @@ function StaffPortalNavItems({
   showPatientsNav,
   showServicesNav,
   showQueueNav = true,
+  showLabOrderNav = false,
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
@@ -167,6 +169,7 @@ function StaffPortalNavItems({
   showPatientsNav: boolean;
   showServicesNav: boolean;
   showQueueNav?: boolean;
+  showLabOrderNav?: boolean;
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
@@ -192,6 +195,9 @@ function StaffPortalNavItems({
           icon: FlaskConical,
         },
       ]
+    : []),
+    ...(showLabOrderNav ?
+      [{ view: 'tahlil-buyurtmasi' as const, label: 'Gormonik Plus', icon: FlaskConical }]
     : []),
     ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
@@ -241,6 +247,7 @@ function StaffPortalMobileNav({
   showPatientsNav,
   showServicesNav,
   showQueueNav = true,
+  showLabOrderNav = false,
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
@@ -251,6 +258,7 @@ function StaffPortalMobileNav({
   showPatientsNav: boolean;
   showServicesNav: boolean;
   showQueueNav?: boolean;
+  showLabOrderNav?: boolean;
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
@@ -276,6 +284,9 @@ function StaffPortalMobileNav({
           icon: FlaskConical,
         },
       ]
+    : []),
+    ...(showLabOrderNav ?
+      [{ view: 'tahlil-buyurtmasi' as const, label: 'Gormonik Plus', icon: FlaskConical }]
     : []),
     ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
@@ -327,6 +338,7 @@ function StaffPortalShell({
   showPatientsNav,
   showServicesNav,
   showQueueNav,
+  showLabOrderNav = false,
   showOnlineNavbatBadge,
   showCardsNav,
   showGormonikPlusNav = false,
@@ -338,6 +350,7 @@ function StaffPortalShell({
   showPatientsNav: boolean;
   showServicesNav: boolean;
   showQueueNav: boolean;
+  showLabOrderNav?: boolean;
   showOnlineNavbatBadge: boolean;
   showCardsNav: boolean;
   showGormonikPlusNav?: boolean;
@@ -401,6 +414,7 @@ function StaffPortalShell({
             showPatientsNav={showPatientsNav}
             showServicesNav={showServicesNav}
             showQueueNav={showQueueNav}
+            showLabOrderNav={showLabOrderNav}
             showOnlineNavbatBadge={showOnlineNavbatBadge}
             showCardsNav={showCardsNav}
             showGormonikPlusNav={showGormonikPlusNav}
@@ -434,6 +448,7 @@ function StaffPortalShell({
               showPatientsNav={showPatientsNav}
               showServicesNav={showServicesNav}
               showQueueNav={showQueueNav}
+              showLabOrderNav={showLabOrderNav}
               showOnlineNavbatBadge={showOnlineNavbatBadge}
               showCardsNav={showCardsNav}
               showGormonikPlusNav={showGormonikPlusNav}
@@ -457,6 +472,7 @@ export default function StaffPortalLayout({
   showPatientsNav = true,
   showServicesNav = true,
   showQueueNav = true,
+  showLabOrderNav = false,
   defaultView = 'home',
   shellBasePath,
   patientsMode = 'default',
@@ -540,7 +556,7 @@ export default function StaffPortalLayout({
   if (!session) {
     return (
       <div className="flex min-h-dvh w-full items-center justify-center bg-slate-100 text-slate-500">
-        Yuklanmoqda…
+        YuklanmoqdaвЂ¦
       </div>
     );
   }
@@ -555,6 +571,7 @@ export default function StaffPortalLayout({
       showPatientsNav={showPatientsNav}
       showServicesNav={showServicesNav}
       showQueueNav={showQueueNav}
+      showLabOrderNav={showLabOrderNav}
       showOnlineNavbatBadge={showOnlineNavbatBadge}
       showCardsNav={showCardsNav}
       showGormonikPlusNav={showGormonikPlusNav}
@@ -573,6 +590,7 @@ export default function StaffPortalLayout({
       showPatientsNav={showPatientsNav}
       showServicesNav={showServicesNav}
       showQueueNav={showQueueNav}
+      showLabOrderNav={showLabOrderNav}
       defaultView={defaultView}
       staffRole={staffRoleForProvider}
       patientsMode={patientsMode}>
@@ -580,3 +598,4 @@ export default function StaffPortalLayout({
     </StaffPortalViewProvider>
   );
 }
+
