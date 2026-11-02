@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(expense, { status: 201 });
   } catch (e) {
     if (e instanceof z.ZodError) {
-      const msg = e.errors[0]?.message || "Ma'lumotlar noto'g'ri";
+      const msg = e.issues[0]?.message || "Ma'lumotlar noto'g'ri";
       return NextResponse.json({ error: msg }, { status: 400 });
     }
     const message = e instanceof Error ? e.message : "Saqlashda xatolik";

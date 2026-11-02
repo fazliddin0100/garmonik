@@ -112,7 +112,7 @@ export async function PATCH(request: NextRequest) {
     console.error("PATCH /api/admin/corrections/expense failed:", e);
 
     if (e instanceof z.ZodError) {
-      const msg = e.errors[0]?.message || "Noto'g'ri ma'lumot";
+      const msg = e.issues[0]?.message || "Noto'g'ri ma'lumot";
       return NextResponse.json({ error: msg }, { status: 400 });
     }
 

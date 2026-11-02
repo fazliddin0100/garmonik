@@ -316,7 +316,7 @@ export async function POST(request: NextRequest) {
     console.error("Invoice POST error:", e);
 
     if (e instanceof z.ZodError) {
-      const first = e.errors[0];
+      const first = e.issues[0];
       const field = first?.path.join(".") || "";
       return NextResponse.json(
         { error: field ? `${field}: noto'g'ri ma'lumot` : "Ma'lumotlar noto'g'ri kiritilgan" },
