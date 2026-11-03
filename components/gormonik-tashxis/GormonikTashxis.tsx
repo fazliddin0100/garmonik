@@ -1,0 +1,576 @@
+'use client';
+
+/**
+ * Shifokor kabineti → «Gormonik Plus» sahifasi: «Ташхис ва даво — Гормоник Плюс».
+ *
+ * Gormonik_Tashxis/src/tashxis_template.html ning Next.js versiyasi:
+ *  - belgilash (inputlar, tugmalar, bo‘limlar) asl HTML bilan bir xil — id, name va matnlar o‘zgarmagan;
+ *  - dizayn Tailwind CSS da (utility klasslar + components/gormonik-tashxis/tashxis.css);
+ *  - mantiq lib/gormonik-tashxis/legacy-app.ts da, ma’lumotlar Next.js API lari orqali PostgreSQL da,
+ *    AI so‘rovlari server orqali .env dagi ANTHROPIC_API_KEY bilan.
+ *
+ * Komponent bir marta chiziladi (state yo‘q) — keyingi o‘zgarishlarni dastur mantiqi DOM da qiladi.
+ */
+
+import { memo, useEffect, useRef } from 'react';
+import { createTashxisClaude, fetchTashxisMe } from '@/lib/gormonik-tashxis/client-adapter';
+import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
+import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
+
+/** Bir xil buyurtmani (masalan, Word qayta yuklanganda) ikki marta yubormaslik uchun. */
+const sentLabOrders = new Set<string>();
+
+/**
+ * «Таҳлил буюртмаси» → klinikaning laboratoriya buyurtmalari (/api/lab-orders).
+ * Laboratoriya navbati va shifokor «Hisobotlar»i shu yozuvlardan foydalanadi.
+ */
+async function sendLabOrder(order: LabOrderPayload): Promise<string | null> {
+  if (!order.patient_name.trim() || order.items.length === 0) return null;
+  const key = JSON.stringify([order.patient_name.trim().toLowerCase(), order.patient_byear, order.items.map((i) => i.item_id).sort()]);
+  if (sentLabOrders.has(key)) return null;
+  try {
+    const res = await fetch('/api/lab-orders', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(order),
+    });
+    if (res.status === 403) return 'Laboratoriyaga yuborilmadi: buyurtmani faqat shifokor bera oladi.';
+    if (!res.ok) return 'Laboratoriyaga yuborib bo‘lmadi — qayta urinib ko‘ring.';
+    sentLabOrders.add(key);
+    return 'Laboratoriyaga buyurtma yuborildi.';
+  } catch {
+    return 'Laboratoriyaga yuborib bo‘lmadi — internetni tekshiring.';
+  }
+}
+
+function GormonikTashxis() {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let cancelled = false;
+    let unmount: (() => void) | null = null;
+    let dispose: (() => void) | null = null;
+
+    void (async () => {
+      const [me, HDR, PLATE, { mountTashxis }] = await Promise.all([
+        fetchTashxisMe(),
+        loadImageDataUrl('/gormonik-tashxis/letterhead.jpg'),
+        loadImageDataUrl('/gormonik-tashxis/plate.jpg'),
+        import('@/lib/gormonik-tashxis/legacy-app'),
+        loadTashxisLibs(),
+      ]);
+      if (cancelled) return;
+      const claude = createTashxisClaude(me);
+      dispose = claude.dispose;
+      unmount = mountTashxis(root, { claude, HDR, PLATE, onLabOrder: sendLabOrder });
+    })();
+
+    return () => {
+      cancelled = true;
+      unmount?.();
+      dispose?.();
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="gt-root">
+      <header className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-[14px] px-5 pt-[18px] pb-2.5">
+        <div className="flex items-center gap-3">
+          <div className="grid size-[42px] place-items-center rounded-xl bg-gt-brand text-[19px] font-bold text-gt-brand-ink">Г+</div>
+          <div>
+            <h1>Ташхис ва даво</h1>
+            <p className="m-0 text-[13px] text-gt-muted">Гормоник Плюс — таҳлилдан тайёр Word бланкагача</p>
+          </div>
+        </div>
+        <select id="branch" className="w-auto font-semibold" defaultValue="tash">
+          <option value="tash">📍 Тошкент филиали</option>
+          <option value="bux">📍 Бухоро филиали</option>
+        </select>
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="pat">Бемор</button>
+          <button role="tab" aria-selected="false" data-tab="drugs">Дорилар рўйхати</button>
+          <button role="tab" aria-selected="false" data-tab="sets">Созламалар</button>
+          <button role="tab" aria-selected="false" data-tab="lab">Лаборатория</button>
+          <button role="tab" aria-selected="false" data-tab="exam">Текширувлар</button>
+          <button role="tab" aria-selected="false" data-tab="arch">Архив</button>
+          <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden>Назорат</button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1280px] px-5 pb-10">
+        {/* ============================ Бемор ============================ */}
+        <section id="pat" className="view grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-start gap-5 max-[960px]:grid-cols-1">
+          <form className="card" id="f" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+            <fieldset>
+              <div className="drop" id="drop">
+                <div className="dropText">
+                  <b>Таҳлилни шу ерга ташланг</b>
+                  <span>расм, скриншот (Ctrl+V), PDF, Word (.docx) ёки матн — кўрсаткичлар ўзи тўлади, сариқ майдонларни текширинг</span>
+                </div>
+                <input type="file" id="file" accept="image/*,application/pdf,.txt,.csv,.docx" multiple hidden />
+                <button type="button" id="pick">Файл танлаш</button>
+              </div>
+              <div className="files" id="fileList" />
+              <div id="extractOut" />
+            </fieldset>
+
+            <fieldset>
+              <legend>Бемор</legend>
+              <label className="mb-2.5">
+                Шифокор (Ф.И.Ш.) — бланкада имзо остида чиқади
+                <input name="doctor" id="doctor" placeholder="масалан: Умуров Бобир Умарович" />
+              </label>
+              <div className="gt-grid">
+                <label>Ф.И.Ш.<input name="name" list="pnames" placeholder="фамилияни ёзинг — архивдан топилади" /></label>
+                <datalist id="pnames" />
+                <label>Туғилган йили<input name="byear" type="number" inputMode="numeric" /></label>
+                <label>Ёши<input name="age" type="number" inputMode="numeric" /></label>
+                <label>
+                  Жинси
+                  <select name="sex" defaultValue="">
+                    <option value="">—</option>
+                    <option value="эркак">эркак</option>
+                    <option value="аёл">аёл</option>
+                  </select>
+                </label>
+                <label>Вазн, кг<input name="weight" type="number" step="0.1" /></label>
+                <label>Бўй, см<input name="height" type="number" /></label>
+                <label>Бел айланаси, см<input name="waist" type="number" /></label>
+                <label>Қон босими<input name="bp" placeholder="130/80" /></label>
+                <label>Аллергия<input name="allergy" placeholder="йўқ" /></label>
+                <label>Пульс, /дақ<input name="pulse" type="number" /></label>
+              </div>
+              <label className="mt-2.5">
+                Объектив кўрик (қисқача)
+                <input name="objective" placeholder="масалан: тери намли, қалқонсимон без II даража, оёқларда шиш йўқ" />
+              </label>
+              <div id="hist" />
+              <div id="exAttached" />
+              <label className="mt-2.5">
+                Шикоят ва анамнез
+                <textarea name="complaint" placeholder="қисқача: шикоятлар, давомийлик, ҳозирги дорилар" />
+              </label>
+              <div className="actions mt-2">
+                <button type="button" id="micBtn">🎤 Овозли ёзиш</button>
+                <select id="micLang" className="w-auto" defaultValue="uz-UZ">
+                  <option value="uz-UZ">ўзбекча</option>
+                  <option value="ru-RU">русча</option>
+                </select>
+                <button type="button" id="micTidy" hidden>Шикоятга айлантириш</button>
+                <span className="hint" id="micMsg" />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Асосий таҳлиллар <small>тўлдирилмагани ҳисобга олинмайди</small></legend>
+              <div className="gt-grid">
+                <label>
+                  Диабет тури
+                  <select name="dmtype" defaultValue="">
+                    <option value="">номаълум</option>
+                    <option>1-тур</option>
+                    <option>2-тур</option>
+                    <option>LADA</option>
+                    <option>MODY</option>
+                    <option>Гестацион</option>
+                    <option>Предиабет</option>
+                    <option>Иккиламчи</option>
+                  </select>
+                </label>
+                <label>HbA1c, %<input name="hba1c" type="number" step="0.1" /></label>
+                <label>Глюкоза, ммоль/л<input name="glu" type="number" step="0.01" /></label>
+                <label>
+                  С-пептид
+                  <span className="unit">
+                    <input name="cpep" type="number" step="0.01" />
+                    <select name="cpepu" defaultValue="ng">
+                      <option value="ng">нг/мл</option>
+                      <option value="nmol">нмоль/л</option>
+                    </select>
+                  </span>
+                </label>
+                <label>Инсулин, мкМЕ/мл<input name="ins" type="number" step="0.1" /></label>
+                <label>ТТГ, мМЕ/л<input name="tsh" type="number" step="0.01" /></label>
+                <label>Гемоглобин, г/л<input name="hb" type="number" /></label>
+                <label>Креатинин, мкмоль/л<input name="cr" type="number" /></label>
+              </div>
+              <details id="more">
+                <summary>Бошқа таҳлиллар</summary>
+                <div className="gt-grid">
+                  <label>
+                    Ҳомиладорлик
+                    <select name="preg" defaultValue="">
+                      <option value="">йўқ</option>
+                      <option value="ҳа">ҳа</option>
+                    </select>
+                  </label>
+                  <label>Анти-GAD<input name="gad" /></label>
+                  <label>Кетон, ммоль/л<input name="ket" type="number" step="0.1" /></label>
+                  <label>Эркин Т4, пмоль/л<input name="ft4" type="number" step="0.1" /></label>
+                  <label>Анти-ТПО, МЕ/мл<input name="tpo" type="number" /></label>
+                  <label>Ферритин, нг/мл<input name="ferr" type="number" step="0.1" /></label>
+                  <label>MCV, фл<input name="mcv" type="number" /></label>
+                  <label>B12, пг/мл<input name="b12" type="number" /></label>
+                  <label>Калий, ммоль/л<input name="k" type="number" step="0.01" /></label>
+                  <label>Натрий, ммоль/л<input name="na" type="number" step="0.1" /></label>
+                  <label>Кальций, ммоль/л<input name="ca" type="number" step="0.01" /></label>
+                  <label>Фосфор, ммоль/л<input name="p" type="number" step="0.01" /></label>
+                  <label>Альбумин/креатинин, мг/ммоль<input name="acr" type="number" step="0.1" /></label>
+                  <label>ЛПНП, ммоль/л<input name="ldl" type="number" step="0.01" /></label>
+                  <label>АЛТ, Б/л<input name="alt" type="number" /></label>
+                  <label>АСТ, Б/л<input name="ast" type="number" /></label>
+                  <label>Тромбоцитлар, ×10⁹/л<input name="plt" type="number" /></label>
+                  <label>Тестостерон, нмоль/л<input name="testo" type="number" step="0.1" /></label>
+                  <label>Пролактин, мМЕ/л<input name="prl" type="number" /></label>
+                  <label>Гематокрит, %<input name="hct" type="number" step="0.1" /></label>
+                  <label>D витамин 25-OH, нг/мл<input name="vitd" type="number" step="0.1" /></label>
+                  <label>Ёғ массаси, % (InBody)<input name="pbf" type="number" step="0.1" /></label>
+                  <label>Скелет мушаги, кг (InBody)<input name="smm" type="number" step="0.1" /></label>
+                  <label>Висцерал ёғ даражаси<input name="vfl" type="number" step="1" /></label>
+                  <label>Ҳайз цикли / соч ҳолати<input name="hair" placeholder="масалан: соч кўп тўкилади 4 ой" /></label>
+                </div>
+                <label className="mt-2.5">Бошқа натижалар (УТТ, ҳар қандай таҳлил)<textarea name="other" /></label>
+              </details>
+              <div className="calc" id="calc" />
+            </fieldset>
+
+            <fieldset>
+              <legend>Таҳлил буюртмаси <small>шикоят ва объектив кўрикдан кейин</small></legend>
+              <div className="actions mt-0">
+                <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
+                <span className="hint" id="labMsg" />
+              </div>
+              <div id="labList" className="mt-2.5" />
+              <div id="labEdit" hidden>
+                <div className="row mt-2">
+                  <label>Нархномадан таҳлил қўшиш<input id="labAdd" list="labNames" placeholder="номини ёзинг ва рўйхатдан танланг" /></label>
+                  <datalist id="labNames" />
+                </div>
+                <div className="row mt-2">
+                  <label>Изоҳ (қайта тайёрлаш учун)<input id="labNote" placeholder="масалан: гормонлар тўлиқ бўлсин, қимматларини камайтир" /></label>
+                  <button type="button" id="labRedo">Қайта тайёрлаш</button>
+                </div>
+              </div>
+              <div className="actions" id="labAct" hidden>
+                <button type="button" className="primary" id="labWord">Йўлланма ва чек (Word)</button>
+                <span className="hint" id="labTotal" />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Даволаш мақсади ва этаплари</legend>
+              <label className="mb-2.5">
+                Тайёр шаблон (этап ва мақсадни тўлдиради — кейин тузатиш мумкин)
+                <select id="preset" defaultValue="">
+                  <option value="">— танланг —</option>
+                </select>
+              </label>
+              <label>
+                Мақсад
+                <textarea name="goal" placeholder="масалан: HbA1c ни 7% га тушириш, 3 ойда 6 кг вазн камайтириш, гипогликемияни бартараф қилиш" />
+              </label>
+              <label className="mt-2.5">
+                Режа муддати
+                <select name="period" defaultValue="2 ой">
+                  <option value="">белгиланмаган</option>
+                  <option>1 ой</option>
+                  <option>2 ой</option>
+                  <option>3 ой</option>
+                  <option>6 ой</option>
+                </select>
+              </label>
+              <label className="mt-2.5">
+                Даво этаплари (қисқача — дозани дастур тўлдиради)
+                <textarea name="plan" id="plan" placeholder="масалан: метформин тўхтатилади; линаглиптин; инсулин 30% камайтирилади; темир вена ичига" />
+              </label>
+              <div className="chips" id="chips" />
+              <span className="hint">Рўйхатдаги дорини босинг — этапларга қўшилади.</span>
+              <div className="gt-grid mt-3">
+                <label>
+                  Бланка ёзуви
+                  <select name="script" defaultValue="cyr">
+                    <option value="cyr">Кирилл</option>
+                    <option value="lat">Lotin</option>
+                  </select>
+                </label>
+                <label className="flex-row items-center gap-2 text-gt-ink">
+                  <input type="checkbox" name="titr" className="w-auto" /> Инсулин титрлаш жадвалини қўшиш
+                </label>
+              </div>
+            </fieldset>
+
+            <div className="actions">
+              <button type="button" className="primary" id="go">Ташхис ва давони тузиш</button>
+              <button type="button" id="clear">Тозалаш</button>
+              <span className="hint" id="status" />
+            </div>
+          </form>
+
+          <div>
+            <div className="alerts" id="alerts" />
+            <div className="sheet">
+              <div className="sheet-head">
+                <h2>Бланка кўриниши</h2>
+                <span className="who" id="who" />
+              </div>
+              <div className="sheet-body" id="out" />
+              <div className="addbox" id="addbox" hidden>
+                <label>
+                  Шифокор қўшимчаси
+                  <textarea id="addtxt" placeholder="масалан: асоратга ретинопатия қўш; гликлазидни олиб ташла; назорат 2 ҳафтада" />
+                </label>
+                <button type="button" id="redo">Қўшиб, қайта ёзиш</button>
+              </div>
+              <div className="sheet-foot">
+                <button type="button" className="primary" id="word" disabled>Word бланкани юклаб олиш</button>
+                <button type="button" id="nurse" disabled>Муолажа варақаси</button>
+                <button type="button" id="copy" disabled>Ташхисдан нусха</button>
+                <button type="button" id="stop" hidden>Тўхтатиш</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ======================== Дорилар рўйхати ======================== */}
+        <section id="drugs" hidden>
+          <div className="card px-[18px] py-4">
+            <p className="hint mt-0">
+              Дастур даво тузганда аввал «Аптекада» белгили дориларни, кейин рўйхатдаги бошқа дориларни ишлатади. Аптекада йўқ, лекин керак дорини алоҳида таклиф қилади.
+            </p>
+            <div className="drop mb-[14px]" id="pdrop">
+              <div className="dropText">
+                <b>Клиника аптекаси рўйхатини ташланг</b>
+                <span>Excel, CSV, PDF ёки расм — дорилар ўзи ажратилади, базага қўшилади ва «Аптекада» деб белгиланади</span>
+              </div>
+              <input type="file" id="pfile" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,application/pdf,image/*" multiple hidden />
+              <label className="flex-row items-center gap-1.5 text-gt-ink">
+                <input type="checkbox" id="preplace" className="w-auto" /> Эски аптека белгиларини алмаштириш
+              </label>
+              <button type="button" id="ppick">Файл танлаш</button>
+            </div>
+            <div id="p_msg" className="hint mx-0 -mt-1.5 mb-3" />
+            <div className="row">
+              <label>Халқаро номи<input id="d_inn" placeholder="Метформин" /></label>
+              <label>Савдо номлари<input id="d_trade" placeholder="Глюкофаж, Сиофор" /></label>
+              <label>Шакли ва дозалари<input id="d_dose" placeholder="таб. 500/850/1000 мг" /></label>
+              <label className="flex-[0_0_120px]">Макс. курс, ой<input id="d_max" type="number" min="0" placeholder="чекланмаган" /></label>
+              <label className="flex-[0_0_150px]">Макс. суткалик доза, мг<input id="d_maxd" type="number" min="0" step="any" /></label>
+              <label>Гуруҳ<input id="d_group" placeholder="Диабет / Инфузия / Укол" /></label>
+              <label className="basis-full">
+                Кўрсатма ва қарши кўрсатма (дастур шунга таянади)
+                <input id="d_note" placeholder="масалан: энцефалопатия, полинейропатия, жигар; бермаслик — эмизиш, ўта сезувчанлик" />
+              </label>
+              <button type="button" className="primary" id="d_add">Қўшиш</button>
+            </div>
+            <details>
+              <summary>Рўйхатни бир йўла қўшиш</summary>
+              <p className="hint">Ҳар қаторда битта дори: Халқаро номи ; Савдо номлари ; Дозалар ; Гуруҳ ; Кўрсатма ва қарши кўрсатма ; Макс. курс (ой)</p>
+              <textarea id="d_bulk" className="min-h-[110px]" placeholder="Метформин ; Глюкофаж, Сиофор ; таб. 500/850/1000 мг ; Диабет" />
+              <div className="actions"><button type="button" id="d_bulkadd">Қаторларни қўшиш</button></div>
+            </details>
+            <div className="row my-3">
+              <label>Қидириш<input id="d_q" placeholder="ном ёки гуруҳ" /></label>
+              <label className="flex-[0_0_auto] flex-row items-center gap-1.5 text-gt-ink">
+                <input type="checkbox" id="d_only" className="w-auto" /> Фақат аптекадагилар
+              </label>
+              <span className="hint" id="d_count" />
+            </div>
+            <div className="drugwrap">
+              <table className="dlist">
+                <thead>
+                  <tr>
+                    <th>Халқаро номи</th><th>Савдо номлари</th><th>Дозалар</th><th>Курс, ой</th><th>Макс. мг/сут</th>
+                    <th>Аптекада</th><th>Гуруҳ</th><th>Кўрсатма / қарши кўрсатма</th><th />
+                  </tr>
+                </thead>
+                <tbody id="d_body" />
+              </table>
+            </div>
+            <p className="hint" id="d_msg" />
+          </div>
+        </section>
+
+        {/* ========================== Лаборатория ========================== */}
+        <section id="lab" hidden>
+          <div className="card px-[18px] py-4">
+            <p className="hint mt-0">Лаборатория нархномаси. Дастур таҳлил буюртмасини фақат шу рўйхатдан тузади ва нархини ҳисоблайди.</p>
+            <div className="drop mb-3" id="ldrop">
+              <div className="dropText">
+                <b>Лаборатория нархномасини ташланг — <span id="ldropBr" /></b>
+                <span>Excel, CSV, PDF ёки расм — таҳлиллар, нархлар ва тайёргарлик ўзи ажратилади</span>
+              </div>
+              <input type="file" id="lfile" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,application/pdf,image/*" multiple hidden />
+              <label className="flex-row items-center gap-1.5 text-gt-ink">
+                <input type="checkbox" id="lreplace" className="w-auto" /> Эски нархномани алмаштириш
+              </label>
+              <button type="button" id="lpick">Файл танлаш</button>
+            </div>
+            <div id="l_msg" className="hint mx-0 -mt-1 mb-3" />
+            <div className="row">
+              <label>Таҳлил номи<input id="l_name" /></label>
+              <label className="flex-[0_0_130px]">Тошкент нархи<input id="l_price" type="number" /></label>
+              <label className="flex-[0_0_130px]">Бухоро нархи<input id="l_price_b" type="number" /></label>
+              <label className="flex-[0_0_180px]">Гуруҳ<input id="l_group" placeholder="Гормонлар" /></label>
+              <label>Тайёргарлик<input id="l_prep" placeholder="оч қоринга, эрталаб" /></label>
+              <button type="button" className="primary" id="l_add">Қўшиш</button>
+            </div>
+            <div className="row my-3">
+              <label>Қидириш<input id="l_q" /></label>
+              <span className="hint" id="l_count" />
+            </div>
+            <div className="drugwrap">
+              <table className="dlist">
+                <thead>
+                  <tr><th>Таҳлил</th><th>Тошкент, сўм</th><th>Бухоро, сўм</th><th>Гуруҳ</th><th>Тайёргарлик</th><th /></tr>
+                </thead>
+                <tbody id="l_body" />
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================== Созламалар =========================== */}
+        <section id="sets" hidden>
+          <div className="card px-[18px] py-4">
+            <p className="hint mt-0">
+              Беморга эслатмада QR-код чиқади: ташхисга қараб тегишли видеога олиб боради. Ҳавола бўш бўлса, умумий канал ҳаволаси ишлатилади; у ҳам бўш бўлса — QR чиқмайди.
+            </p>
+            <div className="gt-grid grid-cols-1">
+              <label>Умумий канал (YouTube/Instagram)<input id="v_general" placeholder="https://youtube.com/@..." /></label>
+              <label>Қандли диабет (E10–E14, R73)<input id="v_diabet" /></label>
+              <label>Қалқонсимон без (E01–E07)<input id="v_thyroid" /></label>
+              <label>Семизлик (E66)<input id="v_obesity" /></label>
+              <label>Анемия (D50–D64)<input id="v_anemia" /></label>
+              <label>Эркаклар саломатлиги (N48, F52, E29, E23)<input id="v_men" /></label>
+              <label>Буйрак (N18)<input id="v_kidney" /></label>
+            </div>
+            <div className="actions">
+              <button type="button" className="primary" id="v_save">Сақлаш</button>
+              <span className="hint" id="v_msg" />
+            </div>
+          </div>
+          <div className="card mt-4 px-[18px] py-4">
+            <h3 className="mt-0 mb-1.5">Бухоро филиали бланкаси</h3>
+            <p className="hint mt-0">
+              Бухоро филиали учун шапка расмини юкланг (Тошкент бланкаси каби, кенг PNG/JPG). Юкланмагунча Бухоро ҳужжатларида матнли шапка чиқади.
+            </p>
+            <div className="actions mt-0">
+              <input type="file" id="buxLogo" accept="image/*" className="w-auto" />
+              <span className="hint" id="buxMsg" />
+            </div>
+          </div>
+          <div className="card mt-4 px-[18px] py-4">
+            <h3 className="mt-0 mb-1.5">Клиника протоколлари</h3>
+            <p className="hint mt-0">Дастур ташхис ва даво тузганда шу қоидаларга қатъий амал қилади. Ҳар бир протоколни алоҳида сарлавҳа билан ёзинг.</p>
+            <textarea id="proto" className="min-h-80 text-[13.5px]" />
+            <div className="actions">
+              <button type="button" className="primary" id="proto_save">Протоколларни сақлаш</button>
+              <span className="hint" id="proto_msg" />
+            </div>
+          </div>
+        </section>
+
+        {/* =========================== Текширувлар =========================== */}
+        <section id="exam" hidden>
+          <div className="card px-[18px] py-4">
+            <div className="tabs mb-3 inline-flex" id="exType">
+              <button type="button" aria-selected="true" data-t="report">УТТ / рентген / МРТ / КТ хулосаси</button>
+              <button type="button" aria-selected="false" data-t="inbody">InBody</button>
+              <button type="button" aria-selected="false" data-t="image">Снимок (тасвир)</button>
+            </div>
+            <p className="hint mt-0" id="exHint" />
+            <div className="drop" id="exDrop">
+              <div className="dropText">
+                <b>Файлни шу ерга ташланг</b>
+                <span>расм, скриншот (Ctrl+V), PDF, Word (.docx) ёки матн</span>
+              </div>
+              <input type="file" id="exFile" accept="image/*,application/pdf,.txt,.docx" multiple hidden />
+              <button type="button" id="exPick">Файл танлаш</button>
+            </div>
+            <label className="mt-2.5">
+              Клиник савол ёки изоҳ (ихтиёрий)
+              <input id="exQ" placeholder="масалан: қалқонсимон без тугуни назорати, семизлик дастурининг 2-ойи" />
+            </label>
+            <div className="files" id="exList" />
+            <div id="exOut" className="mt-[14px]" />
+            <div className="actions" id="exAct" hidden>
+              <button type="button" className="primary" id="exWord">Word хулоса</button>
+              <button type="button" id="exAdd">Бемор маълумотига қўшиш</button>
+              <span className="hint" id="exMsg" />
+            </div>
+          </div>
+        </section>
+
+        {/* ============================== Архив ============================== */}
+        <section id="arch" hidden>
+          <div className="card px-[18px] py-4">
+            <div id="a_lock">
+              <p className="hint mt-0">
+                Архив шифрланган: бемор маълумотлари фақат клиника пароли билан очилади. Паролни ҳамма шифокорлар бир хил ишлатади; йўқотилса — архивни тиклаб бўлмайди.
+              </p>
+              <div className="row">
+                <label>Архив пароли<input id="a_pass" type="password" autoComplete="off" /></label>
+                <label className="flex-[0_0_auto] flex-row items-center gap-1.5 text-gt-ink">
+                  <input type="checkbox" id="a_rem" className="w-auto" defaultChecked /> Шу компьютерда эслаб қолиш
+                </label>
+                <button type="button" className="primary" id="a_open">Очиш</button>
+              </div>
+              <p className="hint" id="a_msg" />
+            </div>
+            <div id="a_main" hidden>
+              <div className="row mb-2.5">
+                <label>Қидириш (фамилия)<input id="a_q" /></label>
+                <span className="hint" id="a_count" />
+                <button type="button" id="a_stats">Статистика</button>
+                <button type="button" id="a_backup">Захира нусха</button>
+                <button type="button" id="a_restore">Захирадан тиклаш</button>
+                <input type="file" id="a_rfile" accept=".json" hidden />
+                <button type="button" id="a_lockbtn">Қулфлаш</button>
+              </div>
+              <div id="a_statbox" />
+              <div className="chips mb-3 max-h-none" id="a_folders" />
+              <div className="drugwrap">
+                <table className="dlist">
+                  <thead>
+                    <tr><th>Бемор</th><th>Туғилган йили</th><th>Охирги ташриф</th><th>Ташхис</th><th>Ташрифлар</th><th /></tr>
+                  </thead>
+                  <tbody id="a_body" />
+                </table>
+              </div>
+              <div id="a_visits" className="mt-[14px]" />
+            </div>
+          </div>
+        </section>
+
+        {/* ============================= Назорат ============================= */}
+        <section id="rev" hidden>
+          <div className="card px-[18px] py-4">
+            <p className="hint mt-0">Шифокорлар юклаб олган бланкалар нусхаси. Бемор исми сақланмайди — фақат бош ҳарфлар ва туғилган йили.</p>
+            <div className="row mb-2.5">
+              <label>
+                Шифокор бўйича
+                <select id="r_doc" defaultValue="">
+                  <option value="">барчаси</option>
+                </select>
+              </label>
+              <span className="hint" id="r_count" />
+            </div>
+            <div className="drugwrap">
+              <table className="dlist">
+                <thead>
+                  <tr><th>Сана</th><th>Шифокор</th><th>Бемор</th><th>Ташхис</th><th>Даво</th></tr>
+                </thead>
+                <tbody id="r_body" />
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default memo(GormonikTashxis);

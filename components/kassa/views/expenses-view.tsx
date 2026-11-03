@@ -82,14 +82,14 @@ type DebtStats = {
 type PeriodFilter = "day" | "month" | "year" | "all";
 
 const CHART_COLORS = [
-  "#f59e0b",
-  "#f97316",
-  "#ef4444",
-  "#8b5cf6",
+  "#c08f25",
+  "#a1741b",
+  "#ce1126",
+  "#0099b5",
   "#3b82f6",
-  "#10b981",
-  "#06b6d4",
-  "#64748b",
+  "#16982f",
+  "#0099b5",
+  "#66758a",
 ];
 
 const PERIOD_OPTIONS: { value: PeriodFilter; label: string }[] = [
@@ -772,7 +772,7 @@ export function ExpensesView({
                   <Tooltip formatter={chartMoneyFormatter} />
                   <Bar
                     dataKey="amount"
-                    fill={accent === "emerald" ? "#10b981" : "#f59e0b"}
+                    fill={accent === "emerald" ? "#16982f" : "#c08f25"}
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>

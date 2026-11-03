@@ -333,15 +333,15 @@ export default function ReportsFinancialPanel() {
                   <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="repRev" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.02} />
+                        <stop offset="5%" stopColor="#0099b5" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#0099b5" stopOpacity={0.02} />
                       </linearGradient>
                       <linearGradient id="repPay" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.32} />
-                        <stop offset="95%" stopColor="#7c3aed" stopOpacity={0.02} />
+                        <stop offset="5%" stopColor="#1a5ead" stopOpacity={0.32} />
+                        <stop offset="95%" stopColor="#1a5ead" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dde3eb" />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                     <YAxis
                       tick={{ fontSize: 11 }}
@@ -357,7 +357,7 @@ export default function ReportsFinancialPanel() {
                       type="monotone"
                       dataKey="revenue"
                       name="Kirim"
-                      stroke="#06b6d4"
+                      stroke="#0099b5"
                       fill="url(#repRev)"
                       strokeWidth={2}
                     />
@@ -365,7 +365,7 @@ export default function ReportsFinancialPanel() {
                       type="monotone"
                       dataKey="expenses"
                       name="Chiqim"
-                      stroke="#f59e0b"
+                      stroke="#c08f25"
                       fill="url(#repPay)"
                       strokeWidth={2}
                     />
@@ -386,7 +386,7 @@ export default function ReportsFinancialPanel() {
                 </p>
               : <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dde3eb" />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                     <YAxis
                       tick={{ fontSize: 11 }}
@@ -398,7 +398,7 @@ export default function ReportsFinancialPanel() {
                       }
                     />
                     <Legend />
-                    <Bar dataKey="profit" name="Foyda" fill="#8b5cf6" radius={6} />
+                    <Bar dataKey="profit" name="Foyda" fill="#0099b5" radius={6} />
                   </BarChart>
                 </ResponsiveContainer>
               }

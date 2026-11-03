@@ -42,8 +42,6 @@ function DashboardLayoutInner({
 
   return (
     <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace="office">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(color-mix(in_oklch,var(--workspace-accent)_12%,transparent)_1px,transparent_1px)] [background-size:22px_22px] opacity-70" />
-
       <Sidebar />
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col md:pl-45">
         <header className="fixed top-0 right-0 left-0 z-50 shrink-0 md:left-45">

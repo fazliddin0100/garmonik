@@ -10,7 +10,7 @@ import ReportsFinancialPanel from '@/components/reports/ReportsFinancialPanel';
 import ServicesPricingCatalog from '@/components/services/ServicesPricingCatalog';
 import SpecialistPatientsPanel from '@/components/patients/SpecialistPatientsPanel';
 import StaffRoleDashboard from '@/components/staff/StaffRoleDashboard';
-import DoctorGormonikPlusPanel from '@/components/gormonik-plus/DoctorGormonikPlusPanel';
+import GormonikTashxis from '@/components/gormonik-tashxis/GormonikTashxis';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
 import { useEffect, useState } from 'react';
@@ -77,7 +77,7 @@ export default function StaffPortalWorkspace() {
   switch (view) {
     case 'home':
       if (patientsMode === 'doctor') {
-        return <DoctorGormonikPlusPanel />;
+        return <GormonikTashxis />;
       }
       return (
         <StaffRoleDashboard
@@ -152,7 +152,7 @@ export default function StaffPortalWorkspace() {
         </div>
       );
     case 'tahlil-buyurtmasi':
-      return <DoctorGormonikPlusPanel />;
+      return <GormonikTashxis />;
     case 'hisobotlar':
       return (
         <div className="space-y-4">

@@ -1,73 +1,68 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../components/gormonik-tashxis/tashxis.css";
 
 @source "../components/kassa/**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tailwind utility colors scoped to the original Gormonik Plus visual palette. */
-.gormonik-plus-page {
-  --workspace-accent: #059669;
-  --workspace-deep: #064e3b;
-  --workspace-soft: #a7f3d0;
-  --workspace-border: #34d399;
-  --workspace-panel: #022c22;
-  --workspace-panel-2: #047857;
-  background:
-    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.18), transparent 40%),
-    linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 45%, #e7f9f1 100%);
-  color: #064e3b;
-  border-radius: 16px;
-  padding: 8px;
-  font-family: "Golos Text", var(--font-roboto), system-ui, sans-serif;
-  color-scheme: light;
-}
-@media (min-width: 640px) { .gormonik-plus-page { padding: 16px; } }
-.gormonik-plus-page [class~="bg-white"] { background-color: #fff; }
-.gormonik-plus-page [class~="bg-slate-50"] { background-color: #fbfcfa; }
-.gormonik-plus-page [class~="bg-slate-100"] { background-color: #eef4ed; }
-.gormonik-plus-page [class~="bg-emerald-600"],
-.gormonik-plus-page [class~="bg-emerald-500"] { background-color: #059669; }
-.gormonik-plus-page [class~="bg-emerald-700"] { background: linear-gradient(135deg, #064e3b, #059669); }
-.gormonik-plus-page [class~="bg-emerald-50"] { background-color: #d1fae5; }
-.gormonik-plus-page [class~="bg-emerald-100"] { background-color: #a7f3d0; }
-.gormonik-plus-page [class~="text-slate-900"],
-.gormonik-plus-page [class~="text-slate-800"] { color: #064e3b; }
-.gormonik-plus-page [class~="text-slate-700"],
-.gormonik-plus-page [class~="text-slate-600"],
-.gormonik-plus-page [class~="text-slate-500"],
-.gormonik-plus-page [class~="text-slate-400"] { color: #047857; }
-.gormonik-plus-page [class~="text-emerald-600"],
-.gormonik-plus-page [class~="text-emerald-700"],
-.gormonik-plus-page [class~="text-emerald-800"] { color: #047857; }
-.gormonik-plus-page [class~="border-slate-200"],
-.gormonik-plus-page [class~="border-slate-100"],
-.gormonik-plus-page [class~="border-slate-300"],
-.gormonik-plus-page [class~="border-emerald-100"],
-.gormonik-plus-page [class~="border-emerald-200"] { border-color: #6ee7b7; }
-.gormonik-plus-page [class~="bg-amber-50"] { background-color: #fff3d6; }
-.gormonik-plus-page [class~="text-amber-700"],
-.gormonik-plus-page [class~="text-amber-900"] { color: #8a5a00; }
-.gormonik-plus-page [class~="border-amber-300"] { border-color: #f2c46b; }
-.gormonik-plus-page [class~="bg-rose-50"] { background-color: #fbe9e5; }
-.gormonik-plus-page [class~="text-rose-600"] { color: #a8331f; }
-.gormonik-plus-page [class~="bg-sky-50"],
-.gormonik-plus-page [class~="bg-violet-50"] { background-color: #eef4ed; }
-.gormonik-plus-page [class~="bg-yellow-50"] { background-color: #fff6c9; }
-.gormonik-plus-page [class~="border-amber-400"] { border-color: #8a5a00; }
-.gormonik-plus-page [class~="hover:bg-emerald-700"]:hover { background-color: #047857; }
-.gormonik-plus-page [class~="hover:bg-emerald-50"]:hover { background-color: #a7f3d0; }
-.gormonik-plus-page [class~="hover:bg-slate-50"]:hover { background-color: #ecfdf5; }
-.gormonik-plus-page [class~="accent-emerald-600"] { accent-color: #059669; }
-.gormonik-plus-page [class~="focus:border-emerald-400"]:focus,
-.gormonik-plus-page [class~="focus:border-emerald-500"]:focus { border-color: #059669; }
+/*
+ * ============================================================================
+ *  GARMONIK — davlat uslubidagi dizayn tizimi
+ * ----------------------------------------------------------------------------
+ *  Ranglar O'zbekiston davlat ramzlariga tayanadi:
+ *    • Davlat ko'ki   #0F3C72 — ulug'vorlik, ishonch (asosiy fon va sarlavhalar)
+ *    • Bayroq moviy   #0099B5 — osmon, hayot davomiyligi
+ *    • Bayroq yashil  #1EB53A — tabiat, hayot, sog'liq
+ *    • Bayroq qizil   #CE1126 — hayot kuchi (faqat xavf va muhim belgilarda)
+ *    • Gerb oltini    #C08F25 — ulug'vorlik, urg'u
+ *  Shrift: Golos Text — davlat xizmatlari portallari uchun yaratilgan (lotin + kirill).
+ *  Har bir rol (shifokor, hamshira, laboratoriya...) `data-workspace` orqali o'z urg'u
+ *  rangini oladi; Tailwind'ning violet/indigo/purple ranglari shu rol rangiga bog'langan.
+ * ============================================================================
+ */
 
+/* ---------- Shrift: Golos Text (o'z serverimizdan, internetsiz ham ishlaydi) ---------- */
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text/golos-text-cyrillic-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text/golos-text-cyrillic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text/golos-text-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/golos-text/golos-text-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tailwind tokenlari ---------- */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-syne), var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-heading: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -104,353 +99,474 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Rasmiy rang shkalalari — komponentlardagi Tailwind ranglari shu yerga bog'langan */
+
+  /* slate / gray — sovuq, toza rasmiy kulrang */
+  --color-slate-50: #f5f7fa;
+  --color-slate-100: #edf1f6;
+  --color-slate-200: #dde3eb;
+  --color-slate-300: #c5ced9;
+  --color-slate-400: #94a1b2;
+  --color-slate-500: #66758a;
+  --color-slate-600: #4b596d;
+  --color-slate-700: #374355;
+  --color-slate-800: #232d3d;
+  --color-slate-900: #142033;
+  --color-slate-950: #0a1322;
+  --color-gray-50: #f5f7fa;
+  --color-gray-100: #edf1f6;
+  --color-gray-200: #dde3eb;
+  --color-gray-300: #c5ced9;
+  --color-gray-400: #94a1b2;
+  --color-gray-500: #66758a;
+  --color-gray-600: #4b596d;
+  --color-gray-700: #374355;
+  --color-gray-800: #232d3d;
+  --color-gray-900: #142033;
+
+  /* blue / sky — davlat ko'ki */
+  --color-blue-50: #eef5fc;
+  --color-blue-100: #dceaf9;
+  --color-blue-200: #b9d4f2;
+  --color-blue-300: #8bb7e8;
+  --color-blue-400: #5694da;
+  --color-blue-500: #2e76c8;
+  --color-blue-600: #1a5ead;
+  --color-blue-700: #134b8d;
+  --color-blue-800: #0f3c72;
+  --color-blue-900: #0c305b;
+  --color-blue-950: #071d38;
+  --color-sky-50: #eef5fc;
+  --color-sky-100: #dceaf9;
+  --color-sky-200: #b9d4f2;
+  --color-sky-300: #8bb7e8;
+  --color-sky-400: #5694da;
+  --color-sky-500: #2e76c8;
+  --color-sky-600: #1a5ead;
+  --color-sky-700: #134b8d;
+  --color-sky-800: #0f3c72;
+  --color-sky-900: #0c305b;
+  --color-sky-950: #071d38;
+
+  /* cyan / teal — bayroqdagi moviy (osmon, hayot) */
+  --color-cyan-50: #ebf8fb;
+  --color-cyan-100: #ccedf5;
+  --color-cyan-200: #9adceb;
+  --color-cyan-300: #5ec5dc;
+  --color-cyan-400: #24abc6;
+  --color-cyan-500: #0099b5;
+  --color-cyan-600: #007d96;
+  --color-cyan-700: #036479;
+  --color-cyan-800: #075062;
+  --color-cyan-900: #0a4252;
+  --color-cyan-950: #052a35;
+  --color-teal-50: #ebf8fb;
+  --color-teal-100: #ccedf5;
+  --color-teal-200: #9adceb;
+  --color-teal-300: #5ec5dc;
+  --color-teal-400: #24abc6;
+  --color-teal-500: #0099b5;
+  --color-teal-600: #007d96;
+  --color-teal-700: #036479;
+  --color-teal-800: #075062;
+  --color-teal-900: #0a4252;
+  --color-teal-950: #052a35;
+
+  /* emerald / green — bayroqdagi yashil (tabiat, sog'liq) */
+  --color-emerald-50: #effbf2;
+  --color-emerald-100: #daf5e0;
+  --color-emerald-200: #b4ebc0;
+  --color-emerald-300: #7ddc92;
+  --color-emerald-400: #45c463;
+  --color-emerald-500: #1eb53a;
+  --color-emerald-600: #16982f;
+  --color-emerald-700: #147a2a;
+  --color-emerald-800: #146126;
+  --color-emerald-900: #124f22;
+  --color-emerald-950: #062c11;
+  --color-green-50: #effbf2;
+  --color-green-100: #daf5e0;
+  --color-green-200: #b4ebc0;
+  --color-green-300: #7ddc92;
+  --color-green-400: #45c463;
+  --color-green-500: #1eb53a;
+  --color-green-600: #16982f;
+  --color-green-700: #147a2a;
+  --color-green-800: #146126;
+  --color-green-900: #124f22;
+
+  /* amber / yellow — gerb oltini (ulug'vorlik) */
+  --color-amber-50: #fcf8ec;
+  --color-amber-100: #f7edcd;
+  --color-amber-200: #efd99a;
+  --color-amber-300: #e4c064;
+  --color-amber-400: #d6a83e;
+  --color-amber-500: #c08f25;
+  --color-amber-600: #a1741b;
+  --color-amber-700: #7e5918;
+  --color-amber-800: #664718;
+  --color-amber-900: #563c17;
+  --color-amber-950: #311f09;
+  --color-yellow-50: #fcf8ec;
+  --color-yellow-100: #f7edcd;
+  --color-yellow-200: #efd99a;
+  --color-yellow-300: #e4c064;
+  --color-yellow-400: #d6a83e;
+  --color-yellow-500: #c08f25;
+  --color-yellow-600: #a1741b;
+  --color-yellow-700: #7e5918;
+
+  /* rose / red / pink — bayroqdagi qizil (xavf, muhim belgi) */
+  --color-rose-50: #fdf0f1;
+  --color-rose-100: #fbdde0;
+  --color-rose-200: #f6bac1;
+  --color-rose-300: #ee8e99;
+  --color-rose-400: #e25a6a;
+  --color-rose-500: #d63445;
+  --color-rose-600: #ce1126;
+  --color-rose-700: #a90e20;
+  --color-rose-800: #8c1020;
+  --color-rose-900: #761220;
+  --color-rose-950: #42060e;
+  --color-red-50: #fdf0f1;
+  --color-red-100: #fbdde0;
+  --color-red-200: #f6bac1;
+  --color-red-300: #ee8e99;
+  --color-red-400: #e25a6a;
+  --color-red-500: #d63445;
+  --color-red-600: #ce1126;
+  --color-red-700: #a90e20;
+  --color-red-800: #8c1020;
+  --color-red-900: #761220;
+  --color-pink-50: #fdf0f1;
+  --color-pink-100: #fbdde0;
+  --color-pink-200: #f6bac1;
+  --color-pink-500: #d63445;
+  --color-pink-600: #ce1126;
+
+  /* violet / indigo / purple / fuchsia — joriy rolning urg'u rangi */
+  --color-violet-50: var(--role-50);
+  --color-violet-100: var(--role-100);
+  --color-violet-200: var(--role-200);
+  --color-violet-300: var(--role-300);
+  --color-violet-400: var(--role-400);
+  --color-violet-500: var(--role-500);
+  --color-violet-600: var(--role-600);
+  --color-violet-700: var(--role-700);
+  --color-violet-800: var(--role-800);
+  --color-violet-900: var(--role-900);
+  --color-violet-950: var(--role-950);
+  --color-indigo-50: var(--role-50);
+  --color-indigo-100: var(--role-100);
+  --color-indigo-200: var(--role-200);
+  --color-indigo-300: var(--role-300);
+  --color-indigo-400: var(--role-400);
+  --color-indigo-500: var(--role-500);
+  --color-indigo-600: var(--role-600);
+  --color-indigo-700: var(--role-700);
+  --color-indigo-800: var(--role-800);
+  --color-indigo-900: var(--role-900);
+  --color-indigo-950: var(--role-950);
+  --color-purple-50: var(--role-50);
+  --color-purple-100: var(--role-100);
+  --color-purple-200: var(--role-200);
+  --color-purple-300: var(--role-300);
+  --color-purple-400: var(--role-400);
+  --color-purple-500: var(--role-500);
+  --color-purple-600: var(--role-600);
+  --color-purple-700: var(--role-700);
+  --color-purple-800: var(--role-800);
+  --color-purple-900: var(--role-900);
+  /* orange — joriy rol rangi (oshxona, ta'minot tugmalari) */
+  --color-orange-50: var(--role-50);
+  --color-orange-100: var(--role-100);
+  --color-orange-200: var(--role-200);
+  --color-orange-300: var(--role-300);
+  --color-orange-400: var(--role-400);
+  --color-orange-500: var(--role-500);
+  --color-orange-600: var(--role-600);
+  --color-orange-700: var(--role-700);
+  --color-orange-800: var(--role-800);
+  --color-orange-900: var(--role-900);
+  --color-orange-950: var(--role-950);
+  --color-fuchsia-500: var(--role-500);
+  --color-fuchsia-600: var(--role-600);
+
+  /* rasmiy ramz ranglari — to'g'ridan-to'g'ri ishlatish uchun (bg-state, text-gold...) */
+  --color-state: #0f3c72;
+  --color-state-deep: #0a2a52;
+  --color-flag-blue: #0099b5;
+  --color-flag-green: #1eb53a;
+  --color-flag-red: #ce1126;
+  --color-gold: #c08f25;
+  --color-gold-soft: #f7edcd;
+  --color-role: var(--role);
+  --color-role-soft: var(--role-50);
+  --color-role-deep: var(--role-800);
 }
 
+/* ---------- Asosiy tokenlar ---------- */
 :root {
-  --background: #f4f7fb;
-  --foreground: #0b1220;
+  --role: #1a5ead;
+
+  --background: #f3f5f8;
+  --foreground: #142033;
   --card: #ffffff;
-  --card-foreground: #0b1220;
+  --card-foreground: #142033;
   --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --primary: #0b5fff;
+  --popover-foreground: #142033;
+  --primary: var(--role);
   --primary-foreground: #ffffff;
-  --secondary: #e8efff;
-  --secondary-foreground: #102a56;
-  --muted: #eef2f8;
-  --muted-foreground: #4b5b76;
-  --accent: #dcebff;
-  --accent-foreground: #0a3d91;
-  --destructive: #e11d48;
-  --border: #d5deeb;
-  --input: #d5deeb;
-  --ring: #0b5fff;
-  --chart-1: #0b5fff;
-  --chart-2: #12b886;
-  --chart-3: #f59f00;
-  --chart-4: #ae3ec9;
-  --chart-5: #e03131;
-  --radius: 0.625rem;
-  --sidebar: #07111f;
-  --sidebar-foreground: #e8eefc;
-  --sidebar-primary: #3b82f6;
+  --secondary: #edf1f6;
+  --secondary-foreground: #142033;
+  --muted: #edf1f6;
+  --muted-foreground: #5b6b80;
+  --accent: var(--role-50);
+  --accent-foreground: var(--role-800);
+  --destructive: #ce1126;
+  --border: #dde3eb;
+  --input: #c5ced9;
+  --ring: var(--role);
+  --chart-1: #1a5ead;
+  --chart-2: #1eb53a;
+  --chart-3: #c08f25;
+  --chart-4: #0099b5;
+  --chart-5: #ce1126;
+  --radius: 0.5rem;
+
+  --sidebar: #0f3c72;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-primary: var(--role);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #132338;
-  --sidebar-accent-foreground: #e8eefc;
-  --sidebar-border: #1c2d45;
-  --sidebar-ring: #3b82f6;
-  --workspace-accent: #0b5fff;
-  --workspace-deep: #062a6e;
-  --workspace-soft: #dcebff;
-  --workspace-border: #9ec0ff;
-  --workspace-ink: #06101f;
-  --workspace-panel: #0a1628;
-  --workspace-panel-2: #12233b;
-  --workspace-glow: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
-  --workspace-mesh-a: color-mix(in srgb, var(--workspace-accent) 35%, transparent);
-  --workspace-mesh-b: color-mix(in srgb, var(--workspace-deep) 28%, transparent);
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: var(--role);
+
+  --state: #0f3c72;
+  --state-deep: #0a2a52;
+  --gold: #c08f25;
+  --gold-bright: #e4c064;
+  --flag-ribbon: linear-gradient(90deg, #0099b5 0 33.2%, #ce1126 33.2% 33.8%, #ffffff 33.8% 66.2%, #ce1126 66.2% 66.8%, #1eb53a 66.8% 100%);
+
+  --shadow-xs: 0 1px 2px rgb(16 36 64 / 0.06);
+  --shadow-sm: 0 1px 3px rgb(16 36 64 / 0.08), 0 1px 2px rgb(16 36 64 / 0.04);
+  --shadow-md: 0 6px 16px -6px rgb(16 36 64 / 0.16), 0 2px 4px rgb(16 36 64 / 0.05);
+
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  /* eski shrift o'zgaruvchilari — hammasi Golos Text */
+  --font-roboto: "Golos Text";
+  --font-syne: "Golos Text";
+  --font-geist-mono: ui-monospace;
+  --font-landing-display: "Golos Text";
+  --font-landing-body: "Golos Text";
 }
 
-/* Doctor — deep electric blue */
-.workspace-theme[data-workspace="doctor"] {
-  --workspace-accent: #2563eb;
-  --workspace-deep: #1e3a8a;
-  --workspace-soft: #dbeafe;
-  --workspace-border: #60a5fa;
-  --workspace-panel: #0b1c3d;
-  --workspace-panel-2: #163064;
+/* ---------- Rollar: har bir kabinetning urg'u rangi ---------- */
+/* Davlat ko'ki — boshqaruv, ofis, qabul */
+[data-workspace="office"] { --role: #1a5ead; }
+[data-workspace="reception"] { --role: #1667a6; }
+/* Shifokor — bayroq moviysi (hayot, osmon) */
+[data-workspace="doctor"] { --role: #007d96; }
+/* Laboratoriya — chuqur indigo-ko'k (aniqlik, ilm) */
+[data-workspace="laboratory"] { --role: #3f4fb8; }
+/* Hamshira — bayroq yashili (parvarish, hayot) */
+[data-workspace="nurse"] { --role: #16823a; }
+/* Bosh hamshira — to'q yashil (mas'uliyat) */
+[data-workspace="head_nurse"] { --role: #126a31; }
+/* Tor mutaxassis — binafsha-ko'k (ekspert) */
+[data-workspace="specialist"] { --role: #5d4bb3; }
+/* Farmatsevt — dorivor zangori-yashil */
+[data-workspace="pharmacy"] { --role: #0d7a68; }
+/* Oshxona — iliq terrakota */
+[data-workspace="kitchen"] { --role: #b5521f; }
+/* Kassa — gerb oltini */
+[data-workspace="cashier"] { --role: #9a6e17; }
+/* Kassa administratori — bronza */
+[data-workspace="cashier_admin"] { --role: #7a5713; }
+
+/* Rol shkalasi — har bir rol konteynerida qayta hisoblanadi */
+:root,
+[data-workspace] {
+  --role-50: color-mix(in oklab, var(--role) 6%, white);
+  --role-100: color-mix(in oklab, var(--role) 12%, white);
+  --role-200: color-mix(in oklab, var(--role) 24%, white);
+  --role-300: color-mix(in oklab, var(--role) 42%, white);
+  --role-400: color-mix(in oklab, var(--role) 66%, white);
+  --role-500: color-mix(in oklab, var(--role) 86%, white);
+  --role-600: var(--role);
+  --role-700: color-mix(in oklab, var(--role) 84%, black);
+  --role-800: color-mix(in oklab, var(--role) 68%, black);
+  --role-900: color-mix(in oklab, var(--role) 54%, black);
+  --role-950: color-mix(in oklab, var(--role) 36%, black);
+
+  /* eski workspace-* nomlari (komponentlarda ishlatiladi) */
+  --workspace-accent: var(--role);
+  --workspace-deep: var(--role-800);
+  --workspace-soft: var(--role-50);
+  --workspace-border: var(--role-200);
+  --workspace-ink: #0a1322;
+  --workspace-panel: var(--state-deep);
+  --workspace-panel-2: var(--state);
+  --workspace-glow: color-mix(in srgb, var(--role) 30%, transparent);
+  --workspace-mesh-a: transparent;
+  --workspace-mesh-b: transparent;
+  --primary: var(--role);
+  --ring: var(--role);
+  --accent: var(--role-50);
+  --accent-foreground: var(--role-800);
+  --sidebar-primary: var(--role);
 }
 
-/* Laboratory — vivid violet */
-.workspace-theme[data-workspace="laboratory"] {
-  --workspace-accent: #7c3aed;
-  --workspace-deep: #4c1d95;
-  --workspace-soft: #ede9fe;
-  --workspace-border: #a78bfa;
-  --workspace-panel: #1a0b33;
-  --workspace-panel-2: #2e1065;
-}
-
-/* Nurse — rich teal */
-.workspace-theme[data-workspace="nurse"],
-.workspace-theme[data-workspace="head_nurse"] {
-  --workspace-accent: #0d9488;
-  --workspace-deep: #115e59;
-  --workspace-soft: #ccfbf1;
-  --workspace-border: #2dd4bf;
-  --workspace-panel: #042f2e;
-  --workspace-panel-2: #0f766e;
-}
-
-/* Office / reception — cyan blue */
-.workspace-theme[data-workspace="office"],
-.workspace-theme[data-workspace="reception"] {
-  --workspace-accent: #0891b2;
-  --workspace-deep: #155e75;
-  --workspace-soft: #cffafe;
-  --workspace-border: #22d3ee;
-  --workspace-panel: #083344;
-  --workspace-panel-2: #0e7490;
-}
-
-/* Specialist — amber gold */
-.workspace-theme[data-workspace="specialist"] {
-  --workspace-accent: #d97706;
-  --workspace-deep: #92400e;
-  --workspace-soft: #fef3c7;
-  --workspace-border: #fbbf24;
-  --workspace-panel: #3b2208;
-  --workspace-panel-2: #b45309;
-}
-
-/* Pharmacy — emerald */
-.workspace-theme[data-workspace="pharmacy"] {
-  --workspace-accent: #059669;
-  --workspace-deep: #065f46;
-  --workspace-soft: #d1fae5;
-  --workspace-border: #34d399;
-  --workspace-panel: #022c22;
-  --workspace-panel-2: #047857;
-}
-
-/* Kitchen — vivid orange */
-.workspace-theme[data-workspace="kitchen"] {
-  --workspace-accent: #ea580c;
-  --workspace-deep: #9a3412;
-  --workspace-soft: #ffedd5;
-  --workspace-border: #fb923c;
-  --workspace-panel: #3b1506;
-  --workspace-panel-2: #c2410c;
-}
-
-/* Cashier — mint green */
-.workspace-theme[data-workspace="cashier"] {
-  --workspace-accent: #10b981;
-  --workspace-deep: #047857;
-  --workspace-soft: #d1fae5;
-  --workspace-border: #34d399;
-  --workspace-panel: #022c22;
-  --workspace-panel-2: #059669;
-}
-
-/* Cashier admin — fuchsia indigo */
-.workspace-theme[data-workspace="cashier_admin"] {
-  --workspace-accent: #9333ea;
-  --workspace-deep: #581c87;
-  --workspace-soft: #f3e8ff;
-  --workspace-border: #c084fc;
-  --workspace-panel: #1e0b36;
-  --workspace-panel-2: #6b21a8;
-}
-
-.workspace-theme {
-  --workspace-glow: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
-  --workspace-mesh-a: color-mix(in srgb, var(--workspace-accent) 40%, transparent);
-  --workspace-mesh-b: color-mix(in srgb, var(--workspace-deep) 35%, transparent);
-  --primary: var(--workspace-accent);
-  --ring: var(--workspace-accent);
-  --sidebar-primary: var(--workspace-accent);
-}
-
+/* ---------- Portal qobig'i ---------- */
 .workspace-atmosphere {
-  background:
-    radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--workspace-accent) 28%, transparent), transparent 38%),
-    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--workspace-deep) 24%, transparent), transparent 40%),
-    linear-gradient(165deg, color-mix(in srgb, var(--workspace-soft) 70%, white) 0%, #f8fafc 48%, color-mix(in srgb, var(--workspace-soft) 55%, #eef2ff) 100%);
+  background: var(--background);
 }
-
 .workspace-atmosphere::before,
 .workspace-atmosphere::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(70px);
-  z-index: 0;
+  content: none;
 }
 
-.workspace-atmosphere::before {
-  top: -6rem;
-  left: -4rem;
-  width: 24rem;
-  height: 24rem;
-  background: var(--workspace-mesh-a);
-  opacity: 0.85;
+/* Yon panel — davlat ko'ki, tepasida milliy lenta */
+.shell-aside {
+  color: #e8eef7;
+  background:
+    var(--flag-ribbon) top left / 100% 4px no-repeat,
+    linear-gradient(180deg, var(--state) 0%, var(--state-deep) 100%);
+  border-right: 1px solid rgb(255 255 255 / 0.06);
 }
-
-.workspace-atmosphere::after {
-  top: 35%;
-  right: -7rem;
-  width: 26rem;
-  height: 26rem;
-  background: var(--workspace-mesh-b);
-  opacity: 0.75;
+.shell-aside .font-display,
+.shell-aside .text-slate-900 {
+  color: #ffffff !important;
 }
 
 .workspace-nav-item {
   position: relative;
-  color: #334155;
+  color: var(--color-slate-700);
+  border-radius: calc(var(--radius) * 1.2);
   transition:
-    background 0.25s var(--ease-out-expo),
-    color 0.25s var(--ease-out-expo),
-    transform 0.25s var(--ease-out-expo),
-    box-shadow 0.25s var(--ease-out-expo);
+    background 0.18s ease,
+    color 0.18s ease;
 }
-
 .workspace-nav-item:hover {
-  background: var(--workspace-soft);
-  color: var(--workspace-deep);
-  transform: translateX(2px);
+  background: var(--role-50);
+  color: var(--role-800);
 }
-
 .workspace-nav-item.is-active {
-  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent));
-  color: white;
-  box-shadow:
-    0 12px 28px -10px color-mix(in srgb, var(--workspace-accent) 70%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.28);
+  background: var(--role);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
-
 .workspace-nav-item.is-active:hover {
-  transform: none;
-  color: white;
-}
-
-.shell-aside .workspace-nav-item {
-  color: rgb(226 232 240 / 0.82);
-}
-
-.shell-aside .workspace-nav-item:hover {
-  background: color-mix(in srgb, var(--workspace-accent) 24%, transparent);
   color: #ffffff;
 }
-
+.shell-aside .workspace-nav-item {
+  color: rgb(232 238 247 / 0.78);
+  background: transparent;
+  border: 0;
+}
+.shell-aside .workspace-nav-item:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #ffffff;
+}
 .shell-aside .workspace-nav-item.is-active {
-  background: linear-gradient(135deg, var(--workspace-accent), color-mix(in srgb, var(--workspace-accent) 55%, #22d3ee));
-  color: #fff;
+  background: rgb(255 255 255 / 0.11);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--gold-bright);
+}
+.shell-aside .workspace-nav-item.is-active svg {
+  color: var(--gold-bright);
 }
 
 .workspace-role-card {
-  border-color: color-mix(in srgb, var(--workspace-accent) 45%, transparent);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--workspace-accent) 28%, #0b1220), color-mix(in srgb, var(--workspace-deep) 55%, #000));
-  color: #f8fafc;
-  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--workspace-accent) 65%, transparent);
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
 }
-
+.workspace-role-card > span:first-child {
+  background: var(--role) !important;
+  box-shadow: none !important;
+  --tw-ring-color: rgb(255 255 255 / 0.25);
+}
 .workspace-role-accent {
   color: #ffffff;
 }
 
+/* Yuqori panel — oq, rol rangidagi ingichka chiziq bilan */
+.shell-header {
+  background: rgb(255 255 255 / 0.96);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 3px 0 var(--role), var(--shadow-xs);
+}
+
+/* Bosh sahifa banneri — rol rangidan davlat ko'kiga */
 .workspace-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 88% 8%, rgb(255 255 255 / 0.22), transparent 42%),
-    linear-gradient(128deg, var(--workspace-panel) 0%, var(--workspace-deep) 42%, var(--workspace-accent) 100%);
-  box-shadow:
-    0 30px 60px -28px color-mix(in srgb, var(--workspace-accent) 75%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.18);
+  background: linear-gradient(120deg, var(--state-deep) 0%, var(--role-800) 58%, var(--role) 100%);
+  box-shadow: var(--shadow-md);
 }
-
 .workspace-hero::before {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.35;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(circle at 70% 30%, black, transparent 75%);
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--flag-ribbon);
+  opacity: 0.9;
 }
-
-.workspace-theme[data-workspace="doctor"] .workspace-hero::after {
+.workspace-hero::after {
   content: "";
   position: absolute;
-  right: 8%;
-  bottom: -20%;
-  width: 12rem;
-  height: 12rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
+  z-index: -1;
+  right: -4rem;
+  top: -6rem;
+  width: 22rem;
+  height: 22rem;
   border-radius: 9999px;
-  box-shadow: 0 0 0 28px rgb(255 255 255 / 0.04);
-}
-
-.workspace-theme[data-workspace="laboratory"] .workspace-hero {
-  background:
-    radial-gradient(circle at 15% 80%, rgb(255 255 255 / 0.12), transparent 35%),
-    linear-gradient(140deg, var(--workspace-deep), var(--workspace-accent));
-}
-
-.workspace-theme[data-workspace="pharmacy"] .workspace-hero::after {
-  content: "+";
-  position: absolute;
-  right: 1.25rem;
-  bottom: 0.5rem;
-  font-size: 7rem;
-  line-height: 1;
-  font-weight: 800;
-  color: rgb(255 255 255 / 0.08);
-  font-family: var(--font-syne), sans-serif;
-}
-
-.workspace-theme[data-workspace="kitchen"] .workspace-hero {
-  background:
-    repeating-linear-gradient(-18deg, transparent, transparent 14px, rgb(255 255 255 / 0.05) 14px, rgb(255 255 255 / 0.05) 15px),
-    linear-gradient(125deg, var(--workspace-deep), var(--workspace-accent));
-}
-
-.workspace-theme[data-workspace="cashier"] .workspace-hero,
-.workspace-theme[data-workspace="cashier_admin"] .workspace-hero {
-  background:
-    repeating-linear-gradient(90deg, transparent, transparent 22px, rgb(255 255 255 / 0.05) 22px, rgb(255 255 255 / 0.05) 23px),
-    linear-gradient(125deg, var(--workspace-deep), var(--workspace-accent));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    0 0 0 36px rgb(255 255 255 / 0.03),
+    0 0 0 72px rgb(255 255 255 / 0.02);
 }
 
 .workspace-action-card {
-  border-color: color-mix(in srgb, var(--workspace-accent) 22%, #e2e8f0);
-  background:
-    linear-gradient(165deg, #ffffff 0%, color-mix(in srgb, var(--workspace-soft) 55%, white) 100%);
-  box-shadow:
-    0 8px 24px -16px color-mix(in srgb, var(--workspace-deep) 45%, transparent),
-    inset 0 1px 0 #fff;
+  border-color: var(--border);
+  background: #ffffff;
+  box-shadow: var(--shadow-xs);
   transition:
-    transform 0.35s var(--ease-out-expo),
-    border-color 0.35s var(--ease-out-expo),
-    box-shadow 0.35s var(--ease-out-expo);
+    transform 0.25s var(--ease-out-expo),
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
 }
-
 .workspace-action-card:hover {
-  border-color: var(--workspace-accent);
-  transform: translateY(-5px);
-  box-shadow:
-    0 26px 44px -22px color-mix(in srgb, var(--workspace-accent) 65%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--workspace-accent) 35%, transparent);
+  border-color: var(--role-300);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
-
 .workspace-action-icon {
-  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent));
-  color: #ffffff;
-  box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--workspace-accent) 70%, transparent);
-  transition: transform 0.35s var(--ease-spring), filter 0.25s ease;
+  background: var(--role-50);
+  color: var(--role-700);
+  box-shadow: inset 0 0 0 1px var(--role-100);
+  transition: background 0.2s ease, color 0.2s ease;
 }
-
 .workspace-action-card:hover .workspace-action-icon {
-  transform: scale(1.08) rotate(-3deg);
-  filter: brightness(1.08);
+  background: var(--role);
+  color: #ffffff;
 }
 
 .workspace-focus-ring:focus-visible {
-  outline: 3px solid color-mix(in oklch, var(--workspace-accent) 38%, white);
+  outline: 3px solid color-mix(in oklab, var(--role) 35%, white);
   outline-offset: 2px;
 }
 
 .font-display {
-  font-family: var(--font-syne), var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-heading);
+  font-weight: 700;
 }
 
 .nav-icon {
@@ -459,223 +575,148 @@
   flex-shrink: 0;
 }
 
+/* ---------- Tugmalar va belgilar ---------- */
 .ui-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  overflow: hidden;
-  border-radius: 0.85rem;
+  border-radius: var(--radius);
   padding: 0.55rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
   transition:
-    transform 0.28s var(--ease-out-expo),
-    box-shadow 0.28s var(--ease-out-expo),
-    background 0.28s ease,
-    border-color 0.28s ease,
-    color 0.28s ease;
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
 }
-
-.ui-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.7s var(--ease-out-expo);
-}
-
-.ui-btn:hover::after {
-  transform: translateX(120%);
-}
-
-.ui-btn:hover {
-  transform: translateY(-2px);
-}
-
 .ui-btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(1px);
 }
-
 .ui-btn-primary {
-  background: linear-gradient(135deg, var(--workspace-deep), var(--workspace-accent) 55%, color-mix(in srgb, var(--workspace-accent) 70%, #22d3ee));
-  color: white;
-  box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--workspace-accent) 75%, transparent);
+  background: var(--role);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
-
 .ui-btn-primary:hover {
-  box-shadow: 0 18px 36px -10px color-mix(in srgb, var(--workspace-accent) 85%, transparent);
-  filter: saturate(1.08) brightness(1.05);
+  background: var(--role-700);
 }
-
 .ui-btn-ghost {
-  border: 1px solid color-mix(in srgb, var(--workspace-accent) 45%, #cbd5e1);
-  background: color-mix(in srgb, var(--workspace-soft) 65%, white);
-  color: var(--workspace-deep);
+  border: 1px solid var(--color-slate-300);
+  background: #ffffff;
+  color: var(--role-800);
 }
-
 .ui-btn-ghost:hover {
-  background: var(--workspace-soft);
-  border-color: var(--workspace-accent);
+  background: var(--role-50);
+  border-color: var(--role-300);
 }
-
 .ui-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--workspace-accent) 40%, transparent);
-  background: color-mix(in srgb, var(--workspace-accent) 18%, transparent);
-  padding: 0.25rem 0.65rem;
-  font-size: 0.65rem;
+  border: 1px solid rgb(228 192 100 / 0.45);
+  background: rgb(228 192 100 / 0.12);
+  padding: 0.22rem 0.6rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--gold-bright);
 }
-
 .ui-card-lift {
   transition:
-    transform 0.35s var(--ease-out-expo),
-    box-shadow 0.35s var(--ease-out-expo),
-    border-color 0.35s ease;
+    transform 0.25s var(--ease-out-expo),
+    box-shadow 0.25s ease,
+    border-color 0.2s ease;
 }
-
 .ui-card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -24px color-mix(in oklch, var(--workspace-accent) 45%, transparent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
-
 .ui-link-underline {
-  background-image: linear-gradient(var(--workspace-accent), var(--workspace-accent));
+  background-image: linear-gradient(var(--role), var(--role));
   background-position: 0 100%;
   background-repeat: no-repeat;
-  background-size: 0 2px;
-  transition: background-size 0.35s var(--ease-out-expo), color 0.25s ease;
+  background-size: 0 1.5px;
+  transition: background-size 0.3s var(--ease-out-expo), color 0.2s ease;
 }
-
 .ui-link-underline:hover {
-  background-size: 100% 2px;
-  color: var(--workspace-accent);
+  background-size: 100% 1.5px;
+  color: var(--role-700);
 }
 
+/* Milliy lenta — istalgan joyda ishlatish uchun */
+.flag-ribbon {
+  height: 4px;
+  background: var(--flag-ribbon);
+}
+
+/* ---------- Harakatlar (yumshoq) ---------- */
 .page-enter {
-  animation: pageEnter 0.55s var(--ease-out-expo) both;
+  animation: pageEnter 0.4s var(--ease-out-expo) both;
 }
-
 .stagger-in > * {
-  animation: pageEnter 0.5s var(--ease-out-expo) both;
+  animation: pageEnter 0.4s var(--ease-out-expo) both;
 }
-
-.stagger-in > *:nth-child(1) { animation-delay: 0.04s; }
-.stagger-in > *:nth-child(2) { animation-delay: 0.08s; }
-.stagger-in > *:nth-child(3) { animation-delay: 0.12s; }
-.stagger-in > *:nth-child(4) { animation-delay: 0.16s; }
-.stagger-in > *:nth-child(5) { animation-delay: 0.2s; }
-.stagger-in > *:nth-child(6) { animation-delay: 0.24s; }
-.stagger-in > *:nth-child(7) { animation-delay: 0.28s; }
-.stagger-in > *:nth-child(8) { animation-delay: 0.32s; }
-
+.stagger-in > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger-in > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger-in > *:nth-child(3) { animation-delay: 0.09s; }
+.stagger-in > *:nth-child(4) { animation-delay: 0.12s; }
+.stagger-in > *:nth-child(5) { animation-delay: 0.15s; }
+.stagger-in > *:nth-child(6) { animation-delay: 0.18s; }
+.stagger-in > *:nth-child(7) { animation-delay: 0.21s; }
+.stagger-in > *:nth-child(8) { animation-delay: 0.24s; }
 .headline-reveal {
-  animation: headlineReveal 0.7s var(--ease-out-expo) both;
+  animation: pageEnter 0.45s var(--ease-out-expo) both;
 }
-
 .cta-pulse {
-  animation: ctaPulse 2.4s ease-in-out infinite;
+  animation: ctaPulse 2.8s ease-in-out infinite;
 }
 
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
-@keyframes headlineReveal {
-  from {
-    opacity: 0;
-    letter-spacing: 0.04em;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    letter-spacing: -0.02em;
-    transform: translateY(0);
-  }
-}
-
 @keyframes ctaPulse {
   0%,
   100% {
-    box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--workspace-accent) 70%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--role) 30%, transparent);
   }
   50% {
-    box-shadow:
-      0 16px 34px -10px color-mix(in srgb, var(--workspace-accent) 85%, transparent),
-      0 0 0 7px color-mix(in srgb, var(--workspace-accent) 18%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--role) 0%, transparent);
   }
 }
 
-.shell-aside {
-  color: #e8eefc;
-  background:
-    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--workspace-accent) 35%, transparent), transparent 42%),
-    linear-gradient(180deg, var(--workspace-panel) 0%, var(--workspace-panel-2) 55%, #050b14 100%);
-  border-right: 1px solid color-mix(in srgb, var(--workspace-accent) 35%, #1e293b);
-  box-shadow: 10px 0 40px -18px color-mix(in srgb, var(--workspace-accent) 55%, transparent);
-}
-
-.shell-aside .font-display,
-.shell-aside .text-slate-900 {
-  color: #f8fafc !important;
-}
-
-.shell-header {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--workspace-soft) 55%, white), #ffffff 40%, color-mix(in srgb, var(--workspace-soft) 40%, white));
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid color-mix(in srgb, var(--workspace-accent) 28%, #e2e8f0);
-  box-shadow: 0 12px 32px -24px color-mix(in srgb, var(--workspace-deep) 55%, transparent);
-}
-
+/* ---------- Tungi rejim ---------- */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0b1424;
+  --foreground: #e8eef7;
+  --card: #111d31;
+  --card-foreground: #e8eef7;
+  --popover: #111d31;
+  --popover-foreground: #e8eef7;
+  --primary-foreground: #ffffff;
+  --secondary: #1a2840;
+  --secondary-foreground: #e8eef7;
+  --muted: #1a2840;
+  --muted-foreground: #94a1b2;
+  --destructive: #e25a6a;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --sidebar: #071d38;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
 }
 
 @layer base {
@@ -685,17 +726,24 @@
   html {
     @apply font-sans;
     overflow-x: clip;
+    font-feature-settings: "ss01", "cv01";
   }
   body {
     @apply bg-background text-foreground;
     min-width: 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
   h3,
   .font-display {
-    font-family: var(--font-syne), var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    font-family: var(--font-heading);
+    letter-spacing: -0.012em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--role) 22%, white);
+    color: var(--color-slate-900);
   }
 }
 
@@ -712,21 +760,21 @@
   .page-enter,
   .stagger-in > *,
   .headline-reveal,
-  .cta-pulse,
-  .ui-btn::after {
+  .cta-pulse {
     animation: none !important;
     transition: none !important;
     transform: none !important;
   }
 }
 
+/* ---------- AI yordamchi tugmasi ---------- */
 @keyframes chat-fab-float {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 
@@ -736,10 +784,10 @@
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-4deg);
+    transform: rotate(-3deg);
   }
   75% {
-    transform: rotate(4deg);
+    transform: rotate(3deg);
   }
 }
 
@@ -747,24 +795,24 @@
   0%,
   100% {
     box-shadow:
-      0 10px 25px -5px rgb(139 92 246 / 0.35),
-      0 0 0 0 rgb(139 92 246 / 0.25);
+      0 10px 22px -8px rgb(15 60 114 / 0.4),
+      0 0 0 0 rgb(15 60 114 / 0.22);
   }
   50% {
     box-shadow:
-      0 14px 28px -5px rgb(139 92 246 / 0.45),
-      0 0 0 8px rgb(139 92 246 / 0);
+      0 12px 24px -8px rgb(15 60 114 / 0.45),
+      0 0 0 7px rgb(15 60 114 / 0);
   }
 }
 
 .chat-fab-idle {
   animation:
-    chat-fab-float 2.6s ease-in-out infinite,
-    chat-fab-glow 2.6s ease-in-out infinite;
+    chat-fab-float 3s ease-in-out infinite,
+    chat-fab-glow 3s ease-in-out infinite;
 }
 
 .chat-fab-idle-inner {
-  animation: chat-fab-wiggle 3.2s ease-in-out infinite;
+  animation: chat-fab-wiggle 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -774,164 +822,151 @@
   }
 }
 
-/* Barcha input placeholder — och kulrang (#909090) */
+/* ---------- Placeholder ---------- */
 ::placeholder {
-  color: #909090 !important;
+  color: #8a96a8 !important;
   opacity: 1;
 }
 
 ::-webkit-input-placeholder {
-  color: #909090 !important;
+  color: #8a96a8 !important;
   opacity: 1;
 }
 
 ::-moz-placeholder {
-  color: #909090 !important;
+  color: #8a96a8 !important;
   opacity: 1;
 }
 
-:-ms-input-placeholder {
-  color: #909090 !important;
-  opacity: 1;
-}
-
-/* Select / combobox placeholder holati */
 [data-placeholder],
 [data-slot="select-trigger"][data-placeholder],
 [data-slot="combobox-trigger"][data-placeholder] {
-  color: #909090;
+  color: #8a96a8;
 }
 
-/* Dashboard analytics: modern clinical intelligence visual system */
+/* ---------- Boshqaruv paneli (dashboard) ---------- */
 .dashboard-analytics {
-  --dashboard-ink: #041526;
-  --dashboard-teal: #0284c7;
-  --dashboard-mint: #06b6d4;
+  --dashboard-ink: #0f3c72;
+  --dashboard-teal: #1a5ead;
+  --dashboard-mint: #0099b5;
 }
 
 .dashboard-hero {
+  position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 85% 20%, rgba(56, 189, 248, 0.4), transparent 45%),
-    radial-gradient(ellipse at 15% 85%, rgba(37, 99, 235, 0.35), transparent 40%),
-    linear-gradient(135deg, #041526 0%, #0b3d6e 48%, #0369a1 100%);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  box-shadow: 0 24px 48px -14px rgba(3, 105, 161, 0.55);
+  background: linear-gradient(120deg, #071d38 0%, #0f3c72 55%, #1a5ead 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: var(--shadow-md);
 }
-
+.dashboard-hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--flag-ribbon);
+}
 .dashboard-hero::after {
   position: absolute;
   z-index: -1;
-  right: 5%;
-  bottom: -40%;
-  width: 26rem;
-  height: 26rem;
-  border: 1px solid rgba(94, 234, 212, 0.2);
+  right: 4%;
+  bottom: -45%;
+  width: 24rem;
+  height: 24rem;
+  border: 1px solid rgb(228 192 100 / 0.18);
   border-radius: 9999px;
   content: "";
-  box-shadow: 0 0 0 40px rgba(94, 234, 212, 0.04), 0 0 0 85px rgba(94, 234, 212, 0.02);
+  box-shadow:
+    0 0 0 36px rgb(255 255 255 / 0.025),
+    0 0 0 76px rgb(255 255 255 / 0.015);
 }
 
-.dashboard-hero-orbit-one { background: radial-gradient(circle, rgba(45, 212, 191, 0.35) 0%, transparent 70%); }
-.dashboard-hero-orbit-two { background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%); }
+.dashboard-hero-orbit-one,
+.dashboard-hero-orbit-two {
+  background: none;
+}
 .dashboard-hero-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 32px 32px;
-  mask-image: radial-gradient(circle at 60% 40%, black, transparent 80%);
+  mask-image: radial-gradient(circle at 70% 40%, black, transparent 75%);
 }
 .dashboard-hero-highlight {
-  background: linear-gradient(120deg, #5eead4, #38bdf8);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--gold-bright);
+  -webkit-text-fill-color: var(--gold-bright);
+  background: none;
 }
 .dashboard-year-select {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  backdrop-filter: blur(16px);
+  border-color: rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
 }
-.dashboard-year-select option { color: #0f172a; background: #ffffff; }
-.dashboard-year-select:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); }
-.dashboard-year-select:focus { border-color: #5eead4; outline: none; box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.25); }
+.dashboard-year-select option { color: #142033; background: #ffffff; }
+.dashboard-year-select:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.4); }
+.dashboard-year-select:focus { border-color: var(--gold-bright); outline: none; box-shadow: 0 0 0 3px rgb(228 192 100 / 0.25); }
 
 .dashboard-export-button {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+  background: #16982f;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 24px -5px rgba(13, 148, 136, 0.45);
-  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s var(--ease-out-expo);
-}
-.dashboard-export-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.7s var(--ease-out-expo);
+  border: 1px solid rgb(255 255 255 / 0.15);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.18s ease;
 }
 .dashboard-export-button:hover {
-  background: linear-gradient(135deg, #059669 0%, #0f766e 100%);
-  box-shadow: 0 14px 28px -4px rgba(13, 148, 136, 0.55);
-  transform: translateY(-2px);
-}
-.dashboard-export-button:hover::after {
-  transform: translateX(120%);
+  background: #147a2a;
 }
 
 .dashboard-metric-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.6);
   background: #ffffff;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.25s var(--ease-out-expo);
 }
-.dashboard-metric-card::after {
-  position: absolute;
-  right: -2rem;
-  bottom: -3.5rem;
-  width: 9rem;
-  height: 9rem;
-  border: 1px solid rgba(13, 148, 136, 0.08);
-  border-radius: 50%;
+.dashboard-metric-card::before {
   content: "";
-  box-shadow: 0 0 0 18px rgba(13, 148, 136, 0.03);
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--role);
+  opacity: 0.85;
 }
 .dashboard-metric-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(13, 148, 136, 0.3);
-  box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(13, 148, 136, 0.05);
+  transform: translateY(-2px);
+  border-color: var(--role-200);
+  box-shadow: var(--shadow-md);
 }
 .dashboard-metric-card h3 {
   color: var(--dashboard-ink);
-  font-family: var(--font-syne), var(--font-roboto), sans-serif;
+  font-family: var(--font-heading);
   font-variant-numeric: tabular-nums;
 }
 .dashboard-metric-card > div { position: relative; z-index: 1; }
 
 .dashboard-chart-card {
   overflow: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.6);
   background: #ffffff;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
-  transition: all 0.2s ease;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 0.2s ease;
 }
 .dashboard-chart-card:hover {
-  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.07);
+  box-shadow: var(--shadow-md);
 }
-.dashboard-chart-card [class*="border-b"] { border-color: #f1f5f9; }
+.dashboard-chart-card [class*="border-b"] { border-color: var(--color-slate-100); }
 .dashboard-chart-card [class*="text-slate-900"] { color: var(--dashboard-ink); }
 
 .dashboard-archive {
-  border: 1px solid #dcece8;
-  background: linear-gradient(135deg, #f0fdf9 0%, #f8fafc 100%);
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.03);
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--role-50) 0%, #ffffff 100%);
+  box-shadow: var(--shadow-xs);
 }
 
 @media (max-width: 640px) {

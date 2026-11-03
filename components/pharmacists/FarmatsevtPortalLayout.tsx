@@ -74,24 +74,24 @@ export default function FarmatsevtPortalLayout({
 
   if (loading || !session) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-slate-950 text-xs text-slate-500">
+      <div className="flex h-dvh items-center justify-center bg-slate-50 text-xs text-slate-500">
         Farmatsevt kabineti yuklanmoqda\u2026
       </div>
     );
   }
 
   return (
-    <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-[linear-gradient(165deg,#07140f_0%,#0c1f18_45%,#10261d_100%)]" data-workspace="pharmacy">
-      <header className="z-30 flex h-11 shrink-0 items-center border-b border-emerald-500/20 bg-[#0b1a14]/90 px-3 backdrop-blur-md">
+    <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-slate-50" data-workspace="pharmacy">
+      <header className="shell-header z-30 flex h-12 shrink-0 items-center px-3">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-[0_8px_18px_-10px_rgba(16,185,129,0.8)] transition-transform hover:scale-105">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white">
             <Pill className="size-3.5" />
           </span>
           <div className="flex min-w-0 items-baseline gap-2">
-            <h1 className="font-display truncate text-[13px] font-bold text-emerald-50">
+            <h1 className="font-display truncate text-[14px] font-bold text-slate-900">
               Dorixona
             </h1>
-            <span className="hidden truncate text-[11px] text-emerald-200/60 sm:inline">
+            <span className="hidden truncate text-[11px] text-slate-500 sm:inline">
               {session.fullName || STAFF_ROLE_LABELS.farmatsevt}
               {session.login ? ` \u00B7 ${session.login}` : ''}
             </span>

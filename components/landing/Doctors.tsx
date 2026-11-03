@@ -4,10 +4,10 @@ import FadeIn from '@/components/landing/FadeIn';
 import { Star } from 'lucide-react';
 
 const DOCTORS = [
-  { name: 'Dr. Madina Karimova', specialty: 'Endokrinolog', years: '14 yil', tone: 'from-[#ff6b4a] to-[#e11d8f]' },
-  { name: 'Dr. Jasur Aliyev', specialty: 'Terapevt', years: '11 yil', tone: 'from-[#ff8a1f] to-[#6d28d9]' },
-  { name: 'Dr. Nilufar Rahimova', specialty: 'Pediatr', years: '9 yil', tone: 'from-[#e11d8f] to-[#4c1d95]' },
-  { name: 'Dr. Bobur Umarov', specialty: 'Kardiolog', years: '16 yil', tone: 'from-[#fbbf24] to-[#e11d8f]' },
+  { name: 'Dr. Madina Karimova', specialty: 'Endokrinolog', years: '14 yil', tone: 'from-[#0f3c72] to-[#1a5ead]' },
+  { name: 'Dr. Jasur Aliyev', specialty: 'Terapevt', years: '11 yil', tone: 'from-[#036479] to-[#0099b5]' },
+  { name: 'Dr. Nilufar Rahimova', specialty: 'Pediatr', years: '9 yil', tone: 'from-[#146126] to-[#16982f]' },
+  { name: 'Dr. Bobur Umarov', specialty: 'Kardiolog', years: '16 yil', tone: 'from-[#0a2a52] to-[#036479]' },
 ] as const;
 
 export default function Doctors() {

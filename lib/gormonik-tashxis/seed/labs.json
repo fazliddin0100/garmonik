@@ -1,0 +1,325 @@
+[
+ {
+  "group": "Бошқа",
+  "name": "Bobir Umurov — бош мутахассис кўриги",
+  "prep": "",
+  "price_tash": 500000,
+  "id": "lpkkjvoc0pu1snq1v6is"
+ },
+ {
+  "group": "Бошқа",
+  "name": "VIP пакет — 23 та таҳлил, тўлиқ текширув",
+  "prep": "Оч қоринга, тиш ювмасдан, соат 08:00 дан 11:30 гача",
+  "price_tash": 1500000,
+  "id": "sstszp9voni0k1wjpq99"
+ },
+ {
+  "group": "Бошқа",
+  "name": "VIP пакет — 23 та таҳлил, тўлиқ текширув (стационар лаборатория)",
+  "prep": "",
+  "price_tash": 1500000,
+  "id": "l7kr7uuynl33uc5l3kdh"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Бобир Умуров — бош мутахассис кўриги",
+  "prep": "",
+  "price_bux": 200000,
+  "price_tash": 500000,
+  "id": "8jjhzarykcj6pji3fexk"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Болалар эндокринологи",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "lbip0jbl09bfuzngho7y"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Болалар эндокринологи — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "6iz12qfazg7hnltdoh3j"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Бош мутахассис кўриги — чегирма",
+  "prep": "",
+  "price_tash": 250000,
+  "id": "felpurj9wu93kcz1v5d2"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Гормонолог",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "zq1jy5udlg0jaxpxz9ny"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Гормонолог — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "fi3t7ri12j2fpprptexl"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Диабетолог",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "tqgfa7cyebeqyi20sena"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Диабетолог — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "ql8vx9058e38je7o5qmj"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Кардиолог маслаҳати",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "5igpnky2m9tsiystx2ho"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Люкс пакет — кенгайтирилган, гормонлар билан (стационар лаборатория)",
+  "prep": "",
+  "price_tash": 1200000,
+  "id": "t39os0dpxkqvpv9e70je"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Онлайн консультация",
+  "prep": "",
+  "price_tash": 500000,
+  "id": "583wg8sjgfezwgu4hpe8"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Онлайн консультация — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "s0m4sfadr6elerc1336j"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Стандарт пакет — 14 та таҳлил",
+  "prep": "Оч қоринга, тиш ювмасдан, соат 08:00 дан 11:30 гача",
+  "price_tash": 800000,
+  "id": "air00rouxq3h6s47ji4k"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Стандарт пакет — 14 та таҳлил (стационар лаборатория)",
+  "prep": "",
+  "price_tash": 800000,
+  "id": "hs40nqiz1v1izch70c2a"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Тиреодолог",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "zur6c4vmxk1n9oquxuw7"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Тиреодолог — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "rtdd96pmsi9fbw4sbsv0"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ МПС (комплекс)",
+  "prep": "",
+  "price_tash": 130000,
+  "id": "5qd8gfrlj3e609mpmjze"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ буйрак усти безлари",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "so9ayf1gmfrmy5eqxzsp"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ буйраклар",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "svsrfkl09oqa07y419ma"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ жигар ва ўт пуфаги",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "4ba6dfh003j7o2dupaj9"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ меъда osti бези",
+  "prep": "",
+  "price_tash": 70000,
+  "id": "7ecgk3mz60fx0awhpfia"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ меъда ости бези",
+  "prep": "",
+  "price_tash": 70000,
+  "id": "jm0q9lluh0vcly112863"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ нейросонография",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "304arb34mwphen3ssday"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ простата (эркаклар)",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "rpbkejtz20chjrjm2piw"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ сут бези",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "tcxi5f2xiv2h3357u4du"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ туxумдонлар (аёллар)",
+  "prep": "",
+  "price_tash": 100000,
+  "id": "kwgh3i1oslyck58b62r9"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ тухумдонлар (аёллар)",
+  "prep": "",
+  "price_tash": 100000,
+  "id": "4whtxb2sl2ncwlks05sy"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ юмшоқ тўқималар",
+  "prep": "",
+  "price_tash": 70000,
+  "id": "evck5ciqvdwn2m9rw227"
+ },
+ {
+  "group": "Бошқа",
+  "name": "УТТ қорин бўшлиғи (комплекс)",
+  "prep": "",
+  "price_tash": 200000,
+  "id": "v0h0j59qsejmbf6s8nm7"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Эндокринолог маслаҳати",
+  "prep": "",
+  "price_tash": 350000,
+  "id": "rxvr6y0ineobflo9j3f8"
+ },
+ {
+  "group": "Бошқа",
+  "name": "Эндокринолог маслаҳати — чегирма",
+  "prep": "",
+  "price_tash": 175000,
+  "id": "ml96jhmnykwrcnsjybl2"
+ },
+ {
+  "group": "Гормонлар",
+  "name": "Люкс пакет — кенгайтирилган, гормонлар билан",
+  "prep": "Оч қоринга, тиш ювмасдан, соат 08:00 дан 11:30 гача",
+  "price_tash": 1200000,
+  "id": "2od4mnctlt4lu94ha76t"
+ },
+ {
+  "group": "Диабет",
+  "name": "Доплерография — ҳомила",
+  "prep": "",
+  "price_tash": 170000,
+  "id": "d7hk7lyeson0c96uo0ho"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплер — буйрак томирлари",
+  "prep": "",
+  "price_tash": 180000,
+  "id": "6e9zs69p60fkbz98604j"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплер — бўйин томирлари (БЦС)",
+  "prep": "",
+  "price_tash": 220000,
+  "id": "4btdll77ntn678fcy0d7"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплер — жигар томирлари",
+  "prep": "",
+  "price_tash": 220000,
+  "id": "9plzastz2tfoqlncg5cy"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплер — оёқ артерия ва веналари",
+  "prep": "",
+  "price_tash": 250000,
+  "id": "621xq5w9zw9p427894lo"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплер — қўл томирлари",
+  "prep": "",
+  "price_tash": 200000,
+  "id": "h7d78g73rd2g7ppqtt8u"
+ },
+ {
+  "group": "Диабет",
+  "name": "Допплерография — ҳомила",
+  "prep": "",
+  "price_tash": 170000,
+  "id": "z0zzvuynwvorqkslmf5w"
+ },
+ {
+  "group": "Диабет",
+  "name": "Экокардиография (ЭХО-КГ)",
+  "prep": "",
+  "price_tash": 220000,
+  "id": "emrmzl3d8ktdrou28pq9"
+ },
+ {
+  "group": "Диабет",
+  "name": "Эхокардиография (ЭХО-КГ)",
+  "prep": "",
+  "price_tash": 220000,
+  "id": "1b0k3zleiparlnywnl1g"
+ },
+ {
+  "group": "Қалқонсимон без",
+  "name": "УТТ қалқонсимон без",
+  "prep": "",
+  "price_tash": 90000,
+  "id": "ke0tgaoolj0m7xig8tpy"
+ },
+ {
+  "group": "Қалқонсимон без",
+  "name": "УТТ қалқонсимон без + периферик лимфа тугунлари",
+  "prep": "",
+  "price_tash": 100000,
+  "id": "r5gu3uw0vnzgjlxsspys"
+ }
+]

@@ -356,14 +356,14 @@ export default function KabinetReportsPanel() {
           <div className="mt-4 h-64 w-full min-h-64 min-w-0">
             <ResponsiveContainer width="100%" height={256} minWidth={0}>
               <BarChart data={data.byDay}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#dde3eb" />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Bar
                   dataKey="count"
                   name="Ro‘yxatga olingan"
-                  fill="#0284c7"
+                  fill="#1a5ead"
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>

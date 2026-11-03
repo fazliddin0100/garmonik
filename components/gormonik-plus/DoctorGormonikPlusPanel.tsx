@@ -411,14 +411,24 @@ export default function DoctorGormonikPlusPanel() {
           );
         }
         return (
-          <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-            <div>
-              <p className="text-sm font-semibold text-slate-800">1-қабул: лабораторияга йўналтириш</p>
-              <p className="mt-1 text-xs leading-5 text-slate-500">Шикоят ва объектив кўрик асосида AI таҳлилларни «Лаборатория» бўлимида таклиф қилади.</p>
+          <div className={card}>
+            <LabOrderPanel
+              mode="order"
+              patient={{
+                name: patient.name,
+                year: patient.year,
+                complaint: clinical.complaint ?? '',
+                objective: clinical.objective ?? '',
+                clinical_data: clinical,
+              }}
+              onOrderSaved={() => { void saveVisit(true); }}
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <p className="text-xs text-slate-500">Нархнома ва буюртмалар тарихи «Лаборатория» бўлимида.</p>
+              <button type="button" onClick={()=>setTab('laboratoriya')} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Лабораторияга ўтиш
+              </button>
             </div>
-            <button type="button" onClick={()=>setTab('laboratoriya')} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
-              Лабораторияга ўтиш
-            </button>
           </div>
         );
       })()}

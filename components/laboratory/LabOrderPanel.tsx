@@ -524,8 +524,11 @@ function NewOrderTab({
       const data = await res.json() as { order?: LabOrder; error?: string };
       if (data.order) {
         setMsg('Buyurtma saqlandi!');
-        setPatientName(''); setPatientByear(''); setComplaint('');
-        setObjective(''); setNote(''); setSelected([]);
+        if (showPatientFields) {
+          setPatientName(''); setPatientByear(''); setComplaint('');
+          setObjective('');
+        }
+        setNote(''); setSelected([]); setAiSummary(''); setAiPreparation(''); setAiSuggestions([]);
         setTimeout(onSaved, 800);
       } else {
         setMsg(data.error ?? 'Xatolik');
@@ -1142,9 +1145,11 @@ type Tab = 'narxnoma' | 'yangi' | 'tarix';
 export default function LabOrderPanel({
   mode = 'all',
   patient,
+  onOrderSaved,
 }: {
   mode?: 'all' | 'catalog' | 'order';
   patient?: OrderPatient;
+  onOrderSaved?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('narxnoma');
   const historyKey = useRef(0);
@@ -1157,12 +1162,12 @@ export default function LabOrderPanel({
 
   if (mode === 'order') {
     return (
-      <div className="gormonik-plus-theme space-y-3 border-t border-slate-200 pt-4">
+      <div className="gormonik-plus-theme space-y-3">
         <div>
           <h3 className="font-semibold text-slate-900">Таҳлил буюртмаси</h3>
           <p className="text-xs text-slate-500">Биринчи қабул: шикоят ва объектив кўрик асосида AI таҳлилларни таклиф қилади — қўшиш/ўзгартириш/ўчириш мумкин</p>
         </div>
-        <NewOrderTab onSaved={() => {}} patient={patient} showPatientFields={false} />
+        <NewOrderTab onSaved={() => { onOrderSaved?.(); }} patient={patient} showPatientFields={false} />
       </div>
     );
   }

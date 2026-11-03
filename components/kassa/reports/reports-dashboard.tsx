@@ -63,13 +63,13 @@ import {
 } from "./report-category-picker";
 
 const CHART_COLORS = [
-  "#10b981", // emerald
+  "#16982f", // emerald
   "#3b82f6", // blue
-  "#8b5cf6", // violet
-  "#f59e0b", // amber
+  "#0099b5", // violet
+  "#c08f25", // amber
   "#ec4899", // pink
-  "#06b6d4", // cyan
-  "#64748b", // slate
+  "#0099b5", // cyan
+  "#66758a", // slate
 ];
 
 type ExpenseReport = {
@@ -751,24 +751,24 @@ export function ReportsDashboard() {
                   <AreaChart data={financialSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="kirimGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="#16982f" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#16982f" stopOpacity={0.0} />
                       </linearGradient>
                       <linearGradient id="chiqimGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="#c08f25" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#c08f25" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf1f6" />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tick={{ fontSize: 11, fill: "#66758a" }}
                       tickLine={false}
-                      axisLine={{ stroke: "#e2e8f0" }}
+                      axisLine={{ stroke: "#dde3eb" }}
                     />
                     <YAxis
                       tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tick={{ fontSize: 11, fill: "#66758a" }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -776,7 +776,7 @@ export function ReportsDashboard() {
                       formatter={chartMoneyFormatter}
                       contentStyle={{
                         borderRadius: "16px",
-                        border: "1px solid #e2e8f0",
+                        border: "1px solid #dde3eb",
                         boxShadow: "0 10px 25px -5px rgba(0,0,0,0.08)",
                         padding: "12px 16px",
                         fontSize: "12px",
@@ -786,7 +786,7 @@ export function ReportsDashboard() {
                       type="monotone"
                       dataKey="kirim"
                       name="Kirim"
-                      stroke="#10b981"
+                      stroke="#16982f"
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#kirimGradient)"
@@ -795,7 +795,7 @@ export function ReportsDashboard() {
                       type="monotone"
                       dataKey="chiqim"
                       name="Chiqim"
-                      stroke="#f59e0b"
+                      stroke="#c08f25"
                       strokeWidth={2}
                       fillOpacity={1}
                       fill="url(#chiqimGradient)"
@@ -804,7 +804,7 @@ export function ReportsDashboard() {
                       type="monotone"
                       dataKey="foyda"
                       name="Sof foyda"
-                      stroke="#8b5cf6"
+                      stroke="#0099b5"
                       strokeWidth={2}
                       dot={false}
                       strokeDasharray="4 4"
@@ -1100,17 +1100,17 @@ export function ReportsDashboard() {
               <div className="h-64 pt-5">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={hourly} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="hour" tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#64748b" }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf1f6" />
+                    <XAxis dataKey="hour" tick={{ fontSize: 10, fill: "#66758a" }} tickLine={false} />
+                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "#66758a" }} />
                     <Tooltip
                       contentStyle={{
                         borderRadius: "12px",
-                        border: "1px solid #e2e8f0",
+                        border: "1px solid #dde3eb",
                         boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                       }}
                     />
-                    <Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="count" fill="#0099b5" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

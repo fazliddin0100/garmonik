@@ -91,7 +91,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
   URL.revokeObjectURL(url);
 }
 
-const OCCUPANCY_COLORS = ['#0d9488', '#94a3b8'];
+const OCCUPANCY_COLORS = ['#1a5ead', '#94a3b8'];
 
 export default function DashboardAnalyticsPanel() {
   const dashboardViewCtx = useDashboardViewOptional();
@@ -363,7 +363,7 @@ export default function DashboardAnalyticsPanel() {
       {/* KPI Metric Cards */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {/* Card 1: Revenue */}
-        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#10b981' } as any}>
+        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#16982f' } as any}>
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -390,7 +390,7 @@ export default function DashboardAnalyticsPanel() {
         </Card>
 
         {/* Card 2: Contracts */}
-        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#0284c7' } as any}>
+        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#1a5ead' } as any}>
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -417,7 +417,7 @@ export default function DashboardAnalyticsPanel() {
         </Card>
 
         {/* Card 3: Demand Index */}
-        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#f59e0b' } as any}>
+        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#c08f25' } as any}>
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -444,7 +444,7 @@ export default function DashboardAnalyticsPanel() {
         </Card>
 
         {/* Card 4: Bed Occupancy */}
-        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#0d9488' } as any}>
+        <Card className="dashboard-metric-card border-slate-200/80 bg-white shadow-xs" style={{ '--card-accent': '#1a5ead' } as any}>
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -577,17 +577,17 @@ export default function DashboardAnalyticsPanel() {
                 <AreaChart data={monthly} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="clinicRevGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0d9488" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#0d9488" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#1a5ead" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#1a5ead" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="clinicDemandGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#c08f25" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#c08f25" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#edf1f6" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} />
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (!active || !payload?.length) return null;
@@ -617,19 +617,19 @@ export default function DashboardAnalyticsPanel() {
                     type="monotone"
                     dataKey="revenue"
                     name="Daromad (so‘m)"
-                    stroke="#0d9488"
+                    stroke="#1a5ead"
                     strokeWidth={3}
                     fill="url(#clinicRevGradient)"
-                    activeDot={{ r: 6, strokeWidth: 0, fill: '#0d9488' }}
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#1a5ead' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="demand"
                     name="Talab indeksi"
-                    stroke="#f59e0b"
+                    stroke="#c08f25"
                     strokeWidth={2.5}
                     fill="url(#clinicDemandGradient)"
-                    activeDot={{ r: 6, strokeWidth: 0, fill: '#f59e0b' }}
+                    activeDot={{ r: 6, strokeWidth: 0, fill: '#c08f25' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -663,11 +663,11 @@ export default function DashboardAnalyticsPanel() {
             <div className="h-[340px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={halfYear} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={36}>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#edf1f6" />
+                  <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} />
                   <Tooltip
-                    cursor={{ fill: '#f8fafc' }}
+                    cursor={{ fill: '#f5f7fa' }}
                     content={({ active, payload, label }) => {
                       if (!active || !payload?.length) return null;
                       return (
@@ -692,8 +692,8 @@ export default function DashboardAnalyticsPanel() {
                     }}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="revenue" name="Daromad (so‘m)" fill="#0d9488" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="demand" name="Talab" fill="#f59e0b" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="revenue" name="Daromad (so‘m)" fill="#1a5ead" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="demand" name="Talab" fill="#c08f25" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -729,11 +729,11 @@ export default function DashboardAnalyticsPanel() {
             <div className="h-[340px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
                 <BarChart data={yearlySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} barSize={36}>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#edf1f6" />
+                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#66758a', fontSize: 12 }} />
                   <Tooltip
-                    cursor={{ fill: '#f8fafc' }}
+                    cursor={{ fill: '#f5f7fa' }}
                     content={({ active, payload, label }) => {
                       if (!active || !payload?.length) return null;
                       return (
@@ -758,8 +758,8 @@ export default function DashboardAnalyticsPanel() {
                     }}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="revenue" name="Daromad (so‘m)" fill="#0d9488" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="contracts" name="Shartnomalar soni" fill="#0284c7" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="revenue" name="Daromad (so‘m)" fill="#1a5ead" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="contracts" name="Shartnomalar soni" fill="#1a5ead" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

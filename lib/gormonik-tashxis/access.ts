@@ -1,0 +1,77 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import {
+  doctorDisplayName,
+  doctorUserId,
+  getDoctorToolsSession,
+  type DoctorToolsSession,
+} from '@/lib/gormonik-plus/doctor-access';
+import { ensureTashxisSchema } from './schema';
+import { HttpError } from './repository';
+
+export type TashxisContext = {
+  session: DoctorToolsSession;
+  clinicId: string;
+  userId: string;
+  name: string;
+  /** Asl dasturdagi «муҳаррир» (claude.ai artifact egasi) — bu yerda klinika rahbari. */
+  canEdit: boolean;
+};
+
+/**
+ * Muharrir (bosh shifokor) huquqi:
+ *  - shifokor kabinetiga kirgan klinika administratori (routeGroup = clinical);
+ *  - yoki GORMONIK_TASHXIS_EDITOR_LOGINS da vergul bilan ko‘rsatilgan shifokor loginlari.
+ */
+function isEditor(session: DoctorToolsSession): boolean {
+  if (session.kind === 'admin') return true;
+  const list = (process.env.GORMONIK_TASHXIS_EDITOR_LOGINS ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(session.login.toLowerCase());
+}
+
+export async function getTashxisContext(request: NextRequest): Promise<TashxisContext | null> {
+  const session = await getDoctorToolsSession(request);
+  if (!session) return null;
+  return {
+    session,
+    clinicId: session.clinicId,
+    userId: doctorUserId(session),
+    name: doctorDisplayName(session),
+    canEdit: isEditor(session),
+  };
+}
+
+/** Umumiy route o‘ramasi: sessiya, jadval va xatolarni bir joyda boshqaradi. */
+export async function withTashxis(
+  request: NextRequest,
+  handler: (ctx: TashxisContext) => Promise<Response>,
+  options: { editorOnly?: boolean; schema?: boolean } = {},
+): Promise<Response> {
+  const ctx = await getTashxisContext(request);
+  if (!ctx) return NextResponse.json({ error: 'Ruxsat yo‘q', code: 'not_granted' }, { status: 403 });
+  if (options.editorOnly && !ctx.canEdit) {
+    return NextResponse.json({ error: 'Фақат муҳаррир (бош шифокор) учун', code: 'permission_denied' }, { status: 403 });
+  }
+  try {
+    if (options.schema !== false) await ensureTashxisSchema();
+    return await handler(ctx);
+  } catch (error) {
+    if (error instanceof HttpError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error('gormonik-tashxis API:', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Сервер хатоси' }, { status: 500 });
+  }
+}
+
+export async function readJson(request: NextRequest): Promise<Record<string, unknown>> {
+  try {
+    const body = await request.json();
+    if (body && typeof body === 'object' && !Array.isArray(body)) return body as Record<string, unknown>;
+  } catch {
+    /* pastda */
+  }
+  throw new HttpError(400, 'So‘rov formati noto‘g‘ri');
+}

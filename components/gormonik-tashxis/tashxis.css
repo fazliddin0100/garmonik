@@ -1,0 +1,177 @@
+/*
+ * Gormonik Plus — «Ташхис ва даво» (shifokor kabineti → Gormonik Plus).
+ * Asl Gormonik_Tashxis/src/tashxis_template.html dizayni Tailwind CSS bilan aynan qayta tuzilgan.
+ * Ranglar asl CSS o‘zgaruvchilari nomi bilan (.gt-root ichida) va Tailwind `gt-*` ranglari sifatida.
+ * Bu fayldagi klasslar dastur JS i yaratadigan HTML (blanka, jadval, ogohlantirish) uchun ham kerak.
+ */
+
+@theme inline {
+  --color-gt-bg: var(--bg);
+  --color-gt-panel: var(--panel);
+  --color-gt-ink: var(--ink);
+  --color-gt-muted: var(--muted);
+  --color-gt-line: var(--line);
+  --color-gt-brand: var(--brand);
+  --color-gt-brand-ink: var(--brand-ink);
+  --color-gt-brand-soft: var(--brand-soft);
+  --color-gt-warn: var(--warn);
+  --color-gt-warn-soft: var(--warn-soft);
+  --color-gt-amber: var(--amber);
+  --color-gt-amber-soft: var(--amber-soft);
+  --color-gt-chip: var(--chip);
+  --color-gt-field: var(--field);
+  --color-gt-paper: var(--paper);
+  --color-gt-hl: var(--hl);
+  --font-golos: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --animate-gt-pulse: gt-pulse 1s infinite alternate;
+}
+
+@keyframes gt-pulse {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@layer components {
+  /* ---- ranglar (asl :root) ---- */
+  .gt-root {
+    /* Davlat uslubi: rol (shifokor — bayroq moviysi) urg'u rangi, sovuq rasmiy kulranglar */
+    --bg: #F3F5F8; --panel: #FFFFFF; --ink: #142033; --muted: #5B6B80; --line: #DDE3EB;
+    --brand: var(--role-700, #036479); --brand-ink: #FFFFFF; --brand-soft: var(--role-50, #EBF8FB);
+    --warn: #A90E20; --warn-soft: #FDF0F1; --amber: #7E5918; --amber-soft: #FCF8EC;
+    --chip: #EDF1F6; --field: #FAFBFC; --paper: #FFFFFF; --hl: #FFF7D6;
+    color-scheme: light;
+    @apply bg-gt-bg font-golos text-[15px] leading-[1.5] text-gt-ink;
+  }
+  .dark .gt-root, .gt-root.gt-dark {
+    --bg: #101712; --panel: #17211A; --ink: #E6EFE7; --muted: #9BAE9F; --line: #2A3A2E;
+    --brand: #5DB56A; --brand-ink: #0B160D; --brand-soft: #1E3322;
+    --warn: #F08A76; --warn-soft: #3A1F1A; --amber: #F2C46B; --amber-soft: #3A2E14;
+    --chip: #203124; --field: #131C15; --paper: #1A251D; --hl: #3A3618;
+    color-scheme: dark;
+  }
+
+  /* ---- brauzer standartlari (Tailwind preflight ularni o‘chiradi, asl dizayn ularga tayangan) ---- */
+  .gt-root h1 { @apply m-0 text-[21px] font-bold; }
+  .gt-root h2 { @apply my-[0.83em] text-[1.5em] font-bold; }
+  .gt-root h3 { @apply my-[1em] text-[1.17em] font-bold; }
+  .gt-root p { @apply my-[1em]; }
+  .gt-root ul { @apply my-[1em] list-disc pl-10; }
+  .gt-root ::file-selector-button {
+    @apply mr-1 cursor-pointer rounded-[2px] border border-[#767676] bg-[#efefef] px-1.5 py-px text-black;
+  }
+
+  /* ---- forma elementlari ---- */
+  .gt-root fieldset { @apply m-0 border-0 border-t border-gt-line px-0 pt-[14px] pb-[6px]; }
+  .gt-root fieldset:first-child { @apply border-t-0; }
+  .gt-root legend { @apply mb-2 p-0 font-semibold; }
+  .gt-root legend small { @apply ml-1.5 text-[12.5px] font-normal text-gt-muted; }
+  .gt-root label { @apply flex flex-col gap-1 text-[12.5px] text-gt-muted; }
+  .gt-root input, .gt-root select, .gt-root textarea {
+    @apply w-full rounded-[9px] border border-gt-line bg-gt-field px-2.5 py-2 text-[14.5px] text-gt-ink;
+  }
+  .gt-root input.ff, .gt-root select.ff, .gt-root textarea.ff { @apply border-gt-amber bg-gt-hl; }
+  .gt-root textarea { @apply min-h-16 resize-y; }
+  .gt-root input:focus, .gt-root select:focus, .gt-root textarea:focus, .gt-root button:focus-visible {
+    @apply outline-2 outline-offset-1 outline-gt-brand;
+  }
+  .gt-root .unit { @apply flex gap-1.5; }
+  .gt-root .unit input { @apply min-w-0 flex-1; }
+  .gt-root .unit select { @apply w-auto px-1.5 py-2; }
+
+  .gt-root button {
+    @apply cursor-pointer rounded-[10px] border border-gt-line bg-gt-panel px-[14px] py-[9px] font-medium text-gt-ink;
+  }
+  .gt-root button.primary {
+    @apply border-gt-brand bg-gt-brand px-[18px] py-3 text-[15.5px] font-semibold text-gt-brand-ink;
+  }
+  .gt-root button:disabled { @apply cursor-default opacity-50; }
+
+  /* ---- yuqori tablar ---- */
+  .gt-root .tabs { @apply flex gap-1.5 rounded-xl border border-gt-line bg-gt-panel p-1; }
+  .gt-root .tabs button {
+    @apply rounded-[9px] border-0 bg-transparent px-[14px] py-2 font-semibold text-gt-muted;
+  }
+  .gt-root .tabs button[aria-selected="true"] { @apply bg-gt-brand text-gt-brand-ink; }
+
+  /* ---- kartalar, panjara, qatorlar ---- */
+  .gt-root .card { @apply rounded-2xl border border-gt-line bg-gt-panel px-[18px] pt-1.5 pb-[18px]; }
+  .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3 gap-y-2.5; }
+  .gt-root .row { @apply flex flex-wrap items-end gap-2; }
+  .gt-root .row label { @apply min-w-[150px] flex-1; }
+  .gt-root .actions { @apply mt-[14px] flex flex-wrap items-center gap-2.5; }
+  .gt-root .hint { @apply text-[12.5px] text-gt-muted; }
+
+  /* ---- fayl tashlash zonasi ---- */
+  .gt-root .drop {
+    @apply flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-gt-line bg-gt-field p-[18px];
+  }
+  .gt-root .drop.over { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .dropText { @apply flex min-w-[200px] flex-1 flex-col; }
+  .gt-root .dropText b { @apply text-[15.5px]; }
+  .gt-root .dropText span { @apply text-[13px] text-gt-muted; }
+  .gt-root .files { @apply mt-2 flex flex-wrap gap-1.5; }
+  .gt-root .files span { @apply rounded-lg bg-gt-chip px-2 py-[3px] text-[12.5px]; }
+
+  .gt-root details { @apply border-t border-gt-line pt-3 pb-1; }
+  .gt-root summary { @apply mb-2.5 cursor-pointer font-semibold; }
+
+  /* ---- hisoblar, chiplar, ogohlantirishlar ---- */
+  .gt-root .calc { @apply mt-2.5 flex flex-wrap gap-2; }
+  .gt-root .pill { @apply rounded-full bg-gt-chip px-[11px] py-1 text-[13px]; }
+  .gt-root .pill b { @apply font-semibold; }
+  .gt-root .chips { @apply mt-2 flex max-h-24 flex-wrap gap-1.5 overflow-auto; }
+  .gt-root .chips button { @apply rounded-full border-transparent bg-gt-chip px-[9px] py-[3px] text-[12.5px]; }
+  .gt-root .alerts { @apply mb-[14px] flex flex-col gap-1.5; }
+  .gt-root .al { @apply flex gap-2 rounded-[10px] px-3 py-2 text-sm; }
+  .gt-root .al.red { @apply bg-gt-warn-soft font-semibold text-gt-warn; }
+  .gt-root .al.amber { @apply bg-gt-amber-soft text-gt-amber; }
+
+  /* ---- blanka ko‘rinishi ---- */
+  .gt-root .sheet { @apply overflow-hidden rounded-2xl border border-gt-line bg-gt-paper; }
+  .gt-root .sheet-head {
+    @apply flex flex-wrap items-center justify-between gap-2.5 border-b-[3px] border-gt-brand px-5 py-[14px];
+  }
+  .gt-root .sheet-head h2 { @apply m-0 text-[17px]; }
+  .gt-root .who { @apply text-[13px] text-gt-muted; }
+  .gt-root .sheet-body { @apply min-h-[360px] px-[22px] pt-4 pb-[18px]; }
+  .gt-root .empty { @apply px-5 py-[70px] text-center text-gt-muted; }
+  .gt-root .empty b { @apply mb-1.5 block text-base text-gt-ink; }
+  .gt-root .sec { @apply mt-0 mb-4; }
+  .gt-root .sec h3 { @apply mt-0 mb-1.5 text-[13.5px] font-bold text-gt-brand; }
+  .gt-root .item { @apply flex items-start gap-2.5 border-b border-dashed border-gt-line py-[5px]; }
+  .gt-root .item:last-child { @apply border-b-0; }
+  .gt-root .item .t { @apply flex-1; }
+  .gt-root .icd {
+    @apply mt-0.5 whitespace-nowrap rounded-[7px] bg-gt-brand-soft px-2 py-0.5 text-[12.5px] font-semibold text-gt-brand;
+  }
+  .gt-root .main-dx .t { @apply font-semibold; }
+  .gt-root table.t { @apply w-full border-collapse text-[13.5px]; }
+  .gt-root .tw { @apply overflow-x-auto; }
+  .gt-root table.t th { @apply bg-gt-brand-soft px-2 py-1.5 text-left font-semibold; }
+  .gt-root table.t td { @apply border-b border-gt-line px-2 py-1.5 align-top; }
+  .gt-root .drug { @apply border-b border-dashed border-gt-line py-1.5; }
+  .gt-root .drug b { @apply block; }
+  .gt-root .drug .why { @apply text-[13px] text-gt-muted italic; }
+  .gt-root .drug .how { @apply text-sm; }
+  .gt-root .bad { @apply ml-1.5 rounded-md bg-gt-chip px-1.5 py-px text-xs font-medium; }
+  .gt-root ul.plain { @apply m-0 pl-[18px]; }
+  .gt-root ul.plain li { @apply my-[3px]; }
+  .gt-root .mode { @apply mb-2.5 inline-block rounded-[7px] bg-gt-chip px-[9px] py-[3px] text-[12.5px] font-semibold; }
+  .gt-root .note { @apply rounded-[10px] bg-gt-chip px-3 py-2.5 text-[13.5px]; }
+  .gt-root .err { @apply mb-2.5 rounded-[10px] bg-gt-warn-soft px-3 py-2.5 text-sm text-gt-warn; }
+  .gt-root .thinking { @apply flex items-center justify-center gap-2.5 py-[30px] text-gt-muted; }
+  .gt-root .dot { @apply size-2 animate-gt-pulse rounded-full bg-gt-brand motion-reduce:animate-none; }
+  .gt-root .dot:nth-child(2) { animation-delay: 0.2s; }
+  .gt-root .dot:nth-child(3) { animation-delay: 0.4s; }
+  .gt-root .addbox { @apply flex flex-col gap-2 border-t border-gt-line px-5 py-3; }
+  .gt-root .addbox button { @apply self-start; }
+  .gt-root .sheet-foot { @apply flex flex-wrap gap-2 border-t border-gt-line px-5 py-3; }
+
+  /* ---- dorilar / laboratoriya / arxiv jadvallari ---- */
+  .gt-root .dlist { @apply w-full border-collapse text-sm; }
+  .gt-root .dlist th { @apply sticky top-0 bg-gt-brand-soft p-2 text-left; }
+  .gt-root .dlist td { @apply border-b border-gt-line px-2 py-[7px] align-top; }
+  .gt-root .dlist td.g { @apply text-[13px] text-gt-muted; }
+  .gt-root .dlist button { @apply px-2 py-[3px] text-[12.5px]; }
+  .gt-root .drugwrap { @apply max-h-[70vh] overflow-auto rounded-xl border border-gt-line; }
+}
