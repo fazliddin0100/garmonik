@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import {
-  createArchiveConfigOnce,
   getSetting,
   setSetting,
   SETTING_KEYS,
@@ -14,7 +13,6 @@ const MAX_BYTES: Record<TashxisSettingKey, number> = {
   videos: 20_000,
   protocols: 200_000,
   branding: 3_000_000, // Buxoro blanka shapkasi (JPEG data URL)
-  archive: 4_000,
 };
 
 export async function GET(request: NextRequest, { params }: Ctx) {
@@ -26,7 +24,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   });
 }
 
-/** Sozlamalarni faqat muharrir (bosh shifokor) yozadi; arxiv kaliti faqat bir marta yaratiladi. */
+/** Sozlamalarni faqat muharrir (bosh shifokor) yozadi;  */
 export async function PUT(request: NextRequest, { params }: Ctx) {
   const { key } = await params;
   if (!isKey(key)) return NextResponse.json({ error: 'Номаълум созлама' }, { status: 404 });
@@ -34,13 +32,6 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     const body = await readJson(request);
     if (JSON.stringify(body).length > MAX_BYTES[key]) {
       return NextResponse.json({ error: 'Ҳажм жуда катта' }, { status: 413 });
-    }
-    if (key === 'archive') {
-      if (typeof body.salt !== 'string' || !body.check || typeof body.check !== 'object') {
-        return NextResponse.json({ error: 'Архив созламаси нотўғри' }, { status: 400 });
-      }
-      const created = await createArchiveConfigOnce(ctx.clinicId, ctx.userId, body);
-      return created ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Архив аллақачон яратилган' }, { status: 409 });
     }
     await setSetting(ctx.clinicId, ctx.userId, key, body);
     return NextResponse.json({ ok: true });

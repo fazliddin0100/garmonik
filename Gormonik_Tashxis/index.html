@@ -367,7 +367,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin:3px 0}
   <div class="card" style="padding:16px 18px">
     <p class="hint" style="margin-top:0">Шифокорлар юклаб олган бланкалар нусхаси. Бемор исми сақланмайди — фақат бош ҳарфлар ва туғилган йили.</p>
     <div class="row" style="margin-bottom:10px"><label>Шифокор бўйича<select id="r_doc"><option value="">барчаси</option></select></label><span class="hint" id="r_count"></span></div>
-    <div class="drugwrap"><table class="dlist"><thead><tr><th>Сана</th><th>Шифокор</th><th>Бемор</th><th>Ташхис</th><th>Даво</th></tr></thead><tbody id="r_body"></tbody></table></div>
+    <div class="drugwrap"><table class="dlist"><thead><tr><th>Сана</th><th>Шифокор</th><th>Бемор</th><th>Туғилган йили</th></tr></thead><tbody id="r_body"></tbody></table></div>
   </div>
 </section>
 </main>
@@ -785,23 +785,25 @@ function qrBytes(url){if(!window.qrcode||!url)return null;const q=qrcode(0,'M');
   return b64bytes(c.toDataURL('image/png'))}
 
 /* ---------- бош шифокор назорати ---------- */
-function initials(n){return String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]+'.').join('')}
 async function recordBlank(){
   if(!db||!user)return;
   try{const id=await user.id();const ref=db.doc('blanks/'+id);const s=await ref.get();const recs=((s.exists&&s.data().records)||[]).slice(-199);
-    recs.push({at:new Date().toISOString(),doctor:val('doctor')||'—',patient:`${initials(val('name'))||'—'}${val('byear')?', '+val('byear'):''}`,
-      dx:dxLine(R.asosiy),cx:(R.asorat||[]).map(dxLine).join('; '),rx:(R.dori||[]).map(d=>`${d.inn} ${d.doza||''}`.trim()).join('; ')});
+    const patient=val('name')||'—',byear=val('byear'),doctor=val('doctor')||'—';
+    const initials=patient.split(/\s+/).filter(Boolean).map(w=>w[0]+'.').join('');
+    const entry={at:new Date().toISOString(),doctor,patient,byear,dx:dxLine(R.asosiy),cx:(R.asorat||[]).map(dxLine).join('; '),rx:(R.dori||[]).map(d=>`${d.inn} ${d.doza||''}`.trim()).join('; ')};
+    const oldMatches=recs.map((r,i)=>({r,i})).filter(({r})=>{const stored=String(r.patient||'');const legacyYear=stored.match(/,\s*((?:18|19|20)\d{2})\s*$/)?.[1]||'';const oldPatient=legacyYear?stored.replace(/,\s*(?:18|19|20)\d{2}\s*$/,'').trim():stored;return r.doctor===doctor&&oldPatient===initials&&String(r.byear||legacyYear)===byear});
+    if(oldMatches.length===1)recs[oldMatches[0].i]=entry;else recs.push(entry);
     await ref.set({records:recs})}catch(e){}
 }
 let REV=[];
 async function loadReview(){
-  if(!db)return;$('#r_body').innerHTML='<tr><td colspan="5">Юкланмоқда…</td></tr>';
+  if(!db)return;$('#r_body').innerHTML='<tr><td colspan="4">Юкланмоқда…</td></tr>';
   try{const s=await db.collection('blanks').get();REV=s.docs.flatMap(d=>(d.data().records||[])).sort((a,b)=>b.at.localeCompare(a.at));
     const docs=[...new Set(REV.map(r=>r.doctor))];$('#r_doc').innerHTML='<option value="">барчаси</option>'+docs.map(d=>`<option>${esc(d)}</option>`).join('');renderReview()}
-  catch(e){$('#r_body').innerHTML='<tr><td colspan="5">Кўриш учун рухсат йўқ.</td></tr>'}
+  catch(e){$('#r_body').innerHTML='<tr><td colspan="4">Кўриш учун рухсат йўқ.</td></tr>'}
 }
 function renderReview(){const f=$('#r_doc').value;const L=REV.filter(r=>!f||r.doctor===f);$('#r_count').textContent=`${L.length} та бланка`;
-  $('#r_body').innerHTML=L.map(r=>`<tr><td class="g">${new Date(r.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(r.doctor)}</td><td>${esc(r.patient)}</td><td>${esc(r.dx)}${r.cx?`<div class="g">${esc(r.cx)}</div>`:''}</td><td class="g">${esc(r.rx)}</td></tr>`).join('')||'<tr><td colspan="5">Ҳали бланка йўқ.</td></tr>'}
+  $('#r_body').innerHTML=L.map(r=>{const stored=String(r.patient||'');const legacyYear=stored.match(/,\s*((?:18|19|20)\d{2})\s*$/)?.[1]||'';const patient=legacyYear?stored.replace(/,\s*(?:18|19|20)\d{2}\s*$/,'').trim():stored;return `<tr><td class="g">${new Date(r.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(r.doctor)}</td><td>${esc(patient)}</td><td>${esc(r.byear||legacyYear||'—')}</td></tr>`}).join('')||'<tr><td colspan="4">Ҳали бланка йўқ.</td></tr>'}
 $('#r_doc').onchange=renderReview;
 
 /* ---------- аптека рўйхатини импорт ---------- */

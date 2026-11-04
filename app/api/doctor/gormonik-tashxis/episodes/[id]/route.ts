@@ -1,0 +1,41 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
+import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
+import { getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
+import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
+
+export const runtime = 'nodejs';
+type Ctx = { params: Promise<{ id: string }> };
+
+export async function GET(request: NextRequest, { params }: Ctx) {
+  const { id } = await params;
+  return withTashxis(request, async (ctx) => {
+    await ensureEpisodesSchema();
+    const episode = await getEpisode(ctx.clinicId, id);
+    return episode ? NextResponse.json({ episode }) : NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+  });
+}
+
+/**
+ * PATCH { payload?, status?, paymentStatus? } — avtomatik saqlash.
+ * Tasdiqlangan qabulning ma'lumoti faqat ataylab qayta ochilganda (status ham yuborilganda) o‘zgaradi.
+ */
+export async function PATCH(request: NextRequest, { params }: Ctx) {
+  const { id } = await params;
+  return withTashxis(request, async (ctx) => {
+    await ensureEpisodesSchema();
+    const body = await readJson(request);
+    const current = await getEpisode(ctx.clinicId, id);
+    if (!current) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    const status = typeof body.status === 'string' ? body.status : undefined;
+    if (current.status === 'approved' && body.payload && !status) {
+      return NextResponse.json({ error: 'Қабул тасдиқланган — ўзгартириш учун қайта очинг', code: 'approved' }, { status: 409 });
+    }
+    const episode = await updateEpisode(ctx.clinicId, id, {
+      payload: body.payload && typeof body.payload === 'object' ? (body.payload as EpisodePayload) : undefined,
+      status,
+      paymentStatus: typeof body.paymentStatus === 'string' ? body.paymentStatus : undefined,
+    });
+    return episode ? NextResponse.json({ episode }) : NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+  });
+}

@@ -166,6 +166,26 @@
   .gt-root .addbox { @apply flex flex-col gap-2 border-t border-gt-line px-5 py-3; }
   .gt-root .addbox button { @apply self-start; }
   .gt-root .sheet-foot { @apply flex flex-wrap gap-2 border-t border-gt-line px-5 py-3; }
+  .gt-root .review-eye { @apply grid size-9 place-items-center p-1.5; }
+  .gt-root .review-eye svg { @apply size-5 fill-none stroke-current stroke-2; }
+  .gt-review-overlay { @apply fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4; }
+  .gt-review-overlay[hidden] { display: none; }
+  .gt-review-dialog { @apply flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gt-line bg-gt-panel shadow-2xl; }
+  .gt-review-dialog-head { @apply flex shrink-0 items-center justify-between border-b border-gt-line px-5 py-3; }
+  .gt-review-dialog-head h2 { @apply m-0 text-lg font-semibold; }
+  .gt-review-dialog-body { @apply overflow-auto bg-gt-bg p-5; }
+  .gt-review-paper { @apply mx-auto min-h-[700px] max-w-[794px] bg-white p-10 text-[13px] leading-6 text-slate-900 shadow-lg; }
+  .gt-review-paper h3 { @apply mt-7 mb-4 border-b-2 border-emerald-700 pb-2 text-center text-lg font-bold; }
+  .gt-review-paper h4 { @apply mt-6 mb-2 border-b border-emerald-700 pb-1 text-sm font-bold text-emerald-800; }
+  .gt-review-paper p { @apply my-2; }
+  .gt-review-brand { @apply flex items-baseline justify-between border-b-4 border-emerald-700 pb-2 text-lg font-bold tracking-wide text-emerald-800; }
+  .gt-review-brand span { @apply text-xs font-normal tracking-normal text-slate-500; }
+  .gt-review-meta { @apply grid grid-cols-2 gap-x-8 gap-y-1 border-b border-slate-200 py-4; }
+  .gt-review-paper ul { @apply my-2 list-disc pl-6; }
+  .gt-review-paper table { @apply w-full border-collapse text-left; }
+  .gt-review-paper th, .gt-review-paper td { @apply border border-slate-300 px-2 py-1; }
+  .gt-review-paper th { @apply bg-emerald-50; }
+  .gt-review-paper footer { @apply mt-12 border-t border-slate-300 pt-3 font-semibold; }
 
   /* ---- dorilar / laboratoriya / arxiv jadvallari ---- */
   .gt-root .dlist { @apply w-full border-collapse text-sm; }
@@ -174,4 +194,29 @@
   .gt-root .dlist td.g { @apply text-[13px] text-gt-muted; }
   .gt-root .dlist button { @apply px-2 py-[3px] text-[12.5px]; }
   .gt-root .drugwrap { @apply max-h-[70vh] overflow-auto rounded-xl border border-gt-line; }
+}
+
+/* ---- Бемор карточкаси, қабуллар, режа муҳаррири, эпикриз (PatientCard.tsx ва ҳ.к.) ---- */
+@layer components {
+  .gt-root .gt-card { @apply rounded-2xl border border-gt-line bg-gt-panel px-[18px] py-3.5; }
+  .gt-root .gt-pop {
+    @apply absolute top-full right-0 left-0 z-30 mt-1 max-h-[340px] overflow-auto rounded-xl border border-gt-line bg-gt-panel shadow-lg;
+  }
+  .gt-root .gt-pop-row {
+    @apply flex w-full flex-col items-start gap-0.5 rounded-none border-0 border-b border-gt-line bg-transparent px-3 py-2 text-left;
+  }
+  .gt-root .gt-pop-row:hover, .gt-root .gt-pop-row:focus-visible { @apply bg-gt-brand-soft; }
+  .gt-root button[aria-pressed="true"] { @apply border-gt-brand bg-gt-brand-soft text-gt-brand; }
+  .gt-root .gt-signs { @apply mt-1 flex flex-wrap gap-x-4 gap-y-1.5; }
+  .gt-root .gt-signs label { @apply flex-row items-center gap-1.5 text-[13.5px] text-gt-ink; }
+  .gt-root .gt-signs input { @apply w-auto; }
+  .gt-root .gt-ep-detail { @apply mt-2 border-t border-gt-line pt-2 text-[14px]; }
+  .gt-root .gt-ep-detail p { @apply my-1; }
+  .gt-root .gt-ep-detail ul { @apply my-1 pl-6; }
+  .gt-root .gt-linkbtn { @apply border-0 bg-transparent p-0 text-left font-semibold text-gt-brand underline-offset-2 hover:underline; }
+  .gt-root .gt-modal { @apply fixed inset-0 z-50 grid place-items-center bg-black/40 p-4; }
+  .gt-root .gt-modal-box {
+    @apply flex max-h-[92vh] w-full max-w-[980px] flex-col gap-3 rounded-2xl border border-gt-line bg-gt-panel p-4 shadow-2xl outline-none;
+  }
+  .gt-root .gt-modal-body { @apply min-h-0 flex-1 overflow-auto pr-1; }
 }

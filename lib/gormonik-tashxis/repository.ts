@@ -3,9 +3,6 @@ import { DEFAULT_PROTOCOLS } from './seed/protocols';
 import seedDrugs from './seed/drugs.json';
 import seedLabs from './seed/labs.json';
 
-/* ------------------------------------------------------------------ */
-/* Turlar — mijoz (brauzer) bilan almashiladigan shakl asl dasturdagidek */
-/* ------------------------------------------------------------------ */
 
 /** Asl dasturdagi dori yozuvi: group, maxm (oy), maxd (mg/sut). */
 export type TashxisDrug = {
@@ -29,18 +26,7 @@ export type TashxisLab = {
   prep: string;
 };
 
-export type TashxisArchiveDoc = {
-  id: string;
-  at: string;
-  cat: string;
-  pk: string;
-  sk: string;
-  pending: boolean;
-  iv: string;
-  ct: string;
-};
-
-export const SETTING_KEYS = ['videos', 'protocols', 'branding', 'archive'] as const;
+export const SETTING_KEYS = ['videos', 'protocols', 'branding'] as const;
 export type TashxisSettingKey = (typeof SETTING_KEYS)[number];
 /** doctor_gormonik_settings jadvalida eski Gormonik Plus sozlamalari bilan aralashmasligi uchun prefiks. */
 const settingKey = (key: TashxisSettingKey) => `tashxis:${key}`;
@@ -224,60 +210,38 @@ export async function deleteLab(clinicId: string, id: string): Promise<boolean> 
   return (r.rowCount ?? 0) > 0;
 }
 
-/* ------------------------------- Arxiv -------------------------------- */
+/* --------------------------- Tashxis yozuvlari ------------------------ */
 
-const ARCH_COLS = `id, at, cat, pk, sk, pending, iv, ct`;
-
-function archiveFields(data: Record<string, unknown>) {
-  const iv = str(data.iv, 64);
-  const ct = typeof data.ct === 'string' ? data.ct : '';
-  if (!iv || !ct) throw new HttpError(400, 'Шифрланган маълумот керак (iv, ct)');
-  if (ct.length > 8_000_000) throw new HttpError(413, 'Ташриф ҳажми жуда катта');
-  const at = str(data.at, 40) || new Date().toISOString();
-  return { at, cat: str(data.cat, 200), pk: str(data.pk, 100), sk: str(data.sk, 100), pending: bool(data.pending), iv, ct };
-}
-
-export async function listArchive(clinicId: string): Promise<TashxisArchiveDoc[]> {
-  const r = await query<TashxisArchiveDoc>(
-    `select ${ARCH_COLS} from public.gormonik_tashxis_archive where clinic_id = $1 order by at`, [clinicId],
+export async function addDiagnosisRecord(
+  clinicId: string,
+  userId: string,
+  payload: Record<string, unknown>,
+): Promise<{ id: string; created_at: string }> {
+  const serialized = JSON.stringify(payload);
+  if (Buffer.byteLength(serialized, 'utf8') > 1_000_000) throw new HttpError(413, 'Ташхис маълумоти жуда катта');
+  const row = await queryOne<{ id: string; created_at: Date }>(
+    `insert into public.gormonik_tashxis_records (clinic_id, created_by, payload)
+     values ($1,$2,$3::jsonb) returning id, created_at`,
+    [clinicId, userId, serialized],
   );
-  return r.rows;
-}
-
-export async function addArchive(clinicId: string, userId: string, data: Record<string, unknown>): Promise<TashxisArchiveDoc> {
-  const f = archiveFields(data);
-  const row = await queryOne<TashxisArchiveDoc>(
-    `insert into public.gormonik_tashxis_archive (clinic_id, at, cat, pk, sk, pending, iv, ct, created_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning ${ARCH_COLS}`,
-    [clinicId, f.at, f.cat, f.pk, f.sk, f.pending, f.iv, f.ct, userId],
-  );
-  return row!;
-}
-
-/** Zaxiradan tiklash: asl id saqlanadi. Boshqa klinikaning yozuvini bosib yozmaydi. */
-export async function putArchive(clinicId: string, userId: string, id: string, data: Record<string, unknown>): Promise<void> {
-  const safeId = str(id, 100);
-  if (!/^[A-Za-z0-9_-]{4,100}$/.test(safeId)) throw new HttpError(400, 'id нотўғри');
-  const f = archiveFields(data);
-  const r = await query(
-    `insert into public.gormonik_tashxis_archive (id, clinic_id, at, cat, pk, sk, pending, iv, ct, created_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-     on conflict (id) do update set at = excluded.at, cat = excluded.cat, pk = excluded.pk, sk = excluded.sk,
-       pending = excluded.pending, iv = excluded.iv, ct = excluded.ct, updated_at = now()
-     where public.gormonik_tashxis_archive.clinic_id = excluded.clinic_id`,
-    [safeId, clinicId, f.at, f.cat, f.pk, f.sk, f.pending, f.iv, f.ct, userId],
-  );
-  if ((r.rowCount ?? 0) === 0) throw new HttpError(409, 'Бу id бошқа ёзувга тегишли');
-}
-
-export async function deleteArchive(clinicId: string, id: string): Promise<boolean> {
-  const r = await query(`delete from public.gormonik_tashxis_archive where clinic_id = $1 and id = $2`, [clinicId, id]);
-  return (r.rowCount ?? 0) > 0;
+  return { id: row!.id, created_at: row!.created_at.toISOString() };
 }
 
 /* ------------------------- Blankalar nazorati ------------------------- */
 
-export type BlankRecord = { at: string; doctor: string; patient: string; dx: string; cx: string; rx: string };
+export type BlankRecord = {
+  at: string;
+  doctor: string;
+  patient: string;
+  byear: string;
+  address: string;
+  dx: string;
+  cx: string;
+  rx: string;
+  tests: string[];
+  labs: { name: string; value: string }[];
+  exams: { name: string; detail: string }[];
+};
 
 function cleanRecords(value: unknown): BlankRecord[] {
   if (!Array.isArray(value)) return [];
@@ -286,7 +250,29 @@ function cleanRecords(value: unknown): BlankRecord[] {
     const o = v as Record<string, unknown>;
     const at = str(o.at, 40);
     if (!at) return [];
-    return [{ at, doctor: str(o.doctor, 200), patient: str(o.patient, 120), dx: str(o.dx, 600), cx: str(o.cx, 1500), rx: str(o.rx, 2000) }];
+    const storedPatient = str(o.patient, 300);
+    const legacyYear = storedPatient.match(/,\s*((?:18|19|20)\d{2})\s*$/)?.[1] ?? '';
+    const patient = legacyYear ? storedPatient.replace(/,\s*(?:18|19|20)\d{2}\s*$/, '').trim() : storedPatient;
+    const safeRows = (value: unknown, maxItems: number, maxName: number, maxValue: number) =>
+      Array.isArray(value) ? value.slice(0, maxItems).flatMap((item) => {
+        if (!item || typeof item !== 'object') return [];
+        const row = item as Record<string, unknown>;
+        const name = str(row.name, maxName);
+        return name ? [{ name, value: str(row.value, maxValue), detail: str(row.detail, maxValue) }] : [];
+      }) : [];
+    return [{
+      at,
+      doctor: str(o.doctor, 200),
+      patient,
+      byear: str(o.byear, 4) || legacyYear,
+      address: str(o.address, 500),
+      dx: str(o.dx, 600),
+      cx: str(o.cx, 1500),
+      rx: str(o.rx, 2000),
+      tests: Array.isArray(o.tests) ? o.tests.slice(0, 100).map((x) => str(x, 300)).filter(Boolean) : [],
+      labs: safeRows(o.labs, 100, 200, 300),
+      exams: safeRows(o.exams, 100, 200, 1200).map(({ name, detail }) => ({ name, detail })),
+    }];
   });
 }
 
@@ -332,16 +318,6 @@ export async function setSetting(clinicId: string, userId: string, key: TashxisS
        updated_by = excluded.updated_by, updated_at = now()`,
     [clinicId, settingKey(key), JSON.stringify(payload), userId],
   );
-}
-
-/** Arxiv kaliti faqat bir marta yaratiladi — mavjud bo‘lsa qayta yozilmaydi (aks holda arxiv ochilmay qoladi). */
-export async function createArchiveConfigOnce(clinicId: string, userId: string, payload: Record<string, unknown>): Promise<boolean> {
-  const r = await query(
-    `insert into public.doctor_gormonik_settings (clinic_id, setting_key, payload, updated_by)
-     values ($1,$2,$3::jsonb,$4) on conflict (clinic_id, setting_key) do nothing`,
-    [clinicId, settingKey('archive'), JSON.stringify(payload), userId],
-  );
-  return (r.rowCount ?? 0) > 0;
 }
 
 /* -------------------------------- Umumiy ------------------------------- */

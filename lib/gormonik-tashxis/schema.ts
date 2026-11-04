@@ -1,7 +1,7 @@
 import { getPool } from '@/lib/db/pool';
 import { getActiveDatabaseUrl } from '@/lib/db/request-context';
 
-const MIGRATION_FILE = '20261103220000_create_gormonik_tashxis_module.sql';
+const MIGRATION_FILE = '20261104120000_create_gormonik_tashxis_records.sql';
 const ensuredUrls = new Set<string>();
 
 /** supabase/migrations/20261103220000_create_gormonik_tashxis_module.sql bilan bir xil (standalone build uchun ichiga joylangan). */
@@ -55,28 +55,17 @@ create table if not exists public.gormonik_tashxis_labs (
 create index if not exists gormonik_tashxis_labs_clinic_idx
   on public.gormonik_tashxis_labs (clinic_id, group_name, name);
 
--- Shifrlangan bemor arxivi. Server faqat shifrlangan matnni (AES-256-GCM) saqlaydi:
--- iv + ct — brauzerda klinika paroli bilan shifrlanadi; pk/sk — HMAC kalitlar (ism ochiq emas).
-create table if not exists public.gormonik_tashxis_archive (
-  id text primary key default replace(gen_random_uuid()::text, '-', ''),
+-- Tashxis yozuvlari.
+create table if not exists public.gormonik_tashxis_records (
+  id uuid primary key default gen_random_uuid(),
   clinic_id uuid not null references public.clinics (id) on delete cascade,
-  at text not null,
-  cat text not null default '',
-  pk text not null default '',
-  sk text not null default '',
-  pending boolean not null default false,
-  iv text not null,
-  ct text not null,
   created_by text not null default '',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  payload jsonb not null,
+  created_at timestamptz not null default now()
 );
 
-create index if not exists gormonik_tashxis_archive_clinic_at_idx
-  on public.gormonik_tashxis_archive (clinic_id, at);
-
-create index if not exists gormonik_tashxis_archive_clinic_pk_idx
-  on public.gormonik_tashxis_archive (clinic_id, pk);
+create index if not exists gormonik_tashxis_records_clinic_created_idx
+  on public.gormonik_tashxis_records (clinic_id, created_at desc);
 
 -- Bosh shifokor nazorati: har bir shifokor yuklab olgan blankalar (bemor faqat bosh harflari bilan)
 create table if not exists public.gormonik_tashxis_blanks (
@@ -102,14 +91,14 @@ export async function ensureTashxisSchema(): Promise<void> {
     if (!clinics.rows[0]?.exists) throw new Error('clinics jadvali topilmadi — avval asosiy migratsiyalarni qo‘llang');
 
     const check = await client.query(
-      `select to_regclass('public.gormonik_tashxis_archive') as a,
+      `select to_regclass('public.gormonik_tashxis_records') as r,
               to_regclass('public.gormonik_tashxis_labs') as l,
               to_regclass('public.gormonik_tashxis_blanks') as b,
               to_regclass('public.gormonik_tashxis_drugs') as d,
               to_regclass('public.doctor_gormonik_settings') as s`,
     );
     const row = check.rows[0] ?? {};
-    if (row.a && row.l && row.b && row.d && row.s) {
+    if (row.r && row.l && row.b && row.d && row.s) {
       ensuredUrls.add(url);
       return;
     }

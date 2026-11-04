@@ -1,0 +1,774 @@
+'use client';
+
+/**
+ * «Ташхис ва даво» → Бемор карточкаси:
+ *  - бемор қидириш (Ф.И.Ш., телефон, ЖШШИР, карта рақами) ва «Тугалланмаган қабуллар»;
+ *  - ҳар бир қабул алоҳида эпизод (1-, 2-, … қабул) — янгиси эскисини ўчирмайди;
+ *  - ҳар бир ўзгариш автоматик сақланади («Сақлаш» тугмаси шарт эмас) + браузерда заҳира нусха;
+ *  - «Қайта кўрик», қабуллар тарихи, таҳлиллар динамикаси, ҳужжатлар, тўлиқ эпикриз, режа муҳаррири.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fv, type LegacySnapshot, type PlanResult, type TashxisHub } from '@/lib/gormonik-tashxis/bridge';
+import { cardApi, CardApiError } from '@/lib/gormonik-tashxis/card-api';
+import {
+  DOC_LABEL, KIND_LABEL, STATUS_LABEL,
+  type DocumentKind, type EpisodePayload, type EpisodeStatus, type OpenEpisodeRow, type PatientIdentity,
+  type TashxisDocument, type TashxisEpisode, type TashxisPatient,
+} from '@/lib/gormonik-tashxis/episode-types';
+import { buildHistoryText, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
+import LabDynamics from './LabDynamics';
+import EpicrisisPanel from './EpicrisisPanel';
+import PlanEditor from './PlanEditor';
+
+type SaveState = 'idle' | 'need-identity' | 'match' | 'saving' | 'saved' | 'error' | 'locked' | 'view';
+type Panel = 'history' | 'dynamics' | 'docs' | 'epicrisis' | null;
+
+const BACKUP_KEY = 'gt_card_draft_v1';
+const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu'];
+const digits = (s: string) => s.replace(/\D/g, '');
+
+function identityOf(s: LegacySnapshot): PatientIdentity {
+  return {
+    fullName: fv(s, 'name').replace(/\s+/g, ' '),
+    byear: fv(s, 'byear'),
+    sex: fv(s, 'sex'),
+    phone: fv(s, 'phone'),
+    jshshir: digits(fv(s, 'jshshir')),
+    address: fv(s, 'address'),
+  };
+}
+
+function autoStatus(s: LegacySnapshot): EpisodeStatus {
+  if (s.R?.asosiy?.t) return 'plan_ready';
+  if ((s.ORDER?.length ?? 0) > 0) return 'awaiting_labs';
+  return 'draft';
+}
+
+function docKindFor(filename: string): DocumentKind {
+  if (/^tahlil_/i.test(filename)) return 'lab_referral';
+  if (/^muolaja_/i.test(filename)) return 'treatment_sheet';
+  if (/^(xulosa|InBody)_/i.test(filename)) return 'exam';
+  if (/^epikriz_/i.test(filename)) return 'epicrisis';
+  return 'plan';
+}
+
+const timeRu = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+
+function readBackup(): { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string } | null {
+  try {
+    const raw = localStorage.getItem(BACKUP_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function writeBackup(v: { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string } | null) {
+  try {
+    if (v) localStorage.setItem(BACKUP_KEY, JSON.stringify(v));
+    else localStorage.removeItem(BACKUP_KEY);
+  } catch {
+    /* браузер хотираси йўқ — сервердаги нусха асосий */
+  }
+}
+
+const STATUS_TONE: Record<EpisodeStatus, string> = {
+  draft: 'bg-gt-amber-soft text-gt-amber',
+  awaiting_labs: 'bg-gt-chip text-gt-ink',
+  plan_ready: 'bg-gt-brand-soft text-gt-brand',
+  approved: 'bg-gt-brand text-gt-brand-ink',
+};
+
+function StatusChip({ status }: { status: EpisodeStatus }) {
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span>;
+}
+
+export default function PatientCard({ hub }: { hub: TashxisHub }) {
+  const [patient, setPatient] = useState<TashxisPatient | null>(null);
+  const [episodes, setEpisodes] = useState<TashxisEpisode[]>([]);
+  const [documents, setDocuments] = useState<TashxisDocument[]>([]);
+  const [current, setCurrent] = useState<TashxisEpisode | null>(null);
+  const [save, setSave] = useState<SaveState>('idle');
+  const [saveMsg, setSaveMsg] = useState('');
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [matches, setMatches] = useState<TashxisPatient[]>([]);
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<TashxisPatient[] | null>(null);
+  const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
+  const [showOpen, setShowOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [editor, setEditor] = useState<{ approve: boolean } | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [backup, setBackup] = useState<ReturnType<typeof readBackup>>(null);
+  const [notice, setNotice] = useState('');
+
+  const patientRef = useRef<TashxisPatient | null>(null);
+  const currentRef = useRef<TashxisEpisode | null>(null);
+  const identityRef = useRef('');
+  const forceNewRef = useRef(false);
+  const savingRef = useRef<Promise<void> | null>(null);
+  const againRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const modeRef = useRef<SaveState>('idle');
+
+  useEffect(() => { patientRef.current = patient; }, [patient]);
+  useEffect(() => { currentRef.current = current; }, [current]);
+  const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };
+
+  const refreshOpen = useCallback(async () => {
+    try {
+      setOpen((await cardApi.open()).open);
+    } catch {
+      setOpen([]);
+    }
+  }, []);
+
+  const reloadCard = useCallback(async (patientId: string) => {
+    const card = await cardApi.card(patientId);
+    setPatient(card.patient);
+    setEpisodes(card.episodes);
+    setDocuments(card.documents);
+    return card;
+  }, []);
+
+  /* ---------------------------- автоматик сақлаш ---------------------------- */
+  const doSave = useCallback(async (): Promise<void> => {
+    const b = hub.bridge;
+    if (!b) return;
+    const mode = modeRef.current;
+    if (mode === 'locked' || mode === 'view' || mode === 'match') return;
+    const snap = b.snapshot();
+    const at = new Date().toISOString();
+    const ep = currentRef.current;
+    writeBackup({ episodeId: ep?.id ?? null, patientId: patientRef.current?.id ?? null, snap, at });
+    const identity = identityOf(snap);
+
+    if (!ep) {
+      const enough = identity.fullName.length >= 3 && (identity.byear.length === 4 || digits(identity.phone).length >= 7 || identity.jshshir.length === 14);
+      if (!enough) {
+        setMode('need-identity');
+        return;
+      }
+      setMode('saving');
+      if (!forceNewRef.current) {
+        const m = await cardApi.match(identity);
+        if (m.patients.length) {
+          setMatches(m.patients);
+          setMode('match');
+          return;
+        }
+      }
+      const out = await cardApi.createPatient(identity, { snapshot: snap, savedAt: at });
+      identityRef.current = JSON.stringify(identity);
+      setPatient(out.patient);
+      patientRef.current = out.patient;
+      let episode = out.episode;
+      const st = autoStatus(snap);
+      if (st !== episode.status) episode = (await cardApi.saveEpisode(episode.id, { status: st })).episode;
+      setCurrent(episode);
+      currentRef.current = episode;
+      setEpisodes([episode]);
+      setDocuments([]);
+      setSavedAt(episode.updatedAt);
+      writeBackup(null);
+      setMode('saved');
+      void refreshOpen();
+      return;
+    }
+
+    setMode('saving');
+    const p = patientRef.current;
+    const idJson = JSON.stringify(identity);
+    if (p && identity.fullName && idJson !== identityRef.current) {
+      await cardApi.updatePatient(p.id, identity);
+      identityRef.current = idJson;
+      setPatient({ ...p, ...identity });
+    }
+    const st = autoStatus(snap);
+    const payload: EpisodePayload = { ...ep.payload, snapshot: snap, savedAt: at };
+    const { episode } = await cardApi.saveEpisode(ep.id, { payload, status: st !== ep.status ? st : undefined });
+    setCurrent(episode);
+    currentRef.current = episode;
+    setEpisodes((list) => list.map((x) => (x.id === episode.id ? episode : x)));
+    setSavedAt(episode.updatedAt);
+    writeBackup(null);
+    setMode('saved');
+  }, [hub, refreshOpen]);
+
+  const flush = useCallback(async (): Promise<void> => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (savingRef.current) {
+      againRef.current = true;
+      await savingRef.current;
+      return;
+    }
+    const run = (async () => {
+      do {
+        againRef.current = false;
+        try {
+          await doSave();
+          setSaveMsg('');
+        } catch (error) {
+          setMode('error');
+          setSaveMsg(error instanceof CardApiError ? error.message : 'Сақланмади');
+          if (error instanceof CardApiError && error.code === 'approved') setMode('locked');
+          break;
+        }
+      } while (againRef.current);
+    })();
+    savingRef.current = run;
+    try {
+      await run;
+    } finally {
+      savingRef.current = null;
+    }
+  }, [doSave]);
+
+  const schedule = useCallback((delay = 1200) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => void flush(), delay);
+  }, [flush]);
+
+  /* ---------------------------- дастур воқеалари ---------------------------- */
+  const uploadQueue = useRef<{ blob: Blob; fileName: string; kind: DocumentKind }[]>([]);
+  const uploadDoc = useCallback(async (blob: Blob, fileName: string, kind: DocumentKind, episodeId?: string | null) => {
+    await flush();
+    const p = patientRef.current;
+    if (!p) {
+      uploadQueue.current.push({ blob, fileName, kind });
+      setNotice('Ҳужжат карточкага бемор сақлангандан кейин қўшилади.');
+      return;
+    }
+    try {
+      const { document } = await cardApi.uploadDocument({
+        patientId: p.id, episodeId: episodeId === undefined ? currentRef.current?.id ?? null : episodeId, kind, file: blob, fileName,
+      });
+      setDocuments((d) => [document, ...d]);
+      setNotice(`${DOC_LABEL[kind]} карточкага сақланди.`);
+    } catch (error) {
+      setNotice(`Ҳужжат сақланмади: ${error instanceof Error ? error.message : ''}`);
+    }
+  }, [flush]);
+
+  useEffect(() => {
+    if (save === 'saved' && patient && uploadQueue.current.length) {
+      const q2 = uploadQueue.current.splice(0);
+      q2.forEach((d) => void uploadDoc(d.blob, d.fileName, d.kind));
+    }
+  }, [save, patient, uploadDoc]);
+
+  useEffect(() => hub.on((e) => {
+    if (e.type === 'change') {
+      if (modeRef.current === 'locked' || modeRef.current === 'view') {
+        setNotice(modeRef.current === 'locked'
+          ? 'Бу қабул тасдиқланган — ўзгартириш сақланмайди. «Қабулни қайта очиш» ни босинг ёки «Қайта кўрик» бошланг.'
+          : 'Карточка кўриш режимида — ўзгартиришни сақлаш учун «Қайта кўрик» ни бошланг.');
+        return;
+      }
+      if (modeRef.current === 'match') return;
+      schedule(e.why === 'form' ? 1200 : 200);
+    } else if (e.type === 'approve') {
+      if (hub.bridge?.getR()?.asosiy?.t) setEditor({ approve: true });
+      else setNotice('Аввал «Ташхис ва даволаш режасини тузиш» ни босинг.');
+    } else if (e.type === 'download') {
+      void uploadDoc(e.blob, e.filename, docKindFor(e.filename));
+    } else if (e.type === 'files') {
+      e.files.filter((f) => !f.name.startsWith('laboratoriya-natijalari')).forEach((f) => void uploadDoc(f, f.name, 'lab_result'));
+    }
+  }), [hub, schedule, uploadDoc]);
+
+  useEffect(() => {
+    void refreshOpen();
+    const b = readBackup();
+    if (b?.snap && (b.snap.form?.name || b.snap.R)) setBackup(b);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [refreshOpen]);
+
+  useEffect(() => {
+    const onUnload = (ev: BeforeUnloadEvent) => {
+      if (timerRef.current || savingRef.current) {
+        ev.preventDefault();
+      }
+    };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, []);
+
+  /* ---------------------------- амаллар ---------------------------- */
+  const loadEpisodeIntoForm = useCallback((ep: TashxisEpisode, all: TashxisEpisode[]) => {
+    const b = hub.bridge;
+    if (!b) return;
+    b.restore(ep.payload?.snapshot ?? null, ['doctor']);
+    const prev = all.filter((x) => x.seq < ep.seq);
+    const sex = fv(ep.payload?.snapshot, 'sex');
+    b.setMode({ mode: ep.kind, history: ep.kind === 'revisit' ? buildHistoryText(prev, sex) : '' });
+    setCurrent(ep);
+    currentRef.current = ep;
+    identityRef.current = JSON.stringify(identityOf(b.snapshot()));
+    setSavedAt(ep.updatedAt);
+    setMode(ep.status === 'approved' ? 'locked' : 'saved');
+  }, [hub]);
+
+  const openPatient = useCallback(async (patientId: string, episodeId?: string) => {
+    await flush();
+    setNotice('');
+    setResults(null);
+    setShowOpen(false);
+    setMatches([]);
+    forceNewRef.current = false;
+    try {
+      const card = await reloadCard(patientId);
+      patientRef.current = card.patient;
+      const target = card.episodes.find((e) => e.id === (episodeId ?? card.patient.openEpisodeId));
+      if (target) {
+        loadEpisodeIntoForm(target, card.episodes);
+      } else {
+        const last = card.episodes[card.episodes.length - 1];
+        const b = hub.bridge;
+        if (b) {
+          const form: Record<string, string | boolean> = {};
+          for (const k of KEEP_ON_REVISIT) if (last?.payload?.snapshot?.form?.[k] !== undefined) form[k] = last.payload.snapshot.form[k];
+          b.restore({ form }, ['doctor']);
+          b.setMode({ mode: 'first', history: '' });
+        }
+        setCurrent(null);
+        currentRef.current = null;
+        identityRef.current = JSON.stringify({ fullName: card.patient.fullName, byear: card.patient.byear, sex: card.patient.sex, phone: card.patient.phone, jshshir: card.patient.jshshir, address: card.patient.address });
+        setMode('view');
+        setPanel('history');
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Карточка очилмади');
+    }
+  }, [flush, reloadCard, loadEpisodeIntoForm, hub]);
+
+  const startRevisit = useCallback(async () => {
+    const p = patientRef.current;
+    const b = hub.bridge;
+    if (!p || !b) return;
+    await flush();
+    const card = await reloadCard(p.id);
+    const openEp = card.episodes.find((e) => e.status !== 'approved');
+    if (openEp && !confirm(`${openEp.seq}-қабул ҳали тасдиқланмаган (${STATUS_LABEL[openEp.status]}). Барибир янги қайта кўрик очилсинми?`)) {
+      loadEpisodeIntoForm(openEp, card.episodes);
+      return;
+    }
+    const last = card.episodes[card.episodes.length - 1];
+    const lastSnap = last?.payload?.snapshot ?? null;
+    const form: Record<string, string | boolean> = {};
+    for (const k of KEEP_ON_REVISIT) if (lastSnap?.form?.[k] !== undefined) form[k] = lastSnap.form[k];
+    if (!form.name) form.name = p.fullName;
+    if (!form.byear) form.byear = p.byear;
+    b.restore({ form, branch: lastSnap?.branch }, ['doctor']);
+    const sex = String(form.sex || p.sex || '');
+    b.setMode({ mode: 'revisit', history: buildHistoryText(card.episodes, sex) });
+    try {
+      const { episode } = await cardApi.createEpisode(p.id, 'revisit', { snapshot: b.snapshot(), savedAt: new Date().toISOString() });
+      const list = [...card.episodes, episode];
+      setEpisodes(list);
+      setCurrent(episode);
+      currentRef.current = episode;
+      identityRef.current = JSON.stringify(identityOf(b.snapshot()));
+      setSavedAt(episode.updatedAt);
+      setMode('saved');
+      setPanel(null);
+      setNotice(`${episode.seq}-қабул (қайта кўрик) очилди. Аввалги маълумотлар «Қабуллар тарихи» да. Беморнинг аҳволидаги ўзгаришларни «Қайта кўрикдаги ўзгаришлар» га ёзинг.`);
+      void refreshOpen();
+      document.getElementById('revisitBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Қайта кўрик очилмади');
+    }
+  }, [hub, flush, reloadCard, loadEpisodeIntoForm, refreshOpen]);
+
+  const newPatient = useCallback(async () => {
+    await flush();
+    hub.bridge?.restore(null, ['doctor']);
+    hub.bridge?.setMode({ mode: 'first', history: '' });
+    setPatient(null);
+    patientRef.current = null;
+    setCurrent(null);
+    currentRef.current = null;
+    setEpisodes([]);
+    setDocuments([]);
+    setMatches([]);
+    setPanel(null);
+    setNotice('');
+    setSavedAt(null);
+    forceNewRef.current = false;
+    identityRef.current = '';
+    setMode('idle');
+    void refreshOpen();
+    (document.querySelector('.gt-root input[name="name"]') as HTMLInputElement | null)?.focus();
+  }, [flush, hub, refreshOpen]);
+
+  const reopenApproved = useCallback(async () => {
+    const ep = currentRef.current;
+    if (!ep) return;
+    try {
+      const { episode } = await cardApi.saveEpisode(ep.id, { status: 'plan_ready' });
+      setCurrent(episode);
+      currentRef.current = episode;
+      setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
+      setMode('saved');
+      setNotice('Қабул қайта очилди — ўзгартиришлардан кейин режани яна тасдиқланг.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Қайта очилмади');
+    }
+  }, []);
+
+  const setPayment = useCallback(async (paid: boolean) => {
+    const ep = currentRef.current;
+    if (!ep) return;
+    try {
+      const { episode } = await cardApi.saveEpisode(ep.id, { paymentStatus: paid ? 'paid' : 'unpaid' });
+      setCurrent(episode);
+      currentRef.current = episode;
+      setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Тўлов ҳолати сақланмади');
+    }
+  }, []);
+
+  /** Режа муҳарриридан: таҳрирлаш, тасдиқлаш, Word. */
+  const onEditorSave = useCallback(async (r: PlanResult, opts: { approve: boolean; word: boolean }) => {
+    const b = hub.bridge;
+    if (!b) return;
+    if (modeRef.current === 'locked' && currentRef.current) await reopenApproved();
+    b.setR(r);
+    await flush();
+    const ep = currentRef.current;
+    if (opts.approve) {
+      if (!ep) {
+        setNotice('Режа тасдиқланмади: аввал бемор Ф.И.Ш. ва туғилган йили (ёки телефон) ни киритинг.');
+        return;
+      }
+      try {
+        const { episode } = await cardApi.saveEpisode(ep.id, {
+          status: 'approved',
+          payload: { ...ep.payload, snapshot: b.snapshot(), approvedPlan: r, savedAt: new Date().toISOString() },
+        });
+        setCurrent(episode);
+        currentRef.current = episode;
+        setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
+        setMode('locked');
+        setNotice(`Режа тасдиқланди (${timeRu(episode.approvedAt)}). ${opts.word ? 'Word бланка тайёрланмоқда ва карточкага сақланади.' : ''}`);
+        void refreshOpen();
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : 'Тасдиқланмади');
+        return;
+      }
+    }
+    setEditor(null);
+    if (opts.word) setTimeout(() => b.word(), 50);
+  }, [hub, flush, reopenApproved, refreshOpen]);
+
+  const restoreBackup = useCallback(async () => {
+    const b = backup;
+    setBackup(null);
+    if (!b) return;
+    if (b.patientId) {
+      await openPatient(b.patientId, b.episodeId ?? undefined);
+    }
+    hub.bridge?.restore(b.snap, ['doctor']);
+    setNotice('Сақланмаган маълумот тикланди — автоматик сақланмоқда.');
+    if (modeRef.current !== 'locked' && modeRef.current !== 'view') {
+      setMode('idle');
+      schedule(100);
+    }
+  }, [backup, openPatient, hub, schedule]);
+
+  const runSearch = useCallback(async (text: string) => {
+    if (text.trim().length < 2) {
+      setResults(null);
+      return;
+    }
+    try {
+      setResults((await cardApi.search(text)).patients);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Қидириб бўлмади');
+    }
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => void runSearch(q), 350);
+    return () => clearTimeout(t);
+  }, [q, runSearch]);
+
+  const uploadEdited = useCallback(async (file: File) => {
+    const target = currentRef.current ?? [...episodes].reverse().find((e) => e.status === 'approved') ?? null;
+    await uploadDoc(file, file.name, 'plan_edited', target?.id ?? null);
+  }, [episodes, uploadDoc]);
+
+  /* ---------------------------- кўриниш ---------------------------- */
+  const saveText = useMemo(() => {
+    switch (save) {
+      case 'saving': return 'Сақланмоқда…';
+      case 'saved': return `✓ Автоматик сақланди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
+      case 'need-identity': return 'Сақлаш учун Ф.И.Ш. ва туғилган йил (ёки телефон / ЖШШИР) ни киритинг';
+      case 'match': return 'Мос бемор топилди — танланг';
+      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — браузерда заҳира нусха бор, қайта уриниш…`;
+      case 'locked': return '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
+      case 'view': return 'Кўриш режими';
+      default: return 'Янги бемор — маълумот киритилиши билан сақлана бошлайди';
+    }
+  }, [save, savedAt, saveMsg]);
+
+  useEffect(() => {
+    if (save !== 'error') return;
+    const t = setTimeout(() => void flush(), 8000);
+    return () => clearTimeout(t);
+  }, [save, flush]);
+
+  const history = [...episodes].sort((a, b) => b.seq - a.seq);
+  const docsByEpisode = (id: string) => documents.filter((d) => d.episodeId === id);
+
+  return (
+    <div className="gt-card col-span-full">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="relative min-w-[260px] flex-[1_1_360px]">
+          <label>
+            Беморни топиш — Ф.И.Ш., телефон, ЖШШИР ёки карта рақами (ГП-…)
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="масалан: Каримов Алишер / 90 123 45 67 / ГП-000012"
+              aria-label="Беморни топиш"
+            />
+          </label>
+          {results && (
+            <div className="gt-pop">
+              {results.length === 0 ?
+                <div className="hint p-3">Топилмади. Янги бемор бўлса — пастдаги «Бемор» қисмига маълумотини киритинг.</div>
+              : results.map((p) => (
+                  <button type="button" key={p.id} className="gt-pop-row" onClick={() => { setQ(''); void openPatient(p.id); }}>
+                    <b>{p.fullName}</b>
+                    <span className="hint">{p.cardNo} · {p.byear || '—'} · {p.episodeCount} та қабул{p.lastVisitAt ? ` · охирги: ${dateRu(p.lastVisitAt)}` : ''}</span>
+                    {p.openEpisodeStatus && <StatusChip status={p.openEpisodeStatus} />}
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-end gap-2 self-end">
+          <button type="button" onClick={() => void newPatient()}>＋ Янги бемор</button>
+          <button type="button" onClick={() => { setShowOpen((v) => !v); void refreshOpen(); }} aria-expanded={showOpen}>
+            Тугалланмаган қабуллар{open?.length ? ` (${open.length})` : ''}
+          </button>
+        </div>
+      </div>
+
+      {showOpen && (
+        <div className="mt-3 tw">
+          <table className="t">
+            <thead><tr><th>Бемор</th><th>Қабул</th><th>Ҳолати</th><th>Тўлов</th><th>Шифокор</th><th>Охирги ўзгариш</th><th /></tr></thead>
+            <tbody>
+              {(open ?? []).length === 0 ?
+                <tr><td colSpan={7} className="hint">Тугалланмаган қабул йўқ.</td></tr>
+              : open!.map((o) => (
+                  <tr key={o.episodeId}>
+                    <td><b>{o.fullName}</b> <span className="hint">{o.cardNo}{o.byear ? ` · ${o.byear}` : ''}</span></td>
+                    <td>{o.seq}-қабул · {KIND_LABEL[o.kind]}</td>
+                    <td><StatusChip status={o.status} /></td>
+                    <td>{o.paymentStatus === 'paid' ? 'тўланди' : 'тўланмаган'}</td>
+                    <td className="g">{o.doctorName || '—'}</td>
+                    <td className="g">{timeRu(o.updatedAt)}</td>
+                    <td><button type="button" onClick={() => void openPatient(o.patientId, o.episodeId)}>Очиш</button></td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {backup && !patient && (
+        <div className="al amber mt-3">
+          <span>
+            Сақланмаган маълумот топилди: <b>{fv(backup.snap, 'name') || 'исмсиз'}</b> ({timeRu(backup.at)}).{' '}
+            <button type="button" onClick={() => void restoreBackup()}>Тиклаш</button>{' '}
+            <button type="button" onClick={() => { writeBackup(null); setBackup(null); }}>Ўчириш</button>
+          </span>
+        </div>
+      )}
+
+      {save === 'match' && matches.length > 0 && (
+        <div className="al amber mt-3 flex-col items-start">
+          <b>Бу маълумотларга мос бемор аввал рўйхатга олинган:</b>
+          {matches.map((m) => (
+            <div key={m.id} className="flex flex-wrap items-center gap-2">
+              <span>{m.fullName} · {m.cardNo} · {m.byear || '—'} · {m.episodeCount} та қабул</span>
+              <button type="button" onClick={() => void openPatient(m.id)}>Карточкани очиш</button>
+            </div>
+          ))}
+          <button type="button" onClick={() => { forceNewRef.current = true; setMatches([]); setMode('idle'); void flush(); }}>
+            Бу бошқа бемор — янги карточка очиш
+          </button>
+        </div>
+      )}
+
+      {patient && (
+        <div className="mt-3 rounded-xl border border-gt-line bg-gt-field p-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="min-w-[220px] flex-1">
+              <div className="text-[17px] font-bold">{patient.fullName}</div>
+              <div className="hint">
+                {patient.cardNo} · туғилган йили {patient.byear || '—'}{patient.sex ? ` · ${patient.sex}` : ''}
+                {patient.phone ? ` · ☎ ${patient.phone}` : ''}{patient.jshshir ? ` · ЖШШИР ${patient.jshshir}` : ''}
+              </div>
+            </div>
+            {current && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{current.seq}-қабул · {KIND_LABEL[current.kind]}</span>
+                <StatusChip status={current.status} />
+                <label className="flex-row items-center gap-1.5 text-gt-ink">
+                  <input type="checkbox" className="w-auto" checked={current.paymentStatus === 'paid'} onChange={(e) => void setPayment(e.target.checked)} />
+                  Тўлов қилинди
+                </label>
+              </div>
+            )}
+          </div>
+          <div className="actions mt-2.5">
+            <button type="button" className="primary" onClick={() => void startRevisit()}>Қайта кўрик</button>
+            {save === 'locked' && <button type="button" onClick={() => void reopenApproved()}>Қабулни қайта очиш</button>}
+            <button type="button" aria-pressed={panel === 'history'} onClick={() => setPanel(panel === 'history' ? null : 'history')}>Қабуллар тарихи ({episodes.length})</button>
+            <button type="button" aria-pressed={panel === 'dynamics'} onClick={() => setPanel(panel === 'dynamics' ? null : 'dynamics')}>Таҳлиллар динамикаси</button>
+            <button type="button" aria-pressed={panel === 'docs'} onClick={() => setPanel(panel === 'docs' ? null : 'docs')}>Ҳужжатлар ({documents.length})</button>
+            <button type="button" aria-pressed={panel === 'epicrisis'} onClick={() => setPanel(panel === 'epicrisis' ? null : 'epicrisis')}>Тўлиқ эпикриз тайёрлаш</button>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <span className={`hint ${save === 'error' ? 'text-gt-warn' : ''}`} role="status">{saveText}</span>
+        {notice && <span className="hint text-gt-ink">{notice}</span>}
+      </div>
+
+      {patient && panel === 'history' && (
+        <div className="mt-3 space-y-2">
+          {history.length === 0 && <div className="hint">Ҳали қабул йўқ.</div>}
+          {history.map((e) => {
+            const s = summarizeEpisode(e);
+            const t = treatmentDates(e);
+            const isOpen = expanded === e.id;
+            const docs = docsByEpisode(e.id);
+            return (
+              <div key={e.id} className={`rounded-xl border p-3 ${current?.id === e.id ? 'border-gt-brand' : 'border-gt-line'}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <b>{e.seq}-қабул</b>
+                  <span>{KIND_LABEL[e.kind]}</span>
+                  <span className="hint">{timeRu(e.createdAt)} · {e.doctorName || '—'}</span>
+                  <StatusChip status={e.status} />
+                  {current?.id === e.id && <span className="hint">(ҳозир очиқ)</span>}
+                  <span className="flex-1" />
+                  <button type="button" onClick={() => setExpanded(isOpen ? null : e.id)}>{isOpen ? 'Йиғиш' : 'Батафсил'}</button>
+                  {e.status !== 'approved' && current?.id !== e.id && (
+                    <button type="button" onClick={() => void openPatient(e.patientId, e.id)}>Давом эттириш</button>
+                  )}
+                </div>
+                {s.dx && <div className="mt-1"><b>Ташхис:</b> {s.dx}</div>}
+                {isOpen && (
+                  <div className="gt-ep-detail">
+                    {s.complaints && <p><b>Шикоятлар:</b> {s.complaints}</p>}
+                    {s.changes && <p><b>Қайта кўрикдаги ўзгаришлар:</b> {s.changes}</p>}
+                    {s.objective && <p><b>Объектив кўрик:</b> {s.objective}</p>}
+                    {s.labs && <p><b>Таҳлиллар:</b> {s.labs}</p>}
+                    {s.drugs.length > 0 && <div><b>Тайинланган дорилар:</b><ul>{s.drugs.map((d, i) => <li key={i}>{d}</li>)}</ul></div>}
+                    {s.diet && <p><b>Овқатланиш режаси:</b> {s.diet}</p>}
+                    {s.activity && <p><b>Жисмоний фаоллик:</b> {s.activity}</p>}
+                    {s.sleep && <p><b>Уйқу ва кун тартиби:</b> {s.sleep}</p>}
+                    {s.control && <p><b>Назорат:</b> {s.control}</p>}
+                    <p><b>Даволаш бошланган:</b> {t.start} · <b>режа тугаши:</b> {t.end}{s.revisit && <> · <b>Қайта кўрик:</b> {s.revisit}</>}</p>
+                    {docs.length > 0 && (
+                      <p><b>Ҳужжатлар:</b>{' '}{docs.map((d) => (
+                        <a key={d.id} className="mr-3 underline" href={cardApi.documentUrl(d.id)}>{DOC_LABEL[d.kind]}</a>
+                      ))}</p>
+                    )}
+                    {!episodePlan(e) && <p className="hint">Режа ҳали тузилмаган.</p>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {patient && panel === 'dynamics' && (
+        <LabDynamics episodes={episodes} sex={patient.sex} />
+      )}
+
+      {patient && panel === 'docs' && (
+        <div className="mt-3">
+          <div className="actions mt-0">
+            <label className="flex-row items-center gap-2 text-gt-ink">
+              <span className="font-semibold">Таҳрирланган Word нусхасини юклаш:</span>
+              <input type="file" accept=".docx,.doc,.pdf" className="w-auto" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadEdited(f); }} />
+            </label>
+            <span className="hint">Word да ўзгартириб чоп этилган охирги нусха ҳам карточкада сақланади.</span>
+          </div>
+          <div className="tw mt-2">
+            <table className="t">
+              <thead><tr><th>Сана</th><th>Ҳужжат</th><th>Қабул</th><th>Файл</th><th /></tr></thead>
+              <tbody>
+                {documents.length === 0 ?
+                  <tr><td colSpan={5} className="hint">Ҳужжат йўқ. Word бланка, йўлланма ва эпикриз юклаб олинганда шу ерга ўзи сақланади.</td></tr>
+                : documents.map((d) => {
+                    const ep = episodes.find((x) => x.id === d.episodeId);
+                    return (
+                      <tr key={d.id}>
+                        <td className="g">{timeRu(d.createdAt)}</td>
+                        <td>{DOC_LABEL[d.kind]}</td>
+                        <td>{ep ? `${ep.seq}-қабул` : '—'}</td>
+                        <td className="g">{d.fileName} · {Math.max(1, Math.round(d.size / 1024))} КБ</td>
+                        <td className="whitespace-nowrap">
+                          <a className="underline" href={cardApi.documentUrl(d.id)}>Юклаб олиш</a>
+                          {/pdf|image/.test(d.mime) && <> · <a className="underline" href={cardApi.documentUrl(d.id, true)} target="_blank" rel="noreferrer">Кўриш</a></>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {patient && panel === 'epicrisis' && (
+        <EpicrisisPanel
+          hub={hub}
+          patient={patient}
+          episodes={episodes}
+          onSaved={(blob, fileName) => void uploadDoc(blob, fileName, 'epicrisis', null)}
+        />
+      )}
+
+      {editor && hub.bridge && (
+        <PlanEditor
+          initial={hub.bridge.getR() ?? {}}
+          approveMode={editor.approve}
+          onClose={() => setEditor(null)}
+          onSave={(r, opts) => void onEditorSave(r, opts)}
+        />
+      )}
+      <PlanEditorTrigger hub={hub} onOpen={() => setEditor({ approve: false })} />
+    </div>
+  );
+}
+
+/** «Бланка кўриниши» тагидаги «Режани таҳрирлаш» тугмаси — PatientCard ичидан бошқарилади. */
+function PlanEditorTrigger({ hub, onOpen }: { hub: TashxisHub; onOpen: () => void }) {
+  useEffect(() => {
+    const btn = document.getElementById('gtEditPlan') as HTMLButtonElement | null;
+    if (!btn) return;
+    const sync = () => { btn.disabled = !hub.bridge?.getR()?.asosiy?.t; };
+    sync();
+    btn.onclick = onOpen;
+    const off = hub.on((e) => { if (e.type === 'change' || e.type === 'ready') sync(); });
+    return () => { off(); btn.onclick = null; };
+  }, [hub, onOpen]);
+  return null;
+}

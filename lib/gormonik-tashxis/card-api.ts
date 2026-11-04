@@ -1,0 +1,53 @@
+import type {
+  EpisodeKind, EpisodePayload, EpisodeStatus, OpenEpisodeRow, PatientIdentity, PaymentStatus,
+  DocumentKind, TashxisDocument, TashxisEpisode, TashxisPatient,
+} from './episode-types';
+
+const API = '/api/doctor/gormonik-tashxis';
+
+export class CardApiError extends Error {
+  constructor(message: string, public status = 0, public code = '') {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(API + path, { credentials: 'include', cache: 'no-store', ...init });
+  } catch {
+    throw new CardApiError('Серверга уланиб бўлмади — интернетни текширинг');
+  }
+  const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+  if (!res.ok) throw new CardApiError(body.error || 'Сервер хатоси', res.status, body.code || '');
+  return body as T;
+}
+const json = (method: string, data: unknown): RequestInit => ({
+  method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data),
+});
+
+export const cardApi = {
+  search: (q: string) => call<{ patients: TashxisPatient[] }>(`/patients?q=${encodeURIComponent(q)}`),
+  open: (mine = false) => call<{ open: OpenEpisodeRow[] }>(`/patients?open=1${mine ? '&mine=1' : ''}`),
+  match: (p: PatientIdentity) =>
+    call<{ patients: TashxisPatient[] }>(`/patients?match=1&${new URLSearchParams(p as unknown as Record<string, string>)}`),
+  card: (id: string) =>
+    call<{ patient: TashxisPatient; episodes: TashxisEpisode[]; documents: TashxisDocument[] }>(`/patients/${id}`),
+  createPatient: (identity: PatientIdentity, payload: EpisodePayload) =>
+    call<{ patient: TashxisPatient; episode: TashxisEpisode }>('/patients', json('POST', { identity, payload })),
+  updatePatient: (id: string, identity: PatientIdentity) => call<{ ok: true }>(`/patients/${id}`, json('PATCH', { identity })),
+  createEpisode: (patientId: string, kind: EpisodeKind, payload: EpisodePayload) =>
+    call<{ episode: TashxisEpisode }>('/episodes', json('POST', { patientId, kind, payload })),
+  saveEpisode: (id: string, patch: { payload?: EpisodePayload; status?: EpisodeStatus; paymentStatus?: PaymentStatus }) =>
+    call<{ episode: TashxisEpisode }>(`/episodes/${id}`, json('PATCH', patch)),
+  uploadDocument: (input: { patientId: string; episodeId: string | null; kind: DocumentKind; file: Blob; fileName: string }) => {
+    const form = new FormData();
+    form.set('patientId', input.patientId);
+    if (input.episodeId) form.set('episodeId', input.episodeId);
+    form.set('kind', input.kind);
+    form.set('fileName', input.fileName);
+    form.set('file', input.file, input.fileName);
+    return call<{ document: TashxisDocument }>('/documents', { method: 'POST', body: form });
+  },
+  documentUrl: (id: string, inline = false) => `${API}/documents/${id}${inline ? '?inline=1' : ''}`,
+};

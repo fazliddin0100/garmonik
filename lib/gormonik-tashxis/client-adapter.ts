@@ -1,14 +1,4 @@
-/**
- * Brauzer tomoni: asl dasturdagi `window.claude.use(...)` imkoniyatlarini Next.js API lariga ulaydi.
- *
- *   sample    → POST /api/doctor/gormonik-tashxis/ai          (Anthropic, ANTHROPIC_API_KEY serverda)
- *   db        → /api/doctor/gormonik-tashxis/{drugs,labs,archive,blanks,settings}  (PostgreSQL)
- *   downloads → brauzer orqali fayl yuklab olish
- *   user      → /api/doctor/gormonik-tashxis/me                 (shifokor sessiyasi)
- *
- * db obyekti asl kod ishlatgan Firestore-uslubidagi API ni (collection/doc/onSnapshot/get/add/set/update/delete)
- * aynan takrorlaydi, shuning uchun dastur mantiqi o‘zgarmagan.
- */
+
 
 const API = '/api/doctor/gormonik-tashxis';
 
@@ -68,9 +58,14 @@ const snapOf = (docs: (Data & { id: string })[]): QuerySnap => ({
   empty: docs.length === 0,
 });
 
-const COLLECTIONS = new Set(['drugs', 'labs', 'archive', 'blanks']);
+const COLLECTIONS = new Set(['drugs', 'labs', 'blanks']);
 
-export function createTashxisClaude(me: TashxisMe | null): TashxisClaude {
+export type TashxisHooks = {
+  /** Dastur yaratgan har bir fayl (Word бланка, йўлланма, …) — bemor kartasiga nusxa saqlash uchun. */
+  onDownload?: (filename: string, blob: Blob) => void;
+};
+
+export function createTashxisClaude(me: TashxisMe | null, hooks: TashxisHooks = {}): TashxisClaude {
   const life = new AbortController();
   const listeners = new Map<string, Set<(s: QuerySnap) => void>>();
   const refreshTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -195,6 +190,11 @@ export function createTashxisClaude(me: TashxisMe | null): TashxisClaude {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      try {
+        hooks.onDownload?.(filename, blob);
+      } catch {
+        /* karta nusxasi — asosiy yuklab olishga ta’sir qilmaydi */
+      }
     },
   };
 

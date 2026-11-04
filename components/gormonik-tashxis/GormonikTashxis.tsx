@@ -12,8 +12,11 @@
  * Komponent bir marta chiziladi (state yo‘q) — keyingi o‘zgarishlarni dastur mantiqi DOM da qiladi.
  */
 
-import { memo, useEffect, useRef } from 'react';
-import { createTashxisClaude, fetchTashxisMe } from '@/lib/gormonik-tashxis/client-adapter';
+import { memo, useEffect, useRef, useState } from 'react';
+import { TashxisHub } from '@/lib/gormonik-tashxis/bridge';
+import { createTashxisClaude, fetchTashxisMe, type TashxisSample } from '@/lib/gormonik-tashxis/client-adapter';
+import PatientCard from './PatientCard';
+import LabSystemImport from './LabSystemImport';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
 
@@ -46,6 +49,8 @@ async function sendLabOrder(order: LabOrderPayload): Promise<string | null> {
 
 function GormonikTashxis() {
   const rootRef = useRef<HTMLDivElement>(null);
+  /** Dastur (legacy-app) ↔ bemor kartasi (React) ko‘prigi — komponent umri davomida bitta. */
+  const [hub] = useState(() => new TashxisHub());
 
   useEffect(() => {
     const root = rootRef.current;
@@ -63,17 +68,31 @@ function GormonikTashxis() {
         loadTashxisLibs(),
       ]);
       if (cancelled) return;
-      const claude = createTashxisClaude(me);
+      const claude = createTashxisClaude(me, {
+        onDownload: (filename, blob) => hub.emit({ type: 'download', filename, blob }),
+      });
       dispose = claude.dispose;
-      unmount = mountTashxis(root, { claude, HDR, PLATE, onLabOrder: sendLabOrder });
+      hub.HDR = HDR;
+      unmount = mountTashxis(root, {
+        claude, HDR, PLATE, onLabOrder: sendLabOrder,
+        onReady: (bridge) => {
+          hub.bridge = bridge;
+          hub.emit({ type: 'ready' });
+        },
+        onChange: (why) => hub.emit({ type: 'change', why }),
+        onApprove: () => hub.emit({ type: 'approve' }),
+        onFiles: (files) => hub.emit({ type: 'files', files }),
+      });
+      hub.sample = (await claude.use('sample')) as TashxisSample | null;
     })();
 
     return () => {
       cancelled = true;
+      hub.bridge = null;
       unmount?.();
       dispose?.();
     };
-  }, []);
+  }, [hub]);
 
   return (
     <div ref={rootRef} className="gt-root">
@@ -95,37 +114,25 @@ function GormonikTashxis() {
           <button role="tab" aria-selected="false" data-tab="sets">Созламалар</button>
           <button role="tab" aria-selected="false" data-tab="lab">Лаборатория</button>
           <button role="tab" aria-selected="false" data-tab="exam">Текширувлар</button>
-          <button role="tab" aria-selected="false" data-tab="arch">Архив</button>
-          <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden>Назорат</button>
+                    <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden>Назорат</button>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1280px] px-5 pb-10">
         {/* ============================ Бемор ============================ */}
         <section id="pat" className="view grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-start gap-5 max-[960px]:grid-cols-1">
+          {/* Бемор карточкаси: қидириш, қабуллар (эпизодлар), автоматик сақлаш, тарих, динамика, ҳужжатлар, эпикриз */}
+          <PatientCard hub={hub} />
+
           <form className="card" id="f" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <fieldset>
-              <div className="drop" id="drop">
-                <div className="dropText">
-                  <b>Таҳлилни шу ерга ташланг</b>
-                  <span>расм, скриншот (Ctrl+V), PDF, Word (.docx) ёки матн — кўрсаткичлар ўзи тўлади, сариқ майдонларни текширинг</span>
-                </div>
-                <input type="file" id="file" accept="image/*,application/pdf,.txt,.csv,.docx" multiple hidden />
-                <button type="button" id="pick">Файл танлаш</button>
-              </div>
-              <div className="files" id="fileList" />
-              <div id="extractOut" />
-            </fieldset>
-
-            <fieldset>
-              <legend>Бемор</legend>
+              <legend>1. Бемор маълумотлари</legend>
               <label className="mb-2.5">
                 Шифокор (Ф.И.Ш.) — бланкада имзо остида чиқади
                 <input name="doctor" id="doctor" placeholder="масалан: Умуров Бобир Умарович" />
               </label>
               <div className="gt-grid">
-                <label>Ф.И.Ш.<input name="name" list="pnames" placeholder="фамилияни ёзинг — архивдан топилади" /></label>
-                <datalist id="pnames" />
+                <label>Ф.И.Ш.<input name="name" placeholder="Фамилия Исм Шарифи" /></label>
                 <label>Туғилган йили<input name="byear" type="number" inputMode="numeric" /></label>
                 <label>Ёши<input name="age" type="number" inputMode="numeric" /></label>
                 <label>
@@ -136,22 +143,45 @@ function GormonikTashxis() {
                     <option value="аёл">аёл</option>
                   </select>
                 </label>
-                <label>Вазн, кг<input name="weight" type="number" step="0.1" /></label>
-                <label>Бўй, см<input name="height" type="number" /></label>
-                <label>Бел айланаси, см<input name="waist" type="number" /></label>
-                <label>Қон босими<input name="bp" placeholder="130/80" /></label>
+                <label>Телефон<input name="phone" type="tel" inputMode="tel" placeholder="+998 90 123 45 67" /></label>
+                <label>ЖШШИР (ПИНФЛ)<input name="jshshir" inputMode="numeric" maxLength={14} placeholder="14 рақам" /></label>
+                <label>Манзили<input name="address" placeholder="Бемор манзили" /></label>
                 <label>Аллергия<input name="allergy" placeholder="йўқ" /></label>
-                <label>Пульс, /дақ<input name="pulse" type="number" /></label>
               </div>
               <label className="mt-2.5">
-                Объектив кўрик (қисқача)
-                <input name="objective" placeholder="масалан: тери намли, қалқонсимон без II даража, оёқларда шиш йўқ" />
+                Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
+                <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
               </label>
-              <div id="hist" />
-              <div id="exAttached" />
-              <label className="mt-2.5">
-                Шикоят ва анамнез
-                <textarea name="complaint" placeholder="қисқача: шикоятлар, давомийлик, ҳозирги дорилар" />
+            </fieldset>
+
+            <fieldset id="revisitBox" hidden>
+              <legend>Қайта кўрикдаги ўзгаришлар <small>бемордан аҳволида нималар ўзгарганини сўранг</small></legend>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 max-[700px]:grid-cols-1">
+                <label>Яхшиланган белгилар<textarea name="rv_better" placeholder="масалан: ҳолсизлик камайди, шишлар камайди, кечаси яхши ухлаяпман" /></label>
+                <label>Ўзгармаган белгилар<textarea name="rv_same" placeholder="масалан: соч тўкилиши ҳали ҳам бор" /></label>
+                <label>Кучайган белгилар<textarea name="rv_worse" placeholder="масалан: бош оғриғи кучайди" /></label>
+                <label>Янги пайдо бўлган шикоятлар<textarea name="rv_new" placeholder="масалан: қабзият" /></label>
+                <label>Дори ножўя таъсирлари<textarea name="rv_side" placeholder="масалан: семаглутиддан кейин 2 кун кўнгил айниди" /></label>
+                <div className="flex flex-col gap-2.5">
+                  <label>
+                    Давога риоя қилиш ҳолати
+                    <select name="rv_adh" defaultValue="">
+                      <option value="">—</option>
+                      <option>тўлиқ риоя қилди</option>
+                      <option>қисман риоя қилди</option>
+                      <option>риоя қилмади</option>
+                    </select>
+                  </label>
+                  <label>Изоҳ<input name="rv_adh_note" placeholder="масалан: метформинни 2 ҳафта ичмаган" /></label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>2. Шикоятлар</legend>
+              <label>
+                Нима безовта қиляпти? Қандай муаммо билан келди?
+                <textarea name="complaint" rows={4} placeholder="масалан: қорни оғрияпти; ҳолсизлик; танаси шишяпти; кўп сув ичяпти; ўтган йили 100 кг эди, ҳозир 120 кг; сочи тўкиляпти" />
               </label>
               <div className="actions mt-2">
                 <button type="button" id="micBtn">🎤 Овозли ёзиш</button>
@@ -165,8 +195,78 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>Асосий таҳлиллар <small>тўлдирилмагани ҳисобга олинмайди</small></legend>
+              <legend>3. Объектив кўрик</legend>
               <div className="gt-grid">
+                <label>Қон босими<input name="bp" placeholder="130/80" /></label>
+                <label>Пульс, /дақ<input name="pulse" type="number" /></label>
+                <label>Бўй, см<input name="height" type="number" /></label>
+                <label>Вазн, кг<input name="weight" type="number" step="0.1" /></label>
+                <label>Тана ҳарорати, °C<input name="temp" type="number" step="0.1" /></label>
+                <label>Бел айланаси, см<input name="waist" type="number" /></label>
+                <label>Қорин айланаси, см<input name="abd" type="number" /></label>
+                <label>
+                  Умумий ҳолати
+                  <select name="general" defaultValue="">
+                    <option value="">—</option>
+                    <option>қониқарли</option>
+                    <option>ўрта оғирликда</option>
+                    <option>оғир</option>
+                  </select>
+                </label>
+              </div>
+              <div className="mt-2.5 text-[12.5px] text-gt-muted">Кўрикда аниқланган белгилар</div>
+              <div className="gt-signs">
+                <label><input type="checkbox" name="sg_eye" /> кўз остида шиш</label>
+                <label><input type="checkbox" name="sg_face" /> юзда шиш</label>
+                <label><input type="checkbox" name="sg_hands" /> қўлларда шиш</label>
+                <label><input type="checkbox" name="sg_legs" /> оёқларда шиш</label>
+                <label><input type="checkbox" name="sg_skin" /> теридаги ўзгаришлар</label>
+                <label><input type="checkbox" name="sg_thyroid" /> қалқонсимон бездаги ўзгаришлар</label>
+              </div>
+              <label className="mt-2.5">
+                Бошқа клиник белгилар ва изоҳ
+                <input name="objective" placeholder="масалан: тери қуруқ, стриялар; қалқонсимон без II даража, тугунсиз" />
+              </label>
+              <div id="exAttached" />
+            </fieldset>
+
+            <fieldset>
+              <legend>4. Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
+              <div className="actions mt-0">
+                <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
+                <span className="hint" id="labMsg" />
+              </div>
+              <div id="labList" className="mt-2.5" />
+              <div id="labEdit" hidden>
+                <div className="row mt-2">
+                  <label>Нархномадан таҳлил қўшиш<input id="labAdd" list="labNames" placeholder="номини ёзинг ва рўйхатдан танланг" /></label>
+                  <datalist id="labNames" />
+                </div>
+                <div className="row mt-2">
+                  <label>Изоҳ (қайта тайёрлаш учун)<input id="labNote" placeholder="масалан: гормонлар тўлиқ бўлсин, қимматларини камайтир" /></label>
+                  <button type="button" id="labRedo">Қайта тайёрлаш</button>
+                </div>
+              </div>
+              <div className="actions" id="labAct" hidden>
+                <button type="button" className="primary" id="labWord">Рўйхатни нархи билан чоп этиш (Word)</button>
+                <span className="hint" id="labTotal" />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>5. Таҳлил натижалари <small>қўлда, PDF, расм ёки лаборатория тизимидан</small></legend>
+              <div className="drop" id="drop">
+                <div className="dropText">
+                  <b>Таҳлил натижасини шу ерга ташланг</b>
+                  <span>PDF, расм, скриншот (Ctrl+V), Word (.docx) ёки матн — кўрсаткичлар ўзи тўлади, асл файл карточкада сақланади</span>
+                </div>
+                <input type="file" id="file" accept="image/*,application/pdf,.txt,.csv,.docx" multiple hidden />
+                <button type="button" id="pick">Файл танлаш</button>
+              </div>
+              <div className="files" id="fileList" />
+              <div id="extractOut" />
+              <LabSystemImport hub={hub} />
+              <div className="gt-grid mt-3">
                 <label>
                   Диабет тури
                   <select name="dmtype" defaultValue="">
@@ -238,30 +338,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>Таҳлил буюртмаси <small>шикоят ва объектив кўрикдан кейин</small></legend>
-              <div className="actions mt-0">
-                <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
-                <span className="hint" id="labMsg" />
-              </div>
-              <div id="labList" className="mt-2.5" />
-              <div id="labEdit" hidden>
-                <div className="row mt-2">
-                  <label>Нархномадан таҳлил қўшиш<input id="labAdd" list="labNames" placeholder="номини ёзинг ва рўйхатдан танланг" /></label>
-                  <datalist id="labNames" />
-                </div>
-                <div className="row mt-2">
-                  <label>Изоҳ (қайта тайёрлаш учун)<input id="labNote" placeholder="масалан: гормонлар тўлиқ бўлсин, қимматларини камайтир" /></label>
-                  <button type="button" id="labRedo">Қайта тайёрлаш</button>
-                </div>
-              </div>
-              <div className="actions" id="labAct" hidden>
-                <button type="button" className="primary" id="labWord">Йўлланма ва чек (Word)</button>
-                <span className="hint" id="labTotal" />
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend>Даволаш мақсади ва этаплари</legend>
+              <legend>6. Даволаш мақсади ва этаплари</legend>
               <label className="mb-2.5">
                 Тайёр шаблон (этап ва мақсадни тўлдиради — кейин тузатиш мумкин)
                 <select id="preset" defaultValue="">
@@ -303,9 +380,8 @@ function GormonikTashxis() {
             </fieldset>
 
             <div className="actions">
-              <button type="button" className="primary" id="go">Ташхис ва давони тузиш</button>
-              <button type="button" id="clear">Тозалаш</button>
-              <span className="hint" id="status" />
+              <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
+              <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
           </form>
 
@@ -326,7 +402,10 @@ function GormonikTashxis() {
               </div>
               <div className="sheet-foot">
                 <button type="button" className="primary" id="word" disabled>Word бланкани юклаб олиш</button>
+                <button type="button" id="gtEditPlan" disabled>Режани таҳрирлаш</button>
+                <button type="button" id="saveDiagnosis">Режани тасдиқлаш</button>
                 <button type="button" id="nurse" disabled>Муолажа варақаси</button>
+                <span className="hint" id="status" />
                 <button type="button" id="copy" disabled>Ташхисдан нусха</button>
                 <button type="button" id="stop" hidden>Тўхтатиш</button>
               </div>
@@ -504,51 +583,10 @@ function GormonikTashxis() {
           </div>
         </section>
 
-        {/* ============================== Архив ============================== */}
-        <section id="arch" hidden>
-          <div className="card px-[18px] py-4">
-            <div id="a_lock">
-              <p className="hint mt-0">
-                Архив шифрланган: бемор маълумотлари фақат клиника пароли билан очилади. Паролни ҳамма шифокорлар бир хил ишлатади; йўқотилса — архивни тиклаб бўлмайди.
-              </p>
-              <div className="row">
-                <label>Архив пароли<input id="a_pass" type="password" autoComplete="off" /></label>
-                <label className="flex-[0_0_auto] flex-row items-center gap-1.5 text-gt-ink">
-                  <input type="checkbox" id="a_rem" className="w-auto" defaultChecked /> Шу компьютерда эслаб қолиш
-                </label>
-                <button type="button" className="primary" id="a_open">Очиш</button>
-              </div>
-              <p className="hint" id="a_msg" />
-            </div>
-            <div id="a_main" hidden>
-              <div className="row mb-2.5">
-                <label>Қидириш (фамилия)<input id="a_q" /></label>
-                <span className="hint" id="a_count" />
-                <button type="button" id="a_stats">Статистика</button>
-                <button type="button" id="a_backup">Захира нусха</button>
-                <button type="button" id="a_restore">Захирадан тиклаш</button>
-                <input type="file" id="a_rfile" accept=".json" hidden />
-                <button type="button" id="a_lockbtn">Қулфлаш</button>
-              </div>
-              <div id="a_statbox" />
-              <div className="chips mb-3 max-h-none" id="a_folders" />
-              <div className="drugwrap">
-                <table className="dlist">
-                  <thead>
-                    <tr><th>Бемор</th><th>Туғилган йили</th><th>Охирги ташриф</th><th>Ташхис</th><th>Ташрифлар</th><th /></tr>
-                  </thead>
-                  <tbody id="a_body" />
-                </table>
-              </div>
-              <div id="a_visits" className="mt-[14px]" />
-            </div>
-          </div>
-        </section>
-
         {/* ============================= Назорат ============================= */}
         <section id="rev" hidden>
           <div className="card px-[18px] py-4">
-            <p className="hint mt-0">Шифокорлар юклаб олган бланкалар нусхаси. Бемор исми сақланмайди — фақат бош ҳарфлар ва туғилган йили.</p>
+            <p className="hint mt-0">Шифокорлар юклаб олган бланкалар ва беморлар бўйича текширувлар.</p>
             <div className="row mb-2.5">
               <label>
                 Шифокор бўйича
@@ -561,7 +599,7 @@ function GormonikTashxis() {
             <div className="drugwrap">
               <table className="dlist">
                 <thead>
-                  <tr><th>Сана</th><th>Шифокор</th><th>Бемор</th><th>Ташхис</th><th>Даво</th></tr>
+                  <tr><th>Сана</th><th>Шифокор</th><th>Бемор</th><th>Туғилган йили</th><th>Кўриш</th></tr>
                 </thead>
                 <tbody id="r_body" />
               </table>
@@ -569,6 +607,15 @@ function GormonikTashxis() {
           </div>
         </section>
       </main>
+      <div id="reviewModal" className="gt-review-overlay" hidden>
+        <section className="gt-review-dialog" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+          <header className="gt-review-dialog-head">
+            <h2 id="reviewTitle">Бемор бланкаси</h2>
+            <button type="button" id="reviewClose" aria-label="Ёпиш">Ёпиш</button>
+          </header>
+          <div id="reviewPreview" className="gt-review-dialog-body" />
+        </section>
+      </div>
     </div>
   );
 }

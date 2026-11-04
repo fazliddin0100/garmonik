@@ -1,0 +1,42 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
+import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
+import {
+  createPatientWithEpisode, findMatches, listOpenEpisodes, normalizeIdentity, searchPatients,
+} from '@/lib/gormonik-tashxis/episodes-repository';
+import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
+
+export const runtime = 'nodejs';
+
+/**
+ * GET ?q=…            — qidiruv (Ф.И.Ш., telefon, JSHSHIR, karta raqami)
+ * GET ?open=1[&mine=1] — «Тугалланмаган қабуллар»
+ * GET ?match=1&fullName=&byear=&phone=&jshshir= — yangi bemor ochishdan oldin mos bemorlar
+ */
+export async function GET(request: NextRequest) {
+  return withTashxis(request, async (ctx) => {
+    await ensureEpisodesSchema();
+    const sp = request.nextUrl.searchParams;
+    if (sp.get('open') === '1') {
+      const open = await listOpenEpisodes(ctx.clinicId, sp.get('mine') === '1' ? ctx.userId : undefined);
+      return NextResponse.json({ open });
+    }
+    if (sp.get('match') === '1') {
+      const identity = normalizeIdentity(Object.fromEntries(sp.entries()));
+      return NextResponse.json({ patients: await findMatches(ctx.clinicId, identity) });
+    }
+    return NextResponse.json({ patients: await searchPatients(ctx.clinicId, sp.get('q') ?? '') });
+  });
+}
+
+/** POST { identity, payload } — yangi bemor kartasi va uning birinchi qabuli. */
+export async function POST(request: NextRequest) {
+  return withTashxis(request, async (ctx) => {
+    await ensureEpisodesSchema();
+    const body = await readJson(request);
+    const identity = normalizeIdentity((body.identity as Record<string, unknown>) ?? {});
+    const payload = (body.payload && typeof body.payload === 'object' ? body.payload : { snapshot: null }) as EpisodePayload;
+    const out = await createPatientWithEpisode(ctx.clinicId, { userId: ctx.userId, name: ctx.name }, identity, payload);
+    return NextResponse.json(out, { status: 201 });
+  });
+}

@@ -20,13 +20,6 @@ rep("'Claude уланмаган — саҳифани claude.ai да очинг.'
 rep("not_granted:'Claude’га рухсат берилмади. Саҳифани қайта очиб рухсат беринг.'", "not_granted:'Рухсат йўқ — тизимга шифокор сифатида қайта киринг.'")
 rep("cancelled:'Тўхтатилди.',", "cancelled:'Тўхтатилди.',not_configured:'AI уланмаган — серверда ANTHROPIC_API_KEY созланг.',network:'AI хизматига уланиб бўлмади. Интернетни текширинг.',bad_json:'AI жавоби ўқилмади. Қайта уриниб кўринг.',permission_denied:'Фақат муҳаррир (бош шифокор) учун.',")
 rep("images_unavailable:'Бу кўринишда расм юбориб бўлмайди. Саҳифани claude.ai да очинг.'", "images_unavailable:'Бу кўринишда расм юбориб бўлмайди.'")
-rep("ORDER=sel.map(({id,name,price,prep,why,zarur})=>({id,name,price,prep,why,zarur}));await savePending()}",
-    "ORDER=sel.map(({id,name,price,prep,why,zarur})=>({id,name,price,prep,why,zarur}));await savePending();"
-    "if(env.onLabOrder){env.onLabOrder({patient_name:val('name'),patient_byear:val('byear'),complaint:val('complaint'),objective:val('objective'),"
-    "items:ORDER.map(t=>({item_id:String(t.id),name:t.name,price:Number(t.price)||0,why:t.why||'',zarur:!!t.zarur,prep:t.prep||''})),"
-    "total_price:ORDER.reduce((s,t)=>s+(Number(t.price)||0),0),preparation:LABSEL.tayyorlov||'',initial_thought:LABSEL.yonalish||'',"
-    "note:'Gormonik Plus — Ташхис ва даво ('+BRN[BR]+')'})"
-    ".then(m=>{if(m)$('#labMsg').textContent=($('#labMsg').textContent+' '+m).trim()}).catch(()=>{})}}")
 assert 'claude.ai' not in code, re.findall(r'.{40}claude\.ai.{40}', code)
 
 header = '''// @ts-nocheck
@@ -44,6 +37,7 @@ header = '''// @ts-nocheck
  * - barcha addEventListener lar AbortSignal bilan — komponent yopilganda tozalanadi.
  */
 import type { TashxisClaude } from './client-adapter';
+import type { LegacyBridge } from './bridge';
 
 export type LabOrderPayload = {
   patient_name: string; patient_byear: string; complaint: string; objective: string;
@@ -54,6 +48,14 @@ export type TashxisEnv = {
   claude: TashxisClaude; HDR: string; PLATE: string;
   /** Tanlangan tahlillarni klinikaning laboratoriya buyurtmalariga (/api/lab-orders) yozadi; foydalanuvchiga xabar qaytaradi. */
   onLabOrder?: (order: LabOrderPayload) => Promise<string | null>;
+  /** Dastur yuklangach — holatni olish/tiklash uchun ko‘prik (bemor kartasi, qabullar). */
+  onReady?: (bridge: LegacyBridge) => void;
+  /** Har bir o‘zgarish (forma, tahlil, reja) — avtomatik saqlash uchun. */
+  onChange?: (why: string) => void;
+  /** «Режани тасдиқлаш» tugmasi. */
+  onApprove?: () => void;
+  /** Yuklangan tahlil fayllari (PDF, rasm) — bemor kartasiga asl nusxa sifatida. */
+  onFiles?: (files: File[]) => void;
 };
 
 function scopedDocument(root: HTMLElement) {
