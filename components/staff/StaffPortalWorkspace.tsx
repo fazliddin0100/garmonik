@@ -11,6 +11,8 @@ import ServicesPricingCatalog from '@/components/services/ServicesPricingCatalog
 import SpecialistPatientsPanel from '@/components/patients/SpecialistPatientsPanel';
 import StaffRoleDashboard from '@/components/staff/StaffRoleDashboard';
 import GormonikTashxis from '@/components/gormonik-tashxis/GormonikTashxis';
+import StrictMonitoringPanel from '@/components/strict-monitoring/StrictMonitoringPanel';
+import { requestOpenPatient } from '@/lib/strict-monitoring/api-client';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
 import { useEffect, useState } from 'react';
@@ -42,6 +44,7 @@ export default function StaffPortalWorkspace() {
     focusPatientId,
     openDiagnosisIntent,
     openPatients,
+    openView,
   } = useStaffPortalView();
 
   const [role, setRole] = useState<StaffRole>(staffRole ?? 'shifokor');
@@ -153,6 +156,19 @@ export default function StaffPortalWorkspace() {
       );
     case 'tahlil-buyurtmasi':
       return <GormonikTashxis />;
+    case 'nazorat':
+      return (
+        <StrictMonitoringPanel
+          onOpenPatient={
+            patientsMode === 'doctor' ?
+              (patientId, opts) => {
+                requestOpenPatient(patientId, opts);
+                openView('home');
+              }
+            : undefined
+          }
+        />
+      );
     case 'hisobotlar':
       return (
         <div className="space-y-4">

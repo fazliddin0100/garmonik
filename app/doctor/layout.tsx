@@ -12,7 +12,8 @@ export default function DoctorLayout({ children }: { children: ReactNode }) {
       shellBasePath="/doctor"
       patientsMode="doctor"
       showServicesNav={false}
-      showLabOrderNav={true}>
+      showLabOrderNav={true}
+      showStrictMonitoringNav>
       {children}
     </StaffPortalLayout>
   );

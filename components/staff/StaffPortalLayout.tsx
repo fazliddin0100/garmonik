@@ -27,6 +27,7 @@ import {
   Stethoscope,
   UserRound,
   PhoneCall,
+  ShieldAlert,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -39,6 +40,7 @@ import {
   type StaffPortalViewId,
 } from '@/lib/staff-portal/views';
 import OnlineNavbatCountBadge from '@/components/appointment-requests/OnlineNavbatCountBadge';
+import { MonitoringNavBadge, MonitoringReminderToast } from '@/components/strict-monitoring/MonitoringNotices';
 import { useNewOnlineQueueCount } from '@/hooks/useNewOnlineQueueCount';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -112,6 +114,8 @@ type StaffPortalLayoutProps = {
   showCardsNav?: boolean;
   /** Kabinet / Qabul: Gormonik Plus (Joylar, CRM, kalendar, moliya) bo'limi */
   showGormonikPlusNav?: boolean;
+  /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
+  showStrictMonitoringNav?: boolean;
   /** Hisobotlar boвЂlimi (Call-markazda oвЂchirilishi mumkin) */
   showReportsNav?: boolean;
   showLabOrderNav?: boolean;
@@ -162,6 +166,7 @@ function StaffPortalNavItems({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showStrictMonitoringNav = false,
   showReportsNav = true,
 }: {
   base: string;
@@ -173,6 +178,8 @@ function StaffPortalNavItems({
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
+  /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
+  showStrictMonitoringNav?: boolean;
   showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
@@ -199,6 +206,9 @@ function StaffPortalNavItems({
     ...(showLabOrderNav ?
       [{ view: 'tahlil-buyurtmasi' as const, label: 'Gormonik Plus', icon: FlaskConical }]
     : []),
+    ...(showStrictMonitoringNav ?
+      [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
     ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
@@ -213,6 +223,8 @@ function StaffPortalNavItems({
     const badge =
       item.view === 'navbat' ?
         <OnlineNavbatCountBadge count={newOnlineCount} active={active} />
+      : item.view === 'nazorat' ?
+        <MonitoringNavBadge active={active} />
       : null;
 
     const iconClass = `nav-icon transition-transform duration-300 ${active ? 'opacity-100' : 'opacity-65 group-hover:opacity-100 group-hover:scale-110 group-hover:text-[var(--workspace-accent)]'}`;
@@ -251,6 +263,7 @@ function StaffPortalMobileNav({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showStrictMonitoringNav = false,
   showReportsNav = true,
 }: {
   base: string;
@@ -262,6 +275,8 @@ function StaffPortalMobileNav({
   showOnlineNavbatBadge?: boolean;
   showCardsNav?: boolean;
   showGormonikPlusNav?: boolean;
+  /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
+  showStrictMonitoringNav?: boolean;
   showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
@@ -288,6 +303,9 @@ function StaffPortalMobileNav({
     ...(showLabOrderNav ?
       [{ view: 'tahlil-buyurtmasi' as const, label: 'Gormonik Plus', icon: FlaskConical }]
     : []),
+    ...(showStrictMonitoringNav ?
+      [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
     ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
@@ -306,6 +324,8 @@ function StaffPortalMobileNav({
           active={active}
           className="ml-0"
         />
+      : item.view === 'nazorat' ?
+        <MonitoringNavBadge active={active} className="ml-0" />
       : null;
 
     if (portalNav) {
@@ -342,6 +362,7 @@ function StaffPortalShell({
   showOnlineNavbatBadge,
   showCardsNav,
   showGormonikPlusNav = false,
+  showStrictMonitoringNav = false,
   showReportsNav = true,
   children,
 }: {
@@ -354,10 +375,16 @@ function StaffPortalShell({
   showOnlineNavbatBadge: boolean;
   showCardsNav: boolean;
   showGormonikPlusNav?: boolean;
+  /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
+  showStrictMonitoringNav?: boolean;
   showReportsNav?: boolean;
   children: ReactNode;
 }) {
   const portalNav = useStaffPortalViewOptional();
+  // Шифокор кабинети: «Ташхис ва даво» ва «Қатъий назорат» экраннинг бутун энини эгаллайди
+  const wideView =
+    portalNav?.patientsMode === 'doctor' &&
+    ['home', 'tahlil-buyurtmasi', 'nazorat'].includes(portalNav.view);
   const base =
     session.kind === 'staff' ? staffHomePath(session.role) : session.basePath;
   const NavIcon =
@@ -415,6 +442,7 @@ function StaffPortalShell({
             showOnlineNavbatBadge={showOnlineNavbatBadge}
             showCardsNav={showCardsNav}
             showGormonikPlusNav={showGormonikPlusNav}
+            showStrictMonitoringNav={showStrictMonitoringNav}
             showReportsNav={showReportsNav}
           />
         </nav>
@@ -449,12 +477,14 @@ function StaffPortalShell({
               showOnlineNavbatBadge={showOnlineNavbatBadge}
               showCardsNav={showCardsNav}
               showGormonikPlusNav={showGormonikPlusNav}
+              showStrictMonitoringNav={showStrictMonitoringNav}
               showReportsNav={showReportsNav}
             />
           </nav>
         </header>
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-3 sm:p-4 md:p-6 lg:p-7">
-          <div className="page-enter mx-auto w-full min-w-0 max-w-7xl">{children}</div>
+          <div className={`page-enter mx-auto w-full min-w-0 ${wideView ? 'max-w-none' : 'max-w-7xl'}`}>{children}</div>
+          {showStrictMonitoringNav && <MonitoringReminderToast />}
         </main>
       </div>
     </div>
@@ -476,6 +506,7 @@ export default function StaffPortalLayout({
   showOnlineNavbatBadge = false,
   showCardsNav = false,
   showGormonikPlusNav = false,
+  showStrictMonitoringNav = false,
   showReportsNav = true,
   children,
 }: StaffPortalLayoutProps) {
@@ -572,6 +603,7 @@ export default function StaffPortalLayout({
       showOnlineNavbatBadge={showOnlineNavbatBadge}
       showCardsNav={showCardsNav}
       showGormonikPlusNav={showGormonikPlusNav}
+      showStrictMonitoringNav={showStrictMonitoringNav}
       showReportsNav={showReportsNav}>
       {children}
     </StaffPortalShell>

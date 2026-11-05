@@ -3,6 +3,8 @@ import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import { createEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
+import { ensureMonitoringSchema } from '@/lib/strict-monitoring/schema';
+import { linkVisitStarted } from '@/lib/strict-monitoring/repository';
 
 export const runtime = 'nodejs';
 
@@ -16,6 +18,15 @@ export async function POST(request: NextRequest) {
     const kind = body.kind === 'first' ? 'first' : 'revisit';
     const payload = (body.payload && typeof body.payload === 'object' ? body.payload : { snapshot: null }) as EpisodePayload;
     const episode = await createEpisode(ctx.clinicId, patientId, kind, { userId: ctx.userId, name: ctx.name }, payload);
+    if (kind === 'revisit') {
+      // «Қатъий назорат» даги бемор қайта кўрикка келди — янги қабул назорат вазифасига боғланади
+      try {
+        await ensureMonitoringSchema();
+        await linkVisitStarted(ctx.clinicId, patientId, episode.id, { id: ctx.userId, name: ctx.name });
+      } catch (error) {
+        console.error('strict-monitoring link:', error instanceof Error ? error.message : error);
+      }
+    }
     return NextResponse.json({ episode }, { status: 201 });
   });
 }

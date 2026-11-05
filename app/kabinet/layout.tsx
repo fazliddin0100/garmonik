@@ -13,6 +13,7 @@ export default function KabinetLayout({ children }: { children: ReactNode }) {
       showOnlineNavbatBadge
       showCardsNav
       showGormonikPlusNav
+      showStrictMonitoringNav
       shellBasePath="/kabinet"
       title="Kabinet / qabul">
       {children}

@@ -3,6 +3,8 @@ import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import { getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
+import { ensureMonitoringSchema } from '@/lib/strict-monitoring/schema';
+import { completeByApprovedVisit } from '@/lib/strict-monitoring/repository';
 
 export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ id: string }> };
@@ -36,6 +38,23 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       status,
       paymentStatus: typeof body.paymentStatus === 'string' ? body.paymentStatus : undefined,
     });
-    return episode ? NextResponse.json({ episode }) : NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    if (!episode) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    // Қайта кўрик тасдиқланди → «Қатъий назорат» вазифаси автоматик якунланади
+    let monitoringCompleted = null;
+    if (status === 'approved' && current.status !== 'approved') {
+      try {
+        await ensureMonitoringSchema();
+        const dx = episode.payload?.approvedPlan?.asosiy?.t ?? '';
+        monitoringCompleted = await completeByApprovedVisit(
+          ctx.clinicId,
+          { id: episode.id, patientId: episode.patientId, kind: episode.kind, createdAt: episode.createdAt, seq: episode.seq },
+          `${episode.seq}-қабул (${episode.kind === 'revisit' ? 'қайта кўрик' : 'қабул'}) тасдиқланди${dx ? `. Ташхис: ${dx}` : ''}`,
+          { id: ctx.userId, name: ctx.name },
+        );
+      } catch (error) {
+        console.error('strict-monitoring complete:', error instanceof Error ? error.message : error);
+      }
+    }
+    return NextResponse.json({ episode, monitoringCompleted });
   });
 }

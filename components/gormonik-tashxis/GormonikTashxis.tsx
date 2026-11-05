@@ -96,7 +96,7 @@ function GormonikTashxis() {
 
   return (
     <div ref={rootRef} className="gt-root">
-      <header className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-[14px] px-5 pt-[18px] pb-2.5">
+      <header className="flex w-full flex-wrap items-center justify-between gap-[14px] px-5 pt-[18px] pb-2.5">
         <div className="flex items-center gap-3">
           <div className="grid size-[42px] place-items-center rounded-xl bg-gt-brand text-[19px] font-bold text-gt-brand-ink">Г+</div>
           <div>
@@ -118,9 +118,9 @@ function GormonikTashxis() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1280px] px-5 pb-10">
+      <main className="w-full px-5 pb-10">
         {/* ============================ Бемор ============================ */}
-        <section id="pat" className="view grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-start gap-5 max-[960px]:grid-cols-1">
+        <section id="pat" className="view grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5 max-[1200px]:grid-cols-1">
           {/* Бемор карточкаси: қидириш, қабуллар (эпизодлар), автоматик сақлаш, тарих, динамика, ҳужжатлар, эпикриз */}
           <PatientCard hub={hub} />
 
@@ -179,19 +179,22 @@ function GormonikTashxis() {
 
             <fieldset>
               <legend>2. Шикоятлар</legend>
-              <label>
-                Нима безовта қиляпти? Қандай муаммо билан келди?
-                <textarea name="complaint" rows={4} placeholder="масалан: қорни оғрияпти; ҳолсизлик; танаси шишяпти; кўп сув ичяпти; ўтган йили 100 кг эди, ҳозир 120 кг; сочи тўкиляпти" />
-              </label>
-              <div className="actions mt-2">
-                <button type="button" id="micBtn">🎤 Овозли ёзиш</button>
-                <select id="micLang" className="w-auto" defaultValue="uz-UZ">
-                  <option value="uz-UZ">ўзбекча</option>
-                  <option value="ru-RU">русча</option>
-                </select>
-                <button type="button" id="micTidy" hidden>Шикоятга айлантириш</button>
-                <span className="hint" id="micMsg" />
+              <div className="ctplRow">
+                <label>
+                  Нима безовта қиляпти? Қандай муаммо билан келди?
+                  <textarea name="complaint" rows={4} placeholder="масалан: қорни оғрияпти; ҳолсизлик; танаси шишяпти; кўп сув ичяпти; ўтган йили 100 кг эди, ҳозир 120 кг; сочи тўкиляпти" />
+                </label>
+                <div className="ctplBtns">
+                  <button type="button" id="ctplListBtn" className="ctplIcon" title="Сақланган шаблонлар" aria-label="Сақланган шаблонлар">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+                  </button>
+                  <button type="button" id="ctplAddBtn" className="ctplIcon ctplAdd" title="Ёзилган матнни шаблон сифатида сақлаш" aria-label="Шаблон сифатида сақлаш">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                </div>
               </div>
+              {/* шаблон сақланди/ўчирилди хабари (овозли ёзиш тугмалари олиб ташланган) */}
+              <span className="hint mt-1.5 block" id="micMsg" />
             </fieldset>
 
             <fieldset>
@@ -384,6 +387,34 @@ function GormonikTashxis() {
               <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
           </form>
+
+          {/* Шикоят шаблонлари — модаллар формадан ташқарида (майдонлари бемор маълумотига қўшилмасин) */}
+          <div className="gt-modal" id="ctplSaveModal" hidden role="dialog" aria-modal="true" aria-labelledby="ctplSaveTitle">
+            <div className="gt-modal-box ctplBox">
+              <header className="ctplHead">
+                <h3 id="ctplSaveTitle">Шаблонни сақлаш</h3>
+                <button type="button" className="ctplX" data-close aria-label="Ёпиш">×</button>
+              </header>
+              <label>Шаблон номи<input id="ctplName" maxLength={80} placeholder="масалан: 2-тур қандли диабет — назорат (бўш қолса, матн бошидан олинади)" /></label>
+              <label>Шаблон матни<textarea id="ctplText" rows={7} placeholder="шикоятлар, давомийлик, ҳозирги дорилар" /></label>
+              <div className="actions" style={{ marginTop: 0 }}>
+                <button type="button" className="primary" id="ctplSave">Сақлаш</button>
+                <button type="button" className="ctplDanger" id="ctplDel">Ўчириш</button>
+                <span className="hint" id="ctplMsg" />
+              </div>
+            </div>
+          </div>
+          <div className="gt-modal" id="ctplListModal" hidden role="dialog" aria-modal="true" aria-labelledby="ctplListTitle">
+            <div className="gt-modal-box ctplBox">
+              <header className="ctplHead">
+                <h3 id="ctplListTitle">Сақланган шаблонлар</h3>
+                <button type="button" className="ctplX" data-close aria-label="Ёпиш">×</button>
+              </header>
+              <input id="ctplSearch" type="search" placeholder="Шаблонни қидириш…" />
+              <div className="gt-modal-body ctplList" id="ctplList" />
+              <p className="hint" style={{ margin: 0 }}>Шаблонни босинг — матни «Шикоятлар» майдонига тушади.</p>
+            </div>
+          </div>
 
           <div>
             <div className="alerts" id="alerts" />

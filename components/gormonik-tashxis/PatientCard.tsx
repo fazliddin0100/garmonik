@@ -18,6 +18,16 @@ import {
 } from '@/lib/gormonik-tashxis/episode-types';
 import { buildHistoryText, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
+import MonitoringFormDialog, { type MonitoringFormDefaults } from '@/components/strict-monitoring/MonitoringFormDialog';
+import MonitoringActionDialog from '@/components/strict-monitoring/MonitoringActionDialog';
+import { RiskBadge, StatusBadge } from '@/components/strict-monitoring/badges';
+import { refreshMonitoringNotifications } from '@/components/strict-monitoring/useMonitoringNotifications';
+import {
+  consumeOpenPatient, monitoringApi, OPEN_PATIENT_EVENT, type DoctorOption,
+} from '@/lib/strict-monitoring/api-client';
+import {
+  dateUz, daysLeftText, presetFromText, tashkentDate, type MonitoringItem, type RiskLevel,
+} from '@/lib/strict-monitoring/types';
 import EpicrisisPanel from './EpicrisisPanel';
 import PlanEditor from './PlanEditor';
 
@@ -102,6 +112,11 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [backup, setBackup] = useState<ReturnType<typeof readBackup>>(null);
   const [notice, setNotice] = useState('');
+  /* «Қатъий назорат»: беморнинг фаол назорати, шифокорлар рўйхати ва ойналар */
+  const [monitoring, setMonitoring] = useState<MonitoringItem | null>(null);
+  const [monMeta, setMonMeta] = useState<{ doctors: DoctorOption[]; me: { id: string; name: string } } | null>(null);
+  const [monForm, setMonForm] = useState<{ defaults?: MonitoringFormDefaults; item?: MonitoringItem } | null>(null);
+  const [monReschedule, setMonReschedule] = useState(false);
 
   const patientRef = useRef<TashxisPatient | null>(null);
   const currentRef = useRef<TashxisEpisode | null>(null);
@@ -300,6 +315,58 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     return () => window.removeEventListener('beforeunload', onUnload);
   }, []);
 
+  /* ---------------------------- қатъий назорат ---------------------------- */
+  const loadMonitoring = useCallback(async (patientId: string | null) => {
+    if (!patientId) {
+      setMonitoring(null);
+      return;
+    }
+    try {
+      const r = await monitoringApi.forPatient(patientId);
+      if (patientRef.current?.id !== patientId) return;
+      setMonitoring(r.items[0] ?? null);
+      setMonMeta({ doctors: r.doctors, me: { id: r.me.id, name: r.me.name } });
+    } catch {
+      setMonitoring(null);
+    }
+  }, []);
+
+  useEffect(() => { void loadMonitoring(patient?.id ?? null); }, [patient?.id, loadMonitoring]);
+
+  /** Назоратга олиш ойнаси: ташхис, муддат ва филиал режадан олинади. */
+  const monitoringDefaults = useCallback((extra?: { reason?: string; riskLevel?: RiskLevel }): MonitoringFormDefaults | null => {
+    const p = patientRef.current;
+    if (!p) return null;
+    const ep = currentRef.current ?? [...episodes].reverse().find((e) => e.status === 'approved') ?? episodes[episodes.length - 1] ?? null;
+    const r = hub.bridge?.getR() ?? ep?.payload?.approvedPlan ?? ep?.payload?.snapshot?.R ?? null;
+    const dx = r?.asosiy?.t ? `${r.asosiy.t}${r.asosiy.icd ? ` (${r.asosiy.icd})` : ''}` : '';
+    return {
+      patientId: p.id,
+      patientName: p.fullName,
+      sourceVisitId: ep?.id ?? null,
+      diagnosis: dx,
+      reason: extra?.reason ?? '',
+      riskLevel: extra?.riskLevel,
+      preset: presetFromText(r?.korik),
+      baseDate: ep?.approvedAt ? tashkentDate(ep.approvedAt) : null,
+      branchId: hub.bridge?.snapshot().branch || ep?.payload?.snapshot?.branch || '',
+    };
+  }, [episodes, hub]);
+
+  const openMonitoringForm = useCallback((extra?: { reason?: string; riskLevel?: RiskLevel }) => {
+    const d = monitoringDefaults(extra);
+    if (!d) {
+      setNotice('Аввал бемор карточкасини очинг ёки сақланг (Ф.И.Ш. ва туғилган йил).');
+      return;
+    }
+    if (!monMeta) {
+      setNotice('«Қатъий назорат» хизматига уланиб бўлмади — саҳифани янгиланг.');
+      void loadMonitoring(d.patientId);
+      return;
+    }
+    setMonForm({ defaults: d });
+  }, [monitoringDefaults, monMeta, loadMonitoring]);
+
   /* ---------------------------- амаллар ---------------------------- */
   const loadEpisodeIntoForm = useCallback((ep: TashxisEpisode, all: TashxisEpisode[]) => {
     const b = hub.bridge;
@@ -380,11 +447,12 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       setPanel(null);
       setNotice(`${episode.seq}-қабул (қайта кўрик) очилди. Аввалги маълумотлар «Қабуллар тарихи» да. Беморнинг аҳволидаги ўзгаришларни «Қайта кўрикдаги ўзгаришлар» га ёзинг.`);
       void refreshOpen();
+      void loadMonitoring(p.id);
       document.getElementById('revisitBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Қайта кўрик очилмади');
     }
-  }, [hub, flush, reloadCard, loadEpisodeIntoForm, refreshOpen]);
+  }, [hub, flush, reloadCard, loadEpisodeIntoForm, refreshOpen, loadMonitoring]);
 
   const newPatient = useCallback(async () => {
     await flush();
@@ -449,7 +517,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         return;
       }
       try {
-        const { episode } = await cardApi.saveEpisode(ep.id, {
+        const { episode, monitoringCompleted } = await cardApi.saveEpisode(ep.id, {
           status: 'approved',
           payload: { ...ep.payload, snapshot: b.snapshot(), approvedPlan: r, savedAt: new Date().toISOString() },
         });
@@ -457,8 +525,14 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         currentRef.current = episode;
         setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
         setMode('locked');
-        setNotice(`Режа тасдиқланди (${timeRu(episode.approvedAt)}). ${opts.word ? 'Word бланка тайёрланмоқда ва карточкага сақланади.' : ''}`);
+        setNotice(`Режа тасдиқланди (${timeRu(episode.approvedAt)}). ${opts.word ? 'Word бланка тайёрланмоқда ва карточкага сақланади.' : ''}${monitoringCompleted ? ' «Қатъий назорат» вазифаси якунланди — кейинги назорат муддатини белгиланг.' : ''}`);
         void refreshOpen();
+        void loadMonitoring(episode.patientId);
+        void refreshMonitoringNotifications();
+        if (monitoringCompleted) {
+          // кейинги назорат муддатини белгилаш таклиф қилинади (аввалги сабаб ва хавф билан)
+          setTimeout(() => openMonitoringForm({ reason: monitoringCompleted.reason, riskLevel: monitoringCompleted.riskLevel }), 300);
+        }
       } catch (error) {
         setNotice(error instanceof Error ? error.message : 'Тасдиқланмади');
         return;
@@ -466,7 +540,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     }
     setEditor(null);
     if (opts.word) setTimeout(() => b.word(), 50);
-  }, [hub, flush, reopenApproved, refreshOpen]);
+  }, [hub, flush, reopenApproved, refreshOpen, loadMonitoring, openMonitoringForm]);
 
   const restoreBackup = useCallback(async () => {
     const b = backup;
@@ -504,6 +578,28 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     const target = currentRef.current ?? [...episodes].reverse().find((e) => e.status === 'approved') ?? null;
     await uploadDoc(file, file.name, 'plan_edited', target?.id ?? null);
   }, [episodes, uploadDoc]);
+
+  /* «Қатъий назорат» бўлимидан «Бемор карточкасини очиш» / «Қайта кўрикни бошлаш» */
+  const openReqRef = useRef<{ openPatient: typeof openPatient; startRevisit: typeof startRevisit }>({ openPatient, startRevisit });
+  useEffect(() => { openReqRef.current = { openPatient, startRevisit }; }, [openPatient, startRevisit]);
+  useEffect(() => {
+    let alive = true;
+    const handle = async () => {
+      const req = consumeOpenPatient();
+      if (!req) return;
+      for (let i = 0; i < 75 && alive && !hub.bridge; i++) await new Promise((r) => setTimeout(r, 200));
+      if (!alive || !hub.bridge) return;
+      await openReqRef.current.openPatient(req.patientId);
+      if (req.revisit && alive) await openReqRef.current.startRevisit();
+    };
+    void handle();
+    const onEvent = () => void handle();
+    window.addEventListener(OPEN_PATIENT_EVENT, onEvent);
+    return () => {
+      alive = false;
+      window.removeEventListener(OPEN_PATIENT_EVENT, onEvent);
+    };
+  }, [hub]);
 
   /* ---------------------------- кўриниш ---------------------------- */
   const saveText = useMemo(() => {
@@ -639,7 +735,25 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
             <button type="button" aria-pressed={panel === 'dynamics'} onClick={() => setPanel(panel === 'dynamics' ? null : 'dynamics')}>Таҳлиллар динамикаси</button>
             <button type="button" aria-pressed={panel === 'docs'} onClick={() => setPanel(panel === 'docs' ? null : 'docs')}>Ҳужжатлар ({documents.length})</button>
             <button type="button" aria-pressed={panel === 'epicrisis'} onClick={() => setPanel(panel === 'epicrisis' ? null : 'epicrisis')}>Тўлиқ эпикриз тайёрлаш</button>
+            {!monitoring && (
+              <button type="button" className="gt-strict-btn" onClick={() => openMonitoringForm()}>🛡 Қатъий назоратга олиш</button>
+            )}
           </div>
+          {monitoring && (
+            <div className={`mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${monitoring.status === 'overdue' || monitoring.riskLevel === 'high' ? 'border-red-300 bg-red-50' : 'border-amber-300 bg-amber-50'}`}>
+              <b className="text-[14px]">🛡 Қатъий назоратда</b>
+              <RiskBadge risk={monitoring.riskLevel} />
+              <StatusBadge status={monitoring.status} risk={monitoring.riskLevel} />
+              <span className="text-[13.5px]">
+                Қайта кўрик: <b>{dateUz(monitoring.followUpAt)}</b> ({daysLeftText(monitoring.followUpAt).text}) · {monitoring.responsibleDoctorName}
+              </span>
+              <span className="hint w-full">Сабаб: {monitoring.reason}{monitoring.startedVisitId ? ' · қайта кўрик қабули очилган — режа тасдиқланганда назорат ўзи якунланади' : ''}</span>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setMonForm({ item: monitoring })}>Назоратни ўзгартириш</button>
+                <button type="button" onClick={() => setMonReschedule(true)}>Санани ўзгартириш</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -755,6 +869,27 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         />
       )}
       <PlanEditorTrigger hub={hub} onOpen={() => setEditor({ approve: false })} />
+      {monForm && monMeta && (
+        <MonitoringFormDialog
+          open
+          onOpenChange={(v) => { if (!v) setMonForm(null); }}
+          defaults={monForm.defaults ?? null}
+          item={monForm.item ?? null}
+          doctors={monMeta.doctors}
+          me={monMeta.me}
+          onSaved={(item) => {
+            setMonitoring(item.status === 'completed' || item.status === 'cancelled' ? null : item);
+            setNotice(monForm.item ? 'Назорат маълумотлари ўзгартирилди.' : `Бемор «Қатъий назорат» га олинди: қайта кўрик ${dateUz(item.followUpAt)}, эслатма ${dateUz(item.reminderAt)}.`);
+            void refreshMonitoringNotifications();
+          }}
+        />
+      )}
+      <MonitoringActionDialog
+        item={monReschedule ? monitoring : null}
+        mode={monReschedule ? 'reschedule' : null}
+        onClose={() => setMonReschedule(false)}
+        onDone={(item) => { setMonitoring(item); void refreshMonitoringNotifications(); }}
+      />
     </div>
   );
 }

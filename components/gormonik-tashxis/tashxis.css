@@ -95,7 +95,7 @@
 
   /* ---- kartalar, panjara, qatorlar ---- */
   .gt-root .card { @apply rounded-2xl border border-gt-line bg-gt-panel px-[18px] pt-1.5 pb-[18px]; }
-  .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3 gap-y-2.5; }
+  .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-3 gap-y-2.5; }
   .gt-root .row { @apply flex flex-wrap items-end gap-2; }
   .gt-root .row label { @apply min-w-[150px] flex-1; }
   .gt-root .actions { @apply mt-[14px] flex flex-wrap items-center gap-2.5; }
@@ -219,4 +219,34 @@
     @apply flex max-h-[92vh] w-full max-w-[980px] flex-col gap-3 rounded-2xl border border-gt-line bg-gt-panel p-4 shadow-2xl outline-none;
   }
   .gt-root .gt-modal-body { @apply min-h-0 flex-1 overflow-auto pr-1; }
+}
+
+/* ---- Шикоят шаблонлари: + (сақлаш) ва рўйхат тугмалари, модаллар ---- */
+@layer components {
+  .gt-root .ctplRow { @apply flex items-start gap-2; }
+  .gt-root .ctplRow > label { @apply min-w-0 flex-1; }
+  .gt-root .ctplBtns { @apply mt-[23px] flex shrink-0 gap-1.5; }
+  .gt-root .ctplIcon { @apply grid h-9 w-9 place-items-center rounded-[10px] p-0 text-gt-brand; }
+  .gt-root .ctplIcon:hover { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .ctplAdd { @apply border-gt-brand bg-gt-brand text-gt-brand-ink; }
+  .gt-root .ctplAdd:hover { @apply bg-gt-brand text-gt-brand-ink opacity-90; }
+  .gt-root .ctplBox { @apply max-w-[620px]; }
+  .gt-root .ctplHead { @apply flex items-center justify-between gap-3; }
+  .gt-root .ctplHead h3 { @apply m-0 text-[17px] font-semibold; }
+  .gt-root .ctplX { @apply grid h-8 w-8 place-items-center p-0 text-xl leading-none; }
+  .gt-root .ctplDanger { @apply border-gt-warn text-gt-warn; }
+  .gt-root .ctplDanger:hover { @apply bg-gt-warn-soft; }
+  .gt-root .ctplList { @apply flex flex-col gap-1.5; }
+  .gt-root .ctplItem { @apply flex items-stretch gap-1.5; }
+  .gt-root .ctplUse { @apply flex min-w-0 flex-1 flex-col items-start gap-0.5 px-3 py-2 text-left; }
+  .gt-root .ctplUse:hover { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .ctplUse b { @apply [overflow-wrap:anywhere]; }
+  .gt-root .ctplUse span { @apply line-clamp-2 text-[12.5px] font-normal text-gt-muted [overflow-wrap:anywhere]; }
+  .gt-root .ctplItem > button:not(.ctplUse) { @apply px-2.5 py-1.5; }
+}
+
+/* ---- «Қатъий назоратга олиш» тугмаси (бемор карточкаси) ---- */
+@layer components {
+  .gt-root .gt-strict-btn { @apply border-red-300 bg-red-50 font-semibold text-red-700; }
+  .gt-root .gt-strict-btn:hover { @apply border-red-500 bg-red-100; }
 }

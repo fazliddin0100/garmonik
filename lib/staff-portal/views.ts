@@ -6,7 +6,8 @@ export type StaffPortalViewId =
   | 'kartalar'
   | 'hisobotlar'
   | 'joylar'
-  | 'tahlil-buyurtmasi';
+  | 'tahlil-buyurtmasi'
+  | 'nazorat';
 
 export const STAFF_PORTAL_INITIAL_VIEW_KEY = 'garmonik-staff-portal-initial-view';
 export const STAFF_PORTAL_FOCUS_PATIENT_KEY = 'garmonik-staff-portal-focus-patient';
@@ -27,6 +28,7 @@ export const STAFF_PORTAL_VIEW_META: Record<StaffPortalViewId, StaffPortalViewMe
     hisobotlar: { title: 'Hisobotlar', segment: 'hisobotlar' },
     joylar: { title: 'Gormonik Plus', segment: 'joylar' },
     'tahlil-buyurtmasi': { title: 'Gormonik Plus', segment: 'tahlil-buyurtmasi' },
+    nazorat: { title: 'Қатъий назорат', segment: 'nazorat' },
   };
 
 export function staffPortalLegacyPath(

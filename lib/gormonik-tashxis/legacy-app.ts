@@ -602,9 +602,46 @@ async function importPharmacy(list){
     $('#d_only').checked=true;renderDrugs();
   }catch(e){msg.textContent=e&&e.code==='xlsx'?'Excel ўқилмади — CSV қилиб сақланг.':errText(e)}
 }
+/* ---------- шикоят шаблонлари (шифокорнинг ўз матнлари, шу браузерда сақланади) ---------- */
+const CTPL_KEY='gp_complaint_tpl';let CTPL=[],ctplEdit=null;
+try{CTPL=JSON.parse(localStorage.getItem(CTPL_KEY)||'[]');if(!Array.isArray(CTPL))CTPL=[]}catch(e){CTPL=[]}
+const ctplStore=()=>{try{localStorage.setItem(CTPL_KEY,JSON.stringify(CTPL));return true}catch(e){return false}};
+const ctplOpen=(id,focus)=>{const m=$('#'+id);m.hidden=false;setTimeout(()=>(focus?$(focus):m.querySelector('input,textarea'))?.focus(),0)};
+const ctplClose=id=>{$('#'+id).hidden=true};
+for(const id of ['ctplSaveModal','ctplListModal']){const m=$('#'+id);
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))ctplClose(id)};
+  m.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();ctplClose(id)}}}
+function ctplEditor(t){ctplEdit=t?t.id:null;$('#ctplSaveTitle').textContent=t?'Шаблонни таҳрирлаш':'Шаблонни сақлаш';
+  $('#ctplName').value=t?t.name:'';$('#ctplText').value=t?t.text:F.elements.complaint.value.trim();$('#ctplMsg').textContent='';
+  ctplOpen('ctplSaveModal',t||!$('#ctplText').value?'#ctplText':'#ctplName')}
+function ctplRender(){const q=$('#ctplSearch').value.trim().toLowerCase(),L=$('#ctplList');
+  const list=CTPL.filter(t=>!q||(t.name+' '+t.text).toLowerCase().includes(q));
+  if(!CTPL.length){L.innerHTML='<div class="hint">Ҳали шаблон йўқ. Шикоятни ёзиб, ёнидаги «+» тугмаси билан сақланг.</div>';return}
+  if(!list.length){L.innerHTML='<div class="hint">Топилмади.</div>';return}
+  L.innerHTML=list.map(t=>`<div class="ctplItem"><button type="button" class="ctplUse" data-use="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(t.text.replace(/\s+/g,' '))}</span></button><button type="button" data-ed="${esc(t.id)}" title="Таҳрирлаш" aria-label="Таҳрирлаш">✏️</button><button type="button" class="ctplDanger" data-del="${esc(t.id)}" title="Ўчириш" aria-label="Ўчириш">🗑</button></div>`).join('')}
+function ctplRemove(t){if(!t||!confirm('«'+t.name+'» шаблонини ўчирайми?'))return false;CTPL=CTPL.filter(x=>x.id!==t.id);ctplStore();ctplRender();return true}
+$('#ctplAddBtn').onclick=()=>ctplEditor(null);
+$('#ctplListBtn').onclick=()=>{$('#ctplSearch').value='';ctplRender();ctplOpen('ctplListModal',CTPL.length>5?'#ctplSearch':'.ctplUse')};
+$('#ctplSearch').oninput=ctplRender;
+$('#ctplName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#ctplSave').click()}};
+$('#ctplSave').onclick=()=>{const text=$('#ctplText').value.trim();if(!text){$('#ctplMsg').textContent='Шаблон матни бўш.';$('#ctplText').focus();return}
+  const name=$('#ctplName').value.trim()||text.split('\n')[0].slice(0,60);
+  if(ctplEdit){const t=CTPL.find(x=>x.id===ctplEdit);if(t){t.name=name;t.text=text;t.at=Date.now()}}
+  else CTPL.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,text,at:Date.now()});
+  if(!ctplStore()){$('#ctplMsg').textContent='Браузер хотирасига ёзиб бўлмади.';return}
+  ctplRender();ctplClose('ctplSaveModal');$('#micMsg').textContent='«'+name+'» шаблони сақланди.'};
+$('#ctplDel').onclick=()=>{
+  if(ctplEdit){if(ctplRemove(CTPL.find(x=>x.id===ctplEdit))){ctplClose('ctplSaveModal');$('#micMsg').textContent='Шаблон ўчирилди.'}return}
+  $('#ctplName').value='';$('#ctplText').value='';ctplClose('ctplSaveModal')};
+$('#ctplList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.use){const t=CTPL.find(x=>x.id===b.dataset.use);if(!t)return;const ta=F.elements.complaint;ta.value=t.text;
+    ta.dispatchEvent(new Event('input',{bubbles:true}));ctplClose('ctplListModal');ta.focus();return}
+  if(b.dataset.ed){const t=CTPL.find(x=>x.id===b.dataset.ed);if(t){ctplClose('ctplListModal');ctplEditor(t)}return}
+  if(b.dataset.del)ctplRemove(CTPL.find(x=>x.id===b.dataset.del))};
 /* ---------- овозли ёзиш ---------- */
 let rec=null,recOn=false,rawSpeech='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if($('#micBtn')){ // овозли ёзиш тугмалари саҳифадан олиб ташланган — бўлмаса ишламайди
 $('#micBtn').onclick=()=>{
   const msg=$('#micMsg');
   if(!SR){msg.textContent='Бу браузерда овоз билан ёзиш йўқ. Chrome ёки Edge да очинг, ёки телефон клавиатурасидаги микрофондан фойдаланинг.';return}
@@ -631,6 +668,7 @@ ${ta.value}`,{modelTier:'default',cache:false});
     ta.value=r.text.trim();$('#micTidy').hidden=true;msg.textContent='Тайёр — текширинг.';rawSpeech=''}
   catch(e){msg.textContent=errText(e)}finally{$('#micTidy').disabled=false}
 };
+}
 const nrm=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яўқғҳ‘ʻ'0-9 ]/g,'').replace(/\s+/g,' ').trim();
 /* хавфли дори жуфтликлари (асл рўйхат тикланди) */
 const IX=[

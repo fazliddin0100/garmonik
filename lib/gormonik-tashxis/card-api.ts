@@ -39,7 +39,11 @@ export const cardApi = {
   createEpisode: (patientId: string, kind: EpisodeKind, payload: EpisodePayload) =>
     call<{ episode: TashxisEpisode }>('/episodes', json('POST', { patientId, kind, payload })),
   saveEpisode: (id: string, patch: { payload?: EpisodePayload; status?: EpisodeStatus; paymentStatus?: PaymentStatus }) =>
-    call<{ episode: TashxisEpisode }>(`/episodes/${id}`, json('PATCH', patch)),
+    call<{
+      episode: TashxisEpisode;
+      /** Қайта кўрик тасдиқланганда автоматик якунланган «Қатъий назорат» вазифаси. */
+      monitoringCompleted?: { id: string; diagnosis: string; riskLevel: 'high' | 'medium' | 'planned'; reason: string; responsibleDoctorId: string } | null;
+    }>(`/episodes/${id}`, json('PATCH', patch)),
   uploadDocument: (input: { patientId: string; episodeId: string | null; kind: DocumentKind; file: Blob; fileName: string }) => {
     const form = new FormData();
     form.set('patientId', input.patientId);
