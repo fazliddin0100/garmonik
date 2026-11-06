@@ -43,8 +43,8 @@ function DashboardLayoutInner({
   return (
     <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace="office">
       <Sidebar />
-      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col md:pl-45">
-        <header className="fixed top-0 right-0 left-0 z-50 shrink-0 md:left-45">
+      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col md:pl-60">
+        <header className="fixed top-0 right-0 left-0 z-50 shrink-0 md:left-60">
           <TopBar title={displayTitle} />
           <DashboardMobileNav />
         </header>

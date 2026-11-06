@@ -28,7 +28,7 @@ export default function Benefits() {
               <FadeIn key={item.title} delay={index * 0.05}>
                 <article className="cl-card h-full p-6">
                   <div className="flex items-start justify-between gap-3">
-                    <span className="grid size-11 place-items-center rounded-2xl text-white" style={{ background: 'var(--grad-warm)' }}>
+                    <span className="cl-icon grid size-12 place-items-center rounded-2xl text-white shadow-lg shadow-[color-mix(in_srgb,var(--primary)_30%,transparent)]" style={{ background: 'var(--grad-warm)' }}>
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <p className="font-display text-2xl font-extrabold text-[var(--primary)]">{item.value}</p>

@@ -1,13 +1,33 @@
 'use client';
 
 import { useLogin } from '@/hooks/useLogin';
+import {
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  HeartPulse,
+  Lock,
+  ShieldCheck,
+  Stethoscope,
+  User,
+  X,
+} from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+const FEATURES = [
+  { icon: Stethoscope, title: 'Yagona klinik platforma', desc: 'Shifokor, hamshira, laboratoriya va kassa — bitta tizimda.' },
+  { icon: Activity, title: 'Real vaqt navbati', desc: 'Bemorlar oqimi va natijalar jonli yangilanadi.' },
+  { icon: ShieldCheck, title: 'Himoyalangan ma’lumot', desc: 'Shifrlangan ulanish va rollar bo‘yicha kirish.' },
+] as const;
+
 export default function Login() {
   const [loginValue, setLoginValue] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const { login, loading, error, clearError } = useLogin();
 
   async function handleSubmit() {
@@ -16,255 +36,211 @@ export default function Login() {
       await login({ login: loginValue, password });
     } catch (err) {
       console.error('Login xatoligi:', err);
-      toast.error(
-        err instanceof Error ? err.message : 'Kutilmagan xatolik yuz berdi',
-      );
+      toast.error(err instanceof Error ? err.message : 'Kutilmagan xatolik yuz berdi');
     }
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Enter') handleSubmit();
+    if (e.key === 'Enter') void handleSubmit();
   }
 
+  const fieldClass = `no-focus-ring peer h-12 w-full rounded-2xl border bg-slate-50/80 pl-11 pr-4 text-[15px] text-slate-900 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--role)] focus:bg-white focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--role)_14%,transparent)] disabled:opacity-60 ${
+    error ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'
+  }`;
+
   return (
-    <div className="workspace-theme relative flex min-h-dvh w-full min-w-0 items-center justify-center overflow-hidden p-4 sm:p-8" data-workspace="office">
+    <div className="workspace-theme relative grid min-h-dvh w-full min-w-0 bg-white lg:grid-cols-[1.05fr_1fr]" data-workspace="office">
       <style>{`
-        .login-surface {
-          --login-ink: #142033;
-          --login-accent: #1a5ead;
-          --login-deep: #0f3c72;
-          --login-soft: #dceaf9;
-        }
-        .field-input {
-          width: 100%;
-          border-radius: 12px;
-          padding: 12px 14px 12px 40px;
-          font-size: 14px;
-          outline: none;
-          transition: border-color 0.25s, background 0.25s, box-shadow 0.25s, transform 0.25s;
-          background: rgb(255 255 255 / 0.72);
-          border: 1px solid rgb(15 42 47 / 0.12);
-          color: var(--login-ink);
-        }
-        .field-input::placeholder { color: rgb(15 42 47 / 0.35); }
-        .field-input:focus {
-          border-color: color-mix(in srgb, var(--login-accent) 70%, white);
-          background: rgb(255 255 255 / 0.92);
-          box-shadow: 0 0 0 4px color-mix(in srgb, var(--login-accent) 18%, transparent);
-          transform: translateY(-1px);
-        }
-        .field-input.error {
-          border-color: rgb(220 38 38 / 0.55);
-          box-shadow: 0 0 0 3px rgb(220 38 38 / 0.12);
-        }
-        @keyframes cardIn {
-          from { opacity: 0; transform: translateY(28px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes fieldIn {
-          from { opacity: 0; transform: translateX(-10px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          20% { transform: translateX(-6px); }
-          40% { transform: translateX(6px); }
-          60% { transform: translateX(-4px); }
-          80% { transform: translateX(4px); }
-        }
-        @keyframes brandFloat {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
-        }
-        .anim-card { animation: cardIn 0.7s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-1 { animation: fieldIn 0.5s 0.12s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-field-2 { animation: fieldIn 0.5s 0.2s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-btn { animation: fieldIn 0.5s 0.28s cubic-bezier(0.22,1,0.36,1) both; }
-        .anim-shake { animation: shake 0.4s cubic-bezier(0.22,1,0.36,1); }
-        .brand-float { animation: brandFloat 3.6s ease-in-out infinite; }
-        .btn-login {
-          position: relative;
-          overflow: hidden;
-          width: 100%;
-          padding: 13px;
-          border: none;
-          border-radius: 8px;
-          color: #fff;
-          font-family: inherit;
-          font-weight: 700;
-          font-size: 15px;
-          letter-spacing: 0.2px;
-          cursor: pointer;
-          background: var(--login-deep);
-          box-shadow: 0 6px 16px -8px rgb(15 60 114 / 0.6);
-          transition: transform 0.2s, box-shadow 0.25s, opacity 0.2s;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-        }
-        .btn-login:hover:not(:disabled) {
-          background: #0a2a52;
-        }
-        .btn-login:active:not(:disabled) { transform: scale(0.98); }
-        .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
-        .error-box {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 14px;
-          border-radius: 10px;
-          background: rgb(239 68 68 / 0.08);
-          border: 1px solid rgb(239 68 68 / 0.2);
-          color: #dc2626;
-          font-size: 13px;
-          margin-bottom: 16px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .spinner {
-          width: 15px; height: 15px;
-          border: 2px solid rgba(255,255,255,0.3);
-          border-top-color: #fff;
-          border-radius: 50%;
-          animation: spin 0.7s linear infinite;
-          flex-shrink: 0;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .anim-card, .anim-field-1, .anim-field-2, .anim-btn, .brand-float, .btn-login::after { animation: none !important; transition: none !important; }
-        }
+        @keyframes loginIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        @keyframes loginShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+        .login-in { animation: loginIn 0.7s cubic-bezier(0.16,1,0.3,1) both; }
+        .login-in-1 { animation-delay: 0.06s } .login-in-2 { animation-delay: 0.12s } .login-in-3 { animation-delay: 0.18s } .login-in-4 { animation-delay: 0.24s }
+        .login-shake { animation: loginShake 0.4s cubic-bezier(0.22,1,0.36,1); }
+        @media (prefers-reduced-motion: reduce) { .login-in, .login-shake { animation: none !important; } }
       `}</style>
 
-      <div className="absolute inset-0 -z-20">
-        <Image
-          src="/image/bagr2.jpg"
-          alt=""
-          fill
-          className="object-cover object-center scale-105"
-          priority
-        />
-      </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(7,29,56,0.92)_0%,rgba(15,60,114,0.86)_55%,rgba(26,94,173,0.78)_100%)]" />
-      <div className="flag-ribbon absolute inset-x-0 top-0 z-0" />
+      {/* Chap panel — brend */}
+      <aside className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16" style={{ background: 'linear-gradient(140deg, #061620 0%, #0b3a40 55%, #0b8379 100%)' }}>
+        <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(circle_at_30%_30%,black,transparent_75%)]" />
+        <div className="pointer-events-none absolute -right-24 -top-24 size-[28rem] animate-[blob_16s_ease-in-out_infinite] rounded-full bg-[#5eead4]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 size-[26rem] animate-[blob_20s_ease-in-out_infinite_-6s] rounded-full bg-[#0b9bc2]/30 blur-3xl" />
 
-      <div className="login-surface anim-card relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-white/20 bg-white p-6 shadow-[0_24px_60px_-20px_rgba(7,29,56,0.7)] sm:p-9">
-        <div className="flag-ribbon absolute inset-x-0 top-0" />
-
-        <div className="brand-float mb-5 flex items-center justify-center">
-          <Image
-            src="/garmonik-logo-user.png"
-            alt="Garmonik"
-            width={108}
-            height={108}
-            priority
-            className="h-auto w-auto drop-shadow-sm"
-            style={{ width: 'auto', height: 'auto' }}
-          />
+        <div className="login-in relative flex items-center gap-3">
+          <span className="grid size-12 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur">
+            <Image src="/garmonik-logo-user.png" alt="" width={36} height={36} className="h-9 w-auto" />
+          </span>
+          <div>
+            <p className="font-display text-lg font-bold text-white">Garmonik Plus</p>
+            <p className="text-xs font-medium text-white/60">Klinika boshqaruv tizimi</p>
+          </div>
         </div>
 
-        <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">
-          Garmonik Medical
-        </p>
-        <h1 className="font-display text-center text-3xl font-bold leading-tight text-blue-800">
-          Tizimga kirish
-        </h1>
-        <p className="mb-7 mt-2 text-center text-sm text-slate-500">
-          Shaxsiy kabinetingizga kiring — ish maydoningiz sizni kutmoqda
-        </p>
+        <div className="relative max-w-lg">
+          <span className="login-in login-in-1 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#5eead4] ring-1 ring-white/15 backdrop-blur">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#5eead4] opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-[#5eead4]" />
+            </span>
+            Tizim faol
+          </span>
+          <h2 className="login-in login-in-2 font-display mt-6 text-4xl font-extrabold leading-[1.1] text-white xl:text-5xl">
+            Sog‘liqni saqlashni{' '}
+            <span className="text-gradient-light">aqlli boshqaring</span>
+          </h2>
+          <p className="login-in login-in-3 mt-5 text-base leading-7 text-white/70">
+            Bemorlar, navbatlar, tahlillar va moliya — barchasi bitta zamonaviy ish maydonida.
+          </p>
 
-        {error && (
-          <div className="error-box anim-shake">
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={{ flexShrink: 0 }}>
-              <circle cx="7.5" cy="7.5" r="6.5" stroke="#dc2626" strokeWidth="1.3" />
-              <path d="M7.5 4.5v3.5" stroke="#dc2626" strokeWidth="1.3" strokeLinecap="round" />
-              <circle cx="7.5" cy="10.5" r="0.7" fill="#dc2626" />
-            </svg>
-            <span>{error.message}</span>
-            <button
-              type="button"
-              onClick={clearError}
-              style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', padding: '0 2px', lineHeight: 1 }}
-            >
-              ✕
-            </button>
-          </div>
-        )}
+          <ul className="mt-10 space-y-3">
+            {FEATURES.map(({ icon: Icon, title, desc }, index) => (
+              <li
+                key={title}
+                className="login-in flex items-start gap-4 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 backdrop-blur transition-colors duration-300 hover:bg-white/10"
+                style={{ animationDelay: `${0.3 + index * 0.08}s` }}>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#5eead4] to-[#0b9bc2] text-[#061620] shadow-lg">
+                  <Icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold text-white">{title}</p>
+                  <p className="mt-0.5 text-sm text-white/60">{desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <div className="mb-6 flex flex-col gap-3.5">
-          <div className="anim-field-1">
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Login</p>
-            <div className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3.5 text-blue-700/70">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.3" />
-                  <path d="M1.5 4L8 9L14.5 4" stroke="currentColor" strokeWidth="1.3" />
-                </svg>
-              </span>
-              <input
-                className={`field-input${error ? ' error' : ''}`}
-                type="text"
-                placeholder="login..."
-                value={loginValue}
-                onChange={(e) => {
-                  setLoginValue(e.target.value);
-                  clearError();
-                }}
-                onKeyDown={handleKeyDown}
-                disabled={loading}
-                autoComplete="username"
-              />
+        <p className="relative text-xs text-white/40">© {new Date().getFullYear()} Garmonik Plus Klinik</p>
+      </aside>
+
+      {/* O'ng panel — forma */}
+      <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
+        <div className="pointer-events-none absolute inset-0 bg-dots opacity-50 [mask-image:radial-gradient(circle_at_50%_40%,black,transparent_70%)] lg:opacity-30" />
+        <div className="pointer-events-none absolute -right-32 -top-32 size-80 rounded-full bg-teal-200/40 blur-3xl lg:hidden" />
+        <div className="pointer-events-none absolute -bottom-32 -left-32 size-80 rounded-full bg-cyan-200/40 blur-3xl lg:hidden" />
+
+        <div className="relative w-full max-w-[26rem]">
+          <div className="login-in mb-8 flex items-center gap-3 lg:hidden">
+            <span className="grid size-12 place-items-center rounded-2xl bg-white shadow-[var(--shadow-md)] ring-1 ring-slate-100">
+              <Image src="/garmonik-logo-user.png" alt="" width={36} height={36} className="h-9 w-auto" priority />
+            </span>
+            <div>
+              <p className="font-display text-lg font-bold text-slate-900">Garmonik Plus</p>
+              <p className="text-xs font-medium text-slate-500">Klinika boshqaruv tizimi</p>
             </div>
           </div>
 
-          <div className="anim-field-2">
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Parol</p>
-            <div className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3.5 text-blue-700/70">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-                  <rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" strokeWidth="1.3" />
-                  <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-                  <circle cx="8" cy="10.5" r="1" fill="currentColor" />
-                </svg>
-              </span>
-              <input
-                className={`field-input${error ? ' error' : ''}`}
-                type="password"
-                placeholder="••••••••••"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  clearError();
-                }}
-                onKeyDown={handleKeyDown}
-                disabled={loading}
-                autoComplete="current-password"
-              />
-            </div>
+          <div className="login-in login-in-1 inline-flex size-12 items-center justify-center rounded-2xl bg-[var(--role-50)] text-[var(--role)] ring-1 ring-[var(--role-100)]">
+            <HeartPulse className="size-6" />
           </div>
-        </div>
+          <h1 className="login-in login-in-2 font-display mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-[2.1rem]">
+            Xush kelibsiz 👋
+          </h1>
+          <p className="login-in login-in-2 mt-2 text-[15px] text-slate-500">
+            Shaxsiy kabinetingizga kirish uchun ma’lumotlaringizni kiriting.
+          </p>
 
-        <div className="anim-btn mb-3">
-          <button type="button" className="btn-login" onClick={() => void handleSubmit()}>
-            {loading ?
-              <>
-                <span className="spinner" />
-                Kirilmoqda...
-              </>
-            : 'Tizimga kirish'}
-          </button>
-        </div>
+          {error && (
+            <div className="login-shake mt-6 flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
+              <AlertCircle className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1">{error.message}</span>
+              <button type="button" onClick={clearError} className="grid size-6 place-items-center rounded-full text-rose-500 transition hover:bg-rose-100" aria-label="Yopish">
+                <X className="size-3.5" />
+              </button>
+            </div>
+          )}
 
-        <div className="mt-6 flex items-center justify-center gap-3">
-          {['256-bit SSL', 'Xavfsiz ulanish'].map((label, i) => (
-            <div key={label} className="flex items-center gap-1.5">
-              {i > 0 && <span className="text-[11px] text-slate-300">•</span>}
-              <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                <div className="size-1.5 rounded-full bg-emerald-500" />
-                {label}
+          <form
+            className="mt-8 space-y-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSubmit();
+            }}>
+            <div className="login-in login-in-3">
+              <label htmlFor="login-user" className="mb-2 block text-sm font-semibold text-slate-700">
+                Login
+              </label>
+              <div className="relative">
+                <input
+                  id="login-user"
+                  className={fieldClass}
+                  type="text"
+                  placeholder="Loginingizni kiriting"
+                  value={loginValue}
+                  onChange={(e) => {
+                    setLoginValue(e.target.value);
+                    clearError();
+                  }}
+                  onKeyDown={handleKeyDown}
+                  disabled={loading}
+                  autoComplete="username"
+                />
+                <User className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-slate-400 transition-colors peer-focus:text-[var(--role)]" />
               </div>
             </div>
-          ))}
+
+            <div className="login-in login-in-4">
+              <label htmlFor="login-pass" className="mb-2 block text-sm font-semibold text-slate-700">
+                Parol
+              </label>
+              <div className="relative">
+                <input
+                  id="login-pass"
+                  className={`${fieldClass} !pr-12`}
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••••"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearError();
+                  }}
+                  onKeyDown={handleKeyDown}
+                  disabled={loading}
+                  autoComplete="current-password"
+                />
+                <Lock className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-slate-400 transition-colors peer-focus:text-[var(--role)]" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  aria-label={showPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}>
+                  {showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="login-in group relative mt-2 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl text-[15px] font-bold text-white shadow-[0_14px_30px_-12px_rgb(11_131_121/0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-12px_rgb(11_131_121/0.8)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70"
+              style={{ background: 'linear-gradient(135deg, #0b8379 0%, #0b9bc2 100%)', animationDelay: '0.3s' }}>
+              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_25%,rgb(255_255_255/0.35)_50%,transparent_75%)] transition-transform duration-700 group-hover:translate-x-full" />
+              {loading ? (
+                <>
+                  <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Kirilmoqda...
+                </>
+              ) : (
+                <>
+                  Tizimga kirish
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="login-in mt-8 flex items-center justify-center gap-4 text-xs text-slate-500" style={{ animationDelay: '0.36s' }}>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5 text-emerald-500" />
+              256-bit SSL
+            </span>
+            <span className="size-1 rounded-full bg-slate-300" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              Xavfsiz ulanish
+            </span>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

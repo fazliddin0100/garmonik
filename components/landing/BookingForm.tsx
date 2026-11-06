@@ -60,8 +60,8 @@ export default function BookingForm() {
           </p>
           <ul className="mt-6 space-y-3 text-sm font-semibold text-[var(--text)]">
             {['SMS orqali eslatma', 'Bepul konsultatsiya yo‘nalishi', 'Mos shifokorni tanlash'].map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-[var(--accent-1)]" aria-hidden="true" />
+              <li key={item} className="flex items-center gap-3 rounded-2xl border border-[#e3eaee] bg-white/80 px-4 py-3 shadow-[0_1px_2px_rgb(15_35_52/0.04)]">
+                <span className="grid size-7 place-items-center rounded-full bg-[var(--surface)] text-[var(--primary)]"><CheckCircle2 className="size-4" aria-hidden="true" /></span>
                 {item}
               </li>
             ))}
@@ -69,7 +69,7 @@ export default function BookingForm() {
         </FadeIn>
 
         <FadeIn delay={0.08}>
-          <div className="cl-card p-5 sm:p-7">
+          <div className="cl-card p-5 shadow-[0_40px_80px_-40px_rgb(11_131_121/0.45)] sm:p-8">
             {success ? (
               <div className="rounded-2xl border border-[color-mix(in_srgb,var(--accent-1)_30%,white)] bg-[var(--surface)] p-6 text-center" role="status">
                 <span className="mx-auto grid size-14 place-items-center rounded-full text-white" style={{ background: 'var(--grad-warm)' }}>
@@ -91,11 +91,11 @@ export default function BookingForm() {
                     autoComplete="name"
                     value={form.name}
                     onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                    className="w-full rounded-xl border border-[color-mix(in_srgb,var(--primary)_16%,#e7e5e4)] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]"
+                    className="cl-input"
                     placeholder="Masalan, Madina Karimova"
                     aria-invalid={Boolean(errors.name)}
                   />
-                  {errors.name ? <p className="mt-1 text-xs font-medium text-[var(--accent-3)]">{errors.name}</p> : null}
+                  {errors.name ? <p className="mt-1 text-xs font-medium text-rose-600">{errors.name}</p> : null}
                 </div>
 
                 <div>
@@ -107,11 +107,11 @@ export default function BookingForm() {
                     inputMode="tel"
                     value={form.phone}
                     onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
-                    className="w-full rounded-xl border border-[color-mix(in_srgb,var(--primary)_16%,#e7e5e4)] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]"
+                    className="cl-input"
                     placeholder="+998 90 123 45 67"
                     aria-invalid={Boolean(errors.phone)}
                   />
-                  {errors.phone ? <p className="mt-1 text-xs font-medium text-[var(--accent-3)]">{errors.phone}</p> : null}
+                  {errors.phone ? <p className="mt-1 text-xs font-medium text-rose-600">{errors.phone}</p> : null}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -122,7 +122,7 @@ export default function BookingForm() {
                       name="service"
                       value={form.service}
                       onChange={(e) => setForm((prev) => ({ ...prev, service: e.target.value }))}
-                      className="w-full rounded-xl border border-[color-mix(in_srgb,var(--primary)_16%,#e7e5e4)] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]"
+                      className="cl-input"
                       aria-invalid={Boolean(errors.service)}
                     >
                       <option value="">Tanlang</option>
@@ -130,7 +130,7 @@ export default function BookingForm() {
                         <option key={service} value={service}>{service}</option>
                       ))}
                     </select>
-                    {errors.service ? <p className="mt-1 text-xs font-medium text-[var(--accent-3)]">{errors.service}</p> : null}
+                    {errors.service ? <p className="mt-1 text-xs font-medium text-rose-600">{errors.service}</p> : null}
                   </div>
                   <div>
                     <label htmlFor="booking-date" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">Afzal sana</label>
@@ -142,11 +142,11 @@ export default function BookingForm() {
                         type="date"
                         value={form.date}
                         onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))}
-                        className="w-full rounded-xl border border-[color-mix(in_srgb,var(--primary)_16%,#e7e5e4)] bg-white py-3 pl-10 pr-3.5 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]"
+                        className="cl-input !pl-10"
                         aria-invalid={Boolean(errors.date)}
                       />
                     </div>
-                    {errors.date ? <p className="mt-1 text-xs font-medium text-[var(--accent-3)]">{errors.date}</p> : null}
+                    {errors.date ? <p className="mt-1 text-xs font-medium text-rose-600">{errors.date}</p> : null}
                   </div>
                 </div>
 

@@ -8,17 +8,14 @@
 
 /*
  * ============================================================================
- *  GARMONIK — davlat uslubidagi dizayn tizimi
+ *  GARMONIK PLUS — zamonaviy klinika dizayn tizimi
  * ----------------------------------------------------------------------------
- *  Ranglar O'zbekiston davlat ramzlariga tayanadi:
- *    • Davlat ko'ki   #0F3C72 — ulug'vorlik, ishonch (asosiy fon va sarlavhalar)
- *    • Bayroq moviy   #0099B5 — osmon, hayot davomiyligi
- *    • Bayroq yashil  #1EB53A — tabiat, hayot, sog'liq
- *    • Bayroq qizil   #CE1126 — hayot kuchi (faqat xavf va muhim belgilarda)
- *    • Gerb oltini    #C08F25 — ulug'vorlik, urg'u
- *  Shrift: Golos Text — davlat xizmatlari portallari uchun yaratilgan (lotin + kirill).
- *  Har bir rol (shifokor, hamshira, laboratoriya...) `data-workspace` orqali o'z urg'u
- *  rangini oladi; Tailwind'ning violet/indigo/purple ranglari shu rol rangiga bog'langan.
+ *  Asosiy rang — tibbiy zumrad-teal (ishonch, toza, sog'lom), yordamchi —
+ *  osmon ko'k va yalpiz. Yumshoq qatlamli soyalar, katta radiuslar, shisha
+ *  (glass) panellar va silliq "ease-out-expo" harakatlar.
+ *  Har bir rol (shifokor, hamshira, laboratoriya...) `data-workspace` orqali o'z
+ *  urg'u rangini oladi; Tailwind'ning violet/indigo/purple/orange ranglari shu
+ *  rol rangiga bog'langan.
  * ============================================================================
  */
 
@@ -100,150 +97,148 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Rasmiy rang shkalalari — komponentlardagi Tailwind ranglari shu yerga bog'langan */
+  /* slate / gray — sovuq, biroz zangori-tusli neytral */
+  --color-slate-50: #f6f8fa;
+  --color-slate-100: #eef2f5;
+  --color-slate-200: #e2e8ee;
+  --color-slate-300: #cbd5df;
+  --color-slate-400: #94a3b4;
+  --color-slate-500: #64748b;
+  --color-slate-600: #4a5a6e;
+  --color-slate-700: #354357;
+  --color-slate-800: #1f2b3c;
+  --color-slate-900: #111c2b;
+  --color-slate-950: #08111d;
+  --color-gray-50: #f6f8fa;
+  --color-gray-100: #eef2f5;
+  --color-gray-200: #e2e8ee;
+  --color-gray-300: #cbd5df;
+  --color-gray-400: #94a3b4;
+  --color-gray-500: #64748b;
+  --color-gray-600: #4a5a6e;
+  --color-gray-700: #354357;
+  --color-gray-800: #1f2b3c;
+  --color-gray-900: #111c2b;
 
-  /* slate / gray — sovuq, toza rasmiy kulrang */
-  --color-slate-50: #f5f7fa;
-  --color-slate-100: #edf1f6;
-  --color-slate-200: #dde3eb;
-  --color-slate-300: #c5ced9;
-  --color-slate-400: #94a1b2;
-  --color-slate-500: #66758a;
-  --color-slate-600: #4b596d;
-  --color-slate-700: #374355;
-  --color-slate-800: #232d3d;
-  --color-slate-900: #142033;
-  --color-slate-950: #0a1322;
-  --color-gray-50: #f5f7fa;
-  --color-gray-100: #edf1f6;
-  --color-gray-200: #dde3eb;
-  --color-gray-300: #c5ced9;
-  --color-gray-400: #94a1b2;
-  --color-gray-500: #66758a;
-  --color-gray-600: #4b596d;
-  --color-gray-700: #374355;
-  --color-gray-800: #232d3d;
-  --color-gray-900: #142033;
+  /* teal / cyan — brend: tibbiy zumrad-teal */
+  --color-teal-50: #effcf9;
+  --color-teal-100: #d4f6ee;
+  --color-teal-200: #aaebdd;
+  --color-teal-300: #72d9c7;
+  --color-teal-400: #3dc0ad;
+  --color-teal-500: #17a493;
+  --color-teal-600: #0b8379;
+  --color-teal-700: #0c6962;
+  --color-teal-800: #0e5450;
+  --color-teal-900: #0f4542;
+  --color-teal-950: #032927;
+  --color-cyan-50: #ecfbfe;
+  --color-cyan-100: #d0f3fb;
+  --color-cyan-200: #a6e7f6;
+  --color-cyan-300: #69d4ee;
+  --color-cyan-400: #25b8dd;
+  --color-cyan-500: #0b9bc2;
+  --color-cyan-600: #0c7ca3;
+  --color-cyan-700: #126384;
+  --color-cyan-800: #18526c;
+  --color-cyan-900: #19445b;
+  --color-cyan-950: #0a2b3e;
 
-  /* blue / sky — davlat ko'ki */
-  --color-blue-50: #eef5fc;
-  --color-blue-100: #dceaf9;
-  --color-blue-200: #b9d4f2;
-  --color-blue-300: #8bb7e8;
-  --color-blue-400: #5694da;
-  --color-blue-500: #2e76c8;
-  --color-blue-600: #1a5ead;
-  --color-blue-700: #134b8d;
-  --color-blue-800: #0f3c72;
-  --color-blue-900: #0c305b;
-  --color-blue-950: #071d38;
-  --color-sky-50: #eef5fc;
-  --color-sky-100: #dceaf9;
-  --color-sky-200: #b9d4f2;
-  --color-sky-300: #8bb7e8;
-  --color-sky-400: #5694da;
-  --color-sky-500: #2e76c8;
-  --color-sky-600: #1a5ead;
-  --color-sky-700: #134b8d;
-  --color-sky-800: #0f3c72;
-  --color-sky-900: #0c305b;
-  --color-sky-950: #071d38;
+  /* blue / sky — toza tibbiy ko'k */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+  --color-sky-800: #075985;
+  --color-sky-900: #0c4a6e;
+  --color-sky-950: #082f49;
 
-  /* cyan / teal — bayroqdagi moviy (osmon, hayot) */
-  --color-cyan-50: #ebf8fb;
-  --color-cyan-100: #ccedf5;
-  --color-cyan-200: #9adceb;
-  --color-cyan-300: #5ec5dc;
-  --color-cyan-400: #24abc6;
-  --color-cyan-500: #0099b5;
-  --color-cyan-600: #007d96;
-  --color-cyan-700: #036479;
-  --color-cyan-800: #075062;
-  --color-cyan-900: #0a4252;
-  --color-cyan-950: #052a35;
-  --color-teal-50: #ebf8fb;
-  --color-teal-100: #ccedf5;
-  --color-teal-200: #9adceb;
-  --color-teal-300: #5ec5dc;
-  --color-teal-400: #24abc6;
-  --color-teal-500: #0099b5;
-  --color-teal-600: #007d96;
-  --color-teal-700: #036479;
-  --color-teal-800: #075062;
-  --color-teal-900: #0a4252;
-  --color-teal-950: #052a35;
+  /* emerald / green — sog'liq, muvaffaqiyat */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
 
-  /* emerald / green — bayroqdagi yashil (tabiat, sog'liq) */
-  --color-emerald-50: #effbf2;
-  --color-emerald-100: #daf5e0;
-  --color-emerald-200: #b4ebc0;
-  --color-emerald-300: #7ddc92;
-  --color-emerald-400: #45c463;
-  --color-emerald-500: #1eb53a;
-  --color-emerald-600: #16982f;
-  --color-emerald-700: #147a2a;
-  --color-emerald-800: #146126;
-  --color-emerald-900: #124f22;
-  --color-emerald-950: #062c11;
-  --color-green-50: #effbf2;
-  --color-green-100: #daf5e0;
-  --color-green-200: #b4ebc0;
-  --color-green-300: #7ddc92;
-  --color-green-400: #45c463;
-  --color-green-500: #1eb53a;
-  --color-green-600: #16982f;
-  --color-green-700: #147a2a;
-  --color-green-800: #146126;
-  --color-green-900: #124f22;
+  /* amber / yellow — iliq ogohlantirish */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+  --color-yellow-50: #fefce8;
+  --color-yellow-100: #fef9c3;
+  --color-yellow-200: #fef08a;
+  --color-yellow-300: #fde047;
+  --color-yellow-400: #facc15;
+  --color-yellow-500: #eab308;
+  --color-yellow-600: #ca8a04;
+  --color-yellow-700: #a16207;
 
-  /* amber / yellow — gerb oltini (ulug'vorlik) */
-  --color-amber-50: #fcf8ec;
-  --color-amber-100: #f7edcd;
-  --color-amber-200: #efd99a;
-  --color-amber-300: #e4c064;
-  --color-amber-400: #d6a83e;
-  --color-amber-500: #c08f25;
-  --color-amber-600: #a1741b;
-  --color-amber-700: #7e5918;
-  --color-amber-800: #664718;
-  --color-amber-900: #563c17;
-  --color-amber-950: #311f09;
-  --color-yellow-50: #fcf8ec;
-  --color-yellow-100: #f7edcd;
-  --color-yellow-200: #efd99a;
-  --color-yellow-300: #e4c064;
-  --color-yellow-400: #d6a83e;
-  --color-yellow-500: #c08f25;
-  --color-yellow-600: #a1741b;
-  --color-yellow-700: #7e5918;
-
-  /* rose / red / pink — bayroqdagi qizil (xavf, muhim belgi) */
-  --color-rose-50: #fdf0f1;
-  --color-rose-100: #fbdde0;
-  --color-rose-200: #f6bac1;
-  --color-rose-300: #ee8e99;
-  --color-rose-400: #e25a6a;
-  --color-rose-500: #d63445;
-  --color-rose-600: #ce1126;
-  --color-rose-700: #a90e20;
-  --color-rose-800: #8c1020;
-  --color-rose-900: #761220;
-  --color-rose-950: #42060e;
-  --color-red-50: #fdf0f1;
-  --color-red-100: #fbdde0;
-  --color-red-200: #f6bac1;
-  --color-red-300: #ee8e99;
-  --color-red-400: #e25a6a;
-  --color-red-500: #d63445;
-  --color-red-600: #ce1126;
-  --color-red-700: #a90e20;
-  --color-red-800: #8c1020;
-  --color-red-900: #761220;
-  --color-pink-50: #fdf0f1;
-  --color-pink-100: #fbdde0;
-  --color-pink-200: #f6bac1;
-  --color-pink-500: #d63445;
-  --color-pink-600: #ce1126;
+  /* rose / red / pink — marjon-qizil (xavf, muhim belgi) */
+  --color-rose-50: #fff1f3;
+  --color-rose-100: #ffe1e6;
+  --color-rose-200: #ffc8d2;
+  --color-rose-300: #fe9cae;
+  --color-rose-400: #fb6582;
+  --color-rose-500: #f2365d;
+  --color-rose-600: #df1548;
+  --color-rose-700: #bc0c3c;
+  --color-rose-800: #9d0e39;
+  --color-rose-900: #861036;
+  --color-rose-950: #4b0319;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-pink-50: #fdf2f8;
+  --color-pink-100: #fce7f3;
+  --color-pink-200: #fbcfe8;
+  --color-pink-500: #ec4899;
+  --color-pink-600: #db2777;
 
   /* violet / indigo / purple / fuchsia — joriy rolning urg'u rangi */
   --color-violet-50: var(--role-50);
@@ -293,69 +288,87 @@
   --color-fuchsia-500: var(--role-500);
   --color-fuchsia-600: var(--role-600);
 
-  /* rasmiy ramz ranglari — to'g'ridan-to'g'ri ishlatish uchun (bg-state, text-gold...) */
-  --color-state: #0f3c72;
-  --color-state-deep: #0a2a52;
-  --color-flag-blue: #0099b5;
-  --color-flag-green: #1eb53a;
-  --color-flag-red: #ce1126;
-  --color-gold: #c08f25;
-  --color-gold-soft: #f7edcd;
+  /* brend ranglari — to'g'ridan-to'g'ri ishlatish uchun (bg-state, text-gold...) */
+  --color-state: #0a2230;
+  --color-state-deep: #061620;
+  --color-flag-blue: #0b9bc2;
+  --color-flag-green: #10b981;
+  --color-flag-red: #f2365d;
+  --color-gold: #17a493;
+  --color-gold-soft: #d4f6ee;
+  --color-brand: #0b8379;
+  --color-brand-soft: #effcf9;
+  --color-mint: #5eead4;
   --color-role: var(--role);
   --color-role-soft: var(--role-50);
   --color-role-deep: var(--role-800);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-blob: blob 14s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-fade-up: fadeUp 0.6s var(--ease-out-expo) both;
+  --animate-fade-in: fadeIn 0.5s ease both;
+  --animate-scale-in: scaleIn 0.45s var(--ease-out-expo) both;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-pulse-ring: pulseRing 2.4s var(--ease-out-expo) infinite;
 }
 
 /* ---------- Asosiy tokenlar ---------- */
 :root {
-  --role: #1a5ead;
+  --role: #0b8379;
 
-  --background: #f3f5f8;
-  --foreground: #142033;
+  --background: #f4f7f9;
+  --foreground: #111c2b;
   --card: #ffffff;
-  --card-foreground: #142033;
+  --card-foreground: #111c2b;
   --popover: #ffffff;
-  --popover-foreground: #142033;
+  --popover-foreground: #111c2b;
   --primary: var(--role);
   --primary-foreground: #ffffff;
-  --secondary: #edf1f6;
-  --secondary-foreground: #142033;
-  --muted: #edf1f6;
-  --muted-foreground: #5b6b80;
+  --secondary: #eef2f5;
+  --secondary-foreground: #111c2b;
+  --muted: #eef2f5;
+  --muted-foreground: #5b6b7f;
   --accent: var(--role-50);
   --accent-foreground: var(--role-800);
-  --destructive: #ce1126;
-  --border: #dde3eb;
-  --input: #c5ced9;
+  --destructive: #df1548;
+  --border: #e2e8ee;
+  --input: #d5dde6;
   --ring: var(--role);
-  --chart-1: #1a5ead;
-  --chart-2: #1eb53a;
-  --chart-3: #c08f25;
-  --chart-4: #0099b5;
-  --chart-5: #ce1126;
-  --radius: 0.5rem;
+  --chart-1: #0b8379;
+  --chart-2: #0b9bc2;
+  --chart-3: #6366f1;
+  --chart-4: #f59e0b;
+  --chart-5: #f2365d;
+  --radius: 0.75rem;
 
-  --sidebar: #0f3c72;
-  --sidebar-foreground: #e8eef7;
+  --sidebar: #0a2230;
+  --sidebar-foreground: #e6f0f2;
   --sidebar-primary: var(--role);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent: rgb(255 255 255 / 0.07);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: var(--role);
 
-  --state: #0f3c72;
-  --state-deep: #0a2a52;
-  --gold: #c08f25;
-  --gold-bright: #e4c064;
-  --flag-ribbon: linear-gradient(90deg, #0099b5 0 33.2%, #ce1126 33.2% 33.8%, #ffffff 33.8% 66.2%, #ce1126 66.2% 66.8%, #1eb53a 66.8% 100%);
+  /* eski nomlar (komponentlarda ishlatiladi) — yangi brend qiymatlari */
+  --state: #0a2230;
+  --state-deep: #061620;
+  --gold: #17a493;
+  --gold-bright: #5eead4;
+  --flag-ribbon: linear-gradient(90deg, var(--role) 0%, #0b9bc2 50%, #5eead4 100%);
+  --brand-gradient: linear-gradient(135deg, var(--role) 0%, color-mix(in oklab, var(--role) 55%, #0b9bc2) 100%);
 
-  --shadow-xs: 0 1px 2px rgb(16 36 64 / 0.06);
-  --shadow-sm: 0 1px 3px rgb(16 36 64 / 0.08), 0 1px 2px rgb(16 36 64 / 0.04);
-  --shadow-md: 0 6px 16px -6px rgb(16 36 64 / 0.16), 0 2px 4px rgb(16 36 64 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(15 35 52 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(15 35 52 / 0.04), 0 2px 6px -1px rgb(15 35 52 / 0.06);
+  --shadow-md: 0 2px 4px rgb(15 35 52 / 0.03), 0 12px 28px -10px rgb(15 35 52 / 0.16);
+  --shadow-lg: 0 4px 8px rgb(15 35 52 / 0.03), 0 24px 48px -16px rgb(15 35 52 / 0.22);
+  --shadow-glow: 0 10px 30px -10px color-mix(in srgb, var(--role) 55%, transparent);
 
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   /* eski shrift o'zgaruvchilari — hammasi Golos Text */
   --font-roboto: "Golos Text";
@@ -366,27 +379,17 @@
 }
 
 /* ---------- Rollar: har bir kabinetning urg'u rangi ---------- */
-/* Davlat ko'ki — boshqaruv, ofis, qabul */
-[data-workspace="office"] { --role: #1a5ead; }
-[data-workspace="reception"] { --role: #1667a6; }
-/* Shifokor — bayroq moviysi (hayot, osmon) */
-[data-workspace="doctor"] { --role: #007d96; }
-/* Laboratoriya — chuqur indigo-ko'k (aniqlik, ilm) */
-[data-workspace="laboratory"] { --role: #3f4fb8; }
-/* Hamshira — bayroq yashili (parvarish, hayot) */
-[data-workspace="nurse"] { --role: #16823a; }
-/* Bosh hamshira — to'q yashil (mas'uliyat) */
-[data-workspace="head_nurse"] { --role: #126a31; }
-/* Tor mutaxassis — binafsha-ko'k (ekspert) */
-[data-workspace="specialist"] { --role: #5d4bb3; }
-/* Farmatsevt — dorivor zangori-yashil */
-[data-workspace="pharmacy"] { --role: #0d7a68; }
-/* Oshxona — iliq terrakota */
-[data-workspace="kitchen"] { --role: #b5521f; }
-/* Kassa — gerb oltini */
-[data-workspace="cashier"] { --role: #9a6e17; }
-/* Kassa administratori — bronza */
-[data-workspace="cashier_admin"] { --role: #7a5713; }
+[data-workspace="office"] { --role: #0b8379; }
+[data-workspace="reception"] { --role: #2563eb; }
+[data-workspace="doctor"] { --role: #0c7ca3; }
+[data-workspace="laboratory"] { --role: #4f46e5; }
+[data-workspace="nurse"] { --role: #059669; }
+[data-workspace="head_nurse"] { --role: #047857; }
+[data-workspace="specialist"] { --role: #7c3aed; }
+[data-workspace="pharmacy"] { --role: #0d9488; }
+[data-workspace="kitchen"] { --role: #c2410c; }
+[data-workspace="cashier"] { --role: #b45309; }
+[data-workspace="cashier_admin"] { --role: #92400e; }
 
 /* Rol shkalasi — har bir rol konteynerida qayta hisoblanadi */
 :root,
@@ -408,12 +411,12 @@
   --workspace-deep: var(--role-800);
   --workspace-soft: var(--role-50);
   --workspace-border: var(--role-200);
-  --workspace-ink: #0a1322;
+  --workspace-ink: #08111d;
   --workspace-panel: var(--state-deep);
   --workspace-panel-2: var(--state);
   --workspace-glow: color-mix(in srgb, var(--role) 30%, transparent);
-  --workspace-mesh-a: transparent;
-  --workspace-mesh-b: transparent;
+  --workspace-mesh-a: color-mix(in srgb, var(--role) 10%, transparent);
+  --workspace-mesh-b: color-mix(in srgb, #0b9bc2 8%, transparent);
   --primary: var(--role);
   --ring: var(--role);
   --accent: var(--role-50);
@@ -423,144 +426,182 @@
 
 /* ---------- Portal qobig'i ---------- */
 .workspace-atmosphere {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 30rem at 100% -10%, var(--workspace-mesh-a), transparent 60%),
+    radial-gradient(40rem 24rem at 0% 110%, var(--workspace-mesh-b), transparent 60%);
 }
 .workspace-atmosphere::before,
 .workspace-atmosphere::after {
   content: none;
 }
 
-/* Yon panel — davlat ko'ki, tepasida milliy lenta */
+/* Yon panel — chuqur siyoh-teal, rol rangidagi nur bilan */
 .shell-aside {
-  color: #e8eef7;
+  isolation: isolate;
+  color: #e6f0f2;
   background:
-    var(--flag-ribbon) top left / 100% 4px no-repeat,
-    linear-gradient(180deg, var(--state) 0%, var(--state-deep) 100%);
+    radial-gradient(22rem 18rem at 0% 0%, color-mix(in srgb, var(--role) 38%, transparent), transparent 70%),
+    radial-gradient(18rem 16rem at 100% 100%, color-mix(in srgb, #0b9bc2 18%, transparent), transparent 70%),
+    linear-gradient(180deg, #0b2533 0%, #071822 100%);
   border-right: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: 8px 0 32px -24px rgb(0 0 0 / 0.5);
 }
 .shell-aside .font-display,
 .shell-aside .text-slate-900 {
   color: #ffffff !important;
 }
+.shell-aside nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
 
 .workspace-nav-item {
   position: relative;
   color: var(--color-slate-700);
-  border-radius: calc(var(--radius) * 1.2);
+  border-radius: calc(var(--radius) * 1.1);
   transition:
-    background 0.18s ease,
-    color 0.18s ease;
+    background 0.25s var(--ease-out-expo),
+    color 0.2s ease,
+    transform 0.25s var(--ease-out-expo),
+    box-shadow 0.25s ease;
 }
 .workspace-nav-item:hover {
   background: var(--role-50);
   color: var(--role-800);
 }
 .workspace-nav-item.is-active {
-  background: var(--role);
+  background: var(--brand-gradient);
   color: #ffffff;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-glow);
 }
 .workspace-nav-item.is-active:hover {
   color: #ffffff;
 }
 .shell-aside .workspace-nav-item {
-  color: rgb(232 238 247 / 0.78);
+  color: rgb(230 240 242 / 0.72);
   background: transparent;
   border: 0;
 }
 .shell-aside .workspace-nav-item:hover {
-  background: rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.06);
   color: #ffffff;
+  transform: translateX(2px);
 }
 .shell-aside .workspace-nav-item.is-active {
-  background: rgb(255 255 255 / 0.11);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--role) 70%, transparent) 0%, color-mix(in srgb, var(--role) 22%, transparent) 100%);
   color: #ffffff;
-  box-shadow: inset 3px 0 0 var(--gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 10px 24px -12px color-mix(in srgb, var(--role) 80%, transparent);
+}
+.shell-aside .workspace-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 9999px 9999px 0;
+  background: var(--gold-bright);
+  box-shadow: 0 0 12px var(--gold-bright);
 }
 .shell-aside .workspace-nav-item.is-active svg {
   color: var(--gold-bright);
 }
 
 .workspace-role-card {
-  border-color: rgb(255 255 255 / 0.12);
-  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.05);
   color: #ffffff;
+  backdrop-filter: blur(8px);
 }
 .workspace-role-card > span:first-child {
-  background: var(--role) !important;
-  box-shadow: none !important;
-  --tw-ring-color: rgb(255 255 255 / 0.25);
+  background: var(--brand-gradient) !important;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--role) 80%, transparent) !important;
+  --tw-ring-color: rgb(255 255 255 / 0.2);
 }
 .workspace-role-accent {
   color: #ffffff;
 }
 
-/* Yuqori panel — oq, rol rangidagi ingichka chiziq bilan */
+/* Yuqori panel — shisha (glass) */
 .shell-header {
-  background: rgb(255 255 255 / 0.96);
-  backdrop-filter: saturate(1.2) blur(8px);
-  border-bottom: 1px solid var(--border);
-  box-shadow: inset 0 3px 0 var(--role), var(--shadow-xs);
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid rgb(226 232 238 / 0.8);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 8px 24px -20px rgb(15 35 52 / 0.25);
 }
 
-/* Bosh sahifa banneri — rol rangidan davlat ko'kiga */
+/* Bosh sahifa banneri — rol rangidagi harakatlanuvchi "mesh" */
 .workspace-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(120deg, var(--state-deep) 0%, var(--role-800) 58%, var(--role) 100%);
-  box-shadow: var(--shadow-md);
+  background:
+    radial-gradient(28rem 18rem at 85% 0%, color-mix(in srgb, var(--role-400) 55%, transparent), transparent 70%),
+    radial-gradient(24rem 16rem at 10% 120%, color-mix(in srgb, #0b9bc2 45%, transparent), transparent 70%),
+    linear-gradient(125deg, #082030 0%, var(--role-800) 55%, var(--role) 100%);
+  box-shadow: var(--shadow-lg);
 }
 .workspace-hero::before {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  height: 4px;
-  background: var(--flag-ribbon);
-  opacity: 0.9;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at 80% 30%, black, transparent 70%);
 }
 .workspace-hero::after {
   content: "";
   position: absolute;
   z-index: -1;
-  right: -4rem;
-  top: -6rem;
+  right: -5rem;
+  top: -7rem;
   width: 22rem;
   height: 22rem;
   border-radius: 9999px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow:
-    0 0 0 36px rgb(255 255 255 / 0.03),
-    0 0 0 72px rgb(255 255 255 / 0.02);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 65%);
+  animation: blob 14s ease-in-out infinite;
 }
 
 .workspace-action-card {
   border-color: var(--border);
   background: #ffffff;
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
   transition:
-    transform 0.25s var(--ease-out-expo),
-    border-color 0.2s ease,
-    box-shadow 0.25s ease;
+    transform 0.35s var(--ease-out-expo),
+    border-color 0.25s ease,
+    box-shadow 0.35s var(--ease-out-expo);
 }
 .workspace-action-card:hover {
-  border-color: var(--role-300);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  border-color: var(--role-200);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
 }
 .workspace-action-icon {
   background: var(--role-50);
   color: var(--role-700);
   box-shadow: inset 0 0 0 1px var(--role-100);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.3s ease;
 }
 .workspace-action-card:hover .workspace-action-icon {
-  background: var(--role);
+  background: var(--brand-gradient);
   color: #ffffff;
+  transform: scale(1.08) rotate(-4deg);
+  box-shadow: var(--shadow-glow);
 }
 
 .workspace-focus-ring:focus-visible {
-  outline: 3px solid color-mix(in oklab, var(--role) 35%, white);
+  outline: 2px solid var(--role);
   outline-offset: 2px;
 }
 
@@ -581,142 +622,302 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  border-radius: var(--radius);
-  padding: 0.55rem 1rem;
+  gap: 0.45rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 1.1);
+  padding: 0.6rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 600;
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease;
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.25s var(--ease-out-expo),
+    box-shadow 0.25s ease;
 }
 .ui-btn:active {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 .ui-btn-primary {
-  background: var(--role);
+  background: var(--brand-gradient);
   color: #ffffff;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-glow);
+}
+.ui-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
 }
 .ui-btn-primary:hover {
-  background: var(--role-700);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--role) 65%, transparent);
+}
+.ui-btn-primary:hover::after {
+  transform: translateX(120%);
 }
 .ui-btn-ghost {
-  border: 1px solid var(--color-slate-300);
+  border: 1px solid var(--color-slate-200);
   background: #ffffff;
   color: var(--role-800);
+  box-shadow: var(--shadow-xs);
 }
 .ui-btn-ghost:hover {
   background: var(--role-50);
-  border-color: var(--role-300);
+  border-color: var(--role-200);
 }
 .ui-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   border-radius: 9999px;
-  border: 1px solid rgb(228 192 100 / 0.45);
-  background: rgb(228 192 100 / 0.12);
-  padding: 0.22rem 0.6rem;
+  border: 1px solid rgb(94 234 212 / 0.3);
+  background: rgb(94 234 212 / 0.1);
+  padding: 0.22rem 0.65rem;
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold-bright);
 }
+.ui-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: softPulse 2s ease-in-out infinite;
+}
 .ui-card-lift {
   transition:
-    transform 0.25s var(--ease-out-expo),
-    box-shadow 0.25s ease,
+    transform 0.35s var(--ease-out-expo),
+    box-shadow 0.35s ease,
     border-color 0.2s ease;
 }
 .ui-card-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
 }
 .ui-link-underline {
   background-image: linear-gradient(var(--role), var(--role));
   background-position: 0 100%;
   background-repeat: no-repeat;
   background-size: 0 1.5px;
-  transition: background-size 0.3s var(--ease-out-expo), color 0.2s ease;
+  transition: background-size 0.35s var(--ease-out-expo), color 0.2s ease;
 }
 .ui-link-underline:hover {
   background-size: 100% 1.5px;
   color: var(--role-700);
 }
 
-/* Milliy lenta — istalgan joyda ishlatish uchun */
+/* Brend gradient chizig'i — istalgan joyda ishlatish uchun */
 .flag-ribbon {
-  height: 4px;
+  height: 3px;
   background: var(--flag-ribbon);
+}
+
+/* ---------- Zamonaviy yordamchi klasslar ---------- */
+.glass {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.6);
+}
+.glass-dark {
+  background: rgb(8 24 34 / 0.55);
+  backdrop-filter: saturate(1.4) blur(16px);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+.text-gradient {
+  background: linear-gradient(100deg, var(--role) 0%, #0b9bc2 55%, #10b981 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-light {
+  background: linear-gradient(100deg, #ffffff 0%, #a7f3e4 60%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-grid {
+  background-image:
+    linear-gradient(rgb(15 35 52 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 35 52 / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.bg-dots {
+  background-image: radial-gradient(rgb(15 35 52 / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.shadow-soft { box-shadow: var(--shadow-md); }
+.shadow-soft-lg { box-shadow: var(--shadow-lg); }
+.shadow-glow { box-shadow: var(--shadow-glow); }
+.shadow-card { box-shadow: var(--shadow-sm); }
+
+.gradient-border {
+  position: relative;
+  isolation: isolate;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--role-300), transparent 40%, transparent 60%, #7dd3fc);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.shine:hover::after {
+  transform: translateX(120%);
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--color-slate-100) 0%, #ffffff 50%, var(--color-slate-100) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Scroll orqali paydo bo'lish (FadeIn komponenti) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 /* ---------- Harakatlar (yumshoq) ---------- */
 .page-enter {
-  animation: pageEnter 0.4s var(--ease-out-expo) both;
+  animation: pageEnter 0.5s var(--ease-out-expo) both;
 }
 .stagger-in > * {
-  animation: pageEnter 0.4s var(--ease-out-expo) both;
+  animation: pageEnter 0.55s var(--ease-out-expo) both;
 }
 .stagger-in > *:nth-child(1) { animation-delay: 0.03s; }
-.stagger-in > *:nth-child(2) { animation-delay: 0.06s; }
-.stagger-in > *:nth-child(3) { animation-delay: 0.09s; }
-.stagger-in > *:nth-child(4) { animation-delay: 0.12s; }
-.stagger-in > *:nth-child(5) { animation-delay: 0.15s; }
-.stagger-in > *:nth-child(6) { animation-delay: 0.18s; }
-.stagger-in > *:nth-child(7) { animation-delay: 0.21s; }
-.stagger-in > *:nth-child(8) { animation-delay: 0.24s; }
+.stagger-in > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger-in > *:nth-child(3) { animation-delay: 0.11s; }
+.stagger-in > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger-in > *:nth-child(5) { animation-delay: 0.19s; }
+.stagger-in > *:nth-child(6) { animation-delay: 0.23s; }
+.stagger-in > *:nth-child(7) { animation-delay: 0.27s; }
+.stagger-in > *:nth-child(8) { animation-delay: 0.31s; }
+.stagger-in > *:nth-child(n + 9) { animation-delay: 0.35s; }
 .headline-reveal {
-  animation: pageEnter 0.45s var(--ease-out-expo) both;
+  animation: pageEnter 0.6s var(--ease-out-expo) both;
 }
 .cta-pulse {
-  animation: ctaPulse 2.8s ease-in-out infinite;
+  animation: ctaPulse 2.6s ease-in-out infinite;
 }
 
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-24px, 18px) scale(1.08); }
+  66% { transform: translate(16px, -14px) scale(0.94); }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--role) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--role) 0%, transparent); }
+}
+@keyframes softPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
 @keyframes ctaPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--role) 30%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--role) 35%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--role) 0%, transparent);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--role) 0%, transparent);
   }
 }
 
 /* ---------- Tungi rejim ---------- */
 .dark {
-  --background: #0b1424;
-  --foreground: #e8eef7;
-  --card: #111d31;
-  --card-foreground: #e8eef7;
-  --popover: #111d31;
-  --popover-foreground: #e8eef7;
+  --background: #07131b;
+  --foreground: #e6f0f2;
+  --card: #0d1d27;
+  --card-foreground: #e6f0f2;
+  --popover: #0d1d27;
+  --popover-foreground: #e6f0f2;
   --primary-foreground: #ffffff;
-  --secondary: #1a2840;
-  --secondary-foreground: #e8eef7;
-  --muted: #1a2840;
-  --muted-foreground: #94a1b2;
-  --destructive: #e25a6a;
-  --border: rgb(255 255 255 / 0.1);
-  --input: rgb(255 255 255 / 0.16);
-  --sidebar: #071d38;
-  --sidebar-foreground: #e8eef7;
-  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --secondary: #142833;
+  --secondary-foreground: #e6f0f2;
+  --muted: #142833;
+  --muted-foreground: #94a3b4;
+  --destructive: #fb6582;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.14);
+  --sidebar: #061620;
+  --sidebar-foreground: #e6f0f2;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-border: rgb(255 255 255 / 0.08);
 }
 
 @layer base {
@@ -726,12 +927,15 @@
   html {
     @apply font-sans;
     overflow-x: clip;
+    scroll-behavior: smooth;
     font-feature-settings: "ss01", "cv01";
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-background text-foreground;
     min-width: 0;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   h1,
@@ -739,12 +943,79 @@
   h3,
   .font-display {
     font-family: var(--font-heading);
-    letter-spacing: -0.012em;
+    letter-spacing: -0.02em;
   }
   ::selection {
     background: color-mix(in oklab, var(--role) 22%, white);
     color: var(--color-slate-900);
   }
+  button,
+  [role="button"],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--role);
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Formalar uchun yagona zamonaviy fokus holati.
+ * Qatlamsiz (unlayered) — shuning uchun komponentlardagi turli `focus:` utilitalaridan
+ * ustun turadi va butun tizimda bir xil ko'rinadi.
+ */
+:where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]),
+    select,
+    textarea
+  ):where(:not([data-slot="input-group-control"], .gt-root *, .no-focus-ring, [data-slot="command-input"])):focus-visible {
+  outline: none;
+  border-color: var(--role);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--role) 14%, transparent),
+    0 1px 2px rgb(15 35 52 / 0.05);
+}
+[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+  border-color: var(--role) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--role) 14%, transparent) !important;
+}
+
+/* Zamonaviy ingichka scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-slate-400) 60%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-slate-400) 55%, transparent);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-slate-500);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -764,6 +1035,10 @@
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -795,13 +1070,13 @@
   0%,
   100% {
     box-shadow:
-      0 10px 22px -8px rgb(15 60 114 / 0.4),
-      0 0 0 0 rgb(15 60 114 / 0.22);
+      0 10px 22px -8px rgb(11 131 121 / 0.4),
+      0 0 0 0 rgb(11 131 121 / 0.22);
   }
   50% {
     box-shadow:
-      0 12px 24px -8px rgb(15 60 114 / 0.45),
-      0 0 0 7px rgb(15 60 114 / 0);
+      0 12px 24px -8px rgb(11 131 121 / 0.45),
+      0 0 0 7px rgb(11 131 121 / 0);
   }
 }
 
@@ -824,46 +1099,49 @@
 
 /* ---------- Placeholder ---------- */
 ::placeholder {
-  color: #8a96a8 !important;
+  color: #94a3b4 !important;
   opacity: 1;
 }
 
 ::-webkit-input-placeholder {
-  color: #8a96a8 !important;
+  color: #94a3b4 !important;
   opacity: 1;
 }
 
 ::-moz-placeholder {
-  color: #8a96a8 !important;
+  color: #94a3b4 !important;
   opacity: 1;
 }
 
 [data-placeholder],
 [data-slot="select-trigger"][data-placeholder],
 [data-slot="combobox-trigger"][data-placeholder] {
-  color: #8a96a8;
+  color: #94a3b4;
 }
 
 /* ---------- Boshqaruv paneli (dashboard) ---------- */
 .dashboard-analytics {
-  --dashboard-ink: #0f3c72;
-  --dashboard-teal: #1a5ead;
-  --dashboard-mint: #0099b5;
+  --dashboard-ink: #0a2230;
+  --dashboard-teal: #0b8379;
+  --dashboard-mint: #0b9bc2;
 }
 
 .dashboard-hero {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(120deg, #071d38 0%, #0f3c72 55%, #1a5ead 100%);
+  background:
+    radial-gradient(30rem 20rem at 90% 0%, rgb(94 234 212 / 0.28), transparent 70%),
+    radial-gradient(26rem 18rem at 0% 110%, rgb(11 155 194 / 0.35), transparent 70%),
+    linear-gradient(125deg, #061620 0%, #0b3a40 50%, #0b8379 100%);
   border: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 .dashboard-hero::before {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 4px;
-  background: var(--flag-ribbon);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(94 234 212 / 0.8), transparent);
 }
 .dashboard-hero::after {
   position: absolute;
@@ -872,12 +1150,13 @@
   bottom: -45%;
   width: 24rem;
   height: 24rem;
-  border: 1px solid rgb(228 192 100 / 0.18);
+  border: 1px solid rgb(94 234 212 / 0.16);
   border-radius: 9999px;
   content: "";
   box-shadow:
     0 0 0 36px rgb(255 255 255 / 0.025),
     0 0 0 76px rgb(255 255 255 / 0.015);
+  animation: spin 40s linear infinite;
 }
 
 .dashboard-hero-orbit-one,
@@ -886,62 +1165,82 @@
 }
 .dashboard-hero-grid {
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
   background-size: 32px 32px;
   mask-image: radial-gradient(circle at 70% 40%, black, transparent 75%);
 }
 .dashboard-hero-highlight {
-  color: var(--gold-bright);
-  -webkit-text-fill-color: var(--gold-bright);
-  background: none;
+  background: linear-gradient(100deg, #5eead4 0%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .dashboard-year-select {
-  border-color: rgb(255 255 255 / 0.25);
+  border-color: rgb(255 255 255 / 0.22);
   background: rgb(255 255 255 / 0.08);
   color: #ffffff;
+  backdrop-filter: blur(8px);
 }
-.dashboard-year-select option { color: #142033; background: #ffffff; }
+.dashboard-year-select option { color: #111c2b; background: #ffffff; }
 .dashboard-year-select:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.4); }
-.dashboard-year-select:focus { border-color: var(--gold-bright); outline: none; box-shadow: 0 0 0 3px rgb(228 192 100 / 0.25); }
+.dashboard-year-select:focus { border-color: #5eead4; outline: none; box-shadow: 0 0 0 4px rgb(94 234 212 / 0.22); }
 
 .dashboard-export-button {
   position: relative;
-  background: #16982f;
+  background: linear-gradient(135deg, #10b981 0%, #0b8379 100%);
   color: #ffffff;
   border: 1px solid rgb(255 255 255 / 0.15);
-  box-shadow: var(--shadow-sm);
-  transition: background 0.18s ease;
+  box-shadow: 0 10px 24px -10px rgb(16 185 129 / 0.7);
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, filter 0.2s ease;
 }
 .dashboard-export-button:hover {
-  background: #147a2a;
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px -10px rgb(16 185 129 / 0.8);
 }
 
 .dashboard-metric-card {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: calc(var(--radius) * 1.5);
   background: #ffffff;
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.25s var(--ease-out-expo);
+    border-color 0.25s ease,
+    box-shadow 0.35s var(--ease-out-expo),
+    transform 0.35s var(--ease-out-expo);
 }
 .dashboard-metric-card::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--role);
-  opacity: 0.85;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--flag-ribbon);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.dashboard-metric-card::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -3rem;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--role-100), transparent 70%);
+  opacity: 0.7;
+  transition: transform 0.5s var(--ease-out-expo);
 }
 .dashboard-metric-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--role-200);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
+.dashboard-metric-card:hover::before { opacity: 1; }
+.dashboard-metric-card:hover::after { transform: scale(1.3); }
 .dashboard-metric-card h3 {
   color: var(--dashboard-ink);
   font-family: var(--font-heading);
@@ -952,12 +1251,13 @@
 .dashboard-chart-card {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.6);
+  border-radius: calc(var(--radius) * 1.5);
   background: #ffffff;
-  box-shadow: var(--shadow-xs);
-  transition: box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .dashboard-chart-card:hover {
+  border-color: var(--role-100);
   box-shadow: var(--shadow-md);
 }
 .dashboard-chart-card [class*="border-b"] { border-color: var(--color-slate-100); }

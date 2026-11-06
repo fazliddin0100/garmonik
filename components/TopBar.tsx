@@ -17,7 +17,7 @@ export default function TopBar({ title }: TopBarProps) {
       <div className="flex h-full min-w-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 md:px-6">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-sky-300/60 bg-gradient-to-r from-blue-600 to-sky-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm shadow-sky-500/30 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-teal-300/60 bg-gradient-to-r from-teal-600 to-cyan-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm shadow-sky-500/30 sm:inline-flex">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
               Tizim faol
             </span>

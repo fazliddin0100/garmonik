@@ -130,7 +130,7 @@ function SubMenuPanel({
   pathname: string;
 }) {
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-sky-400/35 py-1 pl-3">
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-400/35 py-1 pl-3">
       {items.map((sub) => {
         const subActive =
           pathname === sub.href || pathname.startsWith(`${sub.href}/`);
@@ -141,7 +141,7 @@ function SubMenuPanel({
             href={sub.href}
             className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
               subActive ?
-                'bg-sky-400/20 text-white font-medium ring-1 ring-sky-300/35'
+                'bg-teal-400/20 text-white font-medium ring-1 ring-teal-300/35'
               : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}>
             <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -164,7 +164,7 @@ function UsersSubMenuPanel({
 
   if (loading) {
     return (
-      <div className="ml-2 border-l-2 border-sky-400/35 py-1.5 pl-3">
+      <div className="ml-2 border-l-2 border-teal-400/35 py-1.5 pl-3">
         <p className="px-2.5 py-1 text-xs text-slate-400">Bo‘limlar yuklanmoqda…</p>
       </div>
     );
@@ -172,11 +172,11 @@ function UsersSubMenuPanel({
 
   if (departments.length === 0) {
     return (
-      <div className="ml-2 space-y-1 border-l-2 border-sky-400/35 py-1 pl-3">
+      <div className="ml-2 space-y-1 border-l-2 border-teal-400/35 py-1 pl-3">
         <p className="px-2.5 py-1 text-xs text-slate-500">Bo‘limlar yo‘q</p>
         <Link
           href="/dashboard?view=departments"
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-sky-300 hover:text-sky-200">
+          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-teal-300 hover:text-teal-200">
           <Plus className="h-3.5 w-3.5" />
           <span>Bo‘lim yaratish</span>
         </Link>
@@ -191,7 +191,7 @@ function UsersSubMenuPanel({
   }
 
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-sky-400/35 py-1 pl-3">
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-400/35 py-1 pl-3">
       {departments.map((dept) => {
         const Icon = departmentIconForRole(dept.roleKey || '');
         const isDeptActive =
@@ -202,10 +202,10 @@ function UsersSubMenuPanel({
             href={`/kadrlar/xodimlar?dept=${encodeURIComponent(dept.id)}`}
             className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
               isDeptActive
-                ? 'bg-sky-400/20 text-white font-medium ring-1 ring-sky-300/35'
+                ? 'bg-teal-400/20 text-white font-medium ring-1 ring-teal-300/35'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}>
-            <Icon className="h-3.5 w-3.5 shrink-0 opacity-90 text-sky-300" />
+            <Icon className="h-3.5 w-3.5 shrink-0 opacity-90 text-teal-300" />
             <span className="truncate leading-tight">{dept.title}</span>
           </Link>
         );
@@ -214,10 +214,10 @@ function UsersSubMenuPanel({
         href="/kadrlar"
         className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-200 ${
           pathname === '/kadrlar'
-            ? 'bg-sky-400/20 text-white font-medium ring-1 ring-sky-300/35'
+            ? 'bg-teal-400/20 text-white font-medium ring-1 ring-teal-300/35'
             : 'text-slate-300 hover:bg-white/10 hover:text-white'
         }`}>
-        <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-90 text-sky-300" />
+        <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-90 text-teal-300" />
         <span className="leading-tight">Kadrlar bo‘limi</span>
       </Link>
     </div>
@@ -232,7 +232,7 @@ function DashboardSubMenuPanel({
   onSelect: (view: DashboardViewId) => void;
 }) {
   return (
-    <div className="ml-2 space-y-0.5 border-l-2 border-sky-400/35 py-1 pl-3">
+    <div className="ml-2 space-y-0.5 border-l-2 border-teal-400/35 py-1 pl-3">
       {dashboardSubNavItems.map((sub) => {
         if (sub.view === 'overview') return null;
         const subActive = activeView === sub.view;
@@ -244,7 +244,7 @@ function DashboardSubMenuPanel({
             onClick={() => onSelect(sub.view)}
             className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors duration-200 ${
               subActive ?
-                'bg-sky-400/20 text-white font-medium ring-1 ring-sky-300/35'
+                'bg-teal-400/20 text-white font-medium ring-1 ring-teal-300/35'
               : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}>
             <SubIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
@@ -297,7 +297,7 @@ function AccordionRow({
     <div
       className={`flex items-stretch gap-0.5 overflow-hidden rounded-xl transition-all ${
         treeActive ?
-          'bg-linear-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-sky-600/35'
+          'bg-linear-to-r from-teal-600 to-cyan-600 text-white shadow-lg shadow-teal-900/40 ring-1 ring-white/10'
         : 'text-slate-300'
       }`}>
       {onMainClick ?
@@ -308,7 +308,7 @@ function AccordionRow({
             treeActive ? 'text-white' : 'hover:bg-white/10 hover:text-white'
           }`}>
           {!treeActive && (
-            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-sky-400" />
+            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-400" />
           )}
           <Icon className="h-4 w-4 shrink-0" />
           <span className="truncate font-medium">{label}</span>
@@ -319,7 +319,7 @@ function AccordionRow({
             treeActive ? 'text-white' : 'hover:bg-white/10 hover:text-white'
           } rounded-l-xl`}>
           {!treeActive && (
-            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-sky-400" />
+            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-400" />
           )}
           <Icon className="h-4 w-4 shrink-0" />
           <span className="truncate font-medium">{label}</span>
@@ -417,7 +417,7 @@ export default function Sidebar() {
 
   if (shell === 'loading') {
     return (
-      <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden md:flex md:flex-col">
+      <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-60 overflow-hidden md:flex md:flex-col">
         <div className="border-b border-white/10 px-6 py-6">
           <p className="text-sm text-slate-300">Menyu yuklanmoqda…</p>
         </div>
@@ -428,9 +428,9 @@ export default function Sidebar() {
   if (shell === 'restricted' && adminRg) {
     const links = adminRestrictedNavLinks(adminRg);
     return (
-      <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden md:flex md:flex-col">
+      <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-60 overflow-hidden md:flex md:flex-col">
         <div className="border-b border-white/10 px-6 py-6">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
             Klinika
           </p>
           <h2 className="text-xl font-bold text-white">Kabinet</h2>
@@ -458,7 +458,7 @@ export default function Sidebar() {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive ?
-                    'bg-linear-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-sky-600/35'
+                    'bg-linear-to-r from-teal-600 to-cyan-600 text-white shadow-lg shadow-teal-900/40 ring-1 ring-white/10'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}>
                 <SubIcon className="h-4 w-4 shrink-0" />
@@ -478,16 +478,16 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-45 overflow-hidden md:flex md:flex-col">
+    <aside className="shell-aside fixed inset-y-0 left-0 z-40 hidden w-60 overflow-hidden md:flex md:flex-col">
       <div className="border-b border-white/10 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-500/40">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 text-white shadow-md shadow-teal-500/40">
             <LayoutDashboard className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold tracking-wider text-sky-300 uppercase">Garmonik</span>
-              <span className="rounded-full bg-sky-400/20 px-1.5 py-0.2 text-[8px] font-bold text-sky-100 uppercase ring-1 ring-sky-300/40">Klinika</span>
+              <span className="text-[11px] font-bold tracking-wider text-teal-300 uppercase">Garmonik</span>
+              <span className="rounded-full bg-teal-400/20 px-1.5 py-0.2 text-[8px] font-bold text-teal-100 uppercase ring-1 ring-teal-300/40">Klinika</span>
             </div>
             <h2 className="truncate text-sm font-bold text-white">Boshqaruv Paneli</h2>
           </div>
@@ -584,11 +584,11 @@ export default function Sidebar() {
               }}
               className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-left text-sm transition-all ${
                 isActive ?
-                  'bg-linear-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-sky-600/35'
+                  'bg-linear-to-r from-teal-600 to-cyan-600 text-white shadow-lg shadow-teal-900/40 ring-1 ring-white/10'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}>
               {!isActive && (
-                <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-sky-400" />
+                <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-transparent transition-colors group-hover:bg-teal-400" />
               )}
               <Icon className="h-4 w-4" />
               <span className="min-w-0 flex-1 font-medium">{item.label}</span>

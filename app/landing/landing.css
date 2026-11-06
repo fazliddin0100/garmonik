@@ -1,20 +1,22 @@
 .clinic-landing {
-  /* Davlat uslubi: davlat ko'ki, bayroq moviy/yashil, gerb oltini */
-  --primary: #1a5ead;
-  --primary-deep: #0f3c72;
-  --accent-1: #0099b5;
-  --accent-2: #1eb53a;
-  --accent-3: #0f3c72;
-  --highlight: #c08f25;
-  --bg: #f6f8fb;
-  --surface: #eef4fb;
-  --text: #142033;
-  --muted: #5b6b80;
-  --ring: #8bb7e8;
-  --grad-warm: linear-gradient(120deg, #0a2a52 0%, #0f3c72 45%, #1a5ead 100%);
-  --grad-soft: linear-gradient(135deg, #eef5fc 0%, #f6f8fb 55%, #ebf8fb 100%);
+  /* Zamonaviy klinika: tibbiy zumrad-teal, osmon ko'k, yalpiz urg'u */
+  --primary: #0b8379;
+  --primary-deep: #0a2230;
+  --accent-1: #17a493;
+  --accent-2: #0b9bc2;
+  --accent-3: #0c6962;
+  --highlight: #f59e0b;
+  --bg: #f7fafb;
+  --surface: #eef6f6;
+  --text: #0f1e2b;
+  --muted: #5b6b7f;
+  --ring: #72d9c7;
+  --grad-warm: linear-gradient(135deg, #0b8379 0%, #0b9bc2 100%);
+  --grad-deep: linear-gradient(140deg, #061620 0%, #0b3a40 55%, #0b8379 100%);
+  --grad-soft: linear-gradient(135deg, #effcf9 0%, #f7fafb 55%, #ecfbfe 100%);
   --font-display: "Golos Text", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Golos Text", ui-sans-serif, system-ui, sans-serif;
+  --role: #0b8379;
 
   background: var(--bg);
   color: var(--text);
@@ -22,6 +24,7 @@
   color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
+  overflow-x: clip;
 }
 
 .clinic-landing h1,
@@ -30,17 +33,17 @@
 .clinic-landing h4,
 .clinic-landing .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 
 .clinic-landing ::selection {
-  background: color-mix(in srgb, var(--accent-3) 28%, white);
+  background: color-mix(in srgb, var(--accent-1) 25%, white);
   color: var(--primary-deep);
 }
 
 .clinic-landing .cl-container {
   width: 100%;
-  max-width: 72rem;
+  max-width: 76rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
@@ -58,15 +61,18 @@
   justify-content: center;
   gap: 0.5rem;
   overflow: hidden;
-  border-radius: 0.6rem;
-  padding: 0.85rem 1.35rem;
+  border-radius: 9999px;
+  padding: 0.85rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.2;
+  isolation: isolate;
   transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s ease,
-    filter 0.25s ease;
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .clinic-landing .cl-btn:focus-visible {
@@ -75,90 +81,209 @@
 }
 
 .clinic-landing .cl-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+.clinic-landing .cl-btn:disabled {
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .clinic-landing .cl-btn-primary {
   color: #fff;
-  background: var(--primary);
-  box-shadow: 0 6px 16px -8px rgb(15 60 114 / 0.55);
+  background: var(--grad-warm);
+  box-shadow: 0 12px 28px -12px rgb(11 131 121 / 0.75);
+}
+
+.clinic-landing .cl-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.35) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .clinic-landing .cl-btn-primary:hover {
-  background: var(--primary-deep);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -14px rgb(11 131 121 / 0.85);
+}
+
+.clinic-landing .cl-btn-primary:hover::after {
+  transform: translateX(120%);
 }
 
 .clinic-landing .cl-btn-secondary {
   color: var(--primary-deep);
-  background: #fff;
-  border: 1.5px solid color-mix(in srgb, var(--primary) 28%, white);
-  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--primary) 45%, transparent);
+  background: rgb(255 255 255 / 0.85);
+  border: 1px solid #dbe5ea;
+  box-shadow: 0 1px 2px rgb(15 35 52 / 0.05);
+  backdrop-filter: blur(8px);
 }
 
 .clinic-landing .cl-btn-secondary:hover {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--surface) 80%, white);
+  border-color: color-mix(in srgb, var(--primary) 45%, white);
+  color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px rgb(15 35 52 / 0.35);
+}
+
+.clinic-landing .cl-btn-light {
+  color: var(--primary-deep);
+  background: #ffffff;
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.4);
+}
+.clinic-landing .cl-btn-light:hover {
   transform: translateY(-2px);
 }
 
 .clinic-landing .cl-card {
-  border: 1px solid #dde3eb;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #e3eaee;
   background: #fff;
-  border-radius: 0.9rem;
-  box-shadow: 0 1px 3px rgb(16 36 64 / 0.08);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 1px 2px rgb(15 35 52 / 0.04),
+    0 8px 24px -18px rgb(15 35 52 / 0.18);
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s ease,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s ease,
     border-color 0.3s ease;
 }
 
+.clinic-landing .cl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(24rem 12rem at var(--mx, 50%) 0%, rgb(23 164 147 / 0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
 .clinic-landing .cl-card:hover {
-  transform: translateY(-3px);
-  border-color: #8bb7e8;
-  box-shadow: 0 12px 24px -12px rgb(15 60 114 / 0.25);
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--primary) 28%, white);
+  box-shadow:
+    0 2px 4px rgb(15 35 52 / 0.04),
+    0 28px 48px -24px rgb(11 131 121 / 0.35);
+}
+
+.clinic-landing .cl-card:hover::before {
+  opacity: 1;
+}
+
+.clinic-landing .cl-card .cl-icon {
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.clinic-landing .cl-card:hover .cl-icon {
+  transform: scale(1.1) rotate(-6deg);
 }
 
 .clinic-landing .cl-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(60px);
+  filter: blur(70px);
   opacity: 0.35;
   pointer-events: none;
   z-index: 0;
+  animation: blob 16s ease-in-out infinite;
+}
+
+.clinic-landing .cl-blob:nth-of-type(2) {
+  animation-delay: -5s;
+  animation-duration: 19s;
+}
+
+.clinic-landing .cl-blob:nth-of-type(3) {
+  animation-delay: -9s;
+  animation-duration: 22s;
 }
 
 .clinic-landing .cl-section-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid #efd99a;
-  background: #fcf8ec;
-  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, white);
+  background: rgb(255 255 255 / 0.8);
+  padding: 0.4rem 0.9rem;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #7e5918;
+  color: var(--primary);
+  box-shadow: 0 1px 2px rgb(15 35 52 / 0.04);
+  backdrop-filter: blur(8px);
+}
+
+.clinic-landing .cl-section-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-1) 20%, transparent);
+}
+
+.clinic-landing .cl-input {
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid #dbe5ea;
+  background: #f9fbfc;
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+.clinic-landing .cl-input:hover {
+  border-color: color-mix(in srgb, var(--primary) 30%, #dbe5ea);
+}
+.clinic-landing .cl-input:focus {
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.clinic-landing .cl-input[aria-invalid="true"] {
+  border-color: #f2365d;
+  background: #fff7f8;
+}
+
+.clinic-landing .cl-grid-bg {
+  background-image:
+    linear-gradient(rgb(15 35 52 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 35 52 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+.clinic-landing .cl-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+}
+.clinic-landing .cl-marquee:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .clinic-landing .cl-btn,
-  .clinic-landing .cl-card {
+  .clinic-landing .cl-card,
+  .clinic-landing .cl-blob,
+  .clinic-landing .cl-marquee {
     transition: none !important;
+    animation: none !important;
   }
 
   .clinic-landing .cl-btn:hover,
   .clinic-landing .cl-card:hover {
     transform: none !important;
   }
-}
-
-/* Milliy lenta — sahifa tepasida */
-.clinic-landing::before {
-  content: "";
-  display: block;
-  height: 4px;
-  background: linear-gradient(90deg, #0099b5 0 33.2%, #ce1126 33.2% 33.8%, #ffffff 33.8% 66.2%, #ce1126 66.2% 66.8%, #1eb53a 66.8% 100%);
 }

@@ -31,7 +31,7 @@ export default function Services() {
               <FadeIn key={item.title} delay={index * 0.04}>
                 <article className="cl-card h-full p-5">
                   <span
-                    className="grid size-11 place-items-center rounded-2xl text-white shadow-md"
+                    className="cl-icon grid size-12 place-items-center rounded-2xl text-white shadow-lg shadow-[color-mix(in_srgb,var(--primary)_30%,transparent)]"
                     style={{ background: index % 2 === 0 ? 'var(--grad-warm)' : 'linear-gradient(135deg, var(--accent-2), var(--accent-3))' }}
                   >
                     <Icon className="size-5" aria-hidden="true" />

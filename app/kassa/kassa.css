@@ -1,13 +1,13 @@
 /* Kassa moduli uslublari (Tailwind v4 bilan mos — @tailwind yo'q) */
 
 .kassa-root {
-  --background: 214 30% 97%;
+  --background: 204 25% 97%;
   --foreground: 224 47% 11%;
   --card: 0 0% 100%;
   --card-foreground: 224 47% 11%;
   --popover: 0 0% 100%;
   --popover-foreground: 224 47% 11%;
-  --primary: 39 71% 36%;
+  --primary: 26 90% 37%;
   --primary-foreground: 0 0% 100%;
   --secondary: 220 14% 96%;
   --secondary-foreground: 224 47% 11%;
@@ -15,14 +15,14 @@
   --muted-foreground: 220 9% 46%;
   --accent: 220 14% 96%;
   --accent-foreground: 224 47% 11%;
-  --destructive: 353 85% 44%;
+  --destructive: 345 83% 48%;
   --destructive-foreground: 0 0% 100%;
   --success: 131 74% 34%;
   --success-foreground: 0 0% 100%;
   --border: 220 13% 91%;
   --input: 220 13% 91%;
-  --ring: 39 71% 36%;
-  --radius: 0.6rem;
+  --ring: 26 90% 37%;
+  --radius: 0.75rem;
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
 }
@@ -34,35 +34,35 @@
 .kassa-root ::placeholder,
 .kassa-root ::-webkit-input-placeholder,
 .kassa-root ::-moz-placeholder {
-  color: #909090 !important;
+  color: #94a3b4 !important;
   opacity: 1;
 }
 
 .kassa-root [data-placeholder] {
-  color: #909090;
+  color: #94a3b4;
 }
 
 .kassa-root .mesh-admin {
   background-color: hsl(220 20% 97%);
   background-image:
-    radial-gradient(at 0% 0%, hsl(39 71% 36% / 0.06) 0, transparent 50%),
-    radial-gradient(at 100% 0%, hsl(213 77% 25% / 0.04) 0, transparent 45%),
-    radial-gradient(at 100% 100%, hsl(213 77% 25% / 0.04) 0, transparent 40%);
+    radial-gradient(at 0% 0%, hsl(26 90% 37% / 0.05) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsl(175 85% 28% / 0.05) 0, transparent 45%),
+    radial-gradient(at 100% 100%, hsl(175 85% 28% / 0.05) 0, transparent 40%);
 }
 
 .kassa-root .mesh-cashier {
   background-color: hsl(160 20% 98%);
   background-image:
-    radial-gradient(at 0% 100%, hsl(39 71% 36% / 0.06) 0, transparent 50%),
-    radial-gradient(at 100% 0%, hsl(213 77% 25% / 0.04) 0, transparent 45%),
-    radial-gradient(at 50% 50%, hsl(39 71% 36% / 0.02) 0, transparent 60%);
+    radial-gradient(at 0% 100%, hsl(26 90% 37% / 0.05) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsl(175 85% 28% / 0.05) 0, transparent 45%),
+    radial-gradient(at 50% 50%, hsl(26 90% 37% / 0.02) 0, transparent 60%);
 }
 
 .kassa-root .mesh-login {
   background:
-    linear-gradient(90deg, #0099b5 0 33.2%, #ce1126 33.2% 33.8%, #ffffff 33.8% 66.2%, #ce1126 66.2% 66.8%, #1eb53a 66.8% 100%) top left / 100% 4px no-repeat,
-    radial-gradient(at 85% 15%, rgb(228 192 100 / 0.16) 0, transparent 45%),
-    linear-gradient(150deg, #071d38 0%, #0f3c72 60%, #134b8d 100%);
+    radial-gradient(40rem 26rem at 85% 0%, rgb(94 234 212 / 0.22), transparent 65%),
+    radial-gradient(34rem 24rem at 0% 100%, rgb(11 155 194 / 0.28), transparent 65%),
+    linear-gradient(140deg, #061620 0%, #0b3a40 55%, #0b8379 100%);
 }
 
 .kassa-root .glass-panel {
@@ -76,8 +76,8 @@
 
 .kassa-root .glass-dark {
   border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(15 23 42 / 0.9);
-  box-shadow: 0 25px 50px -12px rgb(76 29 149 / 0.2);
+  background: rgb(8 24 34 / 0.88);
+  box-shadow: 0 25px 50px -12px rgb(6 22 32 / 0.35);
   backdrop-filter: blur(24px);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .kassa-root .nav-glow-admin {
-  box-shadow: 0 0 20px hsl(262 83% 58% / 0.35);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--role, #b45309) 40%, transparent);
 }
 
 .kassa-root .nav-glow-cashier {
@@ -117,14 +117,14 @@
 }
 
 .kassa-root .text-gradient-brand {
-  background: linear-gradient(to right, #7c3aed, #4f46e5);
+  background: linear-gradient(to right, var(--role, #b45309), #0b9bc2);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .kassa-root .text-gradient-cash {
-  background: linear-gradient(to right, #059669, #0d9488);
+  background: linear-gradient(to right, #10b981, #0b8379);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
