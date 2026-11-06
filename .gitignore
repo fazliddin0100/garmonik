@@ -67,3 +67,8 @@ credentials/
 # Print agent local runtime files
 print-agent/*.log
 print-agent/*.pid
+
+# Mahalliy ish papkasi (asl kod, TZ, testlar) va yangila.sh holati
+ozgarishlar/
+.yangila/
+.next.oldingi/

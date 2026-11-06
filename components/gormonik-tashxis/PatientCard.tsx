@@ -16,7 +16,7 @@ import {
   type DocumentKind, type EpisodePayload, type EpisodeStatus, type OpenEpisodeRow, type PatientIdentity,
   type TashxisDocument, type TashxisEpisode, type TashxisPatient,
 } from '@/lib/gormonik-tashxis/episode-types';
-import { buildHistoryText, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
+import { buildHistoryText, buildVisits, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
 import MonitoringFormDialog, { type MonitoringFormDefaults } from '@/components/strict-monitoring/MonitoringFormDialog';
 import MonitoringActionDialog from '@/components/strict-monitoring/MonitoringActionDialog';
@@ -127,7 +127,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modeRef = useRef<SaveState>('idle');
 
-  useEffect(() => { patientRef.current = patient; }, [patient]);
+  useEffect(() => {
+    patientRef.current = patient;
+    hub.patient = patient ? { id: patient.id, name: patient.fullName } : null;
+  }, [patient, hub]);
   useEffect(() => { currentRef.current = current; }, [current]);
   const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };
 
@@ -374,7 +377,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     b.restore(ep.payload?.snapshot ?? null, ['doctor']);
     const prev = all.filter((x) => x.seq < ep.seq);
     const sex = fv(ep.payload?.snapshot, 'sex');
-    b.setMode({ mode: ep.kind, history: ep.kind === 'revisit' ? buildHistoryText(prev, sex) : '' });
+    b.setMode({ mode: ep.kind, history: ep.kind === 'revisit' ? buildHistoryText(prev, sex) : '', visits: buildVisits(prev) });
     setCurrent(ep);
     currentRef.current = ep;
     identityRef.current = JSON.stringify(identityOf(b.snapshot()));
@@ -434,7 +437,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     if (!form.byear) form.byear = p.byear;
     b.restore({ form, branch: lastSnap?.branch }, ['doctor']);
     const sex = String(form.sex || p.sex || '');
-    b.setMode({ mode: 'revisit', history: buildHistoryText(card.episodes, sex) });
+    b.setMode({ mode: 'revisit', history: buildHistoryText(card.episodes, sex), visits: buildVisits(card.episodes) });
     try {
       const { episode } = await cardApi.createEpisode(p.id, 'revisit', { snapshot: b.snapshot(), savedAt: new Date().toISOString() });
       const list = [...card.episodes, episode];

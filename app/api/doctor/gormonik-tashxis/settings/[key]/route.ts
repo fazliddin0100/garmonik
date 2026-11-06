@@ -13,6 +13,7 @@ const MAX_BYTES: Record<TashxisSettingKey, number> = {
   videos: 20_000,
   protocols: 200_000,
   branding: 3_000_000, // Buxoro blanka shapkasi (JPEG data URL)
+  stationary: 2_000, // «Стационар» протоколлари тасдиғи: {approved, by, at}
 };
 
 export async function GET(request: NextRequest, { params }: Ctx) {

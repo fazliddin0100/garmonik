@@ -159,6 +159,29 @@ export function createTashxisClaude(me: TashxisMe | null, hooks: TashxisHooks = 
       };
     },
     doc: (path: string) => singleDoc(path),
+    /** «Стационар» варақалари: /api/doctor/gormonik-tashxis/stationary */
+    stationary: {
+      async list(q: { patientId?: string | null; kind?: string; limit?: number } = {}) {
+        const sp = new URLSearchParams();
+        if (q.patientId) sp.set('patientId', q.patientId);
+        if (q.kind) sp.set('kind', q.kind);
+        if (q.limit) sp.set('limit', String(q.limit));
+        const r = await request<{ docs: Data[] }>(`/stationary${sp.size ? `?${sp}` : ''}`, { signal: life.signal });
+        return r.docs ?? [];
+      },
+      async get(id: string) {
+        return (await request<{ doc: Data }>(`/stationary/${encodeURIComponent(id)}`, { signal: life.signal })).doc;
+      },
+      async create(data: Data) {
+        return (await request<{ doc: Data }>('/stationary', { ...jsonInit('POST', data), signal: life.signal })).doc;
+      },
+      async update(id: string, data: Data) {
+        return (await request<{ doc: Data }>(`/stationary/${encodeURIComponent(id)}`, { ...jsonInit('PUT', data), signal: life.signal })).doc;
+      },
+      async remove(id: string) {
+        await request(`/stationary/${encodeURIComponent(id)}`, { method: 'DELETE', signal: life.signal });
+      },
+    },
   };
 
   async function callAi(prompt: string, opts: SampleOpts = {}, mode: 'json' | 'text') {

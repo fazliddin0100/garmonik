@@ -82,6 +82,7 @@ function GormonikTashxis() {
         onChange: (why) => hub.emit({ type: 'change', why }),
         onApprove: () => hub.emit({ type: 'approve' }),
         onFiles: (files) => hub.emit({ type: 'files', files }),
+        getPatient: () => hub.patient,
       });
       hub.sample = (await claude.use('sample')) as TashxisSample | null;
     })();
@@ -114,6 +115,7 @@ function GormonikTashxis() {
           <button role="tab" aria-selected="false" data-tab="sets">Созламалар</button>
           <button role="tab" aria-selected="false" data-tab="lab">Лаборатория</button>
           <button role="tab" aria-selected="false" data-tab="exam">Текширувлар</button>
+          <button role="tab" aria-selected="false" data-tab="stat">Стационар</button>
                     <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden>Назорат</button>
         </div>
       </header>
@@ -195,6 +197,70 @@ function GormonikTashxis() {
               </div>
               {/* шаблон сақланди/ўчирилди хабари (овозли ёзиш тугмалари олиб ташланган) */}
               <span className="hint mt-1.5 block" id="micMsg" />
+            </fieldset>
+
+            <fieldset>
+              <legend>Анамнез</legend>
+              <div className="gt-grid">
+                <label>Касаллик қачондан (йил/ой)<input name="an_dur" placeholder="масалан: 5 йил" /></label>
+                <label>
+                  Гипогликемия
+                  <select name="an_hypo" defaultValue="">
+                    <option value="">—</option>
+                    <option>бўлмаган</option>
+                    <option>енгил, кам</option>
+                    <option>ҳафтада 1 ва кўп</option>
+                    <option>оғир (бегона ёрдам керак бўлган)</option>
+                  </select>
+                </label>
+                <label>
+                  Чекиш
+                  <select name="an_smoke" defaultValue="">
+                    <option value="">—</option>
+                    <option>чекмайди</option>
+                    <option>чекади</option>
+                    <option>ташлаган</option>
+                  </select>
+                </label>
+                <label>
+                  Алкоголь
+                  <select name="an_alc" defaultValue="">
+                    <option value="">—</option>
+                    <option>йўқ</option>
+                    <option>вақти-вақти билан</option>
+                    <option>мунтазам</option>
+                  </select>
+                </label>
+                <label>
+                  Жисмоний фаоллик
+                  <select name="an_act" defaultValue="">
+                    <option value="">—</option>
+                    <option>жуда кам</option>
+                    <option>ўртача</option>
+                    <option>юқори</option>
+                  </select>
+                </label>
+                <label>
+                  Фарзанд режаси (1 йил ичида)
+                  <select name="an_fert" defaultValue="">
+                    <option value="">—</option>
+                    <option>йўқ</option>
+                    <option>бор</option>
+                    <option>ҳомиладор</option>
+                    <option>эмизяпти</option>
+                  </select>
+                </label>
+              </div>
+              <label className="mt-2">
+                Касаллик қандай ривожланган, олдинги даво ва самараси
+                <textarea name="an_course" rows={3} placeholder="масалан: 2021 да аниқланган, метформин билан HbA1c 8–9%, 2024 да гликлазид қўшилган — гипогликемия бўлган" />
+              </label>
+              <div className="gt-grid mt-2">
+                <label>Оғир ҳолатлар<input name="an_events" placeholder="кетоацидоз, госпитализация, инфаркт, инсульт" /></label>
+                <label>Операциялар<input name="an_surg" placeholder="масалан: тиреоидэктомия 2019" /></label>
+                <label>Ирсият<input name="an_fam" placeholder="онасида 2-тур диабет, отасида инфаркт" /></label>
+                <label>Аёлларда: ҳайз, ҳомиладорлик<input name="an_gyn" placeholder="цикл мунтазам эмас; 3 та туғруқ; ГСД бўлган" /></label>
+              </div>
             </fieldset>
 
             <fieldset>
@@ -412,7 +478,10 @@ function GormonikTashxis() {
               </header>
               <input id="ctplSearch" type="search" placeholder="Шаблонни қидириш…" />
               <div className="gt-modal-body ctplList" id="ctplList" />
-              <p className="hint" style={{ margin: 0 }}>Шаблонни босинг — матни «Шикоятлар» майдонига тушади.</p>
+              <div className="ctplFoot">
+                <span className="hint" id="ctplSelInfo">Бир нечта шаблонни белгиланг — матнлари «Шикоятлар» майдонига қўшилади.</span>
+                <button type="button" className="primary" id="ctplInsert" disabled>Танланганларни қўшиш</button>
+              </div>
             </div>
           </div>
 
@@ -538,6 +607,173 @@ function GormonikTashxis() {
                 </thead>
                 <tbody id="l_body" />
               </table>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================== Стационар =========================== */}
+        <section id="stat" hidden>
+          <div className="stWrap">
+            <div className="card px-[18px] py-4">
+              <div className="stHead">
+                <h3 className="m-0">Бемор (вазн мажбурий)</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" id="st_fill">Асосий формадан олиш</button>
+                  <button type="button" id="st_new">Янги варақа</button>
+                </div>
+              </div>
+              <p className="hint mt-1">Маълумотлар даволаш режасида ҳам, шошилинч протоколларда ҳам ишлатилади. <span id="st_fillmsg" /></p>
+              <div className="gt-grid">
+                <label>Ф.И.Ш.<input id="st_name" /></label>
+                <label>Вазн, кг *<input id="st_w" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Ёши<input id="st_age" type="number" inputMode="numeric" /></label>
+                <label>
+                  Жинси
+                  <select id="st_sex" defaultValue="m">
+                    <option value="m">эркак</option>
+                    <option value="f">аёл</option>
+                  </select>
+                </label>
+                <label>Глюкоза, ммоль/л<input id="st_glu" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Кетон (қон), ммоль/л<input id="st_ket" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>pH<input id="st_ph" type="number" step="0.01" inputMode="decimal" /></label>
+                <label>HCO₃, ммоль/л<input id="st_hco3" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Калий, ммоль/л<input id="st_k" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Натрий, ммоль/л<input id="st_na" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Мочевина, ммоль/л<input id="st_urea" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>Креатинин, мкмоль/л<input id="st_cr" type="number" inputMode="numeric" /></label>
+                <label>Кальций (умумий), ммоль/л<input id="st_ca" type="number" step="0.01" inputMode="decimal" /></label>
+                <label>Альбумин, г/л<input id="st_alb" type="number" inputMode="numeric" /></label>
+                <label>АБ, мм с.у.<input id="st_bp" placeholder="90/60" /></label>
+                <label>Пульс<input id="st_hr" type="number" inputMode="numeric" /></label>
+                <label>Ҳарорат, °C<input id="st_t" type="number" step="0.1" inputMode="decimal" /></label>
+                <label>
+                  Онг
+                  <select id="st_gcs" defaultValue="">
+                    <option value="">аниқ</option>
+                    <option value="confused">хира</option>
+                    <option value="coma">кома / ютолмайди</option>
+                  </select>
+                </label>
+                <label>
+                  Юрак/буйрак етишмовчилиги, кекса
+                  <select id="st_risk" defaultValue="">
+                    <option value="">йўқ</option>
+                    <option value="1">бор</option>
+                  </select>
+                </label>
+                <label>
+                  Ҳомиладорлик
+                  <select id="st_preg" defaultValue="">
+                    <option value="">йўқ</option>
+                    <option value="1">ҳа</option>
+                  </select>
+                </label>
+              </div>
+              <div className="calc" id="st_calc" />
+            </div>
+
+            <div className="card px-[18px] py-4" id="ku_box">
+              <h3 className="mt-0 mb-1.5">Стационар даволаш режаси (кунлар бўйича)</h3>
+              <p className="hint mt-0">Касалликларни белгиланг, кунлар сонини танланг — режа кунлар бўйича тузилади, дастур уни қатъий қоидалар билан текширади.</p>
+              <div className="chips stChips" id="ku_dx" />
+              <div className="gt-grid mt-2.5">
+                <label>
+                  Курс, кун
+                  <select id="ku_days" defaultValue="7">
+                    <option>5</option>
+                    <option>7</option>
+                    <option>10</option>
+                    <option>14</option>
+                  </select>
+                </label>
+                <label>Аллергия<input id="ku_alg" placeholder="йўқ" /></label>
+                <label>Уйда ичаётган дорилари<input id="ku_home" placeholder="масалан: метформин 1000×2, лозартан 50" /></label>
+              </div>
+              <label className="mt-2">Шифокор кўрсатмаси (ихтиёрий)<input id="ku_note" placeholder="масалан: томчи кунига 1 тадан ошмасин; инсулин базал-болюс; тиоктик кислота 10 кун" /></label>
+              <div className="actions">
+                <button type="button" className="primary" id="ku_go">Даволаш режасини тузиш</button>
+                <span className="hint" id="ku_msg" />
+              </div>
+              <div id="ku_alerts" className="alerts mt-2.5" />
+              <div id="ku_out" />
+              <div className="actions" id="ku_act" hidden>
+                <button type="button" className="primary" id="ku_word">Даволаш варақаси (Word)</button>
+                <input id="ku_fix" className="min-w-[220px] flex-1" placeholder="тузатиш: масалан «актовегинни олиб ташла»" />
+                <button type="button" id="ku_redo">Тузатиб қайта тузиш</button>
+              </div>
+            </div>
+
+            <div className="card px-[18px] py-4">
+              <h3 className="mt-0 mb-1.5">Эндокрин шошилинч ҳолатлар</h3>
+              <div id="st_banner" className="al red mb-3">⚠ СИНОВ РЕЖИМИ: протоколлар клиника реаниматологи томонидан ҳали тасдиқланмаган. Ҳар бир дозани шифокор текширади.</div>
+              <div id="st_apprBox" className="stAppr" hidden>
+                <label className="stCheck"><input type="checkbox" id="st_appr" /> Протоколлар реаниматолог томонидан тасдиқланган</label>
+                <input id="st_apprby" placeholder="Тасдиқлаган: Ф.И.Ш., лавозими" />
+                <button type="button" id="st_apprsave">Сақлаш</button>
+                <span className="hint" id="st_apprmsg" />
+              </div>
+              <p className="hint mt-0">Дозаларни сунъий интеллект эмас, қатъий формулалар ҳисоблайди. Сунъий интеллект фақат ҳолатни таҳлил қилиб, протоколни таклиф қилади.</p>
+              <label>Клиник ҳолат (қисқача)<input id="st_note" placeholder="масалан: 1-тур диабет, 2 кун қусиш, қорин оғриғи" /></label>
+              <div className="actions">
+                <button type="button" id="st_ai">Ҳолатни таҳлил қилиш (AI)</button>
+                <span className="hint" id="st_aimsg" />
+              </div>
+              <div id="st_aiout" />
+              <div className="chips stChips mt-3" id="st_protos" />
+              <div id="st_plan" className="mt-3" />
+              <div className="actions" id="st_act" hidden>
+                <button type="button" className="primary" id="st_word">Тайинлаш варақаси (Word)</button>
+                <button type="button" id="st_save">Сақлаш</button>
+                <span className="hint" id="st_msg" />
+              </div>
+            </div>
+
+            <div className="card px-[18px] py-4">
+              <h3 className="mt-0 mb-1.5">Инфузия калькулятори</h3>
+              <div className="gt-grid">
+                <label>Дори миқдори<input id="ic_amt" type="number" step="any" placeholder="50" /></label>
+                <label>
+                  Бирлиги
+                  <select id="ic_u" defaultValue="ЕД">
+                    <option value="ЕД">ЕД</option>
+                    <option value="мг">мг</option>
+                    <option value="мкг">мкг</option>
+                    <option value="ммоль">ммоль</option>
+                  </select>
+                </label>
+                <label>Умумий ҳажм, мл<input id="ic_vol" type="number" step="any" placeholder="50" /></label>
+                <label>Доза<input id="ic_dose" type="number" step="any" placeholder="0.1" /></label>
+                <label>
+                  Доза бирлиги
+                  <select id="ic_du" defaultValue="kgh">
+                    <option value="kgh">…/кг/соат</option>
+                    <option value="h">…/соат</option>
+                    <option value="kgmin">…/кг/дақиқа</option>
+                    <option value="min">…/дақиқа</option>
+                  </select>
+                </label>
+                <label>
+                  Томчи/мл
+                  <select id="ic_drop" defaultValue="20">
+                    <option value="20">20 (макро)</option>
+                    <option value="60">60 (микро)</option>
+                  </select>
+                </label>
+              </div>
+              <div className="note mt-2" id="ic_out">Миқдор, ҳажм ва дозани киритинг.</div>
+            </div>
+
+            <div className="card px-[18px] py-4">
+              <div className="stHead">
+                <h3 className="m-0">Сақланган варақалар</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="stCheck"><input type="checkbox" id="st_histMine" defaultChecked /> фақат очиқ бемор: <b id="st_histPt">—</b></label>
+                  <button type="button" id="st_histRefresh">Янгилаш</button>
+                  <span className="hint" id="st_histMsg" />
+                </div>
+              </div>
+              <div id="st_hist" className="stHist mt-2.5" />
             </div>
           </div>
         </section>

@@ -26,7 +26,7 @@ export type TashxisLab = {
   prep: string;
 };
 
-export const SETTING_KEYS = ['videos', 'protocols', 'branding'] as const;
+export const SETTING_KEYS = ['videos', 'protocols', 'branding', 'stationary'] as const;
 export type TashxisSettingKey = (typeof SETTING_KEYS)[number];
 /** doctor_gormonik_settings jadvalida eski Gormonik Plus sozlamalari bilan aralashmasligi uchun prefiks. */
 const settingKey = (key: TashxisSettingKey) => `tashxis:${key}`;

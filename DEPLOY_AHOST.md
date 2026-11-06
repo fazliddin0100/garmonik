@@ -252,3 +252,80 @@ bash scripts/deploy/server-update-pm2.sh
 | `permission denied to create role` | `sudo -u postgres psql -d garmonik -f scripts/deploy/postgres-stub-roles.sql` keyin `npm run deploy:install` |
 | Build xato | `npm run db:kassa:generate` keyin `npm run build` |
 | Eski kassa domeni | nginx redirect yoki `KASSA_LEGACY_HOST` |
+
+---
+
+## Yangilanish: «Стационар» bo'limi + «Анамнез» bloki (2026-11-06)
+
+**Nima qo'shildi**
+
+- Shifokor kabineti → Gormonik Plus → yangi **«Стационар»** tabi:
+  kunlar bo'yicha davolash rejasi (AI + qat'iy tekshiruvlar), 11 ta endokrin shoshilinch protokol
+  (dozalarni formulalar hisoblaydi), infuziya kalkulyatori, Word varaqalar, saqlangan varaqalar ro'yxati.
+- «Бемор» formasida **«Анамнез»** bloki (AI ma'lumotiga, qat'iy ogohlantirishlarga va bemor kartasiga kiradi).
+- «Сақланган шаблонлар» — bir nechtasini birdaniga tanlash.
+
+**Ma'lumotlar bazasi (PostgreSQL)**
+
+| Jadval / kalit | Vazifa |
+|---|---|
+| `public.gormonik_stationary_sheets` | Statsionar varaqalari. Bemor F.I.Sh., ko'rsatkichlar va reja **AES-256-GCM** bilan shifrlangan (`GORMONIK_TASHXIS_DATA_KEY`) |
+| `doctor_gormonik_settings` → `tashxis:stationary` | Protokollar tasdig'i (faqat bosh shifokor yozadi) |
+
+Migratsiya: `supabase/migrations/20261106120000_create_gormonik_stationary.sql`.
+`npm run db:migrate` (yoki `server-update-pm2.sh`) uni qo'llaydi; qo'llanmagan bo'lsa ham jadval
+birinchi so'rovda avtomatik yaratiladi.
+
+**API** (`/api/doctor/gormonik-tashxis/stationary`)
+
+| Metod | Yo'l | Vazifa |
+|---|---|---|
+| GET | `/stationary?patientId=&kind=course\|emergency&limit=` | Ro'yxat (faqat sarlavhalar) |
+| POST | `/stationary` | Yangi varaqa |
+| GET | `/stationary/:id` | To'liq varaqa |
+| PUT | `/stationary/:id` | Yangilash (`status: 'issued'` — Word chiqarilgan, qaytib qoralama bo'lmaydi) |
+| DELETE | `/stationary/:id` | Faqat muallif yoki bosh shifokor |
+
+Hamma so'rovlar klinika bo'yicha ajratilgan (boshqa klinika varaqasini o'qib/o'chirib bo'lmaydi).
+
+**TZ (06.11.2026) — 12 ta tuzatish ham kiritilgan:** Word'dan «Текширувлар ва таҳлиллар» va 1-betdagi
+«Мақсадлар» olib tashlandi; ICD tuzatish (E11.9 → E11.2/4/5/6/7); albuminuriya, ikki shakldagi dori, rux, BAD,
+polipragmaziya qoidalari; Word 2-bet «Сизнинг соғлиқ режангиз» (mo'ljal, dori jadvali, odatlar, menyu,
+almashtirishlar, haftalik harakat, maslahatlar, 4 haftalik kuzatuv); dori kursi muddati nazorati (oldingi
+qabullardan). Eslatmaning yangi maydonlari qabul bilan birga shifrlangan holda bazaga yoziladi.
+
+---
+
+## Serverga chiqarish — `yangila` (bitta buyruq)
+
+**Bir martalik o'rnatish (VPS da):**
+
+```bash
+cd ~/garmonik && git pull
+sudo apt install -y postgresql-client   # pg_dump (baza zaxirasi uchun), bo'lmasa
+sudo bash yangila.sh ornat
+```
+
+**Har safar:** kompyuterda `git push`, keyin VPS da:
+
+```bash
+yangila
+```
+
+`yangila` ketma-ket: tekshiradi (.env, kalitlar, git holati) → `git pull` → bazani zaxiralaydi
+(`~/garmonik-backups`, oxirgi 10 tasi saqlanadi) → `npm ci` → migratsiyalar → build → `pm2 restart` →
+sayt javob berayotganini tekshiradi. Build xato bersa — eski build tiklanadi, sayt to'xtamaydi.
+
+| Buyruq | Vazifa |
+|---|---|
+| `yangila` | Yangilash |
+| `yangila orqaga` | Oxirgi yangilashdan oldingi kodga qaytish |
+| `yangila holat` | Sayt holati, kod versiyasi, oxirgi loglar |
+
+Bazani zaxiradan tiklash: `gunzip -c ~/garmonik-backups/<fayl>.sql.gz | psql "$DATABASE_URL"`.
+To'liq log: `~/garmonik/.yangila/oxirgi.log`.
+
+Tekshirish: `/doctor` → Gormonik Plus → «Стационар»; Word blankaning 2-beti «СИЗНИНГ СОҒЛИҚ РЕЖАНГИЗ».
+
+> **Diqqat:** `GORMONIK_TASHXIS_DATA_KEY` (yoki u bo'lmasa `JWT_SECRET`) o'zgarsa, saqlangan statsionar
+> varaqalari ham o'qilmaydi — kalitni zaxira nusxada saqlang.

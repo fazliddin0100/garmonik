@@ -7,6 +7,15 @@ export type PlanDx = { t: string; icd?: string };
 export type PlanDrug = {
   tur?: string; inn: string; savdo?: string; doza?: string; qanday?: string; muddat?: string; nima?: string; bad?: boolean;
 };
+export type MemoWeek = { hafta?: string; reja?: string };
+/** Eslatma elementini matnga aylantiradi (eski qatorlar va yangi obyektlar uchun). */
+export const memoText = (x: unknown): string => {
+  if (typeof x === 'string') return x;
+  if (!x || typeof x !== 'object') return '';
+  const o = x as Record<string, string | undefined>;
+  if (o.oldin != null || o.orniga != null) return `${o.oldin ?? ''} → ${o.orniga ?? ''}`;
+  return [o.hafta ? `${o.hafta}-ҳафта` : o.vaqt, o.reja ?? o.ish ?? o.dorilar].filter(Boolean).join(' — ');
+};
 export type PlanResult = {
   rejim?: string;
   asosiy?: PlanDx;
@@ -23,7 +32,14 @@ export type PlanResult = {
   xavf?: string[];
   eslatma?: {
     qand?: string[]; mumkin_emas?: string; haftada?: string; harkun?: string; minmax?: string;
-    harakat?: string[]; uyqu?: string[]; maxsus?: string[];
+    /** Eski rejalarda — qatorlar, yangisida — haftalar bo‘yicha [{hafta, reja}]. */
+    harakat?: (string | MemoWeek)[]; uyqu?: string[]; maxsus?: string[];
+    motiv?: string;
+    dori_jadval?: { vaqt?: string; dorilar?: string }[];
+    odatlar?: (string | { vaqt?: string; ish?: string })[];
+    almashtir?: { oldin?: string; orniga?: string }[];
+    menyu?: { nonushta?: string; tushlik?: string; kechki?: string; oraliq?: string };
+    kuzatuv?: string[];
   };
   dinamika?: { k: string; oldin?: string; hozir?: string; baho?: string }[];
   natija?: { holat?: string; izoh?: string; mutaxassis?: string };
@@ -44,7 +60,8 @@ export type LegacyBridge = {
   snapshot(): LegacySnapshot;
   /** `keep` — formada qoldiriladigan maydonlar (masalan, shifokor F.I.Sh.). */
   restore(s: Partial<LegacySnapshot> | null, keep?: string[]): void;
-  setMode(m: { mode: 'first' | 'revisit'; history: string }): void;
+  /** `visits` — oldingi qabullardagi dorilar (eskidan yangiga): dori kursi muddati nazorati uchun. */
+  setMode(m: { mode: 'first' | 'revisit'; history: string; visits?: VisitDrugs[] }): void;
   getR(): PlanResult | null;
   setR(r: PlanResult | null): void;
   processFiles(files: File[]): Promise<void>;
@@ -53,6 +70,8 @@ export type LegacyBridge = {
   isBusy(): boolean;
   word(): void;
 };
+
+export type VisitDrugs = { at: string; dori: { inn: string }[] };
 
 export type HubEvent =
   | { type: 'ready' }
@@ -64,6 +83,8 @@ export type HubEvent =
 /** Statik (bir marta chiziladigan) dastur va React komponentlari o‘rtasida voqealar. */
 export class TashxisHub {
   bridge: LegacyBridge | null = null;
+  /** Bemor kartasida ochiq bemor — «Стационар» varaqalarini unga bog‘lash uchun. */
+  patient: { id: string; name: string } | null = null;
   /** Blanka shapkasi (data URL) — эпикриз Word uchun. */
   HDR = '';
   /** AI (server orqali) — эпикриз uchun; dastur yuklangach o‘rnatiladi. */

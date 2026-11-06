@@ -238,10 +238,37 @@
   .gt-root .ctplDanger:hover { @apply bg-gt-warn-soft; }
   .gt-root .ctplList { @apply flex flex-col gap-1.5; }
   .gt-root .ctplItem { @apply flex items-stretch gap-1.5; }
-  .gt-root .ctplUse { @apply flex min-w-0 flex-1 flex-col items-start gap-0.5 px-3 py-2 text-left; }
+  .gt-root .ctplUse { @apply flex min-w-0 flex-1 items-start gap-2.5 px-3 py-2 text-left; }
+  .gt-root .ctplUse.on { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .ctplChk { @apply mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-2 border-gt-muted text-[12px] font-bold leading-none; }
+  .gt-root .ctplUse.on .ctplChk { @apply border-gt-brand bg-gt-brand text-gt-brand-ink; }
+  .gt-root .ctplTx { @apply flex min-w-0 flex-col items-start gap-0.5; }
   .gt-root .ctplUse:hover { @apply border-gt-brand bg-gt-brand-soft; }
-  .gt-root .ctplUse b { @apply [overflow-wrap:anywhere]; }
-  .gt-root .ctplUse span { @apply line-clamp-2 text-[12.5px] font-normal text-gt-muted [overflow-wrap:anywhere]; }
+  .gt-root .ctplTx b { @apply [overflow-wrap:anywhere]; }
+  .gt-root .ctplTx > span { @apply line-clamp-2 text-[12.5px] font-normal text-gt-muted [overflow-wrap:anywhere]; }
+  .gt-root .ctplFoot { @apply flex flex-wrap items-center justify-between gap-3; }
+  .gt-root .ctplFoot .hint { @apply m-0; }
+  /* Стационар */
+  .gt-root .stWrap { @apply flex flex-col gap-4; }
+  .gt-root .stHead { @apply flex flex-wrap items-center justify-between gap-2.5; }
+  .gt-root .stChips { @apply max-h-none; }
+  .gt-root .chips button.on { @apply bg-gt-brand text-gt-brand-ink; }
+  .gt-root .stAppr { @apply mb-3 flex flex-wrap items-center gap-2.5 rounded-[10px] bg-gt-chip px-3 py-2.5; }
+  .gt-root .stAppr > input { @apply min-w-[220px] flex-1; }
+  .gt-root .stCheck { @apply flex items-center gap-2 text-[13.5px]; }
+  .gt-root .stCheck input { @apply h-4 w-4; }
+  .gt-root table.t td.g { @apply text-[12.5px] text-gt-muted; }
+  .gt-root table.t td.g[data-weak] { @apply text-gt-warn; }
+  .gt-root .pill.warn { @apply bg-gt-warn-soft text-gt-warn; }
+  .gt-root .text-lg { @apply text-[18px]; }
+  .gt-root table.t td.stOn { @apply bg-gt-brand-soft text-center; }
+  .gt-root table.t td.stDay { @apply text-center; }
+  .gt-root .stHist { @apply flex flex-col gap-1.5; }
+  .gt-root .stHistItem { @apply flex items-stretch gap-1.5; }
+  .gt-root .stHistOpen { @apply flex min-w-0 flex-1 flex-col items-start gap-0.5 px-3 py-2 text-left; }
+  .gt-root .stHistOpen:hover, .gt-root .stHistItem.on .stHistOpen { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .stHistOpen span { @apply text-[12.5px] font-normal text-gt-muted; }
+  .gt-root .stHistItem > button:not(.stHistOpen) { @apply px-2.5 py-1.5; }
   .gt-root .ctplItem > button:not(.ctplUse) { @apply px-2.5 py-1.5; }
 }
 

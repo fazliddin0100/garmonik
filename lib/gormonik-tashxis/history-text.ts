@@ -1,4 +1,4 @@
-import { fv, type LegacySnapshot, type PlanResult } from './bridge';
+import { fv, memoText, type LegacySnapshot, type PlanResult, type VisitDrugs } from './bridge';
 import { KIND_LABEL, STATUS_LABEL, type TashxisEpisode } from './episode-types';
 import { buildDynamics, fmtNum, TREND_LABEL } from './lab-dynamics';
 
@@ -65,7 +65,7 @@ export function summarizeEpisode(e: TashxisEpisode): EpisodeSummary {
     dx: [dx(r.asosiy), r.bosqich, ...(r.asorat ?? []).map(dx), ...(r.yondosh ?? []).map(dx)].filter(Boolean).join('; '),
     drugs: (r.dori ?? []).map((d) => [d.inn, d.doza, d.savdo && `(${d.savdo})`, d.qanday && `— ${d.qanday}`, d.muddat && `, ${d.muddat}`].filter(Boolean).join(' ')),
     diet: [el.mumkin_emas && `мумкин эмас: ${el.mumkin_emas}`, el.haftada && `ҳафтада 1–2: ${el.haftada}`, el.harkun && `ҳар куни: ${el.harkun}`].filter(Boolean).join('; '),
-    activity: (el.harakat ?? []).filter(Boolean).join('; '),
+    activity: (el.harakat ?? []).map(memoText).filter(Boolean).join('; '),
     sleep: (el.uyqu ?? []).filter(Boolean).join('; '),
     control: r.nazorat ?? '',
     revisit: r.korik ?? '',
@@ -101,4 +101,15 @@ export function buildHistoryText(episodes: TashxisEpisode[], sex: string): strin
   // Juda uzun bo‘lsa — oxirgi qabullar to‘liq, eskilari qisqa qoladi.
   if (text.length > 24000) text = text.slice(0, 6000) + '\n…\n' + text.slice(-17000);
   return text;
+}
+
+/**
+ * Dori kursi muddati nazorati uchun: har bir oldingi qabul sanasi va tayinlangan dorilar (eskidan yangiga).
+ * Sana — tasdiqlangan bo‘lsa tasdiq vaqti, aks holda qabul ochilgan vaqt. Rejasi yo‘q qabul olinmaydi.
+ */
+export function buildVisits(episodes: TashxisEpisode[]): VisitDrugs[] {
+  return [...episodes]
+    .sort((a, b) => a.seq - b.seq)
+    .map((e) => ({ at: e.approvedAt ?? e.createdAt, dori: (episodePlan(e)?.dori ?? []).filter((d) => d?.inn).map((d) => ({ inn: d.inn })) }))
+    .filter((v) => v.at && v.dori.length);
 }

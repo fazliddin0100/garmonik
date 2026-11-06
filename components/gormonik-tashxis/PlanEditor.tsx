@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import type { PlanDrug, PlanDx, PlanResult } from '@/lib/gormonik-tashxis/bridge';
+import { memoText, type PlanDrug, type PlanDx, type PlanResult } from '@/lib/gormonik-tashxis/bridge';
 
 type Props = {
   initial: PlanResult;
@@ -25,6 +25,30 @@ function Lines({ label, value, onChange, rows = 3 }: { label: string; value: str
     <label>
       {label} <span className="hint">(ҳар бири алоҳида қаторда)</span>
       <textarea rows={rows} value={text} onChange={(e) => { setText(e.target.value); onChange(toLines(e.target.value)); }} />
+    </label>
+  );
+}
+
+/** «A — B» қаторлари ↔ [{a, b}] (дорилар жадвали, одатлар, алмаштиришлар). */
+function PairLines<K extends string>({ label, hint, value, keys, sep, onChange, rows = 3 }: {
+  label: string; hint: string; value: unknown[] | undefined; keys: [K, K]; sep: string;
+  onChange: (v: Record<K, string>[]) => void; rows?: number;
+}) {
+  const [text, setText] = useState(() => (value ?? []).map((x) => {
+    if (typeof x === 'string') return x;
+    const o = (x ?? {}) as Record<string, string | undefined>;
+    return [o[keys[0]], o[keys[1]]].filter(Boolean).join(` ${sep} `);
+  }).filter(Boolean).join('\n'));
+  const parse = (t: string) => toLines(t).map((line) => {
+    const i = line.indexOf(sep);
+    const a = i >= 0 ? line.slice(0, i).trim() : '';
+    const b = i >= 0 ? line.slice(i + sep.length).trim() : line;
+    return { [keys[0]]: a, [keys[1]]: b } as Record<K, string>;
+  });
+  return (
+    <label>
+      {label} <span className="hint">({hint})</span>
+      <textarea rows={rows} value={text} onChange={(e) => { setText(e.target.value); onChange(parse(e.target.value)); }} />
     </label>
   );
 }
@@ -134,10 +158,22 @@ export default function PlanEditor({ initial, approveMode, onClose, onSave }: Pr
             <label>Ҳафтада 1–2 марта<textarea rows={2} value={es.haftada ?? ''} onChange={(e) => setEs('haftada', e.target.value)} /></label>
             <label>Ҳар куни мумкин<textarea rows={2} value={es.harkun ?? ''} onChange={(e) => setEs('harkun', e.target.value)} /></label>
             <label>Овқат миқдори / изоҳ<textarea rows={2} value={es.minmax ?? ''} onChange={(e) => setEs('minmax', e.target.value)} /></label>
-            <Lines label="Жисмоний фаоллик" value={es.harakat} onChange={(v) => setEs('harakat', v)} />
+            <Lines label="Жисмоний фаоллик (ҳафталар бўйича)" value={es.harakat?.map(memoText)} onChange={(v) => setEs('harakat', v)} />
             <Lines label="Уйқу ва кун тартиби" value={es.uyqu} onChange={(v) => setEs('uyqu', v)} />
             <Lines label="Қанд назорати" value={es.qand} onChange={(v) => setEs('qand', v)} />
             <Lines label="Бемор учун махсус тавсия" value={es.maxsus} onChange={(v) => setEs('maxsus', v)} />
+          </section>
+
+          <section className="grid grid-cols-2 gap-2 max-[700px]:grid-cols-1">
+            <h3 className="col-span-full m-0 text-[15px]">Беморнинг соғлиқ режаси (Word 2-бет)</h3>
+            <label className="col-span-full">Мотивация (1–2 жумла)<textarea rows={2} value={es.motiv ?? ''} onChange={(e) => setEs('motiv', e.target.value)} /></label>
+            <PairLines label="Дориларни қачон ичиш" hint="вақт — дорилар" keys={['vaqt', 'dorilar']} sep="—" value={es.dori_jadval} onChange={(v) => setEs('dori_jadval', v)} />
+            <PairLines label="Кунлик одатлар" hint="вақт — иш" keys={['vaqt', 'ish']} sep="—" value={es.odatlar} onChange={(v) => setEs('odatlar', v)} />
+            <PairLines label="Ўрнига ейинг" hint="олдин → ўрнига" keys={['oldin', 'orniga']} sep="→" value={es.almashtir} onChange={(v) => setEs('almashtir', v)} />
+            <Lines label="Уйда кузатиладиган кўрсаткичлар (4 ҳафталик жадвал)" value={es.kuzatuv} onChange={(v) => setEs('kuzatuv', v)} />
+            {([['nonushta', 'Нонушта'], ['tushlik', 'Тушлик'], ['kechki', 'Кечки овқат'], ['oraliq', 'Оралиқ']] as const).map(([k, l]) => (
+              <label key={k}>Меню — {l}<input value={es.menyu?.[k] ?? ''} onChange={(e) => setEs('menyu', { ...(es.menyu ?? {}), [k]: e.target.value })} /></label>
+            ))}
           </section>
 
           <section className="grid grid-cols-2 gap-2 max-[700px]:grid-cols-1">
