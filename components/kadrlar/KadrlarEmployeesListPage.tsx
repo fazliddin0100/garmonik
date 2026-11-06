@@ -20,7 +20,8 @@ import {
 import type { KadrlarDepartmentUser } from '@/lib/kadrlar/department-users';
 import { formatBirthDateForDisplay } from '@/lib/patients/birth-display';
 import { cn } from '@/lib/utils';
-import { Building2, ExternalLink, FileText, Pencil, Plus, Users } from 'lucide-react';
+import { ArrowLeft, Building2, ExternalLink, FileText, Pencil, Plus, Users } from 'lucide-react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -120,7 +121,19 @@ export default function KadrlarEmployeesListPage() {
     void loadDepartmentUsers(selectedId);
   }, [selectedId, loadDepartmentUsers]);
 
+  // URL dagi bo'lim o'zgarsa (masalan, yon menyudan boshqa bo'lim bosilsa) tanlovni yangilash
+  useEffect(() => {
+    if (!queryDeptId) return;
+    if (departments.some((row) => row.id === queryDeptId)) {
+      setSelectedId(queryDeptId);
+    }
+  }, [queryDeptId, departments]);
+
   const selected = departments.find((row) => row.id === selectedId) ?? null;
+  /** URL da bo'lim berilgan bo'lsa — faqat shu bo'lim sahifasi ko'rsatiladi */
+  const focusMode = Boolean(queryDeptId) && (loading || selected?.id === queryDeptId);
+  const FocusIcon = departmentIconForRole(selected?.roleKey || '');
+  const focusAccent = departmentAccentForRole(selected?.roleKey || '');
 
   function openEdit(user: KadrlarDepartmentUser) {
     setEditUser(user);
@@ -137,89 +150,143 @@ export default function KadrlarEmployeesListPage() {
 
   return (
     <div className="mt-3 space-y-6">
-      <section className="rounded-3xl border border-violet-200/50 bg-linear-to-br from-white via-violet-50/30 to-indigo-50/40 p-6 shadow-xl shadow-violet-200/25 backdrop-blur md:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30">
-            <Users className="size-6" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/90">
-              Kadrlar bo‘limi
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold text-slate-900">
-              Xodimlar ro‘yxati
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-600">
-              {loading ?
-                'Yuklanmoqda…'
-              : `${departments.length} ta bo‘lim · Bazadan ism, familiya, tug‘ilgan yili va faoliyat`}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Building2 className="size-5 text-violet-600" />
-          <h2 className="text-lg font-semibold text-slate-900">Bo‘limlar</h2>
-        </div>
-        <p className="text-sm text-slate-500">
-          Bo‘limni tanlang — xodimlar ro‘yxati, tahrirlash va obyektivka pastda
-          ko‘rsatiladi.
-        </p>
-
-        {loading ?
-          <p className="rounded-2xl border border-slate-100 bg-white py-14 text-center text-sm text-slate-500">
-            Bo‘limlar yuklanmoqda…
-          </p>
-        : departments.length === 0 ?
-          <p className="rounded-2xl border border-dashed border-slate-200 bg-white py-14 text-center text-sm text-slate-500">
-            Hali bo‘lim qo‘shilmagan. Dashboard → Bo‘limlar ro‘yxatida yarating.
-          </p>
-        : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {departments.map((department) => {
-              const Icon = departmentIconForRole(department.roleKey);
-              const accent = departmentAccentForRole(department.roleKey);
-              const active = department.id === selectedId;
-              return (
-                <button
-                  key={department.id}
-                  type="button"
-                  data-active={active}
-                  onClick={() => setSelectedId(department.id)}
+      {focusMode ?
+        loading || !selected ?
+          <div className="h-44 animate-pulse rounded-3xl bg-slate-100" />
+        : <section className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-[var(--shadow-md)] md:p-8">
+            <div
+              className={cn(
+                'pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-linear-to-br opacity-15 blur-2xl',
+                focusAccent.gradient,
+              )}
+            />
+            <Link
+              href="/users"
+              className="relative inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:-translate-x-0.5 hover:border-slate-300 hover:text-slate-900">
+              <ArrowLeft className="size-3.5" />
+              Barcha bo‘limlar
+            </Link>
+            <div className="relative mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-4">
+                <span
                   className={cn(
-                    'group rounded-2xl border p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
-                    accent.soft,
-                    active && cn('ring-2 shadow-md', accent.ring),
+                    'flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br text-white shadow-lg',
+                    focusAccent.gradient,
                   )}>
-                  <div className="flex items-start gap-3">
-                    <span
-                      className={cn(
-                        'flex size-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-sm transition-transform group-hover:scale-105',
-                        accent.gradient,
-                      )}>
-                      <Icon className="size-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold leading-tight text-slate-900">
-                        {department.title}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-violet-700">
-                        {departmentRoleLabel(department.roleKey || null)}
-                      </p>
-                      {department.description ?
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">
-                          {department.description}
-                        </p>
-                      : null}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                  <FocusIcon className="size-8" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                    {departmentRoleLabel(selected.roleKey || null)}
+                  </p>
+                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
+                    {selected.title}
+                  </h1>
+                  <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+                    {selected.description || 'Klinika bo‘limi'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center">
+                  <p className="text-2xl font-extrabold text-slate-900">
+                    {usersLoading ? '…' : departmentUsers.length}
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">xodim</p>
+                </div>
+                <Button type="button" size="lg" onClick={() => setCreateOpen(true)}>
+                  <Plus className="size-4" />
+                  Xodim qo‘shish
+                </Button>
+              </div>
+            </div>
+          </section>
+      : <>
+        <section className="rounded-3xl border border-violet-200/50 bg-linear-to-br from-white via-violet-50/30 to-indigo-50/40 p-6 shadow-xl shadow-violet-200/25 backdrop-blur md:p-8">
+          <div className="flex items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30">
+              <Users className="size-6" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600/90">
+                Kadrlar bo‘limi
+              </p>
+              <h1 className="mt-1.5 text-2xl font-bold text-slate-900">
+                Xodimlar ro‘yxati
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                {loading ?
+                  'Yuklanmoqda…'
+                : `${departments.length} ta bo‘lim · Bazadan ism, familiya, tug‘ilgan yili va faoliyat`}
+              </p>
+            </div>
           </div>
-        }
-      </section>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Building2 className="size-5 text-violet-600" />
+            <h2 className="text-lg font-semibold text-slate-900">Bo‘limlar</h2>
+          </div>
+          <p className="text-sm text-slate-500">
+            Bo‘limni tanlang — xodimlar ro‘yxati, tahrirlash va obyektivka pastda
+            ko‘rsatiladi.
+          </p>
+
+          {loading ?
+            <p className="rounded-2xl border border-slate-100 bg-white py-14 text-center text-sm text-slate-500">
+              Bo‘limlar yuklanmoqda…
+            </p>
+          : departments.length === 0 ?
+            <p className="rounded-2xl border border-dashed border-slate-200 bg-white py-14 text-center text-sm text-slate-500">
+              Hali bo‘lim qo‘shilmagan. Dashboard → Bo‘limlar ro‘yxatida yarating.
+            </p>
+          : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {departments.map((department) => {
+                const Icon = departmentIconForRole(department.roleKey);
+                const accent = departmentAccentForRole(department.roleKey);
+                const active = department.id === selectedId;
+                return (
+                  <button
+                    key={department.id}
+                    type="button"
+                    data-active={active}
+                    onClick={() => setSelectedId(department.id)}
+                    className={cn(
+                      'group rounded-2xl border p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md',
+                      accent.soft,
+                      active && cn('ring-2 shadow-md', accent.ring),
+                    )}>
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={cn(
+                          'flex size-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-sm transition-transform group-hover:scale-105',
+                          accent.gradient,
+                        )}>
+                        <Icon className="size-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold leading-tight text-slate-900">
+                          {department.title}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-violet-700">
+                          {departmentRoleLabel(department.roleKey || null)}
+                        </p>
+                        {department.description ?
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                            {department.description}
+                          </p>
+                        : null}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          }
+        </section>
+        </>
+      }
 
       {selected ?
         <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
@@ -227,20 +294,22 @@ export default function KadrlarEmployeesListPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  {selected.title} — xodimlar
+                  {focusMode ? 'Xodimlar ro‘yxati' : `${selected.title} — xodimlar`}
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
                   Rol: {departmentRoleLabel(selected.roleKey || null)}
                   {!usersLoading ? ` · ${departmentUsers.length} ta xodim` : ''}
                 </p>
               </div>
-              <Button
-                type="button"
-                className="rounded-xl bg-violet-600 hover:bg-violet-700"
-                onClick={() => setCreateOpen(true)}>
-                <Plus className="size-4" />
-                Shu bo‘limga xodim qo‘shish
-              </Button>
+              {focusMode ? null : (
+                <Button
+                  type="button"
+                  className="rounded-xl bg-violet-600 hover:bg-violet-700"
+                  onClick={() => setCreateOpen(true)}>
+                  <Plus className="size-4" />
+                  Shu bo‘limga xodim qo‘shish
+                </Button>
+              )}
             </div>
           </div>
 
@@ -254,7 +323,7 @@ export default function KadrlarEmployeesListPage() {
             </p>
           : departmentUsers.length === 0 ?
             <p className="px-4 py-12 text-center text-sm text-slate-500">
-              Bu bo‘limda hozircha xodim yo‘q. “Shu bo‘limga xodim qo‘shish”
+              Bu bo‘limda hozircha xodim yo‘q. “Xodim qo‘shish”
               tugmasidan yangi xodim yarating.
             </p>
           : <div className="overflow-x-auto">

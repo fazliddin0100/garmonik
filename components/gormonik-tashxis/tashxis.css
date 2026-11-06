@@ -32,149 +32,265 @@
 }
 
 @layer components {
-  /* ---- ranglar (asl :root) ---- */
+  /* ---- ranglar: zamonaviy klinika uslubi, rol (shifokor) rangiga bog'langan ---- */
   .gt-root {
-    /* Davlat uslubi: rol (shifokor — bayroq moviysi) urg'u rangi, sovuq rasmiy kulranglar */
-    --bg: #F3F5F8; --panel: #FFFFFF; --ink: #142033; --muted: #5B6B80; --line: #DDE3EB;
-    --brand: var(--role-700, #036479); --brand-ink: #FFFFFF; --brand-soft: var(--role-50, #EBF8FB);
-    --warn: #A90E20; --warn-soft: #FDF0F1; --amber: #7E5918; --amber-soft: #FCF8EC;
-    --chip: #EDF1F6; --field: #FAFBFC; --paper: #FFFFFF; --hl: #FFF7D6;
+    --bg: transparent; --panel: #FFFFFF; --ink: #111C2B; --muted: #5B6B7F; --line: #E2E8EE;
+    --brand: var(--role, #0c7ca3); --brand-ink: #FFFFFF; --brand-soft: var(--role-50, #ECFBFE);
+    --brand-deep: var(--role-800, #18526c);
+    --warn: #BC0C3C; --warn-soft: #FFF1F3; --amber: #92400E; --amber-soft: #FFFBEB;
+    --chip: #EEF2F5; --field: #F8FAFC; --paper: #FFFFFF; --hl: #FEF9C3;
+    --gt-shadow: 0 1px 2px rgb(15 35 52 / 0.04), 0 8px 24px -16px rgb(15 35 52 / 0.18);
+    --gt-shadow-lg: 0 2px 4px rgb(15 35 52 / 0.04), 0 24px 48px -20px rgb(15 35 52 / 0.28);
+    --gt-ring: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent);
+    --gt-grad: linear-gradient(135deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 55%, #10b981) 100%);
     color-scheme: light;
-    @apply bg-gt-bg font-golos text-[15px] leading-[1.5] text-gt-ink;
+    @apply bg-gt-bg font-golos text-[15px] leading-[1.55] text-gt-ink;
   }
   .dark .gt-root, .gt-root.gt-dark {
-    --bg: #101712; --panel: #17211A; --ink: #E6EFE7; --muted: #9BAE9F; --line: #2A3A2E;
-    --brand: #5DB56A; --brand-ink: #0B160D; --brand-soft: #1E3322;
-    --warn: #F08A76; --warn-soft: #3A1F1A; --amber: #F2C46B; --amber-soft: #3A2E14;
-    --chip: #203124; --field: #131C15; --paper: #1A251D; --hl: #3A3618;
+    --bg: #07131B; --panel: #0D1D27; --ink: #E6F0F2; --muted: #94A3B4; --line: #1F3340;
+    --brand: #38BDF8; --brand-ink: #04121A; --brand-soft: #0E2A38;
+    --warn: #FB6582; --warn-soft: #3A1520; --amber: #FBBF24; --amber-soft: #3A2E14;
+    --chip: #142833; --field: #0A1820; --paper: #0D1D27; --hl: #3A3618;
     color-scheme: dark;
   }
 
-  /* ---- brauzer standartlari (Tailwind preflight ularni o‘chiradi, asl dizayn ularga tayangan) ---- */
-  .gt-root h1 { @apply m-0 text-[21px] font-bold; }
-  .gt-root h2 { @apply my-[0.83em] text-[1.5em] font-bold; }
+  /* ---- brauzer standartlari ---- */
+  .gt-root h1 { @apply m-0 text-[22px] font-extrabold tracking-tight; }
+  .gt-root h2 { @apply my-[0.83em] text-[1.5em] font-bold tracking-tight; }
   .gt-root h3 { @apply my-[1em] text-[1.17em] font-bold; }
   .gt-root p { @apply my-[1em]; }
   .gt-root ul { @apply my-[1em] list-disc pl-10; }
   .gt-root ::file-selector-button {
-    @apply mr-1 cursor-pointer rounded-[2px] border border-[#767676] bg-[#efefef] px-1.5 py-px text-black;
+    @apply mr-2 cursor-pointer rounded-lg border-0 bg-gt-brand-soft px-3 py-1.5 font-semibold text-gt-brand;
   }
+
+  /* ---- Banner (sarlavha) ---- */
+  .gt-root .gt-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: 1.4rem 1.4rem 1rem;
+    color: #fff;
+    background:
+      radial-gradient(26rem 16rem at 90% -10%, rgb(94 234 212 / 0.32), transparent 70%),
+      radial-gradient(22rem 14rem at 0% 120%, rgb(56 189 248 / 0.35), transparent 70%),
+      linear-gradient(125deg, #061620 0%, var(--brand-deep) 50%, var(--brand) 100%);
+    box-shadow: var(--gt-shadow-lg);
+    margin-bottom: 1.25rem;
+  }
+  .gt-root .gt-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at 85% 20%, black, transparent 70%);
+  }
+  .gt-root .gt-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -4rem;
+    top: -6rem;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.14), transparent 65%);
+    animation: blob 14s ease-in-out infinite;
+  }
+  .gt-root .gt-hero-top { @apply mb-4 flex flex-wrap items-center justify-between gap-4; }
+  .gt-root .gt-hero h1 { @apply text-[1.6rem] leading-tight text-white sm:text-[1.9rem]; }
+  .gt-root .gt-hero-sub { @apply m-0 mt-1 text-[13.5px] text-white/70; }
+  .gt-root .gt-hero-chip {
+    @apply mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10.5px] font-bold tracking-[0.14em] text-[#5eead4] uppercase ring-1 ring-white/15;
+  }
+  .gt-root .gt-hero-chip::before { content: ""; @apply size-1.5 rounded-full bg-current; box-shadow: 0 0 8px currentColor; }
+  .gt-root .gt-logo {
+    @apply grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[22px] font-extrabold text-gt-brand;
+    box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.45);
+    transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .gt-root .gt-hero:hover .gt-logo { transform: rotate(-8deg) scale(1.05); }
+  .gt-root .gt-hero select.gt-branch {
+    @apply h-11 w-auto cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 font-semibold text-white backdrop-blur;
+  }
+  .gt-root .gt-hero select.gt-branch option { @apply bg-white text-slate-900; }
+  .gt-root .gt-hero select.gt-branch:hover { @apply bg-white/15; }
+  .gt-root .gt-main { @apply w-full pb-10; }
 
   /* ---- forma elementlari ---- */
-  .gt-root fieldset { @apply m-0 border-0 border-t border-gt-line px-0 pt-[14px] pb-[6px]; }
-  .gt-root fieldset:first-child { @apply border-t-0; }
-  .gt-root legend { @apply mb-2 p-0 font-semibold; }
+  .gt-root fieldset { @apply m-0 border-0 border-t border-gt-line px-0 pt-5 pb-2; }
+  .gt-root fieldset:first-child { @apply border-t-0 pt-3; }
+  .gt-root legend { @apply mb-3 flex items-center gap-2 p-0 text-[15px] font-bold text-gt-ink; }
+  .gt-root legend::before {
+    content: "";
+    @apply inline-block h-4 w-1 rounded-full;
+    background: var(--gt-grad);
+  }
   .gt-root legend small { @apply ml-1.5 text-[12.5px] font-normal text-gt-muted; }
-  .gt-root label { @apply flex flex-col gap-1 text-[12.5px] text-gt-muted; }
+  .gt-root label { @apply flex flex-col gap-1.5 text-[12.5px] font-medium text-gt-muted; }
   .gt-root input, .gt-root select, .gt-root textarea {
-    @apply w-full rounded-[9px] border border-gt-line bg-gt-field px-2.5 py-2 text-[14.5px] text-gt-ink;
+    @apply w-full rounded-xl border border-gt-line bg-gt-field px-3.5 py-2.5 text-[14.5px] text-gt-ink outline-none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   }
+  .gt-root input[type="checkbox"], .gt-root input[type="radio"] { @apply w-auto p-0; accent-color: var(--brand); }
+  .gt-root input:hover, .gt-root select:hover, .gt-root textarea:hover { border-color: color-mix(in oklab, var(--brand) 30%, var(--line)); }
   .gt-root input.ff, .gt-root select.ff, .gt-root textarea.ff { @apply border-gt-amber bg-gt-hl; }
-  .gt-root textarea { @apply min-h-16 resize-y; }
-  .gt-root input:focus, .gt-root select:focus, .gt-root textarea:focus, .gt-root button:focus-visible {
-    @apply outline-2 outline-offset-1 outline-gt-brand;
+  .gt-root textarea { @apply min-h-20 resize-y; }
+  .gt-root input:focus, .gt-root select:focus, .gt-root textarea:focus {
+    @apply bg-gt-panel;
+    border-color: var(--brand);
+    box-shadow: var(--gt-ring);
   }
+  .gt-root button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .gt-root .unit { @apply flex gap-1.5; }
   .gt-root .unit input { @apply min-w-0 flex-1; }
-  .gt-root .unit select { @apply w-auto px-1.5 py-2; }
+  .gt-root .unit select { @apply w-auto px-2 py-2; }
 
   .gt-root button {
-    @apply cursor-pointer rounded-[10px] border border-gt-line bg-gt-panel px-[14px] py-[9px] font-medium text-gt-ink;
+    @apply cursor-pointer rounded-xl border border-gt-line bg-gt-panel px-4 py-2.5 font-semibold text-gt-ink;
+    box-shadow: 0 1px 2px rgb(15 35 52 / 0.04);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
+  .gt-root button:hover:not(:disabled) { border-color: color-mix(in oklab, var(--brand) 35%, var(--line)); color: var(--brand); }
+  .gt-root button:active:not(:disabled) { transform: scale(0.98); }
   .gt-root button.primary {
-    @apply border-gt-brand bg-gt-brand px-[18px] py-3 text-[15.5px] font-semibold text-gt-brand-ink;
+    @apply relative overflow-hidden border-transparent px-5 py-3 text-[15px] font-bold text-gt-brand-ink;
+    background: var(--gt-grad);
+    box-shadow: 0 12px 26px -12px color-mix(in srgb, var(--brand) 75%, transparent);
+  }
+  .gt-root button.primary:hover:not(:disabled) {
+    @apply text-gt-brand-ink;
+    transform: translateY(-1px);
+    box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--brand) 80%, transparent);
   }
   .gt-root button:disabled { @apply cursor-default opacity-50; }
 
-  /* ---- yuqori tablar ---- */
-  .gt-root .tabs { @apply flex gap-1.5 rounded-xl border border-gt-line bg-gt-panel p-1; }
-  .gt-root .tabs button {
-    @apply rounded-[9px] border-0 bg-transparent px-[14px] py-2 font-semibold text-gt-muted;
+  /* ---- yuqori tablar (segment) ---- */
+  .gt-root .tabs {
+    @apply flex gap-1 overflow-x-auto rounded-2xl bg-white/10 p-1.5 ring-1 ring-white/15 backdrop-blur;
+    scrollbar-width: none;
   }
-  .gt-root .tabs button[aria-selected="true"] { @apply bg-gt-brand text-gt-brand-ink; }
+  .gt-root .tabs::-webkit-scrollbar { display: none; }
+  .gt-root .tabs button {
+    @apply shrink-0 rounded-xl border-0 bg-transparent px-4 py-2 font-semibold whitespace-nowrap text-white/75 shadow-none;
+  }
+  .gt-root .tabs button:hover:not(:disabled) { @apply bg-white/10 text-white; }
+  .gt-root .tabs button[aria-selected="true"] {
+    @apply bg-white text-gt-brand;
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.4);
+  }
+  .gt-root .tabs button[aria-selected="true"]:hover { @apply bg-white text-gt-brand; }
+  /* banner tashqarisidagi tablar (agar bo'lsa) */
+  .gt-root .gt-main .tabs { @apply bg-gt-chip ring-0; }
+  .gt-root .gt-main .tabs button { @apply text-gt-muted; }
+  .gt-root .gt-main .tabs button[aria-selected="true"] { @apply bg-gt-panel text-gt-brand; box-shadow: var(--gt-shadow); }
 
   /* ---- kartalar, panjara, qatorlar ---- */
-  .gt-root .card { @apply rounded-2xl border border-gt-line bg-gt-panel px-[18px] pt-1.5 pb-[18px]; }
-  .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-3 gap-y-2.5; }
+  .gt-root .card {
+    @apply rounded-3xl border border-gt-line bg-gt-panel px-5 pt-2 pb-5 sm:px-6;
+    box-shadow: var(--gt-shadow);
+    animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-3 gap-y-3; }
   .gt-root .row { @apply flex flex-wrap items-end gap-2; }
   .gt-root .row label { @apply min-w-[150px] flex-1; }
-  .gt-root .actions { @apply mt-[14px] flex flex-wrap items-center gap-2.5; }
+  .gt-root .actions { @apply mt-4 flex flex-wrap items-center gap-2.5; }
   .gt-root .hint { @apply text-[12.5px] text-gt-muted; }
 
   /* ---- fayl tashlash zonasi ---- */
   .gt-root .drop {
-    @apply flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-gt-line bg-gt-field p-[18px];
+    @apply flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-gt-line bg-gt-field p-5;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.3s ease;
   }
-  .gt-root .drop.over { @apply border-gt-brand bg-gt-brand-soft; }
+  .gt-root .drop:hover { border-color: color-mix(in oklab, var(--brand) 40%, var(--line)); }
+  .gt-root .drop.over { @apply border-gt-brand bg-gt-brand-soft; transform: scale(1.01); }
   .gt-root .dropText { @apply flex min-w-[200px] flex-1 flex-col; }
   .gt-root .dropText b { @apply text-[15.5px]; }
   .gt-root .dropText span { @apply text-[13px] text-gt-muted; }
   .gt-root .files { @apply mt-2 flex flex-wrap gap-1.5; }
-  .gt-root .files span { @apply rounded-lg bg-gt-chip px-2 py-[3px] text-[12.5px]; }
+  .gt-root .files span { @apply rounded-full bg-gt-brand-soft px-2.5 py-1 text-[12.5px] font-medium text-gt-brand; }
 
   .gt-root details { @apply border-t border-gt-line pt-3 pb-1; }
-  .gt-root summary { @apply mb-2.5 cursor-pointer font-semibold; }
+  .gt-root summary { @apply mb-2.5 cursor-pointer font-semibold transition-colors hover:text-gt-brand; }
 
   /* ---- hisoblar, chiplar, ogohlantirishlar ---- */
-  .gt-root .calc { @apply mt-2.5 flex flex-wrap gap-2; }
-  .gt-root .pill { @apply rounded-full bg-gt-chip px-[11px] py-1 text-[13px]; }
-  .gt-root .pill b { @apply font-semibold; }
-  .gt-root .chips { @apply mt-2 flex max-h-24 flex-wrap gap-1.5 overflow-auto; }
-  .gt-root .chips button { @apply rounded-full border-transparent bg-gt-chip px-[9px] py-[3px] text-[12.5px]; }
-  .gt-root .alerts { @apply mb-[14px] flex flex-col gap-1.5; }
-  .gt-root .al { @apply flex gap-2 rounded-[10px] px-3 py-2 text-sm; }
-  .gt-root .al.red { @apply bg-gt-warn-soft font-semibold text-gt-warn; }
-  .gt-root .al.amber { @apply bg-gt-amber-soft text-gt-amber; }
+  .gt-root .calc { @apply mt-3 flex flex-wrap gap-2; }
+  .gt-root .pill { @apply rounded-full bg-gt-chip px-3 py-1 text-[13px]; }
+  .gt-root .pill b { @apply font-bold; }
+  .gt-root .chips { @apply mt-2 flex max-h-28 flex-wrap gap-1.5 overflow-auto; }
+  .gt-root .chips button { @apply rounded-full border-transparent bg-gt-chip px-3 py-1 text-[12.5px] font-medium shadow-none; }
+  .gt-root .chips button:hover:not(:disabled) { @apply bg-gt-brand-soft text-gt-brand; }
+  .gt-root .alerts { @apply mb-4 flex flex-col gap-2; }
+  .gt-root .al { @apply flex gap-2 rounded-xl border px-3.5 py-2.5 text-sm; }
+  .gt-root .al.red { @apply border-rose-200 bg-gt-warn-soft font-semibold text-gt-warn; }
+  .gt-root .al.amber { @apply border-amber-200 bg-gt-amber-soft text-gt-amber; }
 
   /* ---- blanka ko‘rinishi ---- */
-  .gt-root .sheet { @apply overflow-hidden rounded-2xl border border-gt-line bg-gt-paper; }
+  .gt-root .sheet {
+    @apply overflow-hidden rounded-3xl border border-gt-line bg-gt-paper;
+    box-shadow: var(--gt-shadow);
+  }
   .gt-root .sheet-head {
-    @apply flex flex-wrap items-center justify-between gap-2.5 border-b-[3px] border-gt-brand px-5 py-[14px];
+    @apply relative flex flex-wrap items-center justify-between gap-2.5 border-b border-gt-line bg-gt-brand-soft px-5 py-4;
+  }
+  .gt-root .sheet-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--gt-grad);
   }
   .gt-root .sheet-head h2 { @apply m-0 text-[17px]; }
   .gt-root .who { @apply text-[13px] text-gt-muted; }
-  .gt-root .sheet-body { @apply min-h-[360px] px-[22px] pt-4 pb-[18px]; }
+  .gt-root .sheet-body { @apply min-h-[360px] px-6 pt-5 pb-5; }
   .gt-root .empty { @apply px-5 py-[70px] text-center text-gt-muted; }
   .gt-root .empty b { @apply mb-1.5 block text-base text-gt-ink; }
-  .gt-root .sec { @apply mt-0 mb-4; }
-  .gt-root .sec h3 { @apply mt-0 mb-1.5 text-[13.5px] font-bold text-gt-brand; }
-  .gt-root .item { @apply flex items-start gap-2.5 border-b border-dashed border-gt-line py-[5px]; }
+  .gt-root .sec { @apply mt-0 mb-5; }
+  .gt-root .sec h3 { @apply mt-0 mb-2 text-[12.5px] font-bold tracking-[0.08em] text-gt-brand uppercase; }
+  .gt-root .item { @apply flex items-start gap-2.5 border-b border-dashed border-gt-line py-1.5; }
   .gt-root .item:last-child { @apply border-b-0; }
   .gt-root .item .t { @apply flex-1; }
   .gt-root .icd {
-    @apply mt-0.5 whitespace-nowrap rounded-[7px] bg-gt-brand-soft px-2 py-0.5 text-[12.5px] font-semibold text-gt-brand;
+    @apply mt-0.5 whitespace-nowrap rounded-lg bg-gt-brand-soft px-2 py-0.5 text-[12.5px] font-bold text-gt-brand;
   }
   .gt-root .main-dx .t { @apply font-semibold; }
   .gt-root table.t { @apply w-full border-collapse text-[13.5px]; }
-  .gt-root .tw { @apply overflow-x-auto; }
-  .gt-root table.t th { @apply bg-gt-brand-soft px-2 py-1.5 text-left font-semibold; }
-  .gt-root table.t td { @apply border-b border-gt-line px-2 py-1.5 align-top; }
-  .gt-root .drug { @apply border-b border-dashed border-gt-line py-1.5; }
+  .gt-root .tw { @apply overflow-x-auto rounded-xl border border-gt-line; }
+  .gt-root table.t th { @apply bg-gt-chip px-3 py-2 text-left text-[12px] font-bold tracking-wide text-gt-muted uppercase; }
+  .gt-root table.t td { @apply border-b border-gt-line px-3 py-2 align-top; }
+  .gt-root table.t tbody tr { transition: background-color 0.15s ease; }
+  .gt-root table.t tbody tr:hover { @apply bg-gt-brand-soft; }
+  .gt-root .drug { @apply border-b border-dashed border-gt-line py-2; }
   .gt-root .drug b { @apply block; }
   .gt-root .drug .why { @apply text-[13px] text-gt-muted italic; }
   .gt-root .drug .how { @apply text-sm; }
   .gt-root .bad { @apply ml-1.5 rounded-md bg-gt-chip px-1.5 py-px text-xs font-medium; }
   .gt-root ul.plain { @apply m-0 pl-[18px]; }
   .gt-root ul.plain li { @apply my-[3px]; }
-  .gt-root .mode { @apply mb-2.5 inline-block rounded-[7px] bg-gt-chip px-[9px] py-[3px] text-[12.5px] font-semibold; }
-  .gt-root .note { @apply rounded-[10px] bg-gt-chip px-3 py-2.5 text-[13.5px]; }
-  .gt-root .err { @apply mb-2.5 rounded-[10px] bg-gt-warn-soft px-3 py-2.5 text-sm text-gt-warn; }
+  .gt-root .mode { @apply mb-3 inline-block rounded-full bg-gt-brand-soft px-3 py-1 text-[12.5px] font-bold text-gt-brand; }
+  .gt-root .note { @apply rounded-xl border border-gt-line bg-gt-field px-3.5 py-2.5 text-[13.5px]; }
+  .gt-root .err { @apply mb-3 rounded-xl border border-rose-200 bg-gt-warn-soft px-3.5 py-2.5 text-sm text-gt-warn; }
   .gt-root .thinking { @apply flex items-center justify-center gap-2.5 py-[30px] text-gt-muted; }
-  .gt-root .dot { @apply size-2 animate-gt-pulse rounded-full bg-gt-brand motion-reduce:animate-none; }
+  .gt-root .dot { @apply size-2.5 animate-gt-pulse rounded-full bg-gt-brand motion-reduce:animate-none; }
   .gt-root .dot:nth-child(2) { animation-delay: 0.2s; }
   .gt-root .dot:nth-child(3) { animation-delay: 0.4s; }
   .gt-root .addbox { @apply flex flex-col gap-2 border-t border-gt-line px-5 py-3; }
   .gt-root .addbox button { @apply self-start; }
-  .gt-root .sheet-foot { @apply flex flex-wrap gap-2 border-t border-gt-line px-5 py-3; }
+  .gt-root .sheet-foot { @apply flex flex-wrap gap-2 border-t border-gt-line bg-gt-field px-5 py-3; }
   .gt-root .review-eye { @apply grid size-9 place-items-center p-1.5; }
   .gt-root .review-eye svg { @apply size-5 fill-none stroke-current stroke-2; }
-  .gt-review-overlay { @apply fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4; }
+  .gt-review-overlay { @apply fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm; }
   .gt-review-overlay[hidden] { display: none; }
-  .gt-review-dialog { @apply flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gt-line bg-gt-panel shadow-2xl; }
-  .gt-review-dialog-head { @apply flex shrink-0 items-center justify-between border-b border-gt-line px-5 py-3; }
-  .gt-review-dialog-head h2 { @apply m-0 text-lg font-semibold; }
-  .gt-review-dialog-body { @apply overflow-auto bg-gt-bg p-5; }
-  .gt-review-paper { @apply mx-auto min-h-[700px] max-w-[794px] bg-white p-10 text-[13px] leading-6 text-slate-900 shadow-lg; }
+  .gt-review-dialog { @apply flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-gt-line bg-gt-panel shadow-2xl; animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .gt-review-dialog-head { @apply flex shrink-0 items-center justify-between border-b border-gt-line px-5 py-3.5; }
+  .gt-review-dialog-head h2 { @apply m-0 text-lg font-bold; }
+  .gt-review-dialog-body { @apply overflow-auto bg-slate-100 p-5; }
+  .gt-review-paper { @apply mx-auto min-h-[700px] max-w-[794px] rounded-sm bg-white p-10 text-[13px] leading-6 text-slate-900 shadow-lg; }
   .gt-review-paper h3 { @apply mt-7 mb-4 border-b-2 border-emerald-700 pb-2 text-center text-lg font-bold; }
   .gt-review-paper h4 { @apply mt-6 mb-2 border-b border-emerald-700 pb-1 text-sm font-bold text-emerald-800; }
   .gt-review-paper p { @apply my-2; }
@@ -189,21 +305,31 @@
 
   /* ---- dorilar / laboratoriya / arxiv jadvallari ---- */
   .gt-root .dlist { @apply w-full border-collapse text-sm; }
-  .gt-root .dlist th { @apply sticky top-0 bg-gt-brand-soft p-2 text-left; }
-  .gt-root .dlist td { @apply border-b border-gt-line px-2 py-[7px] align-top; }
+  .gt-root .dlist th { @apply sticky top-0 z-[1] bg-gt-chip px-3 py-2.5 text-left text-[12px] font-bold tracking-wide text-gt-muted uppercase; }
+  .gt-root .dlist td { @apply border-b border-gt-line px-3 py-2 align-top; }
+  .gt-root .dlist tbody tr:hover td { @apply bg-gt-brand-soft; }
   .gt-root .dlist td.g { @apply text-[13px] text-gt-muted; }
-  .gt-root .dlist button { @apply px-2 py-[3px] text-[12.5px]; }
-  .gt-root .drugwrap { @apply max-h-[70vh] overflow-auto rounded-xl border border-gt-line; }
+  .gt-root .dlist button { @apply rounded-lg px-2.5 py-1 text-[12.5px]; }
+  .gt-root .drugwrap { @apply max-h-[70vh] overflow-auto rounded-2xl border border-gt-line bg-gt-panel; box-shadow: var(--gt-shadow); }
+
+  @media (max-width: 640px) {
+    .gt-root .gt-hero { @apply rounded-2xl p-4; }
+    .gt-root .card { @apply rounded-2xl px-4; }
+    .gt-root .sheet-body { @apply px-4; }
+    .gt-root .gt-grid { @apply grid-cols-1; }
+    .gt-root .gt-hero select.gt-branch { @apply w-full; }
+  }
 }
 
 /* ---- Бемор карточкаси, қабуллар, режа муҳаррири, эпикриз (PatientCard.tsx ва ҳ.к.) ---- */
 @layer components {
-  .gt-root .gt-card { @apply rounded-2xl border border-gt-line bg-gt-panel px-[18px] py-3.5; }
+  .gt-root .gt-card { @apply rounded-2xl border border-gt-line bg-gt-panel px-5 py-4; box-shadow: var(--gt-shadow); transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+  .gt-root .gt-card:hover { box-shadow: var(--gt-shadow-lg); }
   .gt-root .gt-pop {
-    @apply absolute top-full right-0 left-0 z-30 mt-1 max-h-[340px] overflow-auto rounded-xl border border-gt-line bg-gt-panel shadow-lg;
+    @apply absolute top-full right-0 left-0 z-30 mt-1 max-h-[340px] overflow-auto rounded-2xl border border-gt-line bg-gt-panel p-1 shadow-[0_24px_48px_-20px_rgb(15_35_52/0.3)];
   }
   .gt-root .gt-pop-row {
-    @apply flex w-full flex-col items-start gap-0.5 rounded-none border-0 border-b border-gt-line bg-transparent px-3 py-2 text-left;
+    @apply flex w-full flex-col items-start gap-0.5 rounded-xl border-0 border-b shadow-none border-gt-line bg-transparent px-3 py-2 text-left;
   }
   .gt-root .gt-pop-row:hover, .gt-root .gt-pop-row:focus-visible { @apply bg-gt-brand-soft; }
   .gt-root button[aria-pressed="true"] { @apply border-gt-brand bg-gt-brand-soft text-gt-brand; }
@@ -214,9 +340,10 @@
   .gt-root .gt-ep-detail p { @apply my-1; }
   .gt-root .gt-ep-detail ul { @apply my-1 pl-6; }
   .gt-root .gt-linkbtn { @apply border-0 bg-transparent p-0 text-left font-semibold text-gt-brand underline-offset-2 hover:underline; }
-  .gt-root .gt-modal { @apply fixed inset-0 z-50 grid place-items-center bg-black/40 p-4; }
+  .gt-root .gt-modal { @apply fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm; }
   .gt-root .gt-modal-box {
-    @apply flex max-h-[92vh] w-full max-w-[980px] flex-col gap-3 rounded-2xl border border-gt-line bg-gt-panel p-4 shadow-2xl outline-none;
+    @apply flex max-h-[92vh] w-full max-w-[980px] flex-col gap-3 rounded-3xl border border-gt-line bg-gt-panel p-5 shadow-2xl outline-none;
+    animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .gt-root .gt-modal-body { @apply min-h-0 flex-1 overflow-auto pr-1; }
 }

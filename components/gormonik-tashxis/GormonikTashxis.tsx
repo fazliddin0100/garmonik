@@ -97,18 +97,21 @@ function GormonikTashxis() {
 
   return (
     <div ref={rootRef} className="gt-root">
-      <header className="flex w-full flex-wrap items-center justify-between gap-[14px] px-5 pt-[18px] pb-2.5">
-        <div className="flex items-center gap-3">
-          <div className="grid size-[42px] place-items-center rounded-xl bg-gt-brand text-[19px] font-bold text-gt-brand-ink">Г+</div>
-          <div>
-            <h1>Ташхис ва даво</h1>
-            <p className="m-0 text-[13px] text-gt-muted">Гормоник Плюс — таҳлилдан тайёр Word бланкагача</p>
+      <header className="gt-hero">
+        <div className="gt-hero-top">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="gt-logo">Г+</div>
+            <div className="min-w-0">
+              <span className="gt-hero-chip">Shifokor ish maydoni</span>
+              <h1>Ташхис ва даво</h1>
+              <p className="gt-hero-sub">Гормоник Плюс — таҳлилдан тайёр Word бланкагача</p>
+            </div>
           </div>
+          <select id="branch" className="gt-branch" defaultValue="tash">
+            <option value="tash">📍 Тошкент филиали</option>
+            <option value="bux">📍 Бухоро филиали</option>
+          </select>
         </div>
-        <select id="branch" className="w-auto font-semibold" defaultValue="tash">
-          <option value="tash">📍 Тошкент филиали</option>
-          <option value="bux">📍 Бухоро филиали</option>
-        </select>
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected="true" data-tab="pat">Бемор</button>
           <button role="tab" aria-selected="false" data-tab="drugs">Дорилар рўйхати</button>
@@ -120,7 +123,7 @@ function GormonikTashxis() {
         </div>
       </header>
 
-      <main className="w-full px-5 pb-10">
+      <main className="gt-main">
         {/* ============================ Бемор ============================ */}
         <section id="pat" className="view grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5 max-[1200px]:grid-cols-1">
           {/* Бемор карточкаси: қидириш, қабуллар (эпизодлар), автоматик сақлаш, тарих, динамика, ҳужжатлар, эпикриз */}
