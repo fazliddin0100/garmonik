@@ -351,6 +351,9 @@
 /* ---- Шикоят шаблонлари: + (сақлаш) ва рўйхат тугмалари, модаллар ---- */
 @layer components {
   .gt-root .ctplRow { @apply flex items-start gap-2; }
+  /* Панжара ичидаги шаблонли бир қаторли майдон тор қолмасин */
+  @media (min-width: 900px) { .gt-root .gt-grid > .ctplRow { grid-column: span 2; } }
+  .gt-root .ctplNote { @apply mt-1 block text-gt-brand; }
   .gt-root .ctplRow > label { @apply min-w-0 flex-1; }
   .gt-root .ctplBtns { @apply mt-[23px] flex shrink-0 gap-1.5; }
   .gt-root .ctplIcon { @apply grid h-9 w-9 place-items-center rounded-[10px] p-0 text-gt-brand; }

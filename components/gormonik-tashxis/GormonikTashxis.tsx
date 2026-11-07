@@ -47,6 +47,34 @@ async function sendLabOrder(order: LabOrderPayload): Promise<string | null> {
   }
 }
 
+/** Қўлда ёзиладиган майдон ёнидаги шаблон тугмалари: рўйхатдан танлаш ва матнни шаблон қилиб сақлаш */
+function TplButtons({ field, label }: { field: string; label: string }) {
+  return (
+    <div className="ctplBtns">
+      <button
+        type="button"
+        className="ctplIcon"
+        data-tpl-act="list"
+        data-tpl-field={field}
+        data-tpl-label={label}
+        title="Сақланган шаблонлар"
+        aria-label={`«${label}» учун сақланган шаблонлар`}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      </button>
+      <button
+        type="button"
+        className="ctplIcon ctplAdd"
+        data-tpl-act="add"
+        data-tpl-field={field}
+        data-tpl-label={label}
+        title="Ёзилган матнни шаблон сифатида сақлаш"
+        aria-label={`«${label}» матнини шаблон сифатида сақлаш`}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </div>
+  );
+}
+
 function GormonikTashxis() {
   const rootRef = useRef<HTMLDivElement>(null);
   /** Dastur (legacy-app) ↔ bemor kartasi (React) ko‘prigi — komponent umri davomida bitta. */
@@ -153,20 +181,38 @@ function GormonikTashxis() {
                 <label>Манзили<input name="address" placeholder="Бемор манзили" /></label>
                 <label>Аллергия<input name="allergy" placeholder="йўқ" /></label>
               </div>
-              <label className="mt-2.5">
-                Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
-                <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
-              </label>
+              <div className="ctplRow mt-2.5">
+                <label>
+                  Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
+                  <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
+                </label>
+                <TplButtons field="chronic" label="Мавжуд касалликлар ва дорилар" />
+              </div>
             </fieldset>
 
             <fieldset id="revisitBox" hidden>
               <legend>Қайта кўрикдаги ўзгаришлар <small>бемордан аҳволида нималар ўзгарганини сўранг</small></legend>
               <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 max-[700px]:grid-cols-1">
-                <label>Яхшиланган белгилар<textarea name="rv_better" placeholder="масалан: ҳолсизлик камайди, шишлар камайди, кечаси яхши ухлаяпман" /></label>
-                <label>Ўзгармаган белгилар<textarea name="rv_same" placeholder="масалан: соч тўкилиши ҳали ҳам бор" /></label>
-                <label>Кучайган белгилар<textarea name="rv_worse" placeholder="масалан: бош оғриғи кучайди" /></label>
-                <label>Янги пайдо бўлган шикоятлар<textarea name="rv_new" placeholder="масалан: қабзият" /></label>
-                <label>Дори ножўя таъсирлари<textarea name="rv_side" placeholder="масалан: семаглутиддан кейин 2 кун кўнгил айниди" /></label>
+                <div className="ctplRow">
+                  <label>Яхшиланган белгилар<textarea name="rv_better" placeholder="масалан: ҳолсизлик камайди, шишлар камайди, кечаси яхши ухлаяпман" /></label>
+                  <TplButtons field="rv_better" label="Яхшиланган белгилар" />
+                </div>
+                <div className="ctplRow">
+                  <label>Ўзгармаган белгилар<textarea name="rv_same" placeholder="масалан: соч тўкилиши ҳали ҳам бор" /></label>
+                  <TplButtons field="rv_same" label="Ўзгармаган белгилар" />
+                </div>
+                <div className="ctplRow">
+                  <label>Кучайган белгилар<textarea name="rv_worse" placeholder="масалан: бош оғриғи кучайди" /></label>
+                  <TplButtons field="rv_worse" label="Кучайган белгилар" />
+                </div>
+                <div className="ctplRow">
+                  <label>Янги пайдо бўлган шикоятлар<textarea name="rv_new" placeholder="масалан: қабзият" /></label>
+                  <TplButtons field="rv_new" label="Янги пайдо бўлган шикоятлар" />
+                </div>
+                <div className="ctplRow">
+                  <label>Дори ножўя таъсирлари<textarea name="rv_side" placeholder="масалан: семаглутиддан кейин 2 кун кўнгил айниди" /></label>
+                  <TplButtons field="rv_side" label="Дори ножўя таъсирлари" />
+                </div>
                 <div className="flex flex-col gap-2.5">
                   <label>
                     Давога риоя қилиш ҳолати
@@ -189,14 +235,7 @@ function GormonikTashxis() {
                   Нима безовта қиляпти? Қандай муаммо билан келди?
                   <textarea name="complaint" rows={4} placeholder="масалан: қорни оғрияпти; ҳолсизлик; танаси шишяпти; кўп сув ичяпти; ўтган йили 100 кг эди, ҳозир 120 кг; сочи тўкиляпти" />
                 </label>
-                <div className="ctplBtns">
-                  <button type="button" id="ctplListBtn" className="ctplIcon" title="Сақланган шаблонлар" aria-label="Сақланган шаблонлар">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
-                  </button>
-                  <button type="button" id="ctplAddBtn" className="ctplIcon ctplAdd" title="Ёзилган матнни шаблон сифатида сақлаш" aria-label="Шаблон сифатида сақлаш">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                  </button>
-                </div>
+                <TplButtons field="complaint" label="Шикоятлар" />
               </div>
               {/* шаблон сақланди/ўчирилди хабари (овозли ёзиш тугмалари олиб ташланган) */}
               <span className="hint mt-1.5 block" id="micMsg" />
@@ -254,12 +293,18 @@ function GormonikTashxis() {
                   </select>
                 </label>
               </div>
-              <label className="mt-2">
-                Касаллик қандай ривожланган, олдинги даво ва самараси
-                <textarea name="an_course" rows={3} placeholder="масалан: 2021 да аниқланган, метформин билан HbA1c 8–9%, 2024 да гликлазид қўшилган — гипогликемия бўлган" />
-              </label>
+              <div className="ctplRow mt-2">
+                <label>
+                  Касаллик қандай ривожланган, олдинги даво ва самараси
+                  <textarea name="an_course" rows={3} placeholder="масалан: 2021 да аниқланган, метформин билан HbA1c 8–9%, 2024 да гликлазид қўшилган — гипогликемия бўлган" />
+                </label>
+                <TplButtons field="an_course" label="Касаллик қандай ривожланган" />
+              </div>
               <div className="gt-grid mt-2">
-                <label>Оғир ҳолатлар<input name="an_events" placeholder="кетоацидоз, госпитализация, инфаркт, инсульт" /></label>
+                <div className="ctplRow">
+                  <label>Оғир ҳолатлар<input name="an_events" placeholder="кетоацидоз, госпитализация, инфаркт, инсульт" /></label>
+                  <TplButtons field="an_events" label="Оғир ҳолатлар" />
+                </div>
                 <label>Операциялар<input name="an_surg" placeholder="масалан: тиреоидэктомия 2019" /></label>
                 <label>Ирсият<input name="an_fam" placeholder="онасида 2-тур диабет, отасида инфаркт" /></label>
                 <label>Аёлларда: ҳайз, ҳомиладорлик<input name="an_gyn" placeholder="цикл мунтазам эмас; 3 та туғруқ; ГСД бўлган" /></label>
@@ -295,10 +340,13 @@ function GormonikTashxis() {
                 <label><input type="checkbox" name="sg_skin" /> теридаги ўзгаришлар</label>
                 <label><input type="checkbox" name="sg_thyroid" /> қалқонсимон бездаги ўзгаришлар</label>
               </div>
-              <label className="mt-2.5">
-                Бошқа клиник белгилар ва изоҳ
-                <input name="objective" placeholder="масалан: тери қуруқ, стриялар; қалқонсимон без II даража, тугунсиз" />
-              </label>
+              <div className="ctplRow mt-2.5">
+                <label>
+                  Бошқа клиник белгилар ва изоҳ
+                  <input name="objective" placeholder="масалан: тери қуруқ, стриялар; қалқонсимон без II даража, тугунсиз" />
+                </label>
+                <TplButtons field="objective" label="Бошқа клиник белгилар ва изоҳ" />
+              </div>
               <div id="exAttached" />
             </fieldset>
 
@@ -404,7 +452,10 @@ function GormonikTashxis() {
                   <label>Висцерал ёғ даражаси<input name="vfl" type="number" step="1" /></label>
                   <label>Ҳайз цикли / соч ҳолати<input name="hair" placeholder="масалан: соч кўп тўкилади 4 ой" /></label>
                 </div>
-                <label className="mt-2.5">Бошқа натижалар (УТТ, ҳар қандай таҳлил)<textarea name="other" /></label>
+                <div className="ctplRow mt-2.5">
+                  <label>Бошқа натижалар (УТТ, ҳар қандай таҳлил)<textarea name="other" /></label>
+                  <TplButtons field="other" label="Бошқа натижалар" />
+                </div>
               </details>
               <div className="calc" id="calc" />
             </fieldset>
@@ -417,10 +468,13 @@ function GormonikTashxis() {
                   <option value="">— танланг —</option>
                 </select>
               </label>
-              <label>
-                Мақсад
-                <textarea name="goal" placeholder="масалан: HbA1c ни 7% га тушириш, 3 ойда 6 кг вазн камайтириш, гипогликемияни бартараф қилиш" />
-              </label>
+              <div className="ctplRow">
+                <label>
+                  Мақсад
+                  <textarea name="goal" placeholder="масалан: HbA1c ни 7% га тушириш, 3 ойда 6 кг вазн камайтириш, гипогликемияни бартараф қилиш" />
+                </label>
+                <TplButtons field="goal" label="Мақсад" />
+              </div>
               <label className="mt-2.5">
                 Режа муддати
                 <select name="period" defaultValue="2 ой">
@@ -431,10 +485,13 @@ function GormonikTashxis() {
                   <option>6 ой</option>
                 </select>
               </label>
-              <label className="mt-2.5">
-                Даво этаплари (қисқача — дозани дастур тўлдиради)
-                <textarea name="plan" id="plan" placeholder="масалан: метформин тўхтатилади; линаглиптин; инсулин 30% камайтирилади; темир вена ичига" />
-              </label>
+              <div className="ctplRow mt-2.5">
+                <label>
+                  Даво этаплари (қисқача — дозани дастур тўлдиради)
+                  <textarea name="plan" id="plan" placeholder="масалан: метформин тўхтатилади; линаглиптин; инсулин 30% камайтирилади; темир вена ичига" />
+                </label>
+                <TplButtons field="plan" label="Даво этаплари" />
+              </div>
               <div className="chips" id="chips" />
               <span className="hint">Рўйхатдаги дорини босинг — этапларга қўшилади.</span>
               <div className="gt-grid mt-3">
@@ -465,7 +522,7 @@ function GormonikTashxis() {
                 <button type="button" className="ctplX" data-close aria-label="Ёпиш">×</button>
               </header>
               <label>Шаблон номи<input id="ctplName" maxLength={80} placeholder="масалан: 2-тур қандли диабет — назорат (бўш қолса, матн бошидан олинади)" /></label>
-              <label>Шаблон матни<textarea id="ctplText" rows={7} placeholder="шикоятлар, давомийлик, ҳозирги дорилар" /></label>
+              <label>Шаблон матни<textarea id="ctplText" rows={7} placeholder="шаблон матни" /></label>
               <div className="actions" style={{ marginTop: 0 }}>
                 <button type="button" className="primary" id="ctplSave">Сақлаш</button>
                 <button type="button" className="ctplDanger" id="ctplDel">Ўчириш</button>
@@ -482,7 +539,7 @@ function GormonikTashxis() {
               <input id="ctplSearch" type="search" placeholder="Шаблонни қидириш…" />
               <div className="gt-modal-body ctplList" id="ctplList" />
               <div className="ctplFoot">
-                <span className="hint" id="ctplSelInfo">Бир нечта шаблонни белгиланг — матнлари «Шикоятлар» майдонига қўшилади.</span>
+                <span className="hint" id="ctplSelInfo">Бир нечта шаблонни белгиланг — матнлари майдонга қўшилади.</span>
                 <button type="button" className="primary" id="ctplInsert" disabled>Танланганларни қўшиш</button>
               </div>
             </div>
