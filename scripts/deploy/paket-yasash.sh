@@ -45,7 +45,7 @@ sed 's/\r$//' scripts/deploy/ornat-paket.sh > "$OUT/ornat.sh"
 chmod +x "$OUT/ornat.sh"
 
 HEAD_INFO="$(git log -1 --format='%h — %s (%ad)' --date=format:'%d.%m.%Y %H:%M')"
-DIRTY="$(git status --porcelain | cut -c4- | grep -Ev "$EXCLUDE" | wc -l | tr -d ' ')"
+DIRTY="$(git status --porcelain | cut -c4- | { grep -Ev "$EXCLUDE" || true; } | wc -l | tr -d ' ')"
 {
   echo "Paket:     $NAME"
   echo "Yasaldi:   $(date '+%d.%m.%Y %H:%M')"
