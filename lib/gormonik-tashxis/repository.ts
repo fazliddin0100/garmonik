@@ -315,6 +315,54 @@ export async function listAllBlanks(clinicId: string): Promise<{ id: string; rec
   return r.rows.map((x) => ({ id: x.user_id, records: cleanRecords(x.records) }));
 }
 
+/* -------------------- Matn shablonlari (har bir shifokorga alohida) -------------------- */
+/* «Шикоятлар», «Мақсад» va boshqa qo'lda yoziladigan maydonlar shablonlari.
+   doctor_gormonik_settings jadvalida `tashxis:text_tpl:<userId>` kaliti bilan — yangi jadval shart emas. */
+export type TextTemplate = { id: string; name: string; text: string; at: number };
+export type TextTemplates = Record<string, TextTemplate[]>;
+const textTplKey = (userId: string) => `tashxis:text_tpl:${userId}`;
+
+export function cleanTextTemplates(value: unknown): TextTemplates {
+  const out: TextTemplates = {};
+  const src = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  for (const [field, list] of Object.entries(src).slice(0, 60)) {
+    if (!/^[a-z0-9_]{1,40}$/.test(field) || !Array.isArray(list)) continue;
+    const items: TextTemplate[] = [];
+    for (const raw of list.slice(0, 500)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const t = raw as Record<string, unknown>;
+      const text = str(t.text, 4000);
+      if (!text) continue;
+      items.push({
+        id: str(t.id, 64) || `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        name: str(t.name, 120) || text.split('\n')[0].slice(0, 60),
+        text,
+        at: Number.isFinite(Number(t.at)) ? Number(t.at) : Date.now(),
+      });
+    }
+    out[field] = items;
+  }
+  return out;
+}
+
+export async function getTextTemplates(clinicId: string, userId: string): Promise<TextTemplates | null> {
+  const row = await queryOne<{ payload: { fields?: unknown } }>(
+    `select payload from public.doctor_gormonik_settings where clinic_id = $1 and setting_key = $2`,
+    [clinicId, textTplKey(userId)],
+  );
+  return row ? cleanTextTemplates(row.payload?.fields) : null;
+}
+
+export async function setTextTemplates(clinicId: string, userId: string, fields: unknown): Promise<void> {
+  await query(
+    `insert into public.doctor_gormonik_settings (clinic_id, setting_key, payload, updated_by)
+     values ($1,$2,$3::jsonb,$4)
+     on conflict (clinic_id, setting_key) do update set payload = excluded.payload,
+       updated_by = excluded.updated_by, updated_at = now()`,
+    [clinicId, textTplKey(userId), JSON.stringify({ fields: cleanTextTemplates(fields) }), userId],
+  );
+}
+
 /* ------------------------------ Sozlamalar ----------------------------- */
 
 export async function getSetting(clinicId: string, key: TashxisSettingKey): Promise<Record<string, unknown> | null> {

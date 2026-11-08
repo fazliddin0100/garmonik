@@ -439,3 +439,9 @@
   .gt-root .tmR.r { @apply bg-rose-50 text-rose-700; }
   .gt-root .tmWarn { @apply block font-semibold text-amber-700; }
 }
+
+/* ---- Шаблонлар: бошқа майдонлардаги шаблонлар гуруҳи ---- */
+@layer components {
+  .gt-root .ctplGroup { @apply mt-3 mb-1 border-t border-gt-line pt-3 text-[12px] font-bold tracking-wide text-gt-muted uppercase; }
+  .gt-root .ctplTx > span.ctplFrom { @apply mt-0.5 rounded-full bg-gt-chip px-2 py-0.5 text-[11.5px] font-semibold text-gt-brand; }
+}

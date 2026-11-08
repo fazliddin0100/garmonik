@@ -114,10 +114,10 @@ export function createTashxisClaude(me: TashxisMe | null, hooks: TashxisHooks = 
     };
   }
 
-  /** settings/<kalit> va blanks/<foydalanuvchi> hujjatlari. */
+  /** settings/<kalit>, blanks/<foydalanuvchi> va tpl/me (matn shablonlari) hujjatlari. */
   function singleDoc(path: string) {
     const [collection, id] = path.split('/');
-    const url = collection === 'blanks' ? '/blanks/me' : collection === 'settings' ? `/settings/${encodeURIComponent(id)}` : null;
+    const url = collection === 'blanks' ? '/blanks/me' : collection === 'tpl' ? '/text-templates' : collection === 'settings' ? `/settings/${encodeURIComponent(id)}` : null;
     if (!url) throw new ApiError('bad_path', `Номаълум ҳужжат: ${path}`);
     return {
       id,
