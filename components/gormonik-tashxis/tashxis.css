@@ -445,3 +445,11 @@
   .gt-root .ctplGroup { @apply mt-3 mb-1 border-t border-gt-line pt-3 text-[12px] font-bold tracking-wide text-gt-muted uppercase; }
   .gt-root .ctplTx > span.ctplFrom { @apply mt-0.5 rounded-full bg-gt-chip px-2 py-0.5 text-[11.5px] font-semibold text-gt-brand; }
 }
+
+/* ---- Ўзгаришлар журнали: шифокорларга хабар ---- */
+@layer components {
+  .gt-root .clBanner { @apply mb-4 flex items-start gap-3 rounded-2xl border border-gt-line bg-gt-panel px-4 py-3; box-shadow: var(--gt-shadow); border-left: 4px solid var(--brand); }
+  .gt-root .clBanner b { @apply block text-[14px]; }
+  .gt-root .clBanner p { @apply m-0 mt-0.5 text-[13.5px] text-gt-muted; }
+  .gt-root .clBanner button { @apply ml-auto shrink-0 px-3 py-1.5 text-[13px]; }
+}

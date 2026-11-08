@@ -159,6 +159,38 @@ export function createTashxisClaude(me: TashxisMe | null, hooks: TashxisHooks = 
       };
     },
     doc: (path: string) => singleDoc(path),
+    /** Ўзгаришлар журнали: /api/doctor/gormonik-tashxis/changelog */
+    changelog: {
+      async list() {
+        const r = await request<{ docs: Data[]; checks: Record<string, string>; canWrite?: boolean }>('/changelog', { signal: life.signal });
+        return { docs: r.docs ?? [], checks: r.checks ?? {}, canWrite: Boolean(r.canWrite) };
+      },
+      async add(data: Data) {
+        return (await request<{ doc: Data }>('/changelog', { ...jsonInit('POST', data), signal: life.signal })).doc;
+      },
+      async remove(id: string) {
+        await request(`/changelog/${encodeURIComponent(id)}`, { method: 'DELETE', signal: life.signal });
+      },
+    },
+    /** «Стационар дорилари» базаси (ТЗ 2А): /api/doctor/gormonik-tashxis/stationary-drugs */
+    stDrugs: {
+      async list() {
+        const r = await request<{ docs: Data[]; canWrite?: boolean }>('/stationary-drugs', { signal: life.signal });
+        return { docs: r.docs ?? [], canWrite: Boolean(r.canWrite) };
+      },
+      async add(data: Data) {
+        return (await request<{ doc: Data }>('/stationary-drugs', { ...jsonInit('POST', data), signal: life.signal })).doc;
+      },
+      async update(id: string, data: Data) {
+        return (await request<{ doc: Data }>(`/stationary-drugs/${encodeURIComponent(id)}`, { ...jsonInit('PATCH', data), signal: life.signal })).doc;
+      },
+      async remove(id: string) {
+        await request(`/stationary-drugs/${encodeURIComponent(id)}`, { method: 'DELETE', signal: life.signal });
+      },
+      async importMany(items: Data[], replace: boolean) {
+        return await request<{ added: number; updated: number; docs: Data[] }>('/stationary-drugs/import', { ...jsonInit('POST', { items, replace }), signal: life.signal });
+      },
+    },
     /** «Стационар» варақалари: /api/doctor/gormonik-tashxis/stationary */
     stationary: {
       async list(q: { patientId?: string | null; kind?: string; limit?: number } = {}) {

@@ -152,6 +152,7 @@ function GormonikTashxis() {
       </header>
 
       <main className="gt-main">
+        <div id="cl_banner" hidden />
         {/* ============================ Бемор ============================ */}
         <section id="pat" className="view grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5 max-[1200px]:grid-cols-1">
           {/* Бемор карточкаси: қидириш, қабуллар (эпизодлар), автоматик сақлаш, тарих, динамика, ҳужжатлар, эпикриз */}
@@ -1040,6 +1041,25 @@ function GormonikTashxis() {
 
         {/* ============================= Назорат ============================= */}
         <section id="rev" hidden>
+          <div className="card mb-4 px-[18px] py-4" id="cl_box">
+            <h3 className="mt-0 mb-1.5">Ўзгаришлар журнали</h3>
+            <p className="hint mt-0">Ҳар бир чиқаришдан кейин бир қатор: нима ўзгарди, синов натижаси ва ким чиқарди. Шифокорларга қисқа хабар «Ташхис ва даво» тепасида кўрсатилади.</p>
+            <div className="gt-grid">
+              <label>Сана<input id="cl_date" type="date" /></label>
+              <label>Версия<input id="cl_ver" placeholder="масалан: v1.1" /></label>
+              <label>Чиқарди<input id="cl_by" placeholder="Ф.И.Ш." /></label>
+              <label>Синов беморлари (5 тадан)<select id="cl_pat" defaultValue="5"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></label>
+            </div>
+            <label className="mt-2.5">Нима ўзгарди *<textarea id="cl_sum" rows={3} placeholder="масалан: Принстон + ФДЭ-5, тестостерон текширувлари, E11.9" /></label>
+            <label className="mt-2.5">Шифокорларга хабар (нимага эътибор бериш керак)<textarea id="cl_note" rows={2} placeholder="масалан: юрак хавфи ўрта бўлса ФДЭ-5 олдидан кардиолог — дастур қизил огоҳлантиради" /></label>
+            <div className="mt-2.5 text-[12.5px] font-medium text-gt-muted">Ҳар қадамдан кейин текшириш</div>
+            <div className="gt-signs" id="cl_checks" />
+            <div className="actions">
+              <button type="button" className="primary" id="cl_save">Журналга ёзиш</button>
+              <span className="hint" id="cl_msg" />
+            </div>
+            <div className="tw mt-3"><table className="t"><thead><tr><th>Сана</th><th>Версия</th><th>Нима ўзгарди</th><th>Синов</th><th>Чиқарди</th><th /></tr></thead><tbody id="cl_list" /></table></div>
+          </div>
           <div className="card px-[18px] py-4">
             <p className="hint mt-0">Шифокорлар юклаб олган бланкалар ва беморлар бўйича текширувлар.</p>
             <div className="row mb-2.5">

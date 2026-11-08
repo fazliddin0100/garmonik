@@ -1595,22 +1595,41 @@ function sdFind(name){const a=firstW(name),b=tradeW(name);if(!a&&!b)return null;
   return SD.find(d=>firstW(d.inn)===a)||SD.find(d=>b&&firstW(d.savdo)===b)||SD.find(d=>firstW(d.savdo)===a)||null}
 const sdLine=d=>`${d.inn} | ${d.savdo||'—'} | ${d.shakl||''} ${d.kuch||''} | ${(d.yol||[]).join(', ')||'—'} | ${d.dalil||'—'} | қарши: ${d.qarshi||'—'} | мос: ${d.eritma_mos||'—'}`;
 const sdListText=()=>SD.filter(sdAvail).map(sdLine).join('\n');
-function sdRender(){const b=$('#sd_body');if(!b)return;
-  b.innerHTML=SD.length?SD.map(d=>`<tr><td><b>${esc(d.inn)}</b><div class="g">${esc(d.guruh||'')}</div></td><td>${esc(d.savdo||'')}</td><td>${esc((d.shakl||'')+' '+(d.kuch||''))}</td><td class="g">${esc((d.yol||[]).join(', '))}</td><td>${esc(d.dalil||'')}</td>
-    <td><input type="number" min="0" data-sdq="${esc(d.id)}" value="${d.qoldiq??''}" style="width:72px;padding:3px 6px"></td>
-    <td><button type="button" data-sdt="${esc(d.id)}">${d.faol===false?'нофаол':'фаол'}</button></td><td><button type="button" class="ctplDanger" data-sdd="${esc(d.id)}">🗑</button></td></tr>`).join('')
+/* Стационар дорилари — алоҳида жадвал ва API (/api/doctor/gormonik-tashxis/stationary-drugs).
+   Ёзиш — муҳаррир (бош шифокор) ёки катта ҳамшира; SD_W сервердан келади. */
+let SD_W=false,SD_EDIT=null;
+const sdApi=()=>db&&db.stDrugs?db.stDrugs:null;
+const sdErr=e=>{const m=errText(e);$('#sd_msg').textContent=/permission|рухсат|403/i.test(m)?'Ёзишга рухсат йўқ (фақат муҳаррир ёки катта ҳамшира).':m};
+function sdRender(){const b=$('#sd_body');if(!b)return;const dis=SD_W?'':' disabled';
+  b.innerHTML=SD.length?SD.map(d=>`<tr${d.faol===false?' class="g"':''}><td><b>${esc(d.inn)}</b><div class="g">${esc(d.guruh||'')}${d.qarshi?' · қарши: '+esc(d.qarshi):''}${d.eritma_mos?' · '+esc(d.eritma_mos):''}</div></td><td>${esc(d.savdo||'')}</td><td>${esc((d.shakl||'')+' '+(d.kuch||''))}</td><td class="g">${esc((d.yol||[]).join(', '))}</td><td>${esc(d.dalil||'')}</td>
+    <td><input type="number" min="0" data-sdq="${esc(d.id)}" value="${d.qoldiq??''}" style="width:72px;padding:3px 6px"${dis}></td>
+    <td><button type="button" data-sdt="${esc(d.id)}"${dis}>${d.faol===false?'нофаол':'фаол'}</button></td>
+    <td class="whitespace-nowrap"><button type="button" data-sde="${esc(d.id)}" title="Таҳрирлаш"${dis}>✏️</button> <button type="button" class="ctplDanger" data-sdd="${esc(d.id)}" title="Ўчириш"${dis}>🗑</button></td></tr>`).join('')
     :'<tr><td colspan="8" class="g">База бўш — стационар режаси тузилмайди. Дориларни қўшинг ёки файлдан юкланг.</td></tr>'}
-async function sdSave(msg){try{await setDoc('st_drugs',SD);if(msg)$('#sd_msg').textContent=msg;return true}catch(e){$('#sd_msg').textContent='Сақлашга рухсат йўқ (фақат муҳаррир).';return false}}
 const sdYol=s=>String(s||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
-$('#sd_add').onclick=async()=>{const inn=$('#sd_inn').value.trim();if(!inn){$('#sd_inn').focus();return}
-  const q=$('#sd_qoldiq').value.trim();
-  SD.push({id:uid(),inn,savdo:$('#sd_savdo').value.trim(),shakl:$('#sd_shakl').value,kuch:$('#sd_kuch').value.trim(),yol:sdYol($('#sd_yol').value),guruh:$('#sd_guruh').value.trim(),
-    dalil:$('#sd_dalil').value,qarshi:$('#sd_qarshi').value.trim(),eritma_mos:$('#sd_mos').value.trim(),narx:+$('#sd_narx').value||0,qoldiq:q===''?null:+q,faol:true});
-  if(await sdSave('Қўшилди: '+inn)){['#sd_inn','#sd_savdo','#sd_kuch','#sd_yol','#sd_guruh','#sd_qarshi','#sd_mos','#sd_narx','#sd_qoldiq'].forEach(s=>$(s).value='');sdRender()}else SD.pop()};
-$('#sd_body').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.sdt){const d=SD.find(x=>x.id===b.dataset.sdt);if(!d)return;d.faol=d.faol===false;if(await sdSave())sdRender();return}
-  if(b.dataset.sdd){if(!armed(b,'Ростдан?'))return;const keep=SD;SD=SD.filter(x=>x.id!==b.dataset.sdd);if(await sdSave('Ўчирилди.'))sdRender();else SD=keep}});
-$('#sd_body').addEventListener('change',async e=>{const id=e.target.dataset.sdq;if(!id)return;const d=SD.find(x=>x.id===id);if(!d)return;const v=e.target.value.trim();d.qoldiq=v===''?null:+v;await sdSave('Қолдиқ сақланди.')});
+const SD_FORM=['#sd_inn','#sd_savdo','#sd_kuch','#sd_yol','#sd_guruh','#sd_qarshi','#sd_mos','#sd_narx','#sd_qoldiq'];
+function sdFormData(){const q=$('#sd_qoldiq').value.trim();
+  return {inn:$('#sd_inn').value.trim(),savdo:$('#sd_savdo').value.trim(),shakl:$('#sd_shakl').value,kuch:$('#sd_kuch').value.trim(),yol:sdYol($('#sd_yol').value),guruh:$('#sd_guruh').value.trim(),
+    dalil:$('#sd_dalil').value,qarshi:$('#sd_qarshi').value.trim(),eritma_mos:$('#sd_mos').value.trim(),narx:+$('#sd_narx').value||0,qoldiq:q===''?null:+q}}
+function sdFormReset(){SD_EDIT=null;SD_FORM.forEach(q=>$(q).value='');$('#sd_shakl').value='ампула';$('#sd_dalil').value='B';$('#sd_add').textContent='Қўшиш';const c=$('#sd_cancel');if(c)c.remove()}
+function sdFormEdit(d){SD_EDIT=d.id;$('#sd_inn').value=d.inn||'';$('#sd_savdo').value=d.savdo||'';$('#sd_shakl').value=d.shakl||'ампула';$('#sd_kuch').value=d.kuch||'';$('#sd_yol').value=(d.yol||[]).join(', ');
+  $('#sd_guruh').value=d.guruh||'';$('#sd_dalil').value=d.dalil||'B';$('#sd_qarshi').value=d.qarshi||'';$('#sd_mos').value=d.eritma_mos||'';$('#sd_narx').value=d.narx||'';$('#sd_qoldiq').value=d.qoldiq??'';
+  $('#sd_add').textContent='Ўзгаришни сақлаш';if(!$('#sd_cancel')){const c=document.createElement('button');c.type='button';c.id='sd_cancel';c.textContent='Бекор қилиш';c.onclick=()=>{sdFormReset();$('#sd_msg').textContent=''};$('#sd_add').after(c)}
+  $('#sd_msg').textContent='Таҳрирланмоқда: '+d.inn;$('#sd_inn').focus()}
+$('#sd_add').onclick=async()=>{const api=sdApi();const o=sdFormData();if(!o.inn){$('#sd_inn').focus();return}if(!api){$('#sd_msg').textContent='Серверга уланмаган.';return}
+  const btn=$('#sd_add');btn.disabled=true;
+  try{if(SD_EDIT){const doc=await api.update(SD_EDIT,o);SD=SD.map(x=>x.id===doc.id?doc:x);$('#sd_msg').textContent='Сақланди: '+doc.inn}
+    else{const doc=await api.add({...o,faol:true});SD.push(doc);$('#sd_msg').textContent='Қўшилди: '+doc.inn}
+    sdFormReset();sdRender()}
+  catch(e){sdErr(e)}finally{btn.disabled=!SD_W}};
+$('#sd_body').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const api=sdApi();if(!api)return;
+  try{
+    if(b.dataset.sde){const d=SD.find(x=>x.id===b.dataset.sde);if(d)sdFormEdit(d);return}
+    if(b.dataset.sdt){const d=SD.find(x=>x.id===b.dataset.sdt);if(!d)return;const doc=await api.update(d.id,{faol:d.faol===false});SD=SD.map(x=>x.id===doc.id?doc:x);sdRender();return}
+    if(b.dataset.sdd){if(!armed(b,'Ростдан?'))return;await api.remove(b.dataset.sdd);SD=SD.filter(x=>x.id!==b.dataset.sdd);if(SD_EDIT===b.dataset.sdd)sdFormReset();$('#sd_msg').textContent='Ўчирилди.';sdRender()}}
+  catch(err){sdErr(err)}});
+$('#sd_body').addEventListener('change',async e=>{const id=e.target.dataset.sdq;if(!id)return;const api=sdApi();if(!api)return;const v=e.target.value.trim();
+  try{const doc=await api.update(id,{qoldiq:v===''?null:+v});SD=SD.map(x=>x.id===doc.id?doc:x);$('#sd_msg').textContent=`Қолдиқ сақланди: ${doc.inn} — ${doc.qoldiq??'номаълум'}`}catch(err){sdErr(err);sdRender()}});
 const PROMPT_SD=`Бу — стационар дорилари рўйхати (ампула, флакон, шприц-ручка, эритмалар). Ундан фақат инъекцион дори ва эритмаларни ажрат; таблетка, капсула ва тиббий буюмларни ташла. Ҳеч нарсани ўйлаб топма; ўқилмаган майдон — бўш қатор.
 Ҳар бир қатор: "inn" — халқаро номи кирилл ёзувида; "savdo" — савдо номи; "shakl" — ампула|флакон|шприц-ручка|эритма; "kuch" — бир ампуладаги миқдор (масалан «600 мг / 24 мл», «NaCl 0,9% 250 мл»); "yol" — рухсат этилган йўллар массиви (в/и томчилаб, в/и оқимда, м/и, т/о); "guruh" — фармакологик гуруҳ; "qoldiq" — сони (бўлса), бўлмаса null.
 Фақат JSON: {"items":[{"inn":"","savdo":"","shakl":"","kuch":"","yol":[""],"guruh":"","qoldiq":null}]}`;
@@ -1648,9 +1667,9 @@ $('#sd_review').addEventListener('input',e=>{const i=e.target.dataset.sr;if(i===
 $('#sd_review').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.srd!==undefined){SD_REVIEW.splice(+b.dataset.srd,1);sdReviewRender();return}
   if(b.id==='sd_rcancel'){SD_REVIEW=[];sdReviewRender();$('#sd_msg').textContent='';return}
-  if(b.id==='sd_rsave'){const keep=SD;const add=SD_REVIEW.filter(x=>x.inn.trim());
-    if($('#sd_replace').checked)SD=add;else{const by=new Map(SD.map(d=>[firstW(d.inn),d]));for(const x of add){const ex=by.get(firstW(x.inn));if(ex)Object.assign(ex,{savdo:x.savdo||ex.savdo,kuch:x.kuch||ex.kuch,yol:x.yol.length?x.yol:ex.yol,qoldiq:x.qoldiq??ex.qoldiq});else SD.push(x)}}
-    if(await sdSave(`Сақланди: ${add.length} та дори.`)){SD_REVIEW=[];sdReviewRender();sdRender()}else SD=keep}});
+  if(b.id==='sd_rsave'){const api=sdApi();if(!api){$('#sd_msg').textContent='Серверга уланмаган.';return}const add=SD_REVIEW.filter(x=>x.inn.trim());b.disabled=true;
+    try{const r=await api.importMany(add,$('#sd_replace').checked);SD=r.docs||SD;$('#sd_msg').textContent=`Базага сақланди: ${r.added} та янги, ${r.updated} та янгиланди.`;SD_REVIEW=[];sdReviewRender();sdRender()}
+    catch(err){b.disabled=false;sdErr(err)}}});
 $('#sd_file').onchange=e=>{const l=[...e.target.files];e.target.value='';sdImport(l)};
 {const dz=$('#sd_drop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
   ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>sdImport([...e.dataTransfer.files]))}
@@ -2059,10 +2078,12 @@ $('#kr_word').onclick=async()=>{
 
 /* ---------- созламаларни юклаш ---------- */
 (async()=>{if(!await waitDb())return;
-  [SD,TPL,FA,FB]=await Promise.all([getDoc('st_drugs'),getDoc('kurs_shablon'),getDoc('fizio_apparat'),getDoc('fizio_band')]);TPL=TPL.map(tpNorm);
+  try{const r=await sdApi().list();SD=r.docs;SD_W=r.canWrite}catch(e){SD=[];SD_W=false}
+  [TPL,FA,FB]=await Promise.all([getDoc('kurs_shablon'),getDoc('fizio_apparat'),getDoc('fizio_band')]);TPL=TPL.map(tpNorm);
   sdRender();tpLibRender();faRender();
-  const ed=isEd();for(const id of ['#sd_box','#tp_box','#fa_box']){const b=$(id);if(!b)continue;b.querySelectorAll('input,select,button').forEach(x=>{if(!ed&&!x.closest('#tp_lib'))x.disabled=true})}
-  if(!ed){['#sd_drop','#tp_drop'].forEach(q=>{const z=$(q);if(z)z.hidden=true})}
+  if(!SD_W){$('#sd_box').querySelectorAll('input,select,button').forEach(x=>x.disabled=true);const z=$('#sd_drop');if(z)z.hidden=true}
+  const ed=isEd();for(const id of ['#tp_box','#fa_box']){const b=$(id);if(!b)continue;b.querySelectorAll('input,select,button').forEach(x=>{if(!ed&&!x.closest('#tp_lib'))x.disabled=true})}
+  if(!ed){const z=$('#tp_drop');if(z)z.hidden=true}
   if(ed){TK=await getDoc('st_taklif');tkRender()}})();
 kuSrcSync();
 
@@ -2118,6 +2139,47 @@ STAT_SHOW=stHistLoad;
 function stInput(){stCalc();if(ST_SEL)stRender(ST_SEL);icCalc()}
 document.querySelectorAll('#stat input,#stat select').forEach(e=>{if(['st_histMine','st_appr','st_apprby','ku_fix'].includes(e.id))return;e.addEventListener('input',stInput)});
 kuChips();stCalc();icCalc();
+}
+
+/* ---------- Ўзгаришлар журнали (Xavfsiz_joriy_qilish_qollanmasi, 7-бўлим) ----------
+   Бош шифокор «Назорат» да ёзади; барча шифокорлар охирги хабарни модул тепасида кўради. */
+{
+let CL=[],CL_CHECKS={},CL_W=false;
+const clApi=()=>db&&db.changelog?db.changelog:null;
+const clLocalDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const clFmt=iso=>{try{return new Date(iso+'T00:00:00').toLocaleDateString('ru-RU')}catch(e){return iso}};
+function clBanner(){try{const b=$('#cl_banner');if(!b)return;const last=CL.find(x=>x.doctorNote);
+    let seen='';try{seen=localStorage.getItem('gp_cl_seen')||''}catch(e){}
+    if(!last||seen===last.id){b.hidden=true;b.innerHTML='';return}
+    b.className='clBanner';b.hidden=false;
+    b.innerHTML=`<div><b>Янгилик ${esc(clFmt(last.releasedOn))}${last.version?' · '+esc(last.version):''}</b><p>${esc(last.doctorNote)}</p></div><button type="button" id="cl_seen">Тушунарли</button>`;
+    $('#cl_seen').onclick=()=>{try{localStorage.setItem('gp_cl_seen',last.id)}catch(e){}b.hidden=true}}catch(e){}}
+function clRender(){try{const L=$('#cl_list');if(!L)return;
+    L.innerHTML=CL.length?CL.map(x=>`<tr><td>${esc(clFmt(x.releasedOn))}</td><td>${esc(x.version||'—')}</td><td>${esc(x.summary)}${x.doctorNote?`<div class="g">Шифокорларга: ${esc(x.doctorNote)}</div>`:''}</td>
+      <td class="${x.patientsOk===5&&x.checksOk===x.checksTotal?'stOk':'stFix'}"><b>${x.patientsOk}/5</b>${x.patientsOk===5?' ✓':''}<div class="g">текширув ${x.checksOk}/${x.checksTotal}</div></td><td class="g">${esc(x.releasedBy||'')}</td>
+      <td>${CL_W?`<button type="button" class="ctplDanger" data-cldel="${esc(x.id)}" title="Ўчириш">🗑</button>`:''}</td></tr>`).join('')
+      :'<tr><td colspan="6" class="g">Журнал бўш — биринчи чиқаришни ёзинг.</td></tr>'}catch(e){}}
+function clChecksRender(){const box=$('#cl_checks');if(!box)return;
+  box.innerHTML=Object.entries(CL_CHECKS).map(([k,t])=>`<label><input type="checkbox" data-clc="${esc(k)}"> ${esc(t)}</label>`).join('')}
+async function clLoad(){const api=clApi();if(!api)return;
+  try{const r=await api.list();CL=r.docs||[];CL_CHECKS=r.checks||{};CL_W=!!r.canWrite}catch(e){return}
+  clChecksRender();clRender();clBanner();
+  if(!CL_W){const b=$('#cl_box');if(b)b.querySelectorAll('input,select,textarea,#cl_save').forEach(x=>x.disabled=true)}}
+$('#cl_date').value=clLocalDate();
+$('#cl_save').onclick=async()=>{const api=clApi(),msg=$('#cl_msg');const summary=$('#cl_sum').value.trim();
+  if(!summary){msg.textContent='Нима ўзгарганини ёзинг.';$('#cl_sum').focus();return}if(!api){msg.textContent='Серверга уланмаган.';return}
+  const checks={};document.querySelectorAll('#cl_checks [data-clc]').forEach(c=>{checks[c.dataset.clc]=c.checked});
+  const btn=$('#cl_save');btn.disabled=true;
+  try{const doc=await api.add({releasedOn:$('#cl_date').value,version:$('#cl_ver').value.trim(),releasedBy:$('#cl_by').value.trim(),patientsOk:+$('#cl_pat').value,summary,doctorNote:$('#cl_note').value.trim(),checks});
+    CL.unshift(doc);CL.sort((a,b)=>b.releasedOn.localeCompare(a.releasedOn));clRender();clBanner();
+    ['#cl_ver','#cl_sum','#cl_note'].forEach(q=>$(q).value='');document.querySelectorAll('#cl_checks [data-clc]').forEach(c=>c.checked=false);
+    const bad=doc.checksOk<doc.checksTotal||doc.patientsOk<5;
+    msg.textContent='Журналга ёзилди.'+(bad?' ⚠ Текширув тўлиқ ўтмаган — қўлланма бўйича кейинги қадамга ўтилмайди.':'')}
+  catch(e){msg.textContent=/permission|рухсат|403/i.test(errText(e))?'Ёзишга рухсат йўқ (фақат муҳаррир).':errText(e)}
+  finally{btn.disabled=!CL_W}};
+$('#cl_list').addEventListener('click',async e=>{const b=e.target.closest('[data-cldel]');if(!b)return;if(!armed(b,'Ростдан?'))return;const api=clApi();if(!api)return;
+  try{await api.remove(b.dataset.cldel);CL=CL.filter(x=>x.id!==b.dataset.cldel);clRender();clBanner()}catch(err){$('#cl_msg').textContent=errText(err)}});
+(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(db)clLoad()})();
 }
 
 /* ---------- Next.js кўприги: карточка, қабуллар, автоматик сақлаш ---------- */
