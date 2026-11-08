@@ -26,7 +26,24 @@ export type TashxisLab = {
   prep: string;
 };
 
-export const SETTING_KEYS = ['videos', 'protocols', 'branding', 'stationary'] as const;
+export const SETTING_KEYS = [
+  'videos',
+  'protocols',
+  'branding',
+  'stationary',
+  /** Стационар дорилар базаси (ТЗ 2А) — фақат муҳаррир */
+  'st_drugs',
+  /** Стационар курс шаблонлари (ТЗ 3) — фақат муҳаррир */
+  'kurs_shablon',
+  /** Физиотерапия аппаратлари реестри (ТЗ 4) — фақат муҳаррир */
+  'fizio_apparat',
+  /** Аппарат банд вақтлари (ТЗ 5.5, 7) — ҳар бир шифокор ёзади */
+  'fizio_band',
+  /** Стационар базасида йўқ, таклиф қилинган дорилар статистикаси (ТЗ 2А.7) — ҳар бир шифокор ёзади */
+  'st_taklif',
+] as const;
+/** Муҳаррир бўлмаган шифокорлар ҳам ёза оладиган созламалар (умумий ҳисоб/жадвал). */
+export const SHARED_WRITE_KEYS: readonly TashxisSettingKey[] = ['fizio_band', 'st_taklif'];
 export type TashxisSettingKey = (typeof SETTING_KEYS)[number];
 /** doctor_gormonik_settings jadvalida eski Gormonik Plus sozlamalari bilan aralashmasligi uchun prefiks. */
 const settingKey = (key: TashxisSettingKey) => `tashxis:${key}`;

@@ -407,3 +407,35 @@
   .gt-root .gt-strict-btn { @apply border-red-300 bg-red-50 font-semibold text-red-700; }
   .gt-root .gt-strict-btn:hover { @apply border-red-500 bg-red-100; }
 }
+
+/* ---- Стационар (ТЗ тўлиқ) ва мавзу модуллари ---- */
+@layer components {
+  .gt-root .stSrc { @apply flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-gt-chip px-3 py-2.5; }
+  .gt-root .stSrc input[type="date"] { @apply ml-2 py-1.5; }
+  .gt-root table.t td.stOk { @apply text-emerald-700; }
+  .gt-root table.t td.stFix { @apply bg-gt-amber-soft text-gt-amber; }
+  .gt-root table.t td.stNo { @apply bg-gt-warn-soft text-gt-warn; }
+  .gt-root .stTaklif { @apply rounded-2xl border border-dashed border-amber-300 bg-gt-amber-soft/60 p-3; }
+  .gt-root .tmToggles { @apply mb-3 flex flex-wrap gap-2; }
+  .gt-root .tmToggle { @apply cursor-pointer select-none flex-row rounded-full border border-gt-line bg-gt-panel px-4 py-2 text-[14px] font-semibold text-gt-ink transition; }
+  .gt-root .tmToggle:hover { border-color: var(--brand); }
+  .gt-root .tmToggle.on { @apply border-transparent text-white; background: var(--gt-grad); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand) 70%, transparent); }
+  .gt-root .tmToggle:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .gt-root .tmMod { @apply mt-3 rounded-2xl border border-gt-line bg-gt-field p-4; }
+  .gt-root .tmHead { @apply flex flex-wrap items-center justify-between gap-2; }
+  .gt-root .tmPct { @apply text-[13px] font-semibold text-gt-muted; }
+  .gt-root .tmBar { @apply mt-1.5 h-2 overflow-hidden rounded-full bg-gt-chip; }
+  .gt-root .tmBar i { @apply block h-full rounded-full transition-all duration-500; background: var(--brand); }
+  .gt-root .tmBar i[data-lvl="r"] { @apply bg-rose-500; }
+  .gt-root .tmBar i[data-lvl="y"] { @apply bg-amber-500; }
+  .gt-root .tmBar i[data-lvl="g"] { @apply bg-emerald-500; }
+  .gt-root .tmMain { @apply flex flex-col gap-1 rounded-xl border border-dashed border-gt-line px-3 py-2 text-[13.5px]; }
+  .gt-root .tmMain.miss b { @apply font-normal text-gt-warn; }
+  .gt-root .tmMulti { @apply col-span-full; }
+  .gt-root .tmCalc { @apply mt-3 rounded-xl border border-gt-line bg-gt-panel p-3; }
+  .gt-root .tmR { @apply rounded-full px-2.5 py-1 text-[12.5px] font-semibold; }
+  .gt-root .tmR.g { @apply bg-emerald-50 text-emerald-700; }
+  .gt-root .tmR.y { @apply bg-amber-50 text-amber-800; }
+  .gt-root .tmR.r { @apply bg-rose-50 text-rose-700; }
+  .gt-root .tmWarn { @apply block font-semibold text-amber-700; }
+}

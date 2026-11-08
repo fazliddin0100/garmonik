@@ -508,8 +508,15 @@ function GormonikTashxis() {
               </div>
             </fieldset>
 
+            <fieldset id="tm_box">
+              <legend>Мавзу модуллари <small>керак бўлганини танланг — бир нечтаси бирга бўлиши мумкин</small></legend>
+              <div className="tmToggles" id="tm_toggles" />
+              <div id="tm_mods" />
+            </fieldset>
+
             <div className="actions">
               <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
+              <span className="hint" id="tm_warn" />
               <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
           </form>
@@ -704,6 +711,7 @@ function GormonikTashxis() {
                 <label>Креатинин, мкмоль/л<input id="st_cr" type="number" inputMode="numeric" /></label>
                 <label>Кальций (умумий), ммоль/л<input id="st_ca" type="number" step="0.01" inputMode="decimal" /></label>
                 <label>Альбумин, г/л<input id="st_alb" type="number" inputMode="numeric" /></label>
+                <label>Гемоглобин, г/л<input id="st_hb" type="number" inputMode="numeric" /></label>
                 <label>АБ, мм с.у.<input id="st_bp" placeholder="90/60" /></label>
                 <label>Пульс<input id="st_hr" type="number" inputMode="numeric" /></label>
                 <label>Ҳарорат, °C<input id="st_t" type="number" step="0.1" inputMode="decimal" /></label>
@@ -731,6 +739,28 @@ function GormonikTashxis() {
                 </label>
               </div>
               <div className="calc" id="st_calc" />
+              <details className="mt-3" id="fz_flags">
+                <summary>Физиотерапия учун белгилар <small className="hint">(муолажа режага тушишидан олдин қатъий текширилади)</small></summary>
+                <div className="gt-signs">
+                  <label><input type="checkbox" id="fz_pacer" /> кардиостимулятор / электрон имплант</label>
+                  <label><input type="checkbox" id="fz_metal" /> металл имплант (муолажа соҳасида)</label>
+                  <label><input type="checkbox" id="fz_tumor" /> фаол ўсма</label>
+                  <label><input type="checkbox" id="fz_fever" /> иситма &gt;37,5</label>
+                  <label><input type="checkbox" id="fz_infect" /> ўткир инфекция / йиринг (соҳада)</label>
+                  <label><input type="checkbox" id="fz_dvt" /> чуқур вена тромбози / тромбофлебит</label>
+                  <label><input type="checkbox" id="fz_bleed" /> қон кетишга мойиллик</label>
+                  <label><input type="checkbox" id="fz_epi" /> эпилепсия</label>
+                  <label><input type="checkbox" id="fz_ag" /> назоратсиз АГ (≥180/110)</label>
+                  <label><input type="checkbox" id="fz_hf" /> декомпенсацияли юрак етишмовчилиги</label>
+                  <label><input type="checkbox" id="fz_skin" /> тери зарарланиши / очиқ яра (соҳада)</label>
+                  <label><input type="checkbox" id="fz_sens" /> сезувчанлик кескин пасайган</label>
+                  <label><input type="checkbox" id="fz_ischemia" /> ишемия</label>
+                  <label><input type="checkbox" id="fz_acute" /> ўткир яллиғланиш</label>
+                  <label><input type="checkbox" id="fz_ulcer" /> фаол яра оёқда</label>
+                  <label><input type="checkbox" id="fz_unstable" /> нотурғун ҳолат</label>
+                  <label><input type="checkbox" id="fz_hypo" /> оғир гипогликемия хавфи</label>
+                </div>
+              </details>
             </div>
 
             <div className="card px-[18px] py-4" id="ku_box">
@@ -751,6 +781,20 @@ function GormonikTashxis() {
                 <label>Уйда ичаётган дорилари<input id="ku_home" placeholder="масалан: метформин 1000×2, лозартан 50" /></label>
               </div>
               <label className="mt-2">Шифокор кўрсатмаси (ихтиёрий)<input id="ku_note" placeholder="масалан: томчи кунига 1 тадан ошмасин; инсулин базал-болюс; тиоктик кислота 10 кун" /></label>
+              <div className="stSrc mt-3">
+                <span className="hint">Режа манбаи:</span>
+                <label className="stCheck"><input type="radio" name="ku_src" id="ku_src_tpl" value="tpl" defaultChecked /> Шаблон асосида (тавсия)</label>
+                <label className="stCheck"><input type="radio" name="ku_src" id="ku_src_ai" value="ai" /> Шаблонсиз (сунъий интеллект ўзи)</label>
+                <label className="stCheck">Курс боши<input id="ku_start" type="date" className="w-auto" /></label>
+              </div>
+              <div id="ku_tplBox" className="mt-2">
+                <div className="actions mt-0">
+                  <button type="button" id="ku_tpl_find">Режани шаблондан тузиш</button>
+                  <span className="hint" id="ku_tpl_msg" />
+                </div>
+                <div id="ku_tpl_match" className="mt-2" />
+                <div id="ku_tpl_check" className="mt-2" />
+              </div>
               <div className="actions">
                 <button type="button" className="primary" id="ku_go">Даволаш режасини тузиш</button>
                 <span className="hint" id="ku_msg" />
@@ -759,11 +803,26 @@ function GormonikTashxis() {
               <div id="ku_out" />
               <div className="actions" id="ku_act" hidden>
                 <button type="button" className="primary" id="ku_word">Даволаш варақаси (Word)</button>
+                <button type="button" id="ku_day_word">Кун тартиби (Word)</button>
+                <button type="button" id="ku_fz_word">Физиотерапия йўлланмаси (Word)</button>
                 <input id="ku_fix" className="min-w-[220px] flex-1" placeholder="тузатиш: масалан «актовегинни олиб ташла»" />
                 <button type="button" id="ku_redo">Тузатиб қайта тузиш</button>
               </div>
             </div>
 
+            <div className="card mb-4 px-[18px] py-4" id="kr_box">
+              <h3 className="mt-0 mb-1.5">📈 Курс натижаси (беморга кўрсатилади)</h3>
+              <p className="hint mt-0">1-кунни қабулда, охирги кунни чиқишда тўлдиринг. Ўзгариш ўзи ҳисобланади ва беморга Word варақ чиқарилади.</p>
+              <div className="tw"><table className="t" id="kr_tbl" /></div>
+              <div className="row mt-2">
+                <label>Қўшимча кўрсаткич<input id="kr_new" placeholder="масалан: шиш (0–3)" /></label>
+                <button type="button" id="kr_add">Қўшиш</button>
+              </div>
+              <div className="actions">
+                <button type="button" className="primary" id="kr_word">Курс натижаси (Word)</button>
+                <span className="hint" id="kr_msg" />
+              </div>
+            </div>
             <div className="card px-[18px] py-4">
               <h3 className="mt-0 mb-1.5">Эндокрин шошилинч ҳолатлар</h3>
               <div id="st_banner" className="al red mb-3">⚠ СИНОВ РЕЖИМИ: протоколлар клиника реаниматологи томонидан ҳали тасдиқланмаган. Ҳар бир дозани шифокор текширади.</div>
@@ -877,6 +936,75 @@ function GormonikTashxis() {
               <span className="hint" id="proto_msg" />
             </div>
           </div>
+          <div className="card mt-4 px-[18px] py-4" id="sd_box">
+            <h3 className="mt-0 mb-1.5">Стационар дорилари</h3>
+            <p className="hint mt-0">Стационар режаси ФАҚАТ шу базадаги дорилардан тузилади. Амбулатор «Дорилар рўйхати»дан алоҳида. Ёзиш — муҳаррир (бош шифокор ёки катта ҳамшира).</p>
+            <div className="drop" id="sd_drop">
+              <div className="dropText"><b>Рўйхатни файлдан юклаш</b><span>Excel, CSV, Word, PDF ёки расм — дастур ажратади, сақлашдан олдин текширасиз</span></div>
+              <label className="stCheck"><input type="checkbox" id="sd_replace" /> эски рўйхатни алмаштириш</label>
+              <input type="file" id="sd_file" multiple accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.pdf,image/*" className="w-auto" />
+            </div>
+            <div id="sd_review" className="mt-2" />
+            <div className="gt-grid mt-3">
+              <label>Халқаро номи<input id="sd_inn" placeholder="Тиоктик кислота" /></label>
+              <label>Савдо номи<input id="sd_savdo" placeholder="Берлитион 600" /></label>
+              <label>Шакли<select id="sd_shakl" defaultValue="ампула"><option>ампула</option><option>флакон</option><option>шприц-ручка</option><option>эритма</option></select></label>
+              <label>Кучи<input id="sd_kuch" placeholder="600 мг / 24 мл" /></label>
+              <label>Йўллар<input id="sd_yol" placeholder="в/и томчилаб, в/и оқимда" /></label>
+              <label>Гуруҳ<input id="sd_guruh" placeholder="Нейропатия" /></label>
+              <label>Далил<select id="sd_dalil" defaultValue="B"><option>A</option><option>B</option><option>C</option></select></label>
+              <label>Қарши кўрсатма<input id="sd_qarshi" placeholder="ҳомиладорлик, эмизиш" /></label>
+              <label>Эритма мослиги<input id="sd_mos" placeholder="фақат NaCl 0,9%" /></label>
+              <label>Нарх<input id="sd_narx" type="number" min="0" /></label>
+              <label>Қолдиқ (бўш — номаълум)<input id="sd_qoldiq" type="number" min="0" /></label>
+            </div>
+            <div className="actions">
+              <button type="button" className="primary" id="sd_add">Қўшиш</button>
+              <span className="hint" id="sd_msg" />
+            </div>
+            <div className="drugwrap mt-2">
+              <table className="dlist">
+                <thead><tr><th>Халқаро номи</th><th>Савдо</th><th>Шакл / кучи</th><th>Йўл</th><th>Далил</th><th>Қолдиқ</th><th>Ҳолат</th><th /></tr></thead>
+                <tbody id="sd_body" />
+              </table>
+            </div>
+          </div>
+          <div className="card mt-4 px-[18px] py-4" id="tp_box">
+            <h3 className="mt-0 mb-1.5">Стационар курс шаблонлари</h3>
+            <p className="hint mt-0">Бош шифокорнинг тайёр курслари (масалан «Полинейропатия — 10 кун»). Дастур ҳар бир беморга шу шаблонлар асосида шахсий режа тузади. Ёзиш — муҳаррир, ўқиш — барча шифокорлар.</p>
+            <div className="drop" id="tp_drop">
+              <div className="dropText"><b>Шаблон файлини ташланг</b><span>Word (.docx), PDF, Excel/CSV, расм ёки матн — бир файлда бир нечта шаблон бўлиши мумкин</span></div>
+              <input type="file" id="tp_file" multiple accept=".docx,.pdf,.xlsx,.xls,.ods,.csv,.txt,image/*" className="w-auto" />
+            </div>
+            <span className="hint" id="tp_msg" />
+            <div id="tp_review" className="mt-2" />
+            <div id="tp_lib" className="mt-3" />
+          </div>
+          <div className="card mt-4 px-[18px] py-4" id="fa_box">
+            <h3 className="mt-0 mb-1.5">Физиотерапия аппаратлари</h3>
+            <p className="hint mt-0">Режага фақат шу реестрдаги ФАОЛ аппаратлар тушади. Ёзиш — муҳаррир.</p>
+            <div className="gt-grid">
+              <label>Аппарат номи<input id="fa_nomi" placeholder="Алмаг-01" /></label>
+              <label>Тури<select id="fa_turi" defaultValue="магнитотерапия" /></label>
+              <label>Хона<input id="fa_xona" placeholder="Физио-1" /></label>
+              <label>Сони<input id="fa_soni" type="number" min="1" defaultValue="1" /></label>
+              <label>Одатий сеанс, дақ<input id="fa_seans" type="number" min="1" defaultValue="15" /></label>
+              <label>Иш вақти<input id="fa_vaqt" placeholder="09:00–17:00" defaultValue="09:00–17:00" /></label>
+              <label>Кўрсатма<input id="fa_kursatma" placeholder="полинейропатия, шиш" /></label>
+              <label>Қарши кўрсатма<input id="fa_qarshi" placeholder="кардиостимулятор, ўсма" /></label>
+              <label>Далил<select id="fa_dalil" defaultValue="C"><option>A</option><option>B</option><option>C</option></select></label>
+            </div>
+            <div className="actions">
+              <button type="button" className="primary" id="fa_add">Қўшиш</button>
+              <span className="hint" id="fa_msg" />
+            </div>
+            <div className="drugwrap mt-2">
+              <table className="dlist">
+                <thead><tr><th>Номи</th><th>Тури</th><th>Хона</th><th>Сони</th><th>Сеанс</th><th>Иш вақти</th><th>Далил</th><th>Ҳолат</th><th /></tr></thead>
+                <tbody id="fa_body" />
+              </table>
+            </div>
+          </div>
         </section>
 
         {/* =========================== Текширувлар =========================== */}
@@ -931,6 +1059,11 @@ function GormonikTashxis() {
                 <tbody id="r_body" />
               </table>
             </div>
+          </div>
+          <div className="card mt-4 px-[18px] py-4">
+            <h3 className="mt-0 mb-1.5">Энг кўп таклиф қилинган дорилар</h3>
+            <p className="hint mt-0">Стационар базасида йўқлиги учун режага ёзилмаган, лекин дастур таклиф қилган дорилар — қайсини стационарга сотиб олиш кераклигини кўрсатади.</p>
+            <div className="tw"><table className="t"><thead><tr><th>Дори</th><th>Неча марта</th><th>Охирги сана</th></tr></thead><tbody id="r_taklif" /></table></div>
           </div>
         </section>
       </main>
