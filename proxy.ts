@@ -139,6 +139,17 @@ async function handleProxy(request: NextRequest) {
       return redirect(loginUrl(request, pathname));
     }
 
+    if (pathUnderPrefix(pathname, '/bosh-shifokor')) {
+      const canEnterChief =
+        session.routeGroup === 'admin_only' ||
+        session.routeGroup === 'superadmin' ||
+        (session.routeGroup === 'clinical' && isHeadDoctorRoleLabel(session.roleLabel || ''));
+      if (!canEnterChief) {
+        return redirect(new URL(adminHomePathForRouteGroup(session.routeGroup), request.url));
+      }
+      return sessionResponse;
+    }
+
     if (pathUnderPrefix(pathname, '/users/admins')) {
       const canEnterAdminsPage =
         session.routeGroup === 'admin_only' ||
@@ -246,6 +257,7 @@ export const config = {
     '/labaratoriya/:path*',
     '/hamshiralar/:path*',
     '/bosh-hamshira/:path*',
+    '/bosh-shifokor/:path*',
     '/kabinet',
     '/kabinet/:path*',
     '/mutaxassis/:path*',

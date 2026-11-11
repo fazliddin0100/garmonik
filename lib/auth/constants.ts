@@ -17,6 +17,8 @@ export const ADMIN_ONLY_PREFIXES = [
   '/settings',
   '/taminot',
   '/portal-unavailable',
+  /** Bosh shifokor paneli — barcha filiallar (proxy.ts da rol nomi bo'yicha qo'shimcha tekshiruv) */
+  '/bosh-shifokor',
 ] as const;
 
 /** Admin yoki xodim kabineti */

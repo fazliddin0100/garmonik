@@ -463,6 +463,14 @@ function StaffPortalShell({
               </h1>
             </div>
             <div className="flex items-center gap-3">
+              {session.kind === 'admin_portal' &&
+              String(session.roleLabel || '').trim().toLowerCase() === 'bosh shifokor' ?
+                <Link
+                  href="/bosh-shifokor"
+                  className="hidden rounded-full bg-[var(--workspace-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--workspace-accent)] ring-1 ring-[var(--workspace-border)] transition hover:brightness-95 sm:inline-flex">
+                  Bosh shifokor paneli
+                </Link>
+              : null}
               <RoleAwareUserMenu />
             </div>
           </div>
