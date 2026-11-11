@@ -1,114 +1,141 @@
 import 'server-only';
-import { NextResponse, type NextRequest } from 'next/server';
-import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
-import type { VerifiedSession } from '@/lib/auth/session-jwt';
+import { randomBytes } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import type { NextRequest, NextResponse } from 'next/server';
+import { loadVerifiedSessionFromUserId } from '@/lib/auth/portal-session';
+import { SESSION_COOKIE_NAME, sessionCookieOptions, SESSION_MAX_AGE_SEC } from '@/lib/auth/session-cookie';
+import { signVerifiedSession, verifySessionToken, type VerifiedSession } from '@/lib/auth/session-jwt';
 import { databaseUrlWithName } from '@/lib/db/database-url';
 import { getMainDatabaseUrl } from '@/lib/db/pool';
 import { runWithDatabase } from '@/lib/db/request-context';
 import { listClinicBranches } from '@/lib/filials/branches';
+import { prisma } from '@/lib/kassa/prisma';
+import { KASSA_SESSION_MAX_AGE_SEC } from '@/lib/kassa/unified-session';
+import { CHIEF_COOKIE_NAME, CHIEF_UI_COOKIE_NAME, isChiefSession, type ChiefAdminSession } from './role';
 
 /* =====================================================================
- *  Bosh shifokor paneli — kirish huquqi va filiallar bo'yicha yig'ish.
- *  Faqat O'QISH: mavjud funksiyalar har bir filial bazasida chaqiriladi,
- *  hech narsa yozilmaydi.
+ *  Bosh shifokor rejimi: bitta sahifada /doctor va filiallar /kassa-admin i.
+ *  Sahifalar o'zgarmaydi — server faqat sessiyani kerakli filialga almashtiradi.
+ *  Asl (bosh shifokor) sessiyasi alohida imzolangan httpOnly cookie da turadi.
  * ===================================================================== */
 
-export function isHeadDoctorRoleLabel(roleLabel: string | null | undefined): boolean {
-  return String(roleLabel ?? '').trim().toLowerCase() === 'bosh shifokor';
+export type ChiefTarget = { key: string; label: string; path: string; kind: 'doctor' | 'kassa' };
+type Branch = { key: string; name: string; url: string; databaseName?: string };
+
+/** Hozirgi sessiya yoki bosh shifokor cookie sidan asl bosh shifokor sessiyasini oladi. */
+export async function readChief(request: NextRequest): Promise<ChiefAdminSession | null> {
+  const currentToken = request.cookies.get(SESSION_COOKIE_NAME)?.value?.trim();
+  const current = currentToken ? await verifySessionToken(currentToken) : null;
+  if (!current) return null;
+  if (isChiefSession(current)) return current;
+  // Bosh shifokor cookie faqat joriy sessiya shu bosh shifokor almashtirgan kassa sessiyasi bo'lsa amal qiladi.
+  // Boshqa odam shu brauzerda kirsa yoki sessiya tugasa — rejim avtomatik yopiladi.
+  const chiefToken = request.cookies.get(CHIEF_COOKIE_NAME)?.value?.trim();
+  if (!chiefToken || current.kind !== 'kassa') return null;
+  const chief = await verifySessionToken(chiefToken);
+  if (!isChiefSession(chief)) return null;
+  return current.login.toLowerCase() === chiefKassaLogin(chief) ? chief : null;
 }
 
-type AdminSession = Extract<VerifiedSession, { kind: 'admin' }>;
-
-/** Bosh shifokor (clinical + «Bosh shifokor»), klinika rahbari (admin_only) yoki superadmin. */
-export function canUseChiefPanel(s: VerifiedSession | null | undefined): s is AdminSession {
-  if (!s || s.kind !== 'admin') return false;
-  if (s.routeGroup === 'superadmin' || s.routeGroup === 'admin_only') return true;
-  return s.routeGroup === 'clinical' && isHeadDoctorRoleLabel(s.roleLabel);
+function chiefKassaLogin(chief: ChiefAdminSession): string {
+  return `bosh.${chief.login}`.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 60);
 }
 
-export type ChiefBranch = { key: string; name: string; url: string; isMain: boolean };
-export type ChiefContext = {
-  session: AdminSession;
-  /** all — asosiy bazadagi hisob barcha filiallarni ko'radi; own — filial hisobi faqat o'z filialini */
-  scope: 'all' | 'own';
-  branches: ChiefBranch[];
-};
+/** Bazadan qayta tekshiradi: hisob hali mavjud va bosh shifokor rolida. */
+async function freshChief(chief: ChiefAdminSession): Promise<ChiefAdminSession | null> {
+  const main = getMainDatabaseUrl();
+  const url = chief.databaseName ? databaseUrlWithName(main, chief.databaseName) : main;
+  const fresh = await runWithDatabase(url, () => loadVerifiedSessionFromUserId(chief.id));
+  if (!isChiefSession(fresh)) return null;
+  return chief.databaseName ? { ...fresh, databaseName: chief.databaseName } : fresh;
+}
 
-const MAIN_NAME = () =>
-  (process.env.NEXT_PUBLIC_CLINIC_BRANCH || '').trim() || 'Asosiy filial (Toshkent)';
+const MAIN_NAME = () => (process.env.NEXT_PUBLIC_CLINIC_BRANCH || '').trim() || 'Toshkent';
 
-async function resolveBranches(session: AdminSession): Promise<ChiefBranch[]> {
+/** Asosiy bazadagi bosh shifokor — barcha filiallar; filial hisobi — faqat o'z filiali. */
+async function chiefBranches(chief: ChiefAdminSession): Promise<Branch[]> {
   const main = getMainDatabaseUrl();
   let rows: Awaited<ReturnType<typeof listClinicBranches>> = [];
-  try {
-    rows = await listClinicBranches();
-  } catch {
-    rows = [];
-  }
-  const all: ChiefBranch[] = [
-    { key: 'main', name: `${MAIN_NAME()} (asosiy baza)`, url: main, isMain: true },
-    ...rows
-      .slice()
-      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-      .map((b) => ({ key: b.database_name, name: b.name, url: databaseUrlWithName(main, b.database_name), isMain: false })),
+  try { rows = await listClinicBranches(); } catch { rows = []; }
+  rows = rows.slice().sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  const mainName = MAIN_NAME();
+  const dup = rows.some((r) => r.name.trim().toLowerCase() === mainName.toLowerCase());
+  const all: Branch[] = [
+    { key: 'main', name: dup ? `${mainName} (asosiy)` : mainName, url: main },
+    ...rows.map((r) => ({ key: r.database_name, name: r.name, url: databaseUrlWithName(main, r.database_name), databaseName: r.database_name })),
   ];
-  if (!session.databaseName) return all;
-  return all.filter((b) => b.key === session.databaseName);
+  return chief.databaseName ? all.filter((b) => b.databaseName === chief.databaseName) : all;
 }
 
-export async function getChiefContext(request: NextRequest): Promise<ChiefContext | null> {
-  const session = await getVerifiedSessionFromRequest(request);
-  if (!canUseChiefPanel(session)) return null;
-  return { session, scope: session.databaseName ? 'own' : 'all', branches: await resolveBranches(session) };
-}
-
-/** `branch` parametri bo'lsa — faqat o'sha filial (ruxsat etilganlar ichidan). */
-export function pickBranches(ctx: ChiefContext, request: NextRequest): ChiefBranch[] {
-  const want = request.nextUrl.searchParams.get('branch');
-  if (!want) return ctx.branches;
-  return ctx.branches.filter((b) => b.key === want);
-}
-
-export type BranchResult<T> = { branch: { key: string; name: string; isMain: boolean }; ok: boolean; data?: T; error?: string };
-
-/**
- * Har bir filial bazasida `fn` ni KETMA-KET bajaradi (so'rov konteksti aralashmasligi uchun).
- * Bitta filial xato bersa — qolganlari baribir qaytadi.
- */
-export async function forEachBranch<T>(branches: ChiefBranch[], fn: (b: ChiefBranch) => Promise<T>): Promise<BranchResult<T>[]> {
-  const out: BranchResult<T>[] = [];
-  for (const b of branches) {
-    const branch = { key: b.key, name: b.name, isMain: b.isMain };
-    try {
-      out.push({ branch, ok: true, data: await runWithDatabase(b.url, () => fn(b)) });
-    } catch (error) {
-      console.error('[chief]', b.key, error);
-      out.push({ branch, ok: false, error: 'Bu filial ma’lumotini olib bo‘lmadi' });
-    }
-  }
+export async function chiefTargets(chief: ChiefAdminSession): Promise<ChiefTarget[]> {
+  const out: ChiefTarget[] = [];
+  if (chief.routeGroup === 'clinical') out.push({ key: 'doctor', label: 'Shifokor', path: '/doctor', kind: 'doctor' });
+  for (const b of await chiefBranches(chief)) out.push({ key: `kassa:${b.key}`, label: b.name, path: '/kassa-admin', kind: 'kassa' });
   return out;
 }
 
-export async function withChief(
-  request: NextRequest,
-  handler: (ctx: ChiefContext) => Promise<Response>,
-): Promise<Response> {
+export class ChiefError extends Error {}
+
+/**
+ * Filial kassasida bosh shifokor uchun ADMIN foydalanuvchi (bir marta yaratiladi).
+ * Paroli tasodifiy — bu login bilan oddiy kirish imkoni yo'q; amallar kassa jurnalida bosh shifokor nomi bilan yoziladi.
+ * Kassa admini uni o'chirib qo'ygan bo'lsa (isActive=false) — kirish berilmaydi.
+ */
+async function ensureChiefKassaUser(chief: ChiefAdminSession) {
+  const login = chiefKassaLogin(chief);
+  const fullName = `${chief.displayName || chief.login} (Bosh shifokor)`;
+  const existing = await prisma.user.findFirst({ where: { login: { equals: login, mode: 'insensitive' } } });
+  if (existing) {
+    if (!existing.isActive) throw new ChiefError('Bu filial kassasida bosh shifokor hisobi o‘chirilgan (kassa admini tomonidan).');
+    if (existing.role !== 'ADMIN' || existing.fullName !== fullName) {
+      return prisma.user.update({ where: { id: existing.id }, data: { role: 'ADMIN', fullName } });
+    }
+    return existing;
+  }
+  const passwordHash = await bcrypt.hash(randomBytes(32).toString('base64url'), 12);
   try {
-    const ctx = await getChiefContext(request);
-    if (!ctx) return NextResponse.json({ error: 'Faqat bosh shifokor uchun', code: 'not_granted' }, { status: 403 });
-    return await handler(ctx);
-  } catch (error) {
-    console.error('[chief]', error);
-    return NextResponse.json({ error: 'Server xatosi' }, { status: 500 });
+    return await prisma.user.create({ data: { login, fullName, passwordHash, role: 'ADMIN', isActive: true } });
+  } catch (e) {
+    // Parallel so'rov uni allaqachon yaratgan bo'lishi mumkin (unique login).
+    if ((e as { code?: string })?.code !== 'P2002') throw e;
+    const again = await prisma.user.findFirst({ where: { login: { equals: login, mode: 'insensitive' } } });
+    if (!again) throw e;
+    if (!again.isActive) throw new ChiefError('Bu filial kassasida bosh shifokor hisobi o‘chirilgan (kassa admini tomonidan).');
+    return again;
   }
 }
 
-/** Bo'limni xavfsiz bajarish: xato bo'lsa null va qisqa sabab. */
-export async function safe<T>(fn: () => Promise<T>): Promise<{ value: T | null; error?: string }> {
-  try {
-    return { value: await fn() };
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    return { value: null, error: /does not exist|relation|schema/i.test(msg) ? 'bu bo‘lim hali sozlanmagan' : 'olib bo‘lmadi' };
-  }
+/** Tanlangan oynaga mos sessiyani yaratadi. */
+export async function sessionForTarget(
+  chiefIn: ChiefAdminSession,
+  targetKey: string,
+): Promise<{ session: VerifiedSession; maxAge: number; path: string; chief: ChiefAdminSession }> {
+  const chief = await freshChief(chiefIn);
+  if (!chief) throw new ChiefError('Bosh shifokor hisobi topilmadi yoki roli o‘zgargan. Qaytadan kiring.');
+  const target = (await chiefTargets(chief)).find((t) => t.key === targetKey);
+  if (!target) throw new ChiefError('Bu oyna sizga ruxsat etilmagan.');
+  if (target.kind === 'doctor') return { session: chief, maxAge: SESSION_MAX_AGE_SEC, path: target.path, chief };
+  const branch = (await chiefBranches(chief)).find((b) => `kassa:${b.key}` === targetKey);
+  if (!branch) throw new ChiefError('Filial topilmadi.');
+  const user = await runWithDatabase(branch.url, () => ensureChiefKassaUser(chief));
+  const session: VerifiedSession = {
+    kind: 'kassa', id: user.id, role: 'ADMIN', login: user.login, fullName: user.fullName,
+    ...(branch.databaseName ? { databaseName: branch.databaseName } : {}),
+  };
+  return { session, maxAge: KASSA_SESSION_MAX_AGE_SEC, path: target.path, chief };
+}
+
+export async function setChiefCookies(
+  res: NextResponse,
+  chief: ChiefAdminSession,
+  next?: { session: VerifiedSession; maxAge: number },
+): Promise<void> {
+  res.cookies.set(CHIEF_COOKIE_NAME, await signVerifiedSession(chief), sessionCookieOptions(SESSION_MAX_AGE_SEC));
+  res.cookies.set(CHIEF_UI_COOKIE_NAME, '1', { ...sessionCookieOptions(SESSION_MAX_AGE_SEC), httpOnly: false });
+  if (next) res.cookies.set(SESSION_COOKIE_NAME, await signVerifiedSession(next.session), sessionCookieOptions(next.maxAge));
+}
+
+export function clearChiefCookies(res: NextResponse): void {
+  for (const name of [CHIEF_COOKIE_NAME, SESSION_COOKIE_NAME]) res.cookies.set(name, '', { ...sessionCookieOptions(0), maxAge: 0 });
+  res.cookies.set(CHIEF_UI_COOKIE_NAME, '', { ...sessionCookieOptions(0), maxAge: 0, httpOnly: false });
 }

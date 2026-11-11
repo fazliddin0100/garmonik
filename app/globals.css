@@ -1309,3 +1309,13 @@
   .dashboard-hero::after { right: -7rem; bottom: -5rem; width: 17rem; height: 17rem; }
   .dashboard-chart-card [class*="p-8"] { padding: 1rem; }
 }
+
+/* ---------- Bosh shifokor rejimi: tepada navbar (components/chief/ChiefBar.tsx), sahifa uning ostida ---------- */
+html.chief-mode { --chief-bar-h: 44px; }
+html.chief-mode body { padding-top: var(--chief-bar-h); }
+html.chief-mode .h-dvh,
+html.chief-mode .h-screen { height: calc(100dvh - var(--chief-bar-h)) !important; }
+html.chief-mode .min-h-dvh,
+html.chief-mode .min-h-screen { min-height: calc(100dvh - var(--chief-bar-h)) !important; }
+html.chief-mode .fixed.inset-y-0,
+html.chief-mode .fixed.top-0:not([aria-label="Bosh shifokor navbari"]) { top: var(--chief-bar-h) !important; }
