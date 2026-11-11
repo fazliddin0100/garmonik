@@ -57,6 +57,8 @@ async function chiefBranches(chief: ChiefAdminSession): Promise<Branch[]> {
   const main = getMainDatabaseUrl();
   let rows: Awaited<ReturnType<typeof listClinicBranches>> = [];
   try { rows = await listClinicBranches(); } catch { rows = []; }
+  // Test filiallar bosh shifokor navbarida ko'rsatilmaydi.
+  rows = rows.filter((r) => !/\btest\b/i.test(r.name));
   rows = rows.slice().sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   const mainName = MAIN_NAME();
   const dup = rows.some((r) => r.name.trim().toLowerCase() === mainName.toLowerCase());
