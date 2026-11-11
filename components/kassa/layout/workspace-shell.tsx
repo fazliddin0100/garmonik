@@ -1,10 +1,11 @@
 "use client";
 
+import { useBranchName } from "@/components/kassa/branch-name";
 import { useRouter } from "next/navigation";
 import { Building2, LogOut, Sparkles } from "lucide-react";
 import { cn } from "@/lib/kassa/utils";
 import { Button } from "@/components/kassa/ui/button";
-import { CLINIC_LOGO_PATH, getBranchName, getClinicName } from "@/lib/kassa/receipt-branding";
+import { CLINIC_LOGO_PATH, getClinicName } from "@/lib/kassa/receipt-branding";
 
 export type NavItem<T extends string> = {
   id: T;
@@ -36,7 +37,7 @@ export function WorkspaceShell<T extends string>({
   const router = useRouter();
   const isAdmin = theme === "admin";
   const clinicName = getClinicName();
-  const branchName = getBranchName();
+  const branchName = useBranchName();
 
   async function logout() {
     await fetch("/api/kassa/auth/logout", { method: "POST" });

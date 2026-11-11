@@ -1,7 +1,8 @@
 "use client";
 
+import { useBranchName } from "@/components/kassa/branch-name";
 import { formatDate, formatMoney, toNumber } from "@/lib/kassa/utils";
-import { getBranchName, getClinicAddress, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
+import { getClinicAddress, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
 import { getInvoiceItemLabel } from "@/lib/kassa/custom-service";
 import { ReceiptQrCode } from "@/components/kassa/receipt/receipt-qr";
 import { ReceiptLogo } from "@/components/kassa/receipt/receipt-logo";
@@ -43,7 +44,7 @@ export function ReceiptView({
   clinicName?: string;
 }) {
   const name = clinicName || getClinicName();
-  const branchName = getBranchName();
+  const branchName = useBranchName();
   const address = getClinicAddress();
   const isRefunded = invoice.status === "REFUNDED";
   const isCancelled = invoice.status === "CANCELLED";

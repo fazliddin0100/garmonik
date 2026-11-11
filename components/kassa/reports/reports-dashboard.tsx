@@ -1,5 +1,6 @@
 "use client";
 
+import { useBranchName } from "@/components/kassa/branch-name";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Area,
@@ -47,7 +48,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/kassa/ui/button";
-import { getBranchName, getFullClinicTitle } from "@/lib/kassa/receipt-branding";
+import { getFullClinicTitle } from "@/lib/kassa/receipt-branding";
 import { formatPaidByMethodLabel } from "@/lib/kassa/paid-by-method";
 import { exportReportExcel, exportReportPdf } from "@/lib/kassa/export-report";
 import { cn, formatDate, formatMoney } from "@/lib/kassa/utils";
@@ -114,7 +115,7 @@ export function ReportsDashboard() {
   const [activityDates, setActivityDates] = useState<Set<string>>(new Set());
   const [activeCategory, setActiveCategory] = useState<ReportCategoryId>("overview");
 
-  const branchName = getBranchName();
+  const branchName = useBranchName();
   const fullClinicTitle = getFullClinicTitle();
 
   const loadReport = useCallback(() => {

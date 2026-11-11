@@ -1,5 +1,6 @@
 "use client";
 
+import { useBranchName } from "@/components/kassa/branch-name";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -38,7 +39,6 @@ import {
 } from "@/lib/kassa/expenses";
 import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
 import { cn, formatDate, formatMoney, parseApiJson, toNumber } from "@/lib/kassa/utils";
-import { getBranchName } from "@/lib/kassa/receipt-branding";
 
 type IncomePayment = {
   id: string;
@@ -125,7 +125,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
   const [editPayeeName, setEditPayeeName] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const branchName = getBranchName();
+  const branchName = useBranchName();
 
   const isOtherCategory = editCategory === OTHER_EXPENSE_CATEGORY;
   const editTotal = parseFloat(totalInput || "0");

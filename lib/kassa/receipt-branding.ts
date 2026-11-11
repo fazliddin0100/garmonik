@@ -11,7 +11,15 @@ export function getClinicName(): string {
   return name.replace(/Garmonik/gi, "Gormonik");
 }
 
+/** Brauzerdagi faol filial nomi (BranchNameProvider o'rnatadi). Serverda ishlatilmaydi — so'rovlar aralashmasin. */
+let runtimeBranchName: string | null = null;
+
+export function setRuntimeBranchName(name: string): void {
+  if (typeof window !== "undefined") runtimeBranchName = name.trim() || null;
+}
+
 export function getBranchName(): string {
+  if (typeof window !== "undefined" && runtimeBranchName) return runtimeBranchName;
   return (process.env.NEXT_PUBLIC_CLINIC_BRANCH || "").trim();
 }
 
