@@ -14,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
+import ChiefFinance from './ChiefFinance';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 /* ---------- API turlari (app/api/chief/*) ---------- */
@@ -119,6 +120,9 @@ export default function ChiefDashboard() {
   const [scope, setScope] = useState<'all' | 'own'>('all');
   const [period, setPeriod] = useState<Period>('day');
   const [branch, setBranch] = useState<string>('');
+  /** 'overview' yoki filial kaliti (buxgalter oynasi) */
+  const [tab, setTab] = useState<string>('overview');
+  const [finKey, setFinKey] = useState(0);
   const [data, setData] = useState<BranchResult[] | null>(null);
   const [at, setAt] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -144,7 +148,12 @@ export default function ChiefDashboard() {
     }
   }, [period, branch]);
 
-  useEffect(() => { void load(); const t = setInterval(() => void load(), 60_000); return () => clearInterval(t); }, [load]);
+  useEffect(() => {
+    if (tab !== 'overview') return;
+    void load();
+    const t = setInterval(() => void load(), 60_000);
+    return () => clearInterval(t);
+  }, [load, tab]);
 
   const periodLabel = PERIODS.find((p) => p.key === period)!.label;
   const totals = useMemo(() => {
@@ -167,12 +176,12 @@ export default function ChiefDashboard() {
     <div className="workspace-atmosphere min-h-dvh" data-workspace="office">
       <header className="shell-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-linear-to-br from-teal-600 to-cyan-600 text-white shadow-lg">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-teal-600 to-cyan-600 text-white shadow-lg">
               <Activity className="size-5" />
             </span>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-700">Garmonik Plus · {scope === 'all' ? 'barcha filiallar' : 'o‘z filiali'}</p>
+            <div className="min-w-0">
+              <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-teal-700">Garmonik Plus · {scope === 'all' ? 'barcha filiallar' : 'o‘z filiali'}</p>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 md:text-xl">Bosh shifokor paneli</h1>
             </div>
           </div>
@@ -187,6 +196,14 @@ export default function ChiefDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 md:px-6">
+        <nav aria-label="Panel oynalari" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          {[{ key: 'overview', label: 'Umumiy panel' }, ...branches.map((b) => ({ key: b.key, label: `Buxgalter · ${b.name.replace(/\(asosiy baza\)$/, '(asosiy)')}` }))].map((t) => (
+            <button key={t.key} type="button" onClick={() => setTab(t.key)} aria-pressed={tab === t.key}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${tab === t.key ? 'bg-linear-to-r from-teal-600 to-cyan-600 text-white shadow-md' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-teal-700'}`}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200">
             {PERIODS.map((p) => (
@@ -196,22 +213,26 @@ export default function ChiefDashboard() {
               </button>
             ))}
           </div>
-          {branches.length > 1 ? (
+          {tab === 'overview' && branches.length > 1 ? (
             <select value={branch} onChange={(e) => setBranch(e.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
               <option value="">Barcha filiallar</option>
               {branches.map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}
             </select>
           ) : null}
-          <button type="button" onClick={() => void load()} disabled={loading}
+          <button type="button" onClick={() => (tab === 'overview' ? void load() : setFinKey((k) => k + 1))} disabled={tab === 'overview' && loading}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60">
             <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} /> Yangilash
           </button>
-          {at ? <span className="text-xs text-slate-500">Yangilandi: {new Date(at).toLocaleTimeString('ru-RU')}</span> : null}
+          {tab === 'overview' && at ? <span className="text-xs text-slate-500">Yangilandi: {new Date(at).toLocaleTimeString('ru-RU')}</span> : null}
         </div>
 
-        {error ? <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
+        {tab !== 'overview' ? (
+          <ChiefFinance key={`${tab}-${period}-${finKey}`} branchKey={tab} period={period} periodLabel={periodLabel} />
+        ) : null}
 
-        {totals ? (
+        {tab === 'overview' && error ? <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p> : null}
+
+        {tab === 'overview' && totals ? (
           <section className="workspace-hero rounded-3xl p-5 text-white md:p-6">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Jami · {periodLabel}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -223,11 +244,13 @@ export default function ChiefDashboard() {
           </section>
         ) : null}
 
-        {!data && loading ? <div className="h-64 animate-pulse rounded-3xl bg-slate-100" /> : null}
-        <div className="grid gap-5">
-          {(data ?? []).map((r) => <BranchCard key={r.branch.key} r={r} periodLabel={periodLabel} />)}
-        </div>
-        {data && !data.length ? <p className="text-sm text-slate-500">Ko‘rsatiladigan filial yo‘q.</p> : null}
+        {tab === 'overview' && !data && loading ? <div className="h-64 animate-pulse rounded-3xl bg-slate-100" /> : null}
+        {tab === 'overview' ? (
+          <div className="grid gap-5">
+            {(data ?? []).map((r) => <BranchCard key={r.branch.key} r={r} periodLabel={periodLabel} />)}
+          </div>
+        ) : null}
+        {tab === 'overview' && data && !data.length ? <p className="text-sm text-slate-500">Ko‘rsatiladigan filial yo‘q.</p> : null}
       </main>
     </div>
   );
