@@ -60,13 +60,16 @@ async function chiefBranches(chief: ChiefAdminSession): Promise<Branch[]> {
   // Test filiallar bosh shifokor navbarida ko'rsatilmaydi.
   rows = rows.filter((r) => !/\btest\b/i.test(r.name));
   rows = rows.slice().sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  const toBranch = (r: (typeof rows)[number]): Branch => ({
+    key: r.database_name, name: r.name, url: databaseUrlWithName(main, r.database_name), databaseName: r.database_name,
+  });
+  // Filial bosh shifokori — faqat o'z filiali.
+  if (chief.databaseName) return rows.filter((r) => r.database_name === chief.databaseName).map(toBranch);
+  // Asosiy baza nomi (NEXT_PUBLIC_CLINIC_BRANCH) bilan bir xil nomdagi filial navbarda ko'rsatilmaydi:
+  // u filialni asosiy baza tugmasi ifodalaydi (masalan, Buxoro kassasi asosiy bazada ishlaydi).
   const mainName = MAIN_NAME();
-  const dup = rows.some((r) => r.name.trim().toLowerCase() === mainName.toLowerCase());
-  const all: Branch[] = [
-    { key: 'main', name: dup ? `${mainName} (asosiy)` : mainName, url: main },
-    ...rows.map((r) => ({ key: r.database_name, name: r.name, url: databaseUrlWithName(main, r.database_name), databaseName: r.database_name })),
-  ];
-  return chief.databaseName ? all.filter((b) => b.databaseName === chief.databaseName) : all;
+  const sameName = (r: (typeof rows)[number]) => r.name.trim().toLowerCase() === mainName.toLowerCase();
+  return [{ key: 'main', name: mainName, url: main }, ...rows.filter((r) => !sameName(r)).map(toBranch)];
 }
 
 export async function chiefTargets(chief: ChiefAdminSession): Promise<ChiefTarget[]> {
