@@ -1,5 +1,5 @@
-import UsersLegacyRedirect from '@/components/users/UsersLegacyRedirect';
+import UsersWorkspace from '@/components/users/UsersWorkspace';
 
 export default function StaffPage() {
-  return <UsersLegacyRedirect view="staff" />;
+  return <UsersWorkspace initialView="staff" />;
 }

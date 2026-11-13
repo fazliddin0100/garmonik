@@ -1,5 +1,5 @@
-import UsersLegacyRedirect from '@/components/users/UsersLegacyRedirect';
+import UsersWorkspace from '@/components/users/UsersWorkspace';
 
 export default function DoctorsPage() {
-  return <UsersLegacyRedirect view="doctors" />;
+  return <UsersWorkspace initialView="doctors" />;
 }

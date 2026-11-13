@@ -6,13 +6,25 @@ import DoctorsPanel from '@/components/doctors/DoctorsPanel';
 import LaboratoryStaffPanel from '@/components/laboratory-staff/LaboratoryStaffPanel';
 import NursesPanel from '@/components/nurses/NursesPanel';
 import PharmacistsPanel from '@/components/pharmacists/PharmacistsPanel';
-import { usePortalNav } from '@/components/portal/PortalNavContext';
+import { usePortalNavOptional } from '@/components/portal/PortalNavContext';
 import ReceptionStaffPanel from '@/components/reception/ReceptionStaffPanel';
 import StaffUsersOverview from '@/components/users/StaffUsersOverview';
 import UsersHubPanel from '@/components/users/UsersHubPanel';
+import { useEffect, useState } from 'react';
+import type { UsersViewId } from '@/lib/users/views';
 
-export default function UsersWorkspace() {
-  const { usersView } = usePortalNav();
+export default function UsersWorkspace({ initialView }: { initialView?: UsersViewId }) {
+  const portalNav = usePortalNavOptional();
+  const [localView, setLocalView] = useState<UsersViewId>(initialView ?? 'hub');
+
+  const usersView = portalNav?.usersView ?? localView;
+  const setUsersView = portalNav?.setUsersView ?? setLocalView;
+
+  useEffect(() => {
+    if (initialView && initialView !== usersView) {
+      setUsersView(initialView);
+    }
+  }, [initialView, usersView, setUsersView]);
 
   switch (usersView) {
     case 'hub':

@@ -904,27 +904,35 @@ async function importPharmacy(list){
    Ҳар бир қўлда ёзиладиган майдон (шикоятлар, анамнез, мақсад, режа…) ўз шаблонлари рўйхатига эга.
    «Шикоятлар» шаблонлари аввалги калитда қолади — олдин сақланганлари йўқолмайди. */
 let CTPL_FIELD='complaint',CTPL_LABEL='Шикоятлар',CTPL=[],ctplEdit=null,ctplSel=[];
-const ctplKey=f=>f==='complaint'?'gp_complaint_tpl':'gp_tpl_'+f;
+/* Ҳар бир шаблон фақат ўз майдонига ва фақат уни ёзган шифокорга тегишли:
+   заҳира нусха калити ҳам фойдаланувчи + майдон бўйича ажратилган (умумий компьютерда аралашмасин). */
+let TPL_UID=null;
+const ctplOldKey=f=>f==='complaint'?'gp_complaint_tpl':'gp_tpl_'+f;
+const ctplKey=f=>'gp_tpl_u_'+TPL_UID+'_'+f;
 /* Шаблонлар серверда (ҳар бир шифокорга алоҳида, tpl/me) сақланади — исталган компьютер ва браузерда чиқади.
    localStorage — фақат заҳира нусха (сервер жавоб бермаса ёки ҳали юкланмаган бўлса). */
 let TPL_SRV=null,tplSaveT=null;
-const ctplLocal=f=>{try{const v=JSON.parse(localStorage.getItem(ctplKey(f))||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
-const ctplLoad=f=>TPL_SRV&&Array.isArray(TPL_SRV[f])?TPL_SRV[f]:ctplLocal(f);
+const ctplRead=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+const ctplLocal=f=>TPL_UID?ctplRead(ctplKey(f)):[];
+const ctplOldLocal=f=>ctplRead(ctplOldKey(f));
+/* сервер юклангач — фақат сервердаги (шу шифокорнинг) рўйхат; бўш майдон учун заҳирага қайтилмайди */
+const ctplLoad=f=>TPL_SRV?(Array.isArray(TPL_SRV[f])?TPL_SRV[f]:[]):ctplLocal(f);
 const ctplFields=()=>[...new Set([...F.querySelectorAll('[data-tpl-act]')].map(b=>b.dataset.tplField).filter(Boolean))];
 function tplPush(){if(!db||!TPL_SRV)return;clearTimeout(tplSaveT);
   tplSaveT=setTimeout(async()=>{try{await db.doc('tpl/me').set({fields:TPL_SRV})}catch(e){try{ctplNote('Шаблон серверга сақланмади: '+errText(e))}catch(_){}}},300)}
 (async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;
+  try{TPL_UID=String((user&&await user.id())||'').replace(/[^A-Za-z0-9_-]/g,'')||null}catch(e){TPL_UID=null}
   try{const snap=await db.doc('tpl/me').get();const srv=(snap.exists&&snap.data().fields)||{};
     let migrated=false;try{migrated=localStorage.getItem('gp_tpl_migrated')==='1'}catch(e){}
     let changed=false;
-    if(!migrated){for(const f of ctplFields()){const loc=ctplLocal(f);if(!loc.length)continue;const cur=Array.isArray(srv[f])?srv[f]:[];const ids=new Set(cur.map(t=>t.id));
+    if(!migrated){for(const f of ctplFields()){const loc=ctplOldLocal(f);if(!loc.length)continue;const cur=Array.isArray(srv[f])?srv[f]:[];const ids=new Set(cur.map(t=>t.id));
       const add=loc.filter(t=>t&&t.text&&!ids.has(t.id));if(add.length){srv[f]=[...cur,...add];changed=true}}}
     if(changed)await db.doc('tpl/me').set({fields:srv});
     TPL_SRV=srv;
-    try{localStorage.setItem('gp_tpl_migrated','1');for(const f of Object.keys(srv))localStorage.setItem(ctplKey(f),JSON.stringify(srv[f]))}catch(e){}
+    try{localStorage.setItem('gp_tpl_migrated','1');if(TPL_UID)for(const f of Object.keys(srv))localStorage.setItem(ctplKey(f),JSON.stringify(srv[f]))}catch(e){}
     if(!$('#ctplListModal').hidden){CTPL=ctplLoad(CTPL_FIELD);ctplRender();ctplSelInfo()}}
   catch(e){/* сервер жавоб бермади — заҳира нусха (localStorage) ишлатилади */}})();
-const ctplStore=()=>{try{localStorage.setItem(ctplKey(CTPL_FIELD),JSON.stringify(CTPL))}catch(e){}if(TPL_SRV){TPL_SRV[CTPL_FIELD]=CTPL;tplPush()}return true};
+const ctplStore=()=>{try{if(TPL_UID)localStorage.setItem(ctplKey(CTPL_FIELD),JSON.stringify(CTPL))}catch(e){}if(TPL_SRV){TPL_SRV[CTPL_FIELD]=CTPL;tplPush()}return true};
 const ctplTarget=()=>F.elements[CTPL_FIELD];
 function ctplUse(f,label){CTPL_FIELD=f;CTPL_LABEL=label||f;CTPL=ctplLoad(f);ctplSel=[]}
 function ctplNote(text){const n=$('#micMsg');if(n&&CTPL_FIELD==='complaint'){n.textContent=text;return}
@@ -940,21 +948,16 @@ for(const id of ['ctplSaveModal','ctplListModal']){const m=$('#'+id);
 function ctplEditor(t){ctplEdit=t?t.id:null;$('#ctplSaveTitle').textContent=(t?'Шаблонни таҳрирлаш':'Шаблонни сақлаш')+' — '+CTPL_LABEL;
   const cur=ctplTarget();$('#ctplName').value=t?t.name:'';$('#ctplText').value=t?t.text:(cur?cur.value.trim():'');$('#ctplMsg').textContent='';
   ctplOpen('ctplSaveModal',t||!$('#ctplText').value?'#ctplText':'#ctplName')}
-/* бошқа майдонлардаги шаблонлар (масалан, олдин «Шикоятлар»га сақланганлари) — бу майдонга ҳам қўшиш мумкин */
-function ctplOthers(){const seen=new Set();const out=[];
-  for(const b of F.querySelectorAll('[data-tpl-act="list"]')){const f=b.dataset.tplField;if(!f||f===CTPL_FIELD||seen.has(f))continue;seen.add(f);
-    for(const t of ctplLoad(f))out.push({...t,_key:'o:'+f+':'+t.id,_lab:b.dataset.tplLabel||f})}
-  return out}
-const ctplAll=()=>[...CTPL.map(t=>({...t,_key:t.id})),...ctplOthers()];
+/* ҳар бир майдон рўйхатида фақат шу майдоннинг шаблонлари — бошқа майдонларники кўрсатилмайди */
+const ctplAll=()=>CTPL.map(t=>({...t,_key:t.id}));
 function ctplRender(){const q=$('#ctplSearch').value.trim().toLowerCase(),L=$('#ctplList');
   $('#ctplListTitle').textContent='Сақланган шаблонлар — '+CTPL_LABEL;
   const hit=t=>!q||(t.name+' '+t.text).toLowerCase().includes(q);
-  const own=CTPL.filter(hit),oth=ctplOthers().filter(hit);
-  if(!CTPL.length&&!ctplOthers().length){L.innerHTML='<div class="hint">Ҳали шаблон йўқ. «'+esc(CTPL_LABEL)+'» майдонига матн ёзиб, ёнидаги «+» тугмаси билан сақланг.</div>';return}
-  if(!own.length&&!oth.length){L.innerHTML='<div class="hint">Топилмади.</div>';return}
+  const own=CTPL.filter(hit);
+  if(!CTPL.length){L.innerHTML='<div class="hint">Ҳали шаблон йўқ. «'+esc(CTPL_LABEL)+'» майдонига матн ёзиб, ёнидаги «+» тугмаси билан сақланг.</div>';return}
+  if(!own.length){L.innerHTML='<div class="hint">Топилмади.</div>';return}
   const row=(t,key,mine)=>{const on=ctplSel.includes(key);return `<div class="ctplItem"><button type="button" class="ctplUse${on?' on':''}" data-use="${esc(key)}" aria-pressed="${on}"><span class="ctplChk" aria-hidden="true">${on?'✓':''}</span><span class="ctplTx"><b>${esc(t.name)}</b><span>${esc(t.text.replace(/\s+/g,' '))}</span>${mine?'':`<span class="ctplFrom">«${esc(t._lab)}» майдонидан</span>`}</span></button>${mine?`<button type="button" data-ed="${esc(t.id)}" title="Таҳрирлаш" aria-label="Таҳрирлаш">✏️</button><button type="button" class="ctplDanger" data-del="${esc(t.id)}" title="Ўчириш" aria-label="Ўчириш">🗑</button>`:''}</div>`};
-  L.innerHTML=(own.length?own.map(t=>row(t,t.id,true)).join(''):`<div class="hint">«${esc(CTPL_LABEL)}» учун ҳали шаблон йўқ.</div>`)+
-    (oth.length?`<div class="ctplGroup">Бошқа майдонлардаги шаблонлар</div>`+oth.map(t=>row(t,t._key,false)).join(''):'')}
+  L.innerHTML=own.map(t=>row(t,t.id,true)).join('')}
 function ctplSelInfo(){const all=ctplAll();ctplSel=ctplSel.filter(id=>all.some(x=>x._key===id));const n=ctplSel.length;
   $('#ctplSelInfo').textContent=n?n+' та шаблон танланди':'Бир нечта шаблонни белгиланг — матнлари «'+CTPL_LABEL+'» майдонига қўшилади.';
   const b=$('#ctplInsert');b.disabled=!n;b.textContent=n?'Танланганларни қўшиш ('+n+')':'Танланганларни қўшиш'}
