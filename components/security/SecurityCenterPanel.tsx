@@ -1,5 +1,6 @@
 'use client';
 
+import AllUsersSection from '@/components/security/AllUsersSection';
 import FilialSection from '@/components/security/FilialSection';
 import { Button } from '@/components/ui/button';
 import {
@@ -300,6 +301,8 @@ export default function SecurityCenterPanel() {
       </section>
 
       <FilialSection />
+
+      <AllUsersSection />
 
       <section className="grid gap-4 md:grid-cols-4">
         <div className="rounded-2xl border bg-white p-4">
