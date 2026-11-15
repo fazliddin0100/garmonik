@@ -1651,16 +1651,52 @@ async function readAny(list,msg){let lines=[],imgs=[];
     else imgs.push(await toJpeg(f))}
   lines=lines.map(l=>l.trim()).filter(l=>l.replace(/[;,\s]/g,'').length>1);
   if(msg)msg.textContent='Файл ўқилди.';return {lines,imgs}}
-async function sdImport(list){const msg=$('#sd_msg');if(!list.length)return;
-  if(!sample){msg.textContent='AI уланмаган — серверда ANTHROPIC_API_KEY созланг.';return}
-  try{msg.textContent='Файл ўқилмоқда…';const {lines,imgs}=await readAny(list,msg);
-    const chunks=[];for(let i=0;i<lines.length;i+=120)chunks.push(lines.slice(i,i+120).join('\n'));let items=[];
+/* Файлдан юклаш икки босқичда: 1) файл ўқилади ва матни кўрсатилади (AI чақирилмайди);
+   2) фойдаланувчи «Тасдиқлаш»ни босгандан кейингина дорилар ажратилади. «Бекор қилиш» — ҳеч нарса сақланмайди. */
+let SD_PRE=null;
+const sdF=()=>$('#sd_fmsg')||$('#sd_msg');
+const sdFileErr=e=>e&&e.code==='xlsx'?'Excel ўқилмади — CSV қилиб сақланг.':e&&e.code==='fmt'?'Бу файл тури ўқилмайди: '+(e.name||''):e&&e.code==='pdf'?'PDF ўқиш кутубхонаси юкланмади — интернетни текшириб, саҳифани янгиланг.':(errText(e)||'Файлни ўқиб бўлмади.');
+function sdPreClear(){if(SD_PRE)SD_PRE.urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SD_PRE=null}
+/* PDF: ҳамма саҳифа (60 тагача), қаторлар сақланади; матн қатлами бўлмаса (скан) — саҳифалар расмга айлантирилади. */
+async function sdReadPdf(file){
+  if(!window.pdfjsLib)throw {code:'pdf'};
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,60);let text='';
+  for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();let y=null,line='';
+    for(const it of tc.items){const ty=Math.round(it.transform?it.transform[5]:0);if(y!==null&&Math.abs(ty-y)>3){text+=line.trim()+'\n';line=''}y=ty;line+=it.str+' '}
+    text+=line.trim()+'\n'}
+  if(text.replace(/\s/g,'').length>150)return {text,pages:doc.numPages,read:n};
+  const imgs=[],m=Math.min(n,10);for(let i=1;i<=m;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1.7});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));if(b)imgs.push(b)}
+  return {imgs,pages:doc.numPages,read:m}}
+async function sdImport(list){const msg=sdF();if(!list.length)return;sdPreClear();SD_REVIEW=[];$('#sd_review').innerHTML='';
+  try{msg.textContent='Файл ўқилмоқда…';let lines=[],imgs=[];const names=[],notes=[];
+    for(const f of list.slice(0,6)){names.push(f.name);
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const r=await sdReadPdf(f);if(r.text)lines.push(...r.text.split('\n'));else imgs.push(...r.imgs);
+        if(r.read<r.pages)notes.push(f.name+': '+r.pages+' саҳифадан фақат биринчи '+r.read+' таси ўқилди')}
+      else{const r=await readAny([f]);lines.push(...r.lines);imgs.push(...r.imgs)}}
+    if(list.length>6)notes.push('фақат биринчи 6 та файл ўқилди');
+    lines=lines.map(l=>l.trim()).filter(l=>l.replace(/[;,\s]/g,'').length>1);
+    if(!lines.length&&!imgs.length){msg.textContent='Файлдан ҳеч нарса ўқилмади — бошқа файл юкланг.';return}
+    SD_PRE={names,notes,text:lines.join('\n'),imgs,urls:imgs.map(b=>URL.createObjectURL(b))};
+    msg.textContent='Файл ўқилди — қуйида текширинг, кейин «Тасдиқлаш» ёки «Бекор қилиш».';sdPreRender()}
+  catch(e){msg.textContent=sdFileErr(e)}}
+function sdPreRender(){const box=$('#sd_review');if(!SD_PRE){box.innerHTML='';return}const P=SD_PRE,n=P.text?P.text.split('\n').length:0;
+  box.innerHTML=`<div class="note"><b>Юкланган файл:</b> ${esc(P.names.join(', '))} — ${n?n+' қатор матн':''}${n&&P.imgs.length?', ':''}${P.imgs.length?P.imgs.length+' та расм/скан саҳифа':''}.${P.notes.length?'<br>⚠ '+esc(P.notes.join('; '))+'.':''}<br>Тўғри файл бўлса — «Тасдиқлаш» (дорилар ажратилади, сақлашдан олдин яна текширасиз). Адашиб юкланган бўлса — «Бекор қилиш».</div>
+  ${n?`<textarea id="sd_pretext" class="mt-2" style="min-height:280px;font-size:13px;white-space:pre;overflow:auto">${esc(P.text)}</textarea><div class="hint">Файлдан ўқилган матн. Ортиқча қаторларни шу ерда ўчириб ташлашингиз мумкин.</div>`:''}
+  ${P.urls.length?`<div class="mt-2" style="display:flex;gap:8px;flex-wrap:wrap">${P.urls.map((u,i)=>`<img src="${u}" alt="${i+1}-саҳифа" style="max-height:260px;max-width:100%;border:1px solid #d0d5dd;border-radius:6px">`).join('')}</div><div class="hint">Матн қатлами йўқ (скан ёки расм) — «Тасдиқлаш»дан кейин дастур расмдан ўқийди.</div>`:''}
+  <div class="actions"><button type="button" class="primary" id="sd_preok">Тасдиқлаш — дориларни ажратиш</button><button type="button" id="sd_preno">Бекор қилиш</button></div>`}
+async function sdExtract(){const msg=sdF();if(!SD_PRE)return;
+  if(!sample){msg.textContent='AI уланмаган — дориларни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.';return}
+  const ta=$('#sd_pretext');const lines=(ta?ta.value:SD_PRE.text).split('\n').map(l=>l.trim()).filter(Boolean);const imgs=SD_PRE.imgs;
+  const ok=$('#sd_preok'),no=$('#sd_preno');if(ok)ok.disabled=true;if(no)no.disabled=true;
+  try{const chunks=[];for(let i=0;i<lines.length;i+=120)chunks.push(lines.slice(i,i+120).join('\n'));let items=[];
     for(let i=0;i<chunks.length;i++){msg.textContent=`Дорилар ажратилмоқда… ${i+1}/${chunks.length}`;const r=await sample.json(PROMPT_SD+'\n\nРЎЙХАТ:\n'+chunks[i],{modelTier:'default',cache:false});items.push(...((r&&r.items)||[]))}
     for(let i=0;i<imgs.length;i+=Math.max(1,maxImgs)){msg.textContent='Расмдаги дорилар ўқилмоқда…';const r=await sample.json(PROMPT_SD,{images:imgs.slice(i,i+maxImgs),modelTier:'default',cache:false});items.push(...((r&&r.items)||[]))}
-    SD_REVIEW=items.filter(x=>x&&x.inn).map(x=>({id:uid(),inn:String(x.inn).trim(),savdo:x.savdo||'',shakl:x.shakl||'ампула',kuch:x.kuch||'',yol:Array.isArray(x.yol)?x.yol.filter(Boolean):sdYol(x.yol),guruh:x.guruh||'',dalil:'B',qarshi:'',eritma_mos:'',narx:0,qoldiq:x.qoldiq==null||x.qoldiq===''?null:+x.qoldiq,faol:true}));
-    if(!SD_REVIEW.length){msg.textContent='Файлда дори топилмади.';return}
-    msg.textContent=`${SD_REVIEW.length} та дори ажратилди — текширинг ва сақланг.`;sdReviewRender()}
-  catch(e){msg.textContent=e&&e.code==='xlsx'?'Excel ўқилмади — CSV қилиб сақланг.':e&&e.code==='fmt'?'Бу файл тури ўқилмайди: '+(e.name||''):errText(e)}}
+    const found=items.filter(x=>x&&x.inn).map(x=>({id:uid(),inn:String(x.inn).trim(),savdo:x.savdo||'',shakl:x.shakl||'ампула',kuch:x.kuch||'',yol:Array.isArray(x.yol)?x.yol.filter(Boolean):sdYol(x.yol),guruh:x.guruh||'',dalil:'B',qarshi:'',eritma_mos:'',narx:0,qoldiq:x.qoldiq==null||x.qoldiq===''?null:+x.qoldiq,faol:true}));
+    if(!found.length){msg.textContent='Файлда дори топилмади (таблетка ва капсулалар олинмайди).';if(ok)ok.disabled=false;if(no)no.disabled=false;return}
+    SD_REVIEW=found;sdPreClear();msg.textContent=`${SD_REVIEW.length} та дори ажратилди — текширинг ва сақланг.`;sdReviewRender()}
+  catch(e){if(ok)ok.disabled=false;if(no)no.disabled=false;msg.textContent=errText(e)||'Дориларни ажратиб бўлмади — қайта уриниб кўринг.'}}
 function sdReviewRender(){const box=$('#sd_review');if(!SD_REVIEW.length){box.innerHTML='';return}
   box.innerHTML=`<div class="note"><b>Текшириш экрани</b> — қаторни таҳрирланг ёки ўчиринг, кейин «Базага сақлаш».</div>
   <div class="tw mt-2"><table class="t"><tr><th>Халқаро номи</th><th>Савдо</th><th>Шакл</th><th>Кучи</th><th>Йўл</th><th>Далил</th><th>Қолдиқ</th><th></th></tr>${SD_REVIEW.map((d,i)=>`<tr>
@@ -1672,10 +1708,12 @@ function sdReviewRender(){const box=$('#sd_review');if(!SD_REVIEW.length){box.in
 $('#sd_review').addEventListener('input',e=>{const i=e.target.dataset.sr;if(i===undefined)return;const d=SD_REVIEW[+i];const f=e.target.dataset.f;const v=e.target.value;
   d[f]=f==='yol'?sdYol(v):f==='qoldiq'?(v.trim()===''?null:+v):v});
 $('#sd_review').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='sd_preno'){sdPreClear();sdPreRender();sdF().textContent='Бекор қилинди — ҳеч нарса сақланмади.';return}
+  if(b.id==='sd_preok'){sdExtract();return}
   if(b.dataset.srd!==undefined){SD_REVIEW.splice(+b.dataset.srd,1);sdReviewRender();return}
-  if(b.id==='sd_rcancel'){SD_REVIEW=[];sdReviewRender();$('#sd_msg').textContent='';return}
+  if(b.id==='sd_rcancel'){SD_REVIEW=[];sdReviewRender();$('#sd_msg').textContent='';sdF().textContent='Бекор қилинди — ҳеч нарса сақланмади.';return}
   if(b.id==='sd_rsave'){const api=sdApi();if(!api){$('#sd_msg').textContent='Серверга уланмаган.';return}const add=SD_REVIEW.filter(x=>x.inn.trim());b.disabled=true;
-    try{const r=await api.importMany(add,$('#sd_replace').checked);SD=r.docs||SD;$('#sd_msg').textContent=`Базага сақланди: ${r.added} та янги, ${r.updated} та янгиланди.`;SD_REVIEW=[];sdReviewRender();sdRender()}
+    try{const r=await api.importMany(add,$('#sd_replace').checked);SD=r.docs||SD;$('#sd_msg').textContent=`Базага сақланди: ${r.added} та янги, ${r.updated} та янгиланди.`;SD_REVIEW=[];sdReviewRender();sdRender();sdF().textContent=$('#sd_msg').textContent}
     catch(err){b.disabled=false;sdErr(err)}}});
 $('#sd_file').onchange=e=>{const l=[...e.target.files];e.target.value='';sdImport(l)};
 {const dz=$('#sd_drop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));

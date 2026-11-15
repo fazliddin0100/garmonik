@@ -945,6 +945,7 @@ function GormonikTashxis() {
               <label className="stCheck"><input type="checkbox" id="sd_replace" /> эски рўйхатни алмаштириш</label>
               <input type="file" id="sd_file" multiple accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.pdf,image/*" className="w-auto" />
             </div>
+            <div className="hint mt-2" id="sd_fmsg" aria-live="polite" />
             <div id="sd_review" className="mt-2" />
             <div className="gt-grid mt-3">
               <label>Халқаро номи<input id="sd_inn" placeholder="Тиоктик кислота" /></label>
