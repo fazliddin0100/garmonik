@@ -961,8 +961,10 @@ function GormonikTashxis() {
             </div>
             <div className="actions">
               <button type="button" className="primary" id="sd_add">Қўшиш</button>
+              <button type="button" id="sd_pick">Дорилар рўйхатидан танлаш</button>
               <span className="hint" id="sd_msg" />
             </div>
+            <div id="sd_pickbox" className="mt-2" />
             <div className="drugwrap mt-2">
               <table className="dlist">
                 <thead><tr><th>Халқаро номи</th><th>Савдо</th><th>Шакл / кучи</th><th>Йўл</th><th>Далил</th><th>Қолдиқ</th><th>Ҳолат</th><th /></tr></thead>

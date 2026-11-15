@@ -1600,8 +1600,11 @@ const sdLine=d=>`${d.inn} | ${d.savdo||'—'} | ${d.shakl||''} ${d.kuch||''} | $
 const sdListText=()=>SD.filter(sdAvail).map(sdLine).join('\n');
 /* Стационар дорилари — алоҳида жадвал ва API (/api/doctor/gormonik-tashxis/stationary-drugs).
    Ёзиш — муҳаррир (бош шифокор) ёки катта ҳамшира; SD_W сервердан келади. */
-let SD_W=false,SD_EDIT=null;
+let SD_W=false,SD_EDIT=null,SD_ERR='';
 const sdApi=()=>db&&db.stDrugs?db.stDrugs:null;
+/* Базадан (қайта) ўқиш. Хато бўлса SD ўзгармайди — «бўш» билан «ўқилмади» аралашмасин. */
+async function sdLoad(){const api=sdApi();if(!api){SD_ERR='Серверга уланмаган.';return false}
+  try{const r=await api.list();SD=r.docs||[];SD_W=!!r.canWrite;SD_ERR='';sdRender();return true}catch(e){SD_ERR=errText(e)||'сервер жавоб бермади';return false}}
 const sdErr=e=>{const m=errText(e);$('#sd_msg').textContent=/permission|рухсат|403/i.test(m)?'Ёзишга рухсат йўқ (фақат муҳаррир ёки катта ҳамшира).':m};
 function sdRender(){const b=$('#sd_body');if(!b)return;const dis=SD_W?'':' disabled';
   b.innerHTML=SD.length?SD.map(d=>`<tr${d.faol===false?' class="g"':''}><td><b>${esc(d.inn)}</b><div class="g">${esc(d.guruh||'')}${d.qarshi?' · қарши: '+esc(d.qarshi):''}${d.eritma_mos?' · '+esc(d.eritma_mos):''}</div></td><td>${esc(d.savdo||'')}</td><td>${esc((d.shakl||'')+' '+(d.kuch||''))}</td><td class="g">${esc((d.yol||[]).join(', '))}</td><td>${esc(d.dalil||'')}</td>
@@ -1615,7 +1618,8 @@ function sdFormData(){const q=$('#sd_qoldiq').value.trim();
   return {inn:$('#sd_inn').value.trim(),savdo:$('#sd_savdo').value.trim(),shakl:$('#sd_shakl').value,kuch:$('#sd_kuch').value.trim(),yol:sdYol($('#sd_yol').value),guruh:$('#sd_guruh').value.trim(),
     dalil:$('#sd_dalil').value,qarshi:$('#sd_qarshi').value.trim(),eritma_mos:$('#sd_mos').value.trim(),narx:+$('#sd_narx').value||0,qoldiq:q===''?null:+q}}
 function sdFormReset(){SD_EDIT=null;SD_FORM.forEach(q=>$(q).value='');$('#sd_shakl').value='ампула';$('#sd_dalil').value='B';$('#sd_add').textContent='Қўшиш';const c=$('#sd_cancel');if(c)c.remove()}
-function sdFormEdit(d){SD_EDIT=d.id;$('#sd_inn').value=d.inn||'';$('#sd_savdo').value=d.savdo||'';$('#sd_shakl').value=d.shakl||'ампула';$('#sd_kuch').value=d.kuch||'';$('#sd_yol').value=(d.yol||[]).join(', ');
+function sdFormEdit(d){SD_EDIT=d.id;$('#sd_inn').value=d.inn||'';$('#sd_savdo').value=d.savdo||'';
+  {const s=$('#sd_shakl'),v=d.shakl||'ампула';if(![...s.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;s.appendChild(o)}s.value=v}$('#sd_kuch').value=d.kuch||'';$('#sd_yol').value=(d.yol||[]).join(', ');
   $('#sd_guruh').value=d.guruh||'';$('#sd_dalil').value=d.dalil||'B';$('#sd_qarshi').value=d.qarshi||'';$('#sd_mos').value=d.eritma_mos||'';$('#sd_narx').value=d.narx||'';$('#sd_qoldiq').value=d.qoldiq??'';
   $('#sd_add').textContent='Ўзгаришни сақлаш';if(!$('#sd_cancel')){const c=document.createElement('button');c.type='button';c.id='sd_cancel';c.textContent='Бекор қилиш';c.onclick=()=>{sdFormReset();$('#sd_msg').textContent=''};$('#sd_add').after(c)}
   $('#sd_msg').textContent='Таҳрирланмоқда: '+d.inn;$('#sd_inn').focus()}
@@ -1676,6 +1680,31 @@ $('#sd_review').addEventListener('click',async e=>{const b=e.target.closest('but
 $('#sd_file').onchange=e=>{const l=[...e.target.files];e.target.value='';sdImport(l)};
 {const dz=$('#sd_drop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
   ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>sdImport([...e.dataTransfer.files]))}
+/* 2В. «Дорилар рўйхатидан танлаш» — амбулатор рўйхатдан стационар базасига НУСХА (амбулатор рўйхат ўзгармайди). */
+const sdKey=s=>String(s||'').trim().toLowerCase();
+const sdShaklOf=d=>{const t=[d.dose,d.trade,d.note].join(' ').toLowerCase();return /шприц-ручк|ручка/.test(t)?'шприц-ручка':/флакон/.test(t)?'флакон':/таблетк/.test(t)?'таблетка':/капсул/.test(t)?'капсула':/эритма|инфуз/.test(t)?'эритма':'ампула'};
+function sdPickClose(){const box=$('#sd_pickbox');if(box)box.innerHTML=''}
+function sdPickOpen(){const box=$('#sd_pickbox');if(!box)return;if(box.innerHTML){sdPickClose();return}
+  if(!DRUGS.length){$('#sd_msg').textContent='Амбулатор «Дорилар рўйхати» бўш ёки ҳали юкланмаган.';return}
+  const have=new Set(SD.map(x=>sdKey(x.inn)));
+  box.innerHTML=`<div class="note"><b>Дорилар рўйхатидан танлаш</b> — белгиланган дорилар стационар базасига нусха кўчирилади; амбулатор «Дорилар рўйхати» ўзгармайди.</div>
+  <input id="sd_pq" class="mt-2" placeholder="Қидириш: номи, савдо номи, гуруҳ">
+  <div class="drugwrap mt-2"><table class="dlist"><thead><tr><th></th><th>Халқаро номи</th><th>Савдо</th><th>Дозаси</th><th>Гуруҳ</th></tr></thead><tbody>${DRUGS.map(d=>{const has=have.has(sdKey(d.inn));
+    return `<tr data-pk="${esc([d.inn,d.trade,d.group].join(' ').toLowerCase())}"><td><input type="checkbox" data-pid="${esc(d.id)}"${has?' disabled':''}></td><td><b>${esc(d.inn)}</b>${has?' <span class="g">— базада бор</span>':''}</td><td>${esc(d.trade||'')}</td><td>${esc(d.dose||'')}</td><td class="g">${esc(d.group||'')}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="actions"><button type="button" class="primary" id="sd_pksave">Стационар базасига қўшиш</button><button type="button" id="sd_pkcancel">Бекор қилиш</button><span class="hint" id="sd_pkn"></span></div>`}
+{const pk=$('#sd_pick');if(pk)pk.onclick=sdPickOpen;const box=$('#sd_pickbox');
+  if(box){box.addEventListener('input',e=>{if(e.target.id!=='sd_pq')return;const q=e.target.value.trim().toLowerCase();box.querySelectorAll('tr[data-pk]').forEach(r=>r.hidden=!!q&&!r.dataset.pk.includes(q))});
+    box.addEventListener('change',e=>{if(!e.target.dataset.pid)return;const n=box.querySelectorAll('input[data-pid]:checked').length;$('#sd_pkn').textContent=n?n+' та белгиланди':''});
+    box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.id==='sd_pkcancel'){sdPickClose();return}
+      if(b.id!=='sd_pksave')return;const api=sdApi();if(!api){$('#sd_msg').textContent='Серверга уланмаган.';return}
+      const ids=[...box.querySelectorAll('input[data-pid]:checked')].map(i=>i.dataset.pid);const seen=new Set();
+      const items=DRUGS.filter(d=>ids.includes(d.id)&&d.inn&&!seen.has(sdKey(d.inn))&&seen.add(sdKey(d.inn)))
+        .map(d=>({inn:String(d.inn).trim(),savdo:d.trade||'',shakl:sdShaklOf(d),kuch:d.dose||'',yol:[],guruh:d.group||'',dalil:'B',qarshi:'',eritma_mos:'',narx:0,qoldiq:null,faol:true}));
+      if(!items.length){$('#sd_pkn').textContent='Дори белгиланмаган.';return}
+      b.disabled=true;
+      try{const r=await api.importMany(items,false);SD=r.docs||SD;sdPickClose();sdRender();$('#sd_msg').textContent=`Стационар базасига қўшилди: ${r.added} та. Йўл, қарши кўрсатма ва қолдиқни ✏️ орқали тўлдиринг.`}
+      catch(err){b.disabled=false;sdErr(err)}})}}
 
 /* ---------- 4. Физиотерапия аппаратлари реестри ---------- */
 const FA_TYPES=['магнитотерапия','электрофорез','дарсонваль','лазер (фотобиомодуляция)','УВЧ','ультратовуш/фонофорез','ПНЭС/TENS','прессотерапия (пневмокомпрессия)','гальванизация','амплипульс','ЛФК (даволаш жисмоний тарбияси)','массаж','озокерит/парафин','гидротерапия','бошқа'];
@@ -1972,7 +2001,11 @@ async function kuGenerate(fix,opt={}){
   if(!sample){$('#ku_msg').textContent='AI уланмаган — серверда ANTHROPIC_API_KEY созланг.';return}
   if(busy)return;if(!KU_SEL.size){$('#ku_msg').textContent='Касалликни белгиланг.';return}
   if(!sv('st_w')){$('#ku_msg').textContent='Вазнни киритинг (Бемор блокида).';$('#st_w').focus();return}
-  if(!SD.filter(sdAvail).length){$('#ku_msg').textContent='Стационар дорилари базаси бўш — режа фақат шу базадан тузилади. «Созламалар → Стационар дорилари»ни тўлдиринг.';return}
+  /* «База бўш» текшируви: аввал базадан қайта ўқилади, фақат шундан кейин ҳам 0 бўлса — хабар. */
+  if(!SD.filter(sdAvail).length){$('#ku_msg').textContent='Стационар дорилари базаси текширилмоқда…';const ok=await sdLoad();
+    if(!SD.filter(sdAvail).length){$('#ku_msg').textContent=!ok?'Стационар дорилари базасини ўқиб бўлмади ('+SD_ERR+'). Интернетни текшириб, қайта уриниб кўринг.'
+      :SD.length?'Стационар дорилари базасидаги ҳамма дори нофаол ёки қолдиғи 0 — «Созламалар → Стационар дорилари»да фаоллаштиринг ёки қолдиқни тузатинг.'
+      :'Стационар дорилари базаси бўш — режа фақат шу базадан тузилади. «Созламалар → Стационар дорилари»ни тўлдиринг.';return}}
   const tplMode=opt.tpl||(fix&&KU&&KU.shablon&&TP_CHECK);
   const pat=kuPatient();const fzf=kuFzFlagsText();if(fzf.length)pat.push('Физиотерапия учун белгилар: '+fzf.join('; '));
   const D=$('#ku_days').value;setBusy(true);$('#ku_go').disabled=true;$('#ku_redo').disabled=true;
@@ -2081,10 +2114,11 @@ $('#kr_word').onclick=async()=>{
 
 /* ---------- созламаларни юклаш ---------- */
 (async()=>{if(!await waitDb())return;
-  try{const r=await sdApi().list();SD=r.docs;SD_W=r.canWrite}catch(e){SD=[];SD_W=false}
+  const sdOk=await sdLoad();
   [TPL,FA,FB]=await Promise.all([getDoc('kurs_shablon'),getDoc('fizio_apparat'),getDoc('fizio_band')]);TPL=TPL.map(tpNorm);
   sdRender();tpLibRender();faRender();
-  if(!SD_W){$('#sd_box').querySelectorAll('input,select,button').forEach(x=>x.disabled=true);const z=$('#sd_drop');if(z)z.hidden=true}
+  if(!SD_W){$('#sd_box').querySelectorAll('input,select,button').forEach(x=>x.disabled=true);const z=$('#sd_drop');if(z)z.hidden=true;
+    $('#sd_msg').textContent=sdOk?'Сизда ёзиш ҳуқуқи йўқ — базани муҳаррир (бош шифокор) ёки катта ҳамшира тўлдиради.':'Базани ўқиб бўлмади: '+SD_ERR}
   const ed=isEd();for(const id of ['#tp_box','#fa_box']){const b=$(id);if(!b)continue;b.querySelectorAll('input,select,button').forEach(x=>{if(!ed&&!x.closest('#tp_lib'))x.disabled=true})}
   if(!ed){const z=$('#tp_drop');if(z)z.hidden=true}
   if(ed){TK=await getDoc('st_taklif');tkRender()}})();
