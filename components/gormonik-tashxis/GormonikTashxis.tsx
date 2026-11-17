@@ -517,6 +517,8 @@ function GormonikTashxis() {
 
             <div className="actions">
               <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
+              {/* ⚡ Тезкор — клиника протоколи бўйича (сунъий интеллектсиз ҳам ишлайди) */}
+              <button type="button" id="tez" style={{ borderColor: 'var(--brand)', color: 'var(--brand)', fontWeight: 700 }}>⚡ Тезкор</button>
               <span className="hint" id="tm_warn" />
               <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
@@ -1044,6 +1046,18 @@ function GormonikTashxis() {
 
         {/* ============================= Назорат ============================= */}
         <section id="rev" hidden>
+          <div className="card mb-4 px-[18px] py-4" id="tzj_box">
+            <h3 className="mt-0 mb-1.5">⚡ Тезкор журнали</h3>
+            <p className="hint mt-0">Ҳар бир Word бланка — бир қатор (исмсиз): режим, протоколлар, МКБ, шифокор қўшган ва олиб ташлаган дорилар, огоҳлантиришлар. Ойда бир марта Excel га юкланг.</p>
+            <div className="gt-grid">
+              <label>Дан<input id="tzj_from" type="date" /></label>
+              <label>Гача<input id="tzj_to" type="date" /></label>
+            </div>
+            <div className="actions">
+              <button type="button" className="primary" id="tzj_xlsx">Excel га юклаш</button>
+              <span className="hint" id="tzj_msg" />
+            </div>
+          </div>
           <div className="card mb-4 px-[18px] py-4" id="cl_box">
             <h3 className="mt-0 mb-1.5">Ўзгаришлар журнали</h3>
             <p className="hint mt-0">Ҳар бир чиқаришдан кейин бир қатор: нима ўзгарди, синов натижаси ва ким чиқарди. Шифокорларга қисқа хабар «Ташхис ва даво» тепасида кўрсатилади.</p>

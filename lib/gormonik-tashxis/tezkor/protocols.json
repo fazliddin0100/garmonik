@@ -1,0 +1,2982 @@
+{
+ "versiya": "2026-11-17",
+ "manba": "Гормоник протоколлари (Claude Docs) + 265 бланка",
+ "shart_grammatikasi": {
+  "lab": "{lab, op(<,<=,>,>=,=), qiymat} — лаборатория майдони",
+  "belgi": "{belgi} — шифокор белгилайдиган/шикоятдан олинадиган белги",
+  "qolda": "{qolda:\"матн\"} — шифокор экранда тасдиқлайди (ҳа/йўқ тугмаси)",
+  "jins": "erkak|ayol",
+  "yosh": "[мин, макс]",
+  "any/all/emas": "мантиқ",
+  "kamida_2": "рўйхатдан камида 2 таси",
+  "dori_bor": "режада шу дори бор",
+  "diagnoz_bor": "шу протокол танланган",
+  "lab_yoq": "таҳлил киритилмаган",
+  "hb_norma": "Hb жинсга кўра нормада",
+  "hba1c_maqsaddan_yuqori": "HbA1c > шахсий мақсад",
+  "null": "шартсиз (асосий) ёки ҳар доим текширилади"
+ },
+ "laboratoriya": {
+  "hba1c": "HbA1c, %",
+  "glucose": "Оч қоринга қанд, ммоль/л",
+  "insulin": "Инсулин, мкМЕ/мл",
+  "homa_ir": "HOMA-IR (ҳисобланади)",
+  "tsh": "ТТГ, мМЕ/л",
+  "ft4": "Эркин Т4, пмоль/л",
+  "ft4_lln": "Эркин Т4 қуйи чегараси (лаборатория меъёри)",
+  "anti_tpo": "Анти-ТПО, МЕ/мл",
+  "trab": "АТ-рТТГ, МЕ/л",
+  "ferritin": "Ферритин, нг/мл",
+  "hb": "Гемоглобин, г/л",
+  "mcv": "MCV, фл",
+  "vitd": "25-OH-D, нг/мл",
+  "ldl": "ЛПНП, ммоль/л",
+  "tg": "Триглицерид, ммоль/л",
+  "alt": "АЛТ",
+  "ast": "АСТ",
+  "plt": "Тромбоцит, ×10⁹/л",
+  "egfr": "eGFR (ҳисобланади)",
+  "acr": "Альбумин/креатинин, мг/ммоль",
+  "k": "Калий",
+  "na": "Натрий",
+  "bicarb": "Бикарбонат, ммоль/л",
+  "testosterone": "Тестостерон, нмоль/л",
+  "lh": "ЛГ",
+  "fsh": "ФСГ",
+  "prolactin": "Пролактин",
+  "shbg": "ГСПГ",
+  "cortisol": "Эрталабки кортизол, нмоль/л",
+  "acth": "АКТГ",
+  "hct": "Гематокрит, %",
+  "psa": "ПСА",
+  "b12": "B12",
+  "bmi": "ТМИ (ҳисобланади)",
+  "age": "Ёш",
+  "sex": "Жинс (erkak/ayol)",
+  "fib4": "FIB-4 (ҳисобланади)",
+  "pulse": "Пульс",
+  "ft3": "Эркин Т3"
+ },
+ "belgilar": {
+  "xavotir": "Хавотир, асабийлик, уйқусизлик",
+  "taxikardiya": "Тахикардия, титраш",
+  "gipergidroz": "Кафт-товон терлаши",
+  "tirishish": "Тиришиш / ПМС",
+  "sikl_buzilgan": "Ҳайз бузилган (цикл >35 кун)",
+  "girsutizm": "Гирсутизм / акне",
+  "farzand_rejasi": "Фарзанд режаси (1 йил ичида)",
+  "homilador": "Ҳомиладор",
+  "emizish": "Эмизяпти",
+  "kontratseptsiya": "Ишончли контрацепция бор",
+  "yukqtk": "Юрак-қон томир касаллиги (инфаркт, инсульт, стент)",
+  "ag": "Артериал гипертензия",
+  "neyropatiya": "Полинейропатия тасдиқланган (DN4 ≥4 / монофиламент)",
+  "ogriqli_neyropatiya": "Оғриқли нейропатия",
+  "xbk": "Сурункали буйрак касаллиги",
+  "ut_loyqasi": "Ўт лойқаси / тош (УЗИ)",
+  "tez_vazn": "Вазн тез тушяпти (>1,5 кг/ҳафта)",
+  "xolestaz": "Холестаз (ГГТ/ИФ юқори)",
+  "bachadon": "Бачадон сақланган",
+  "jarrohlik_menopauza": "Тухумдонлар олинган",
+  "libido_past": "Либидо пасайган",
+  "erektil": "Эректил дисфункция",
+  "nitrat": "Нитрат қабул қилади",
+  "orbitopatiya": "Эндокрин офтальмопатия (енгил)",
+  "gipo_xavf": "Гипогликемия хавфи юқори (кекса, ёлғиз, тез-тез гипо)",
+  "retinopatiya": "Ретинопатия",
+  "tovon": "Диабетик товон / оёқ ишемияси",
+  "gidrokortizon_yoq": "Гидрокортизон топилмайди",
+  "tvt_anamnez": "Вена тромбози анамнезда",
+  "sut_bezi_saraton": "Сут бези / эндометрий саратони"
+ },
+ "protokollar": [
+  {
+   "id": "thyroid_hypo",
+   "nomi": "Гипотиреоз / АИТ",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "tsh",
+        "op": "<=",
+        "qiymat": 4.0
+       },
+       {
+        "lab": "anti_tpo",
+        "op": ">",
+        "qiymat": 34
+       }
+      ]
+     },
+     "matn": "Аутоиммун тиреоидит, эутиреоз",
+     "mkb": "E06.3"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "tsh",
+        "op": ">",
+        "qiymat": 4.0
+       },
+       {
+        "lab": "tsh",
+        "op": "<=",
+        "qiymat": 10
+       }
+      ]
+     },
+     "matn": "Аутоиммун тиреоидит. Субклиник гипотиреоз",
+     "mkb": "E06.3, E03.8"
+    },
+    {
+     "shart": {
+      "lab": "tsh",
+      "op": ">",
+      "qiymat": 10
+     },
+     "matn": "Аутоиммун тиреоидит. Гипотиреоз, декомпенсация",
+     "mkb": "E06.3, E03.8"
+    },
+    {
+     "shart": {
+      "qolda": "Тиреоидэктомиядан кейин"
+     },
+     "matn": "Операциядан кейинги гипотиреоз ({yil})",
+     "mkb": "E89.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "levothyroxine",
+     "sxema": "Манифест: 1,6 мкг/кг; субклиник: 25–50 мкг; 60+ ёш/юрак: 12,5–25 мкг. Эрталаб оч қоринга, овқатдан 40 дақ олдин — доимий",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "lab": "tsh",
+        "op": ">",
+        "qiymat": 10
+       },
+       {
+        "qolda": "Тиреоидэктомиядан кейин"
+       },
+       {
+        "all": [
+         {
+          "lab": "tsh",
+          "op": ">",
+          "qiymat": 4
+         },
+         {
+          "any": [
+           {
+            "belgi": "farzand_rejasi"
+           },
+           {
+            "lab": "anti_tpo",
+            "op": ">",
+            "qiymat": 34
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ТТГ ва анти-ТПО"
+    },
+    {
+     "dori": "selenium",
+     "sxema": "200 мкг эрталаб овқатдан кейин — 3 ой (6 ойдан ортиқ эмас)",
+     "asosiy": false,
+     "shart": {
+      "lab": "anti_tpo",
+      "op": ">",
+      "qiymat": 34
+     },
+     "sabab": "анти-ТПО юқори"
+    },
+    {
+     "dori": "d3",
+     "sxema": "5-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D паст"
+    },
+    {
+     "dori": "iron_oral",
+     "sxema": "6-протокол бўйича, Эутироксдан 4 соат ажратиб",
+     "asosiy": false,
+     "shart": {
+      "lab": "ferritin",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "ферритин паст"
+    },
+    {
+     "dori": "tofisopam",
+     "sxema": "50 мг 2 марта, 20–30 кун",
+     "asosiy": false,
+     "shart": {
+      "belgi": "xavotir"
+     },
+     "sabab": "хавотир"
+    }
+   ],
+   "tahlillar": [
+    "tsh",
+    "ft4",
+    "anti_tpo",
+    "Қалқонсимон без УЗИ"
+   ],
+   "nazorat": "Доза ўзгарса 6–8 ҳафтада ТТГ ва эркин Т4; компенсацияда 6–12 ойда. Мақсад ТТГ 0,5–2,5 (фарзанд режасида <2,5), 60+ ёшда 1–4.",
+   "yozilmaydi": [
+    {
+     "dori": "potassium_iodide",
+     "shart": {
+      "emas": {
+       "belgi": "homilador"
+      }
+     },
+     "sabab": "АИТ да йод 150 мкг дан ортиқ ҳомиладорликдан ташқари тавсия этилмайди",
+     "daraja": "amber"
+    },
+    {
+     "dori": "levothyroxine",
+     "shart": {
+      "lab": "tsh",
+      "op": "<=",
+      "qiymat": 4.0
+     },
+     "sabab": "ТТГ нормада Эутирокс «вазн/чарчоқ учун» ёзилмайди",
+     "daraja": "red"
+    }
+   ]
+  },
+  {
+   "id": "thyrotox",
+   "nomi": "Тиреотоксикоз",
+   "tashxislar": [
+    {
+     "shart": {
+      "lab": "trab",
+      "op": ">",
+      "qiymat": 1.75
+     },
+     "matn": "Диффуз токсик буқоқ (Грейвс касаллиги). Тиреотоксикоз",
+     "mkb": "E05.0"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "trab",
+        "op": "<=",
+        "qiymat": 1.75
+       },
+       {
+        "lab": "anti_tpo",
+        "op": ">",
+        "qiymat": 34
+       }
+      ]
+     },
+     "matn": "Аутоиммун тиреоидит, деструктив (вақтинча) тиреотоксикоз",
+     "mkb": "E06.3"
+    },
+    {
+     "shart": {
+      "qolda": "УЗИ/сцинтиграфияда токсик тугун"
+     },
+     "matn": "Токсик тугунли буқоқ",
+     "mkb": "E05.1 / E05.2"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "thiamazole",
+     "sxema": "Т4 1,5 баравар → 10–15 мг; 2–3 баравар → 20–30 мг кунига. Т4 нормага келгач 5–10 мг, 12–18 ой",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "lab": "trab",
+        "op": ">",
+        "qiymat": 1.75
+       },
+       {
+        "qolda": "УЗИ/сцинтиграфияда токсик тугун"
+       }
+      ]
+     },
+     "sabab": "Грейвс ёки токсик тугун"
+    },
+    {
+     "dori": "propranolol",
+     "sxema": "40 мг ½ таб 2–3 марта, Т4 нормага келгунча",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "belgi": "taxikardiya"
+       },
+       {
+        "lab": "pulse",
+        "op": ">",
+        "qiymat": 90
+       }
+      ]
+     },
+     "sabab": "тахикардия"
+    },
+    {
+     "dori": "tofisopam",
+     "sxema": "50 мг 2 марта, 20–30 кун",
+     "asosiy": false,
+     "shart": {
+      "belgi": "xavotir"
+     },
+     "sabab": "хавотир"
+    },
+    {
+     "dori": "selenium",
+     "sxema": "200 мкг кунига, 6 ой",
+     "asosiy": false,
+     "shart": {
+      "belgi": "orbitopatiya"
+     },
+     "sabab": "енгил офтальмопатия"
+    }
+   ],
+   "tahlillar": [
+    "tsh",
+    "ft4",
+    "ft3",
+    "trab",
+    "УЗИ",
+    "УҚТ ва АЛТ (Тирозолдан олдин)"
+   ],
+   "nazorat": "Т4 ва Т3 ҳар 4–6 ҳафтада (ТТГ 2–3 ой паст қолиши мумкин). УҚТ ва АЛТ 1 ва 3 ойда.",
+   "bemorga_eslatma": "Иситма ва томоқ оғриғи бўлса — Тирозолни тўхтатиб, шу куни УҚТ топширинг.",
+   "yozilmaydi": [
+    {
+     "dori": "thiamazole",
+     "shart": {
+      "all": [
+       {
+        "emas": {
+         "lab": "trab",
+         "op": ">",
+         "qiymat": 1.75
+        }
+       },
+       {
+        "emas": {
+         "qolda": "УЗИ/сцинтиграфияда токсик тугун"
+        }
+       }
+      ]
+     },
+     "sabab": "АТ-рТТГ йўқ ёки манфий — деструктив тиреотоксикозда Тирозол гипотиреозга олиб боради",
+     "daraja": "red"
+    },
+    {
+     "dori": "thiamazole",
+     "shart": {
+      "belgi": "homilador"
+     },
+     "sabab": "1-триместрда ПТУ",
+     "daraja": "red"
+    },
+    {
+     "dori": "ashwagandha",
+     "shart": null,
+     "sabab": "Т4 ни оширади",
+     "daraja": "red"
+    },
+    {
+     "dori": "potassium_iodide",
+     "shart": null,
+     "sabab": "Тиреотоксикозда йод мумкин эмас",
+     "daraja": "red"
+    },
+    {
+     "dori": "immuno_metabolic_iv",
+     "shart": null,
+     "sabab": "Далили йўқ",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "insulin_resistance",
+   "nomi": "Инсулинорезистентлик / метаболик синдром",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "homa_ir",
+        "op": ">",
+        "qiymat": 2.7
+       },
+       {
+        "lab": "hba1c",
+        "op": "<",
+        "qiymat": 5.7
+       },
+       {
+        "lab": "glucose",
+        "op": "<",
+        "qiymat": 6.1
+       }
+      ]
+     },
+     "matn": "Инсулинорезистентлик",
+     "mkb": "E88.8"
+    },
+    {
+     "shart": {
+      "qolda": "Бел айланаси + ТГ/ЛПВП/АБ мезонлари"
+     },
+     "matn": "Метаболик синдром",
+     "mkb": "E88.8"
+    },
+    {
+     "shart": {
+      "any": [
+       {
+        "all": [
+         {
+          "lab": "hba1c",
+          "op": ">=",
+          "qiymat": 5.7
+         },
+         {
+          "lab": "hba1c",
+          "op": "<",
+          "qiymat": 6.5
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "lab": "glucose",
+          "op": ">=",
+          "qiymat": 6.1
+         },
+         {
+          "lab": "glucose",
+          "op": "<",
+          "qiymat": 7.0
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Предиабет",
+     "mkb": "R73.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "metformin",
+     "sxema": "ХР 500 мг кечки овқатдан кейин 10 кун → 1000 мг; ишламаса 1500–2000 мг. 3–6 ой",
+     "asosiy": true,
+     "shart": {
+      "emas": {
+       "lab": "egfr",
+       "op": "<",
+       "qiymat": 30
+      }
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "myo_inositol",
+     "sxema": "2 г кунига 2 марта, 3 ой",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "homa_ir",
+        "op": ">",
+        "qiymat": 2.7
+       },
+       {
+        "all": [
+         {
+          "jins": "ayol"
+         },
+         {
+          "belgi": "sikl_buzilgan"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ИР ёки ҳайз бузилган"
+    },
+    {
+     "dori": "semaglutide",
+     "sxema": "4-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 30
+       },
+       {
+        "all": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 27
+         },
+         {
+          "lab": "homa_ir",
+          "op": ">",
+          "qiymat": 2.7
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ТМИ"
+    },
+    {
+     "dori": "d3",
+     "sxema": "5-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D паст"
+    },
+    {
+     "dori": "magnesium_b6",
+     "sxema": "Магне B6 форте 2 таб 2 марта, 2 ой",
+     "asosiy": false,
+     "shart": {
+      "belgi": "tirishish"
+     },
+     "sabab": "тиришиш/ПМС"
+    }
+   ],
+   "tahlillar": [
+    "glucose",
+    "insulin",
+    "hba1c",
+    "Липидограмма",
+    "alt",
+    "ast",
+    "egfr",
+    "Жигар УЗИ"
+   ],
+   "nazorat": "3 ойда HbA1c, HOMA-IR, вазн, бел. Метформин 1 йилдан ортиқ — йилда B12.",
+   "yozilmaydi": [
+    {
+     "dori": "metformin",
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "eGFR <30",
+     "daraja": "red"
+    },
+    {
+     "kombinatsiya": [
+      "myo_inositol",
+      "chromium",
+      "berberine"
+     ],
+     "maks": 1,
+     "sabab": "Бу учтасидан биттаси",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "obesity",
+   "nomi": "Семизлик",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 25
+       },
+       {
+        "lab": "bmi",
+        "op": "<",
+        "qiymat": 30
+       }
+      ]
+     },
+     "matn": "Ортиқча вазн (ТМИ {bmi})",
+     "mkb": "E66.3"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 30
+       },
+       {
+        "lab": "bmi",
+        "op": "<",
+        "qiymat": 35
+       }
+      ]
+     },
+     "matn": "Семизлик I даража (ТМИ {bmi})",
+     "mkb": "E66.0"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 35
+       },
+       {
+        "lab": "bmi",
+        "op": "<",
+        "qiymat": 40
+       }
+      ]
+     },
+     "matn": "Семизлик II даража (ТМИ {bmi})",
+     "mkb": "E66.0"
+    },
+    {
+     "shart": {
+      "lab": "bmi",
+      "op": ">=",
+      "qiymat": 40
+     },
+     "matn": "Семизлик III даража (ТМИ {bmi})",
+     "mkb": "E66.0"
+    },
+    {
+     "shart": {
+      "qolda": "Болаликдан бошланган, оилавий"
+     },
+     "matn": "… болаликдан бошланган, оилавий семизлик",
+     "mkb": "E66.8"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "semaglutide",
+     "sxema": "Тери остига ҳафтада 1 марта: 0,25 мг 4 ҳафта → 0,5 → 1,0 → 1,7 мг. Ҳар ой кўрик",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 30
+         },
+         {
+          "all": [
+           {
+            "lab": "bmi",
+            "op": ">=",
+            "qiymat": 27
+           },
+           {
+            "any": [
+             {
+              "lab": "homa_ir",
+              "op": ">",
+              "qiymat": 2.7
+             },
+             {
+              "belgi": "ag"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "emizish"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       },
+       {
+        "yosh": [
+         18,
+         120
+        ]
+       }
+      ]
+     },
+     "sabab": "ТМИ"
+    },
+    {
+     "dori": "metformin",
+     "sxema": "3-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "homa_ir",
+        "op": ">",
+        "qiymat": 2.7
+       },
+       {
+        "lab": "hba1c",
+        "op": ">=",
+        "qiymat": 5.7
+       }
+      ]
+     },
+     "sabab": "ИР/предиабет"
+    },
+    {
+     "dori": "udca",
+     "sxema": "500 мг кечқурун, семаглутид давомида (2–6 ой). Мақсад: ўт тоши профилактикаси",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "dori_bor": "semaglutide"
+       },
+       {
+        "any": [
+         {
+          "belgi": "tez_vazn"
+         },
+         {
+          "belgi": "ut_loyqasi"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "тез вазн ташлаш/ўт лойқаси"
+    },
+    {
+     "dori": "myo_inositol",
+     "sxema": "3-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "homa_ir",
+        "op": ">",
+        "qiymat": 2.7
+       },
+       {
+        "all": [
+         {
+          "jins": "ayol"
+         },
+         {
+          "belgi": "sikl_buzilgan"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ИР/цикл"
+    },
+    {
+     "dori": "d3",
+     "sxema": "5-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D паст"
+    }
+   ],
+   "tahlillar": [
+    "Вазн, бўй, бел, АБ",
+    "glucose",
+    "insulin",
+    "hba1c",
+    "Липидлар",
+    "alt",
+    "tsh",
+    "ft4",
+    "Аёлда цикл бузилса: prolactin, testosterone, shbg"
+   ],
+   "nazorat": "1 ой — чидамлилик ва доза; 3 ой — −5%; 6 ой — −5–10%.",
+   "majburiy_ogohlantirish": [
+    {
+     "shart": {
+      "all": [
+       {
+        "jins": "ayol"
+       },
+       {
+        "yosh": [
+         18,
+         45
+        ]
+       },
+       {
+        "dori_bor": "semaglutide"
+       }
+      ]
+     },
+     "matn": "Контрацепция бўйича маслаҳат берилсин; ҳомиладорликдан 2 ой олдин тўхтатилади",
+     "daraja": "amber"
+    },
+    {
+     "shart": {
+      "dori_bor": "semaglutide"
+     },
+     "matn": "Сўралсин: панкреатит анамнези, оилада медулляр саратон/MEN2",
+     "daraja": "amber"
+    }
+   ],
+   "yozilmaydi": [
+    {
+     "dori": "potassium_iodide",
+     "shart": {
+      "emas": {
+       "belgi": "homilador"
+      }
+     },
+     "sabab": "Семизлик учун йод кўрсатма эмас",
+     "daraja": "amber"
+    },
+    {
+     "dori": "levothyroxine",
+     "shart": {
+      "lab": "tsh",
+      "op": "<=",
+      "qiymat": 4.0
+     },
+     "sabab": "ТТГ нормада",
+     "daraja": "red"
+    }
+   ]
+  },
+  {
+   "id": "vitd",
+   "nomi": "D витамин танқислиги",
+   "tashxislar": [
+    {
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 20
+     },
+     "matn": "D витамин танқислиги",
+     "mkb": "E55.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "vitd",
+        "op": ">=",
+        "qiymat": 20
+       },
+       {
+        "lab": "vitd",
+        "op": "<",
+        "qiymat": 30
+       }
+      ]
+     },
+     "matn": "D витамин етишмовчилиги",
+     "mkb": "E55.9"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "d3",
+     "sxema": "10 000 МЕ кунига эрталаб овқат билан (ёки Детрисин 50 000 МЕ 5 кунда 1 марта) — 3 ой, кейин 25-OH-D қайта",
+     "asosiy": true,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": ""
+    }
+   ],
+   "qayta_kurik_qoidasi": [
+    {
+     "shart": {
+      "lab": "vitd",
+      "op": ">",
+      "qiymat": 70
+     },
+     "matn": "5000 МЕ кунига"
+    },
+    {
+     "shart": {
+      "lab": "vitd",
+      "op": "<=",
+      "qiymat": 70
+     },
+     "matn": "10 000 МЕ давом"
+    },
+    {
+     "shart": {
+      "lab": "vitd",
+      "op": ">",
+      "qiymat": 100
+     },
+     "matn": "D3 тўхтатилади, кальций текширилади",
+     "daraja": "red"
+    }
+   ],
+   "tahlillar": [
+    "vitd"
+   ],
+   "nazorat": "Ҳар 3 ойда 25-OH-D.",
+   "yozilmaydi": [
+    {
+     "dori": "d3",
+     "shart": {
+      "lab_yoq": "vitd"
+     },
+     "sabab": "25-OH-D ўлчанмаган — ташхис қўйилмайди, таҳлилга йўлланма (шифокор қарори)",
+     "daraja": "amber"
+    },
+    {
+     "dori": "calcium_d3",
+     "shart": {
+      "emas": {
+       "qolda": "Остеопения/остеопороз ёки кальций кам истеъмол"
+      }
+     },
+     "sabab": "Кўрсатма йўқ",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "anemia",
+   "nomi": "Анемия / темир танқислиги",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": "<",
+        "qiymat": 30
+       },
+       {
+        "hb_norma": true
+       }
+      ]
+     },
+     "matn": "Латент темир танқислиги (ферритин {ferritin})",
+     "mkb": "E61.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": "<",
+        "qiymat": 30
+       },
+       {
+        "lab": "hb",
+        "op": ">=",
+        "qiymat": 110
+       },
+       {
+        "hb_norma": false
+       }
+      ]
+     },
+     "matn": "Темир танқислиги анемияси, енгил (Hb {hb} г/л)",
+     "mkb": "D50.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": "<",
+        "qiymat": 30
+       },
+       {
+        "lab": "hb",
+        "op": ">=",
+        "qiymat": 80
+       },
+       {
+        "lab": "hb",
+        "op": "<",
+        "qiymat": 110
+       }
+      ]
+     },
+     "matn": "Темир танқислиги анемияси, ўрта оғирлик (Hb {hb} г/л)",
+     "mkb": "D50.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": "<",
+        "qiymat": 30
+       },
+       {
+        "lab": "hb",
+        "op": "<",
+        "qiymat": 80
+       }
+      ]
+     },
+     "matn": "Темир танқислиги анемияси, оғир (Hb {hb} г/л)",
+     "mkb": "D50.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab_yoq": "ferritin"
+       },
+       {
+        "lab": "mcv",
+        "op": "<",
+        "qiymat": 80
+       },
+       {
+        "hb_norma": false
+       }
+      ]
+     },
+     "matn": "Микроцитар анемия (Hb {hb} г/л), темир танқислиги эҳтимоли",
+     "mkb": "D64.9"
+    }
+   ],
+   "izoh": "Hb норма: аёл ≥120, эркак ≥130 г/л (hb_norma шу бўйича ҳисобланади).",
+   "dorilar": [
+    {
+     "dori": "iron_oral",
+     "sxema": "Мальтофер Фол 1 таб кунига 1 марта овқатдан 2 соат кейин; Hb нормага келгунча + яна 3 ой",
+     "asosiy": true,
+     "shart": {
+      "lab": "ferritin",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "iron_iv",
+     "sxema": "NaCl 0,9% 100 мл + Феркари 500–1000 мг, 15 дақиқада, №1",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": "<",
+        "qiymat": 30
+       },
+       {
+        "any": [
+         {
+          "lab": "hb",
+          "op": "<",
+          "qiymat": 90
+         },
+         {
+          "qolda": "Ичиладиган темир ёқмади/3 ойда фойда йўқ"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "Hb <90 ёки перорал самарасиз"
+    },
+    {
+     "dori": "folic_acid",
+     "sxema": "1 мг кунига, 2–3 ой",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "qolda": "Фолат паст"
+       },
+       {
+        "belgi": "farzand_rejasi"
+       }
+      ]
+     },
+     "sabab": "фолат/фарзанд режаси"
+    },
+    {
+     "dori": "b12",
+     "sxema": "1000 мкг м/о кун ора №10",
+     "asosiy": false,
+     "shart": {
+      "lab": "b12",
+      "op": "<",
+      "qiymat": 200
+     },
+     "sabab": "B12 паст"
+    }
+   ],
+   "tahlillar": [
+    "УҚТ (MCV, MCH, эритроцит)",
+    "ferritin",
+    "Зардоб темири",
+    "СРБ"
+   ],
+   "sababini_topish": [
+    "Ҳайз кўп — гинеколог",
+    "Эркак ва менопаузадаги аёл — ФГДС ва колоноскопия",
+    "MCV жуда паст, ферритин норма — гемоглобин электрофорези (талассемия), темир ёзилмайди"
+   ],
+   "nazorat": "4 ҳафтада УҚТ (Hb ≥10 г/л ошиши керак), 3 ойда УҚТ + ферритин (мақсад >50).",
+   "yozilmaydi": [
+    {
+     "dori": "epoetin",
+     "shart": {
+      "emas": {
+       "belgi": "xbk"
+      }
+     },
+     "sabab": "Эритропоэтин фақат ХБК анемиясида",
+     "daraja": "red"
+    },
+    {
+     "dori": "iron_oral",
+     "shart": {
+      "all": [
+       {
+        "lab": "ferritin",
+        "op": ">=",
+        "qiymat": 100
+       }
+      ]
+     },
+     "sabab": "Ферритин етарли",
+     "daraja": "red"
+    },
+    {
+     "kombinatsiya": [
+      "iron_oral",
+      "iron_iv"
+     ],
+     "maks": 1,
+     "sabab": "Икки хил темир бирга",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "vegetative",
+   "nomi": "Вегетатив дисфункция / хавотир",
+   "tashxislar": [
+    {
+     "shart": {
+      "qolda": "Вегетатив шикоятлар, таҳлиллар норма"
+     },
+     "matn": "Соматоформ вегетатив дисфункция",
+     "mkb": "F45.3"
+    },
+    {
+     "shart": {
+      "qolda": "Доимий хавотир"
+     },
+     "matn": "Хавотирли бузилиш",
+     "mkb": "F41.1"
+    },
+    {
+     "shart": {
+      "qolda": "Хавотир + кайфият пастлиги"
+     },
+     "matn": "Аралаш хавотирли-депрессив бузилиш",
+     "mkb": "F41.2"
+    },
+    {
+     "shart": {
+      "belgi": "gipergidroz"
+     },
+     "matn": "Кафт-товон гипергидрози",
+     "mkb": "L74.5"
+    }
+   ],
+   "oldin_istisno": [
+    "tsh",
+    "ft4",
+    "УҚТ",
+    "ferritin",
+    "glucose",
+    "ЭКГ"
+   ],
+   "dorilar": [
+    {
+     "dori": "tofisopam",
+     "sxema": "50 мг 2 марта овқатдан кейин, 20–30 кун",
+     "asosiy": true,
+     "shart": {
+      "belgi": "xavotir"
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "propranolol",
+     "sxema": "40 мг ¼–½ таб 1–2 марта, 1 ой",
+     "asosiy": false,
+     "shart": {
+      "belgi": "taxikardiya"
+     },
+     "sabab": "тахикардия"
+    },
+    {
+     "dori": "fluvoxamine",
+     "sxema": "50 мг кечаси (ёки эсциталопрам 10 мг эрталаб), 3–6 ой",
+     "asosiy": false,
+     "shart": {
+      "qolda": "Хавотир/депрессия 2 ҳафтадан ортиқ, паник хуруж"
+     },
+     "sabab": "узоқ хавотир"
+    },
+    {
+     "dori": "hydroxyzine",
+     "sxema": "25 мг ½–1 таб кечаси, 2–4 ҳафта",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "xavotir"
+       },
+       {
+        "qolda": "Уйқусизлик"
+       }
+      ]
+     },
+     "sabab": "уйқусизлик"
+    },
+    {
+     "dori": "aluminium_chloride",
+     "sxema": "15% кечаси қуруқ терига, ҳафтада 3 марта, кейин 1 марта",
+     "asosiy": false,
+     "shart": {
+      "belgi": "gipergidroz"
+     },
+     "sabab": "гипергидроз"
+    },
+    {
+     "dori": "melatonin",
+     "sxema": "3 мг ухлашдан 1 соат олдин, 1 ой",
+     "asosiy": false,
+     "shart": {
+      "qolda": "Ухлаб қолиш қийин"
+     },
+     "sabab": "уйқу"
+    }
+   ],
+   "nazorat": "4 ҳафтада кўрик; бемор ҳафтада 1 марта хавотир ва терлашни 0–10 баллда баҳолайди.",
+   "yozilmaydi": [
+    {
+     "dori": "dipyridamole",
+     "shart": null,
+     "sabab": "ВСД да кўрсатма йўқ (керак бўлса томчи/укол шаблонидан)",
+     "daraja": "amber"
+    },
+    {
+     "dori": "meldonium",
+     "shart": null,
+     "sabab": "Далили йўқ",
+     "daraja": "amber"
+    },
+    {
+     "dori": "magnesium_b6",
+     "shart": {
+      "all": [
+       {
+        "belgi": "gipergidroz"
+       },
+       {
+        "emas": {
+         "belgi": "tirishish"
+        }
+       }
+      ]
+     },
+     "sabab": "Терлаш учун исботи йўқ",
+     "daraja": "amber"
+    },
+    {
+     "kombinatsiya": [
+      "fluvoxamine",
+      "escitalopram",
+      "paroxetine",
+      "depress20"
+     ],
+     "maks": 1,
+     "sabab": "Икки антидепрессант бирга",
+     "daraja": "red"
+    }
+   ]
+  },
+  {
+   "id": "lipid_liver",
+   "nomi": "Дислипидемия / жигар ёғланиши",
+   "tashxislar": [
+    {
+     "shart": {
+      "lab": "ldl",
+      "op": ">",
+      "qiymat": 3.0
+     },
+     "matn": "Гиперхолестеринемия",
+     "mkb": "E78.0"
+    },
+    {
+     "shart": {
+      "lab": "tg",
+      "op": ">=",
+      "qiymat": 2.3
+     },
+     "matn": "Гипертриглицеридемия",
+     "mkb": "E78.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "ldl",
+        "op": ">",
+        "qiymat": 3.0
+       },
+       {
+        "lab": "tg",
+        "op": ">=",
+        "qiymat": 2.3
+       }
+      ]
+     },
+     "matn": "Аралаш дислипидемия",
+     "mkb": "E78.2"
+    },
+    {
+     "shart": {
+      "qolda": "УЗИда жигар ёғланиши"
+     },
+     "matn": "Метаболик дисфункция билан боғлиқ жигар стеатози (FIB-4 {fib4})",
+     "mkb": "K76.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "statin",
+     "sxema": "Аторвастатин 10–20 мг ёки Розувастатин 5–10 мг кечқурун, доимий",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "ldl",
+          "op": ">=",
+          "qiymat": 4.9
+         },
+         {
+          "belgi": "yukqtk"
+         },
+         {
+          "all": [
+           {
+            "diagnoz_bor": "diabetes_t2"
+           },
+           {
+            "yosh": [
+             40,
+             75
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "emizish"
+        }
+       }
+      ]
+     },
+     "sabab": "ЛПНП/хавф"
+    },
+    {
+     "dori": "omega3",
+     "sxema": "2–4 г кунига, 3 ой",
+     "asosiy": false,
+     "shart": {
+      "lab": "tg",
+      "op": ">=",
+      "qiymat": 2.3
+     },
+     "sabab": "ТГ юқори"
+    },
+    {
+     "dori": "semaglutide",
+     "sxema": "4-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "qolda": "УЗИда жигар ёғланиши"
+       },
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 27
+       }
+      ]
+     },
+     "sabab": "жигар + ТМИ"
+    },
+    {
+     "dori": "udca",
+     "sxema": "500 мг кечқурун, 1–3 ой",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "belgi": "ut_loyqasi"
+       },
+       {
+        "belgi": "xolestaz"
+       },
+       {
+        "dori_bor": "semaglutide"
+       }
+      ]
+     },
+     "sabab": "ўт лойқаси/холестаз"
+    }
+   ],
+   "tahlillar": [
+    "Липидограмма",
+    "alt",
+    "ast",
+    "ГГТ",
+    "plt",
+    "Жигар УЗИ",
+    "hba1c",
+    "tsh"
+   ],
+   "hisoblash": "FIB-4 = ёш × АСТ / (тромбоцит × √АЛТ); >1,3 — эластография.",
+   "nazorat": "Статиндан кейин 6–8 ҳафтада липидлар ва АЛТ; мушак оғриғида КФК. Жигар — 6 ойда АЛТ ва УЗИ.",
+   "yozilmaydi": [
+    {
+     "kombinatsiya": [
+      "udca",
+      "essentiale",
+      "hepatoprotector_iv"
+     ],
+     "maks": 1,
+     "sabab": "Гепатопротекторлардан биттаси",
+     "daraja": "amber"
+    },
+    {
+     "dori": "statin",
+     "shart": {
+      "any": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "belgi": "farzand_rejasi"
+       },
+       {
+        "belgi": "emizish"
+       }
+      ]
+     },
+     "sabab": "Статин мумкин эмас",
+     "daraja": "red"
+    }
+   ]
+  },
+  {
+   "id": "menopause",
+   "nomi": "Климакс",
+   "tashxislar": [
+    {
+     "shart": {
+      "qolda": "Табиий менопауза, симптомлар"
+     },
+     "matn": "Климактерик синдром",
+     "mkb": "N95.1"
+    },
+    {
+     "shart": {
+      "belgi": "jarrohlik_menopauza"
+     },
+     "matn": "Операциядан кейинги тухумдон етишмовчилиги (жарроҳлик менопаузаси, {yil})",
+     "mkb": "E89.4"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "yosh": [
+         0,
+         39
+        ]
+       },
+       {
+        "lab": "fsh",
+        "op": ">",
+        "qiymat": 25
+       }
+      ]
+     },
+     "matn": "Тухумдонларнинг эрта етишмовчилиги",
+     "mkb": "E28.3"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "estradiol_mht",
+     "sxema": "Ланцетто гель 1–2 доза кечаси (ёки Фемостон 1/10, конти 1/5) — доимий",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "emas": {
+         "belgi": "tvt_anamnez"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "sut_bezi_saraton"
+        }
+       }
+      ]
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "progesterone",
+     "sxema": "Утрожестан 200 мг ҳар ой 12 кун",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "dori_bor": "estradiol_mht"
+       },
+       {
+        "belgi": "bachadon"
+       }
+      ]
+     },
+     "sabab": "бачадон сақланган"
+    },
+    {
+     "dori": "tofisopam",
+     "sxema": "50 мг 2–3 марта, 20 кун",
+     "asosiy": false,
+     "shart": {
+      "belgi": "xavotir"
+     },
+     "sabab": "хавотир"
+    },
+    {
+     "dori": "ssri_vasomotor",
+     "sxema": "кичик доза, 3 ой",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "belgi": "tvt_anamnez"
+       },
+       {
+        "belgi": "sut_bezi_saraton"
+       }
+      ]
+     },
+     "sabab": "ЗГТ мумкин эмас"
+    },
+    {
+     "dori": "dhea",
+     "sxema": "25 мг эрталаб, 3 ой",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "belgi": "jarrohlik_menopauza"
+       },
+       {
+        "belgi": "libido_past"
+       }
+      ]
+     },
+     "sabab": "либидо/жарроҳлик менопаузаси"
+    }
+   ],
+   "tahlillar": [
+    "Маммография ёки сут бези УЗИ",
+    "Кичик чаноқ УЗИ",
+    "Липидлар",
+    "glucose",
+    "alt",
+    "АБ",
+    "fsh (45 ёшдан кичик бўлса)"
+   ],
+   "nazorat": "3 ойда симптомлар ва қон келиши; йилда маммография ва кичик чаноқ УЗИ. Жарроҳлик менопаузасида ЗГТ камида 51 ёшгача.",
+   "yozilmaydi": [
+    {
+     "dori": "estradiol_mht",
+     "shart": {
+      "any": [
+       {
+        "belgi": "tvt_anamnez"
+       },
+       {
+        "belgi": "sut_bezi_saraton"
+       }
+      ]
+     },
+     "sabab": "ЗГТ га қарши кўрсатма",
+     "daraja": "red"
+    },
+    {
+     "dori": "estradiol_mht",
+     "shart": {
+      "all": [
+       {
+        "belgi": "bachadon"
+       },
+       {
+        "emas": {
+         "dori_bor": "progesterone"
+        }
+       }
+      ]
+     },
+     "sabab": "Бачадон сақланган аёлга прогестеронсиз эстроген мумкин эмас",
+     "daraja": "red"
+    },
+    {
+     "dori": "aspirin",
+     "shart": {
+      "emas": {
+       "belgi": "yukqtk"
+      }
+     },
+     "sabab": "ЗГТ билан «тромб профилактикаси» исботланмаган — шифокор сабаб ёзади",
+     "daraja": "amber"
+    },
+    {
+     "dori": "spironolactone",
+     "shart": {
+      "emas": {
+       "belgi": "girsutizm"
+      }
+     },
+     "sabab": "Гиперандрогения белгиси йўқ",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "diabetes_t2",
+   "nomi": "2-тур қандли диабет",
+   "tashxislar": [
+    {
+     "shart": {
+      "any": [
+       {
+        "lab": "hba1c",
+        "op": ">=",
+        "qiymat": 6.5
+       },
+       {
+        "lab": "glucose",
+        "op": ">=",
+        "qiymat": 7.0
+       },
+       {
+        "qolda": "Диабет аввал тасдиқланган, даво фонида"
+       }
+      ]
+     },
+     "matn": "2-тур қандли диабет (HbA1c {hba1c}%), {kompensatsiya}. Мақсадли HbA1c <{maqsad}%",
+     "mkb": "E11.9 / E11.2 / E11.3 / E11.4 / E11.5 / E11.7"
+    }
+   ],
+   "kompensatsiya_qoidasi": "HbA1c ≤ мақсад — компенсация; мақсад + 1% гача — субкомпенсация; ундан юқори — декомпенсация. Мақсад: одатда 7; ёш, гипосиз — 6,5; кекса/заиф (gipo_xavf) — 8.",
+   "asorat_kodlari": {
+    "xbk": "E11.2 + N18.x",
+    "retinopatiya": "E11.3",
+    "neyropatiya": "E11.4",
+    "tovon": "E11.5",
+    "bir_nechta": "E11.7"
+   },
+   "dorilar": [
+    {
+     "dori": "metformin",
+     "sxema": "ХР 500 мг кечқурун → 1000–2000 мг, доимий. eGFR 30–45 да макс 1000 мг",
+     "asosiy": true,
+     "shart": {
+      "emas": {
+       "lab": "egfr",
+       "op": "<",
+       "qiymat": 30
+      }
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "sglt2",
+     "sxema": "Форсига/Дапига 10 мг эрталаб (ёки ДапаМет/ЖардиМет), доимий",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "belgi": "xbk"
+         },
+         {
+          "lab": "acr",
+          "op": ">",
+          "qiymat": 3
+         },
+         {
+          "belgi": "yukqtk"
+         },
+         {
+          "hba1c_maqsaddan_yuqori": true
+         }
+        ]
+       },
+       {
+        "emas": {
+         "lab": "egfr",
+         "op": "<",
+         "qiymat": 20
+        }
+       }
+      ]
+     },
+     "sabab": "буйрак/юрак/HbA1c"
+    },
+    {
+     "dori": "semaglutide",
+     "sxema": "4-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 30
+       },
+       {
+        "belgi": "yukqtk"
+       },
+       {
+        "all": [
+         {
+          "hba1c_maqsaddan_yuqori": true
+         },
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 27
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ТМИ/ЮҚТК/HbA1c"
+    },
+    {
+     "dori": "gliclazide",
+     "sxema": "Диабетон MR 30–120 мг эрталаб нонушта билан (ГПП-1 мумкин бўлмаганда арзон йўл)",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "hba1c_maqsaddan_yuqori": true
+       },
+       {
+        "emas": {
+         "dori_bor": "semaglutide"
+        }
+       },
+       {
+        "emas": {
+         "dori_bor": "insulin_basal"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "gipo_xavf"
+        }
+       }
+      ]
+     },
+     "sabab": "HbA1c юқори, ГПП-1 йўқ"
+    },
+    {
+     "dori": "dpp4",
+     "sxema": "Галвус 50 мг 1–2 марта",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "hba1c_maqsaddan_yuqori": true
+       },
+       {
+        "emas": {
+         "dori_bor": "semaglutide"
+        }
+       }
+      ]
+     },
+     "sabab": "семаглутид йўқ"
+    },
+    {
+     "dori": "insulin_basal",
+     "sxema": "10 ЕД ёки 0,1–0,2 ЕД/кг кечқурун; ҳар 3 кунда +2 ЕД, оч қоринга қанд 5–7 гача",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "hba1c",
+        "op": ">",
+        "qiymat": 10
+       },
+       {
+        "lab": "glucose",
+        "op": ">=",
+        "qiymat": 16.7
+       },
+       {
+        "qolda": "Вазн йўқотиш, катаболизм"
+       }
+      ]
+     },
+     "sabab": "HbA1c >10 / қанд ≥16,7"
+    },
+    {
+     "dori": "insulin_glp1",
+     "sxema": "Соликва 10–14 ЕД нонуштадан олдин, 3–4 кунда +2 ЕД",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "qolda": "Базал инсулин керак"
+       },
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 30
+       }
+      ]
+     },
+     "sabab": "инсулин + семизлик"
+    },
+    {
+     "dori": "statin",
+     "sxema": "Розувастатин 10–20 мг / Аторвастатин 20–40 мг кечқурун, доимий. Мақсад ЛПНП <1,8 (ЮҚТК да <1,4)",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "yosh": [
+         40,
+         75
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": "40–75 ёш диабет"
+    },
+    {
+     "dori": "acei_arb",
+     "sxema": "Эрталаб, доимий; 2 ҳафтада калий ва креатинин",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "lab": "acr",
+        "op": ">",
+        "qiymat": 3
+       },
+       {
+        "belgi": "ag"
+       }
+      ]
+     },
+     "sabab": "альбуминурия/АГ"
+    },
+    {
+     "dori": "aspirin",
+     "sxema": "75 мг кечқурун овқат билан",
+     "asosiy": false,
+     "shart": {
+      "belgi": "yukqtk"
+     },
+     "sabab": "ЮҚТК (ёки шифокор сабаб ёзади)"
+    },
+    {
+     "dori": "thioctic_acid",
+     "sxema": "600 мг эрталаб оч қоринга, 2–3 ой",
+     "asosiy": false,
+     "shart": {
+      "belgi": "neyropatiya"
+     },
+     "sabab": "нейропатия"
+    },
+    {
+     "dori": "milgamma",
+     "sxema": "2 мл м/о кун ора №10, кейин Композитум 1 таб",
+     "asosiy": false,
+     "shart": {
+      "belgi": "neyropatiya"
+     },
+     "sabab": "нейропатия"
+    },
+    {
+     "dori": "neuropathic_pain",
+     "sxema": "Дулоксетин 60 мг ёки Габапентин 300 мг кечқурун, дозани аста ошириб",
+     "asosiy": false,
+     "shart": {
+      "belgi": "ogriqli_neyropatiya"
+     },
+     "sabab": "оғриқли нейропатия"
+    },
+    {
+     "dori": "sodium_bicarbonate",
+     "sxema": "1–2 г 2–3 марта",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "xbk"
+       },
+       {
+        "lab": "bicarb",
+        "op": "<",
+        "qiymat": 22
+       }
+      ]
+     },
+     "sabab": "ХБК + ацидоз"
+    },
+    {
+     "dori": "ketoanalogues",
+     "sxema": "4–8 таб 3 марта овқат билан",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "xbk"
+       },
+       {
+        "lab": "egfr",
+        "op": "<",
+        "qiymat": 30
+       }
+      ]
+     },
+     "sabab": "ХБК 4–5"
+    },
+    {
+     "dori": "d3",
+     "sxema": "5-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D паст"
+    }
+   ],
+   "tahlillar": [
+    "hba1c",
+    "glucose",
+    "egfr",
+    "acr",
+    "Липидлар",
+    "alt",
+    "k",
+    "b12 (метформинда)",
+    "ЭКГ",
+    "Кўз туби",
+    "Оёқ кўриги (монофиламент, пульс)"
+   ],
+   "nazorat": "HbA1c мақсадга етгунча 3 ойда, кейин 6 ойда. А/К ва eGFR йилда (ХБК да кўпроқ). Оёқ — ҳар кўрикда. Инсулин/гликлазидда глюкометр ва гипогликемия эслатмаси.",
+   "yozilmaydi": [
+    {
+     "dori": "milgamma",
+     "shart": {
+      "emas": {
+       "belgi": "neyropatiya"
+      }
+     },
+     "sabab": "Нейропатия ташхиси йўқ — аввал ташхис қўшилсин",
+     "daraja": "amber"
+    },
+    {
+     "dori": "thioctic_acid",
+     "shart": {
+      "emas": {
+       "belgi": "neyropatiya"
+      }
+     },
+     "sabab": "Нейропатия ташхиси йўқ",
+     "daraja": "amber"
+    },
+    {
+     "kombinatsiya": [
+      "dpp4",
+      "semaglutide"
+     ],
+     "maks": 1,
+     "sabab": "иДПП-4 ва ГПП-1 бирга",
+     "daraja": "red"
+    },
+    {
+     "dori": "sglt2",
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 20
+     },
+     "sabab": "eGFR <20 да бошланмайди",
+     "daraja": "red"
+    },
+    {
+     "dori": "gliclazide",
+     "shart": {
+      "belgi": "gipo_xavf"
+     },
+     "sabab": "Гипогликемия хавфи",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "pcos",
+   "nomi": "ПКОС",
+   "tashxislar": [
+    {
+     "shart": {
+      "kamida_2": [
+       {
+        "belgi": "sikl_buzilgan"
+       },
+       {
+        "any": [
+         {
+          "belgi": "girsutizm"
+         },
+         {
+          "qolda": "Тестостерон/ЭАИ юқори"
+         }
+        ]
+       },
+       {
+        "qolda": "УЗИда ПКО ёки АМГ юқори"
+       }
+      ]
+     },
+     "matn": "Поликистоз тухумдон синдроми (фенотип {fenotip})",
+     "mkb": "E28.2"
+    }
+   ],
+   "oldin_istisno": [
+    "tsh",
+    "prolactin",
+    "17-ОН прогестерон",
+    "Кушинг (белги бўлса)"
+   ],
+   "osmir_qoidasi": "Ҳайз бошланганига 8 йил тўлмаган қизларда цикл бузилиши + гиперандрогения иккаласи шарт; УЗИ ҳисобга олинмайди.",
+   "dorilar": [
+    {
+     "dori": "myo_inositol",
+     "sxema": "2 г кунига 2 марта, 3 ой",
+     "asosiy": true,
+     "shart": null,
+     "sabab": ""
+    },
+    {
+     "dori": "metformin",
+     "sxema": "3-протокол бўйича, 1500–2000 мг гача",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "lab": "homa_ir",
+        "op": ">",
+        "qiymat": 2.7
+       },
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 25
+       }
+      ]
+     },
+     "sabab": "ИР/ТМИ"
+    },
+    {
+     "dori": "semaglutide",
+     "sxema": "4-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 30
+         },
+         {
+          "all": [
+           {
+            "lab": "bmi",
+            "op": ">=",
+            "qiymat": 27
+           },
+           {
+            "lab": "homa_ir",
+            "op": ">",
+            "qiymat": 2.7
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": "ТМИ"
+    },
+    {
+     "dori": "coc",
+     "sxema": "гинеколог билан",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "belgi": "sikl_buzilgan"
+         },
+         {
+          "belgi": "girsutizm"
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": "цикл/гирсутизм"
+    },
+    {
+     "dori": "spironolactone",
+     "sxema": "50–100 мг эрталаб; 6 ойдан кейин баҳолаш",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "girsutizm"
+       },
+       {
+        "belgi": "kontratseptsiya"
+       }
+      ]
+     },
+     "sabab": "гирсутизм"
+    },
+    {
+     "dori": "folic_acid",
+     "sxema": "400 мкг–1 мг кунига",
+     "asosiy": false,
+     "shart": {
+      "belgi": "farzand_rejasi"
+     },
+     "sabab": "фарзанд режаси"
+    },
+    {
+     "dori": "d3",
+     "sxema": "5-протокол бўйича",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D паст"
+    }
+   ],
+   "tahlillar": [
+    "tsh",
+    "prolactin",
+    "testosterone",
+    "shbg",
+    "17-ОН прогестерон (цикл 2–5 кун)",
+    "lh",
+    "fsh",
+    "glucose",
+    "insulin",
+    "hba1c",
+    "Липидлар",
+    "Кичик чаноқ УЗИ",
+    "Ферриман-Галлвей"
+   ],
+   "nazorat": "3 ойда цикл кундалиги, вазн, HOMA-IR; 6 ойда гирсутизм бали.",
+   "yozilmaydi": [
+    {
+     "dori": "spironolactone",
+     "shart": {
+      "emas": {
+       "belgi": "kontratseptsiya"
+      }
+     },
+     "sabab": "Ҳомилага зарар — контрацепция шарт",
+     "daraja": "red"
+    },
+    {
+     "dori": "semaglutide",
+     "shart": {
+      "belgi": "farzand_rejasi"
+     },
+     "sabab": "2 ой олдин тўхтатилади",
+     "daraja": "red"
+    },
+    {
+     "dori": "statin",
+     "shart": {
+      "belgi": "farzand_rejasi"
+     },
+     "sabab": "Фарзанд режасида мумкин эмас",
+     "daraja": "red"
+    }
+   ]
+  },
+  {
+   "id": "male_hypogonadism",
+   "nomi": "Эркакларда гипогонадизм",
+   "shart_umumiy": {
+    "jins": "erkak"
+   },
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "any": [
+         {
+          "lab": "lh",
+          "op": ">",
+          "qiymat": 9
+         },
+         {
+          "lab": "fsh",
+          "op": ">",
+          "qiymat": 12
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Бирламчи (гипергонадотроп) гипогонадизм",
+     "mkb": "E29.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "lab": "lh",
+        "op": "<=",
+        "qiymat": 9
+       },
+       {
+        "emas": {
+         "any": [
+          {
+           "lab": "bmi",
+           "op": ">=",
+           "qiymat": 30
+          },
+          {
+           "diagnoz_bor": "diabetes_t2"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "matn": "Иккиламчи (гипогонадотроп) гипогонадизм",
+     "mkb": "E23.0"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "lab": "lh",
+        "op": "<=",
+        "qiymat": 9
+       },
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 30
+         },
+         {
+          "diagnoz_bor": "diabetes_t2"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Функционал гипогонадизм (семизлик/қандли диабет билан боғлиқ)",
+     "mkb": "E23.0"
+    },
+    {
+     "shart": {
+      "belgi": "erektil"
+     },
+     "matn": "Эректил дисфункция (IIEF-5 {iief} балл)",
+     "mkb": "N48.4"
+    }
+   ],
+   "tashxis_sharti": "Тестостерон эрталаб 7–11 да ИККИ марта ўлчанган бўлиши керак; бир марталик натижада «Дастлабки ташхис».",
+   "dorilar": [
+    {
+     "dori": "nebido",
+     "sxema": "1000 мг м/о, 6 ҳафтадан кейин, кейин ҳар 10–14 ҳафтада",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "testosterone",
+     "sxema": "Омнадрен 250: 1 мл м/о ҳар 2–3 ҳафтада (Небидо ўрнига)",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": "Небидо ўрнига"
+    },
+    {
+     "dori": "hcg",
+     "sxema": "1500–2000 МЕ т/о ҳафтада 2–3 марта",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "lab": "lh",
+        "op": "<=",
+        "qiymat": 9
+       },
+       {
+        "belgi": "farzand_rejasi"
+       }
+      ]
+     },
+     "sabab": "иккиламчи + фарзанд режаси"
+    },
+    {
+     "dori": "clomiphene",
+     "sxema": "25 мг кунига ёки кун ора",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "lab": "lh",
+        "op": "<=",
+        "qiymat": 9
+       },
+       {
+        "belgi": "farzand_rejasi"
+       },
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 30
+         },
+         {
+          "diagnoz_bor": "diabetes_t2"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "функционал + фарзанд режаси"
+    },
+    {
+     "dori": "tadalafil",
+     "sxema": "5 мг кунига 1 марта",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "erektil"
+       },
+       {
+        "emas": {
+         "belgi": "nitrat"
+        }
+       }
+      ]
+     },
+     "sabab": "эректил дисфункция"
+    }
+   ],
+   "tahlillar": [
+    "testosterone ×2 (эрталаб)",
+    "shbg",
+    "lh",
+    "fsh",
+    "prolactin",
+    "Эстрадиол",
+    "hct",
+    "psa (40+)",
+    "hba1c",
+    "Липидлар",
+    "Бирламчида кариотип",
+    "Тестостерон <5 ёки пролактин юқори — гипофиз МРТ",
+    "Фарзанд режасида спермограмма"
+   ],
+   "nazorat": "Тестостерон, гематокрит, ПСА — 3, 6, 12 ойда, кейин йилда. Гематокрит >54% — доза камаяди ёки тўхтайди.",
+   "yozilmaydi": [
+    {
+     "dori": "nebido",
+     "shart": {
+      "belgi": "farzand_rejasi"
+     },
+     "sabab": "Тестостерон сперматогенезни тўхтатади — ХГЧ/кломифен",
+     "daraja": "red"
+    },
+    {
+     "dori": "testosterone",
+     "shart": {
+      "belgi": "farzand_rejasi"
+     },
+     "sabab": "Тестостерон сперматогенезни тўхтатади",
+     "daraja": "red"
+    },
+    {
+     "dori": "nebido",
+     "shart": {
+      "lab": "hct",
+      "op": ">",
+      "qiymat": 54
+     },
+     "sabab": "Гематокрит >54%",
+     "daraja": "red"
+    },
+    {
+     "dori": "tadalafil",
+     "shart": {
+      "belgi": "nitrat"
+     },
+     "sabab": "Нитрат билан мумкин эмас",
+     "daraja": "red"
+    },
+    {
+     "dori": "tongkat_ali",
+     "shart": {
+      "diagnoz_tasdiqlangan": true
+     },
+     "sabab": "Фақат БАД блокида, асосий даво ўрнига эмас",
+     "daraja": "amber"
+    }
+   ]
+  },
+  {
+   "id": "addison",
+   "nomi": "Аддисон касаллиги",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "cortisol",
+        "op": "<",
+        "qiymat": 140
+       },
+       {
+        "qolda": "АКТГ юқори"
+       }
+      ]
+     },
+     "matn": "Бирламчи буйрак усти етишмовчилиги (Аддисон касаллиги), {kompensatsiya}",
+     "mkb": "E27.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "cortisol",
+        "op": "<",
+        "qiymat": 140
+       },
+       {
+        "qolda": "АКТГ паст/норма"
+       }
+      ]
+     },
+     "matn": "Иккиламчи буйрак усти етишмовчилиги",
+     "mkb": "E23.0"
+    },
+    {
+     "shart": {
+      "qolda": "Узоқ вақт глюкокортикоиддан кейин"
+     },
+     "matn": "Дори таъсиридаги буйрак усти етишмовчилиги",
+     "mkb": "E27.3"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "hydrocortisone",
+     "sxema": "15–25 мг/кун: уйғонгач 10 мг, 12:00 да 5 мг, 16:00 да 2,5–5 мг",
+     "asosiy": true,
+     "shart": {
+      "emas": {
+       "belgi": "gidrokortizon_yoq"
+      }
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "prednisolone",
+     "sxema": "3–5 мг эрталаб",
+     "asosiy": false,
+     "shart": {
+      "belgi": "gidrokortizon_yoq"
+     },
+     "sabab": "гидрокортизон йўқ"
+    },
+    {
+     "dori": "fludrocortisone",
+     "sxema": "0,05–0,2 мг эрталаб",
+     "asosiy": true,
+     "shart": {
+      "qolda": "Бирламчи (Аддисон)"
+     },
+     "sabab": "бирламчи"
+    },
+    {
+     "dori": "dhea",
+     "sxema": "25–50 мг эрталаб, 6 ой синаб кўриш",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "jins": "ayol"
+       },
+       {
+        "belgi": "libido_past"
+       }
+      ]
+     },
+     "sabab": "аёл, либидо/ҳолсизлик"
+    }
+   ],
+   "bemorga_eslatma": "Касал куни қоидаси: иситма >38° — доза 2 баравар, >39° — 3 баравар; қусиш/ич кетиш — гидрокортизон 100 мг м/о ва дарҳол шифохона. Ёнингизда карта/билагузук ва укол тўплами бўлсин.",
+   "shoshilinch": "Адренал криз (стационар): гидрокортизон 100 мг в/в, кейин 200 мг/24 соат; NaCl 0,9% 1 л биринчи соатда; қанд, натрий, калий назорати.",
+   "tahlillar": [
+    "cortisol",
+    "acth",
+    "na",
+    "k",
+    "Ренин",
+    "Альдостерон",
+    "21-гидроксилазага антитана",
+    "tsh",
+    "hba1c",
+    "b12",
+    "Целиакия"
+   ],
+   "nazorat": "Ҳар 6–12 ойда вазн, ётиб ва туриб АБ, натрий, калий, ренин.",
+   "yozilmaydi": [
+    {
+     "dori": "ashwagandha",
+     "shart": null,
+     "sabab": "Даво ўрнига БАД мумкин эмас",
+     "daraja": "amber"
+    }
+   ]
+  }
+ ],
+ "tomchi_shablonlari": [
+  {
+   "id": "t_milgamma",
+   "tugma": "Нейропатия — м/о",
+   "tarkib": "Мильгамма (Невралон) 2 мл м/о, кун ора, №10",
+   "dorilar": [
+    "milgamma"
+   ],
+   "shart": {
+    "belgi": "neyropatiya"
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_thioctic",
+   "tugma": "Нейропатия — томчи",
+   "tarkib": "NaCl 0,9% 200 мл + Тиагамма/Берлитион 600 мг в/в секин, №10",
+   "dorilar": [
+    "thioctic_acid"
+   ],
+   "shart": {
+    "belgi": "neyropatiya"
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_heptral",
+   "tugma": "Жигар — Гептрал",
+   "tarkib": "NaCl 0,9% 200 мл + Гептрал 400 мг в/в секин, №5",
+   "dorilar": [
+    "hepatoprotector_iv"
+   ],
+   "shart": {
+    "diagnoz_bor": "lipid_liver"
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_glutathione",
+   "tugma": "Жигар — Глутатион",
+   "tarkib": "NaCl 0,9% 100 мл + Глутион 600 мг в/в секин, №5",
+   "dorilar": [
+    "hepatoprotector_iv"
+   ],
+   "shart": {
+    "diagnoz_bor": "lipid_liver"
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_soda",
+   "tugma": "Ацидоз — Сода-буфер",
+   "tarkib": "Сода-буфер 200 мл в/в секин, кун ора №3",
+   "dorilar": [
+    "soda_buffer"
+   ],
+   "shart": {
+    "lab": "bicarb",
+    "op": "<",
+    "qiymat": 22
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_xylat",
+   "tugma": "Дезинтоксикация — Ксилат",
+   "tarkib": "Ксилат 200–400 мл в/в секин, кун ора №3",
+   "dorilar": [
+    "xylat"
+   ],
+   "shart": null,
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_iron",
+   "tugma": "Темир в/в",
+   "tarkib": "NaCl 0,9% 100 мл + Феркари 500–1000 мг, 15 дақиқада №1 (ёки Фермед 5 мл №5)",
+   "dorilar": [
+    "iron_iv"
+   ],
+   "shart": {
+    "lab": "ferritin",
+    "op": "<",
+    "qiymat": 30
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_epo",
+   "tugma": "Эритропоэтин",
+   "tarkib": "Репогем 6000 МЕ т/о 4 кунда 1 марта, №5",
+   "dorilar": [
+    "epoetin"
+   ],
+   "shart": {
+    "all": [
+     {
+      "belgi": "xbk"
+     },
+     {
+      "lab": "ferritin",
+      "op": ">=",
+      "qiymat": 100
+     }
+    ]
+   },
+   "shart_bajarilmasa": "red"
+  },
+  {
+   "id": "t_vessel",
+   "tugma": "Томир — Вессел",
+   "tarkib": "NaCl 0,9% 100 мл + Вессел Дуэ Ф 2 мл в/в, №5, кейин капсула",
+   "dorilar": [
+    "sulodexide"
+   ],
+   "shart": {
+    "qolda": "Диабетик ангиопатия/товон"
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_immuno",
+   "tugma": "Иммун-метаболик томчи",
+   "tarkib": "NaCl 200 мл + Полиоксидоний 6 мг + Цитофловин 10 мл + Магнезия 5 мл в/в секин, №5",
+   "dorilar": [
+    "immuno_metabolic_iv"
+   ],
+   "shart": null,
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_kurantil",
+   "tugma": "Курантил",
+   "tarkib": "Курантил 25 мг 1–2 марта, 2 ой",
+   "dorilar": [
+    "dipyridamole"
+   ],
+   "shart": null,
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_b12",
+   "tugma": "B12 м/о",
+   "tarkib": "Витамин B12 1000 мкг м/о, №10",
+   "dorilar": [
+    "b12"
+   ],
+   "shart": {
+    "lab": "b12",
+    "op": "<",
+    "qiymat": 200
+   },
+   "shart_bajarilmasa": "amber"
+  },
+  {
+   "id": "t_bicillin",
+   "tugma": "Сарамас профилактикаси",
+   "tarkib": "Бициллин-5 1,5 млн ЕД м/о ойига 1 марта, 6 ой",
+   "dorilar": [
+    "benzathine_penicillin"
+   ],
+   "shart": {
+    "qolda": "Сарамас қайталанган"
+   },
+   "shart_bajarilmasa": "amber"
+  }
+ ],
+ "bad_bloki": [
+  "enterol",
+  "essentiale",
+  "l_arginine",
+  "wobenzym",
+  "probiotic",
+  "endosin",
+  "chromium",
+  "ashwagandha",
+  "maxi_hair",
+  "l_carnitine",
+  "pari_flo",
+  "berberine",
+  "mariamin",
+  "tongkat_ali",
+  "primrose_oil",
+  "mastodynon",
+  "creatine_protein",
+  "artichoke",
+  "vitarich",
+  "htp5"
+ ],
+ "umumiy_qoidalar": [
+  {
+   "id": "R1",
+   "daraja": "red",
+   "matn": "E11 коди: HbA1c <6,5% ва қанд <7,0 бўлса ёзилмайди (даво фонидаги тасдиқланган диабет бундан мустасно)"
+  },
+  {
+   "id": "R2",
+   "daraja": "red",
+   "matn": "Ҳар бир дори камида битта танланган ташхисга боғланган бўлиши шарт"
+  },
+  {
+   "id": "R3",
+   "daraja": "red",
+   "matn": "МКБ коди фақат протоколдаги рўйхатдан; сунъий интеллект код ўйлаб топа олмайди"
+  },
+  {
+   "id": "R4",
+   "daraja": "red",
+   "matn": "«Субкомпенсация/декомпенсация» фақат диабет, гипотиреоз, Аддисон каби компенсацияси бор касалликларга"
+  },
+  {
+   "id": "R5",
+   "daraja": "red",
+   "matn": "Таҳлил натижаси (лейкоцитоз, тромбоцитоз) ташхис сифатида ёзилмайди"
+  },
+  {
+   "id": "R6",
+   "daraja": "amber",
+   "matn": "18–45 ёшли аёлга семаглутид, статин, иАПФ/сартан, спиронолактон, тиамазол ёзилса — фарзанд режаси/контрацепция сўралади"
+  },
+  {
+   "id": "R7",
+   "daraja": "amber",
+   "matn": "Бир бланкада 6 тадан ортиқ дори (БАД ва томчидан ташқари)"
+  },
+  {
+   "id": "R8",
+   "daraja": "amber",
+   "matn": "БАД 2 тадан ортиқ"
+  },
+  {
+   "id": "R9",
+   "daraja": "red",
+   "matn": "25-OH-D >100 — D3 тўхтатилади, кальций"
+  },
+  {
+   "id": "R10",
+   "daraja": "red",
+   "matn": "Эритропоэтин фақат ХБК да"
+  },
+  {
+   "id": "R11",
+   "daraja": "red",
+   "matn": "Базада йўқ дори Тезкор режимида режага кирмайди («Базада йўқ» блокига ўтади)"
+  },
+  {
+   "id": "R12",
+   "daraja": "amber",
+   "matn": "Тестостерон бир марталик таҳлил билан — «Дастлабки ташхис»"
+  },
+  {
+   "id": "R13",
+   "daraja": "amber",
+   "matn": "Эутирокс билан темир/кальций/магний — бланкага 4 соат оралиқ автомат ёзилади"
+  }
+ ]
+}

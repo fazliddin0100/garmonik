@@ -1,0 +1,1843 @@
+{
+ "versiya": "2026-11-17",
+ "manba": "265 та бланка, Гормоник Плюс",
+ "dorilar": [
+  {
+   "id": "d3",
+   "nomi": "Холекальциферол (D3)",
+   "savdo_nomlari": [
+    "Витамин Д 10 000 МЕ",
+    "Солигамма",
+    "Детрисин 50 000",
+    "Вигантол/Аквадетрим томчи"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "10 000 МЕ кунига 1 марта, овқат вақтида — 3 ой; ёки 50 000 МЕ 5 кунда 1 марта",
+   "dalil": "A (танқислик тасдиқланса)",
+   "izoh": "95% беморга ёзилган, 79 тасида ташхисда D танқислиги йўқ. Қоида: 25-OH-D <20 нг/мл ёки ташхис бўлса — тўйдириш 8–12 ҳафта, кейин 1000–2000 МЕ ушлаб туриш.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 249,
+   "kop_tashxislar": "Витамин D танқислиги; 2-тур қандли диабет; Инсулинорезистентлик"
+  },
+  {
+   "id": "metformin",
+   "nomi": "Метформин",
+   "savdo_nomlari": [
+    "Глюкофаж 500/850",
+    "Глюкофаж ХР 500/1000"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "500 мг ½ таб кечқурун 1 ҳафта → 1000–2000 мг/кун; ХР 500 → 1000 мг кечқурун",
+   "dalil": "A",
+   "izoh": "Титрлаш тўғри. Узоқ қабулда B12 назорати; eGFR <30 да мумкин эмас.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 107,
+   "kop_tashxislar": "2-тур қандли диабет; Семизлик; Инсулинорезистентлик"
+  },
+  {
+   "id": "magnesium_b6",
+   "nomi": "Магний (B6)",
+   "savdo_nomlari": [
+    "Магне B6 форте",
+    "Магний малат 400",
+    "Магний глицинат 350"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "Магне B6 форте 2 таб 2 марта, овқатдан кейин — 2–3 ой",
+   "dalil": "C",
+   "izoh": "Сизнинг қарорингиз: фақат тиришиш, ПМС ёки паст магнийда.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 90,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Семизлик"
+  },
+  {
+   "id": "levothyroxine",
+   "nomi": "Левотироксин",
+   "savdo_nomlari": [
+    "Эутирокс 25–150 мкг",
+    "L-тироксин"
+   ],
+   "guruh": "Қалқонсимон без",
+   "odatiy_sxema": "25–150 мкг эрталаб оч қоринга, овқатдан 40 дақиқа олдин — доимий",
+   "dalil": "A",
+   "izoh": "Номи бланкаларда 8 хил ёзилган (Л.Триоксин, Тириоксин…) — базада битта ёзув бўлсин. Темир/кальций/магнийдан 4 соат ажратиш.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 62,
+   "kop_tashxislar": "Гипотиреоз; Витамин D танқислиги; АИТ"
+  },
+  {
+   "id": "semaglutide",
+   "nomi": "Семаглутид",
+   "savdo_nomlari": [
+    "Орсема",
+    "Семавик Нехт",
+    "Велгия",
+    "Квинсента",
+    "Оземпик"
+   ],
+   "guruh": "Вазн (ГПП-1)",
+   "odatiy_sxema": "0,25 мг ҳафтада 1 марта 4 ҳафта → 0,5 → 1,0 → 1,7 мг",
+   "dalil": "A (ТМИ ≥30 ёки ≥27 + хавф)",
+   "izoh": "Савдо номи 5 хил. Аёлларда контрацепция бўйича маслаҳат шарт (ҳомиладорликдан 2 ой олдин тўхтатилади). 10 та бланкада семизлик ташхиси йўқ.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 60,
+   "kop_tashxislar": "Семизлик; Инсулинорезистентлик; Витамин D танқислиги"
+  },
+  {
+   "id": "udca",
+   "nomi": "Урсодезоксихол кислота",
+   "savdo_nomlari": [
+    "Урсосан 250/500",
+    "Урсасан форте",
+    "Холудексан"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "500 мг кечқурун ухлашдан олдин — 30–45 кун / 2 ой",
+   "dalil": "B (тез вазн ташлашда тош профилактикаси), C (бошқа)",
+   "izoh": "41 тадан 35 тасида жигар/ўт ташхиси йўқ; 23 таси семаглутид билан. Қоида: «ГПП-1 + тез вазн ташлаш» ёки жигар/ўт ташхисига боғлансин.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 59,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; 2-тур қандли диабет"
+  },
+  {
+   "id": "sglt2",
+   "nomi": "иSGLT2 (дапа/эмпаглифлозин)",
+   "savdo_nomlari": [
+    "Форсига",
+    "Дапафорс",
+    "Дапига",
+    "ДапаМет",
+    "ЖардиМет",
+    "Эмоглиф"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "10 мг эрталаб; метформин билан комбинацияда 2 марта",
+   "dalil": "A (ҚД2, ХБК, юрак етишмовчилиги)",
+   "izoh": "ҚД2 да 58%. Генитал инфекция ва кетоацидоз ҳақида огоҳлантириш; eGFR <20 да бошланмайди.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 55,
+   "kop_tashxislar": "2-тур қандли диабет; Семизлик; Дислипидемия"
+  },
+  {
+   "id": "iron_oral",
+   "nomi": "Темир (перорал)",
+   "savdo_nomlari": [
+    "Мальтофер Фол",
+    "Сорбифер Дурулес",
+    "Тотема",
+    "Ферлатум"
+   ],
+   "guruh": "Анемия",
+   "odatiy_sxema": "1 таб кунига 1 марта, овқатдан 2 соат кейин — 1–3 ой",
+   "dalil": "A (ферритин <30 ёки анемия)",
+   "izoh": "47 тадан 24 тасида ташхисда анемия йўқ — «латент темир танқислиги (ферритин …)» деб ёзилсин. Курс Hb нормаллашгач яна 3 ой.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 49,
+   "kop_tashxislar": "Витамин D танқислиги; Анемия; Гипотиреоз"
+  },
+  {
+   "id": "myo_inositol",
+   "nomi": "Мио-инозитол",
+   "savdo_nomlari": [
+    "Репродуктол",
+    "Инозитол 500/1000",
+    "Инокилм"
+   ],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "1 таб 2–3 марта овқатдан олдин — 2–3 ой",
+   "dalil": "B (ПКОС), C (ИР)",
+   "izoh": "46 та бланкада бор, ПКОС фақат 5 тасида. Самарали доза мио-инозитол 2–4 г/кун.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 46,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Семизлик"
+  },
+  {
+   "id": "milgamma",
+   "nomi": "B1+B6+B12 (Мильгамма)",
+   "savdo_nomlari": [
+    "Мильгамма/Невралон амп",
+    "Мильгамма композитум"
+   ],
+   "guruh": "Нейропатия",
+   "odatiy_sxema": "2 мл м/о кун ора №10, кейин таб 1–2 ой",
+   "dalil": "C (B1 танқислигида A)",
+   "izoh": "ҚД2 да 47%, нейропатия ташхиси эса 7 тасида. Нейропатия ташхисига боғлансин.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 46,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия; Инсулинорезистентлик"
+  },
+  {
+   "id": "selenium",
+   "nomi": "Селен",
+   "savdo_nomlari": [
+    "Селен 200 мкг",
+    "Селен+йод"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "200 мкг эрталаб овқатдан кейин — 2–3 ой",
+   "dalil": "B/C (АИТ — антитаначаларни камайтиради)",
+   "izoh": "АИТ да 63%. 8 та бланкада қалқонсимон без ташхиси йўқ. 6 ойдан ортиқ эмас.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 41,
+   "kop_tashxislar": "АИТ; Витамин D танқислиги; Гипотиреоз"
+  },
+  {
+   "id": "thioctic_acid",
+   "nomi": "Тиоктик кислота",
+   "savdo_nomlari": [
+    "Берлитион 600",
+    "Диалипон 300",
+    "Тиагамма в/в"
+   ],
+   "guruh": "Нейропатия",
+   "odatiy_sxema": "600 мг эрталаб оч қоринга 3 ой; в/в 600 мг №10",
+   "dalil": "B (диабетик нейропатия симптомлари)",
+   "izoh": "ҚД2 да 32% — нейропатия ташхисига боғлансин.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 35,
+   "kop_tashxislar": "2-тур қандли диабет; Семизлик; Инсулинорезистентлик"
+  },
+  {
+   "id": "tofisopam",
+   "nomi": "Тофизопам (Грандаксин)",
+   "savdo_nomlari": [
+    "Грандаксин 50 мг"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "50 мг 2 марта овқатдан кейин — 20 кун–1 ой",
+   "dalil": "C",
+   "izoh": "АИТ/тиреотоксикоз/ВСД да хавотир учун. Ташхисда хавотир/вегетатив бузилиш ёзилсин.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 28,
+   "kop_tashxislar": "АИТ; Витамин D танқислиги; Гипотиреоз"
+  },
+  {
+   "id": "omega3",
+   "nomi": "Омега-3",
+   "savdo_nomlari": [
+    "Омега-3 1000 мг (ЭПА+ДГК ≥700)"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1000 мг 1–3 марта",
+   "dalil": "B (гипертриглицеридемия, 2–4 г/кун)",
+   "izoh": "1 г/кун да липидларга таъсири кам.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 26,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги; Дислипидемия"
+  },
+  {
+   "id": "hepatoprotector_iv",
+   "nomi": "Глутатион/Джетепар/Гептрал",
+   "savdo_nomlari": [
+    "Глутион",
+    "Джетепар",
+    "Гептрал (адеметионин)"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "в/в №5–10",
+   "dalil": "C",
+   "izoh": "ҚД2 да 20% — жигар ташхиси бўлса, «томчи шаблони»да.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 23,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги; Инсулинорезистентлик"
+  },
+  {
+   "id": "vit_c",
+   "nomi": "Витамин C",
+   "savdo_nomlari": [
+    "Витамин С 500/1000"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "500–1000 мг кунига 1 марта — 1–2 ой",
+   "dalil": "C",
+   "izoh": "Темир билан бирга қўшимча фойдаси исботланмаган.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "korib_chiqish",
+   "blankalarda_soni": 22,
+   "kop_tashxislar": "Анемия; Витамин D танқислиги; Гипотиреоз"
+  },
+  {
+   "id": "potassium_iodide",
+   "nomi": "Калий йодид",
+   "savdo_nomlari": [
+    "Йодамарин 200",
+    "Йодафол"
+   ],
+   "guruh": "Қалқонсимон без",
+   "odatiy_sxema": "200 мкг кунига 1 марта",
+   "dalil": "A (ҳомиладорлик/йод танқислиги)",
+   "izoh": "АИТ билан 3 марта бирга — АИТ да юқори доза йод тавсия этилмайди.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 19,
+   "kop_tashxislar": "Семизлик; Инсулинорезистентлик; Витамин D танқислиги"
+  },
+  {
+   "id": "zinc",
+   "nomi": "Рух (цинк)",
+   "savdo_nomlari": [
+    "Цинк 25/50 мг",
+    "Цинк пиколинат"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "25–50 мг кунига 1 марта — 2 ой",
+   "dalil": "C",
+   "izoh": "Узоқ вақт 50 мг мис танқислигини чақиради — 25 мг/кун, 2 ойдан ортиқ эмас.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 17,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги; Анемия"
+  },
+  {
+   "id": "enterol",
+   "nomi": "Энтерол (сахаромицет)",
+   "savdo_nomlari": [
+    "Энтерол 250"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "250 мг 2 капс 2 марта — 1 ой",
+   "dalil": "B (антибиотикдан кейинги диарея)",
+   "izoh": "Кўрсатма ташхисда бўлсин.",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 16,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Гипотиреоз"
+  },
+  {
+   "id": "statin",
+   "nomi": "Статин",
+   "savdo_nomlari": [
+    "Розувастатин 10–20",
+    "Аторвастатин 20–40"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "кечқурун — доимий",
+   "dalil": "A",
+   "izoh": "ҚД2 да атиги 16%. ADA: 40–75 ёшли ҳар бир диабет беморига статин — энг катта камчилик шу.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 16,
+   "kop_tashxislar": "2-тур қандли диабет; Дислипидемия; Семизлик"
+  },
+  {
+   "id": "essentiale",
+   "nomi": "Эссенциале",
+   "savdo_nomlari": [
+    "Эссенциале форте N"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "1–2 капс 3 марта овқат билан — 1–2 ой",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 15,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Семизлик"
+  },
+  {
+   "id": "aspirin",
+   "nomi": "Ацетилсалицил кислота",
+   "savdo_nomlari": [
+    "Тромбопол 75",
+    "Кардиомагнил",
+    "Аспирин Кардио 100"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "75–100 мг кечқурун — 3 ой/доимий",
+   "dalil": "A — фақат исботланган ЮҚТК бўлса",
+   "izoh": "10 та бланкада: D танқислиги, ИР, климакс. Бирламчи профилактикада тавсия этилмайди (қон кетиш хавфи). Климаксда ЗГТ билан тромб профилактикаси сифатида ҳам исботи йўқ. Кўриб чиқиш керак.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 14,
+   "kop_tashxislar": "Витамин D танқислиги; 2-тур қандли диабет; Климакс"
+  },
+  {
+   "id": "folic_acid",
+   "nomi": "Фолий кислота",
+   "savdo_nomlari": [
+    "Фолиевая кислота 1 мг",
+    "Фолиспей 5 мг"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "1 мг кунига 1 марта — 2 ой",
+   "dalil": "A (ҳомиладорликка тайёргарлик/танқислик)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 13,
+   "kop_tashxislar": "Инсулинорезистентлик; Витамин D танқислиги; Семизлик"
+  },
+  {
+   "id": "l_arginine",
+   "nomi": "L-аргинин",
+   "savdo_nomlari": [
+    "L-аргинин 500/1000 мг"
+   ],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "1000 мг кунига 1–2 марта",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 12,
+   "kop_tashxislar": "Витамин D танқислиги; Семизлик; АИТ"
+  },
+  {
+   "id": "wobenzym",
+   "nomi": "Вобэнзим",
+   "savdo_nomlari": [
+    "Вобэнзим"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "3 таб 3 марта овқатдан 30 дақиқа олдин — 1 ой",
+   "dalil": "C/исботи йўқ",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 11,
+   "kop_tashxislar": "Алопеция; Витамин D танқислиги; 2-тур қандли диабет"
+  },
+  {
+   "id": "probiotic",
+   "nomi": "Лактоспей/пробиотик",
+   "savdo_nomlari": [
+    "Лактоспей Дринк"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "1 флакон кечқурун — 1 ой",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 11,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; ПКОС"
+  },
+  {
+   "id": "enterosgel",
+   "nomi": "Энтеросгель/сорбент",
+   "savdo_nomlari": [
+    "Энтеросгель",
+    "Фосфолюгель"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "1 ош қошиқ 3 марта",
+   "dalil": "C",
+   "izoh": "ХБК да 75%.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 11,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия; Инсулинорезистентлик"
+  },
+  {
+   "id": "thiamazole",
+   "nomi": "Тиамазол",
+   "savdo_nomlari": [
+    "Тирозол 5/10 мг"
+   ],
+   "guruh": "Қалқонсимон без",
+   "odatiy_sxema": "10–30 мг/кун, кейин ушлаб туриш 5–10 мг",
+   "dalil": "A",
+   "izoh": "УҚТ + жигар назорати; ҳомиладорликнинг 1-триместрида ПТУ.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 10,
+   "kop_tashxislar": "Тиреотоксикоз; АИТ; Вегетатив дисфункция"
+  },
+  {
+   "id": "endosin",
+   "nomi": "Эндосин",
+   "savdo_nomlari": [
+    "Эндосин"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1 таб эрталаб — 1 ой",
+   "dalil": "БАД",
+   "izoh": "Таркиби ва кўрсатмаси базада ёзилсин.",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 10,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Климакс"
+  },
+  {
+   "id": "insulin_basal",
+   "nomi": "Базал инсулин (гларгин/деглудек)",
+   "savdo_nomlari": [
+    "Лантус",
+    "Туджео",
+    "Тресиба"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "10 ЕД ёки 0,1–0,2 ЕД/кг кечқурун, 3 кунда +2 ЕД (оч қоринга қанд 5–7)",
+   "dalil": "A",
+   "izoh": "Гипогликемия бўйича ўргатиш ва глюкометр мажбурий.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "2-тур қандли диабет; Нейропатия; Дислипидемия"
+  },
+  {
+   "id": "propranolol",
+   "nomi": "Пропранолол (Анаприлин)",
+   "savdo_nomlari": [
+    "Анаприлин 40 мг"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "20 мг 1–2 марта — 1 ой",
+   "dalil": "A (тиреотоксикоз симптомлари)",
+   "izoh": "Астма, брадикардия, AV блокада бўлса мумкин эмас.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Тиреотоксикоз; АИТ; Вегетатив дисфункция"
+  },
+  {
+   "id": "chromium",
+   "nomi": "Хром пиколинат",
+   "savdo_nomlari": [
+    "Пиколинат хром 500"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1 таб эрталаб — 2–3 ой",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Инсулинорезистентлик; Семизлик; Витамин D танқислиги"
+  },
+  {
+   "id": "calcium_d3",
+   "nomi": "Кальций+D3",
+   "savdo_nomlari": [
+    "Кальций D3 Никомед"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "1 таб 2 марта",
+   "dalil": "B (остеопороз, кальций кам истеъмол)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Анемия; Гипотиреоз; Витамин D танқислиги"
+  },
+  {
+   "id": "dhea",
+   "nomi": "DHEA",
+   "savdo_nomlari": [
+    "DHEA 25/50 мг"
+   ],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "25 мг эрталаб — 3 ой",
+   "dalil": "C",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Витамин D танқислиги; Климакс; 2-тур қандли диабет"
+  },
+  {
+   "id": "xylat",
+   "nomi": "Ксилат",
+   "savdo_nomlari": [
+    "Ксилат 200–400 мл"
+   ],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "в/в томчи кун ора №3",
+   "dalil": "—",
+   "izoh": "Томчи шаблонига.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "2-тур қандли диабет; Инсулинорезистентлик"
+  },
+  {
+   "id": "soda_buffer",
+   "nomi": "Сода-буфер",
+   "savdo_nomlari": [
+    "Сода-буфер 200 мл"
+   ],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "в/в томчи кун ора №3",
+   "dalil": "B (оғир метаболик ацидоз)",
+   "izoh": "Фақат қон газлари/бикарбонат паст бўлса. Томчи шаблонига.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "2-тур қандли диабет; Инсулинорезистентлик"
+  },
+  {
+   "id": "gliclazide",
+   "nomi": "Гликлазид",
+   "savdo_nomlari": [
+    "Диабетон MR 60",
+    "Гликламин М"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "30–120 мг эрталаб",
+   "dalil": "A",
+   "izoh": "Гипогликемия хавфи — кексаларда эҳтиёт, инсулин билан бирга дозани камайтириш.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги"
+  },
+  {
+   "id": "ashwagandha",
+   "nomi": "Ашваганда",
+   "savdo_nomlari": [
+    "Ашваганда 500 мг"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1 капс кечқурун — 2 ой",
+   "dalil": "C",
+   "izoh": "Т4 ни оширади — тиреотоксикозда мумкин эмас; жигарга таъсир ҳолатлари бор.",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Витамин D танқислиги; 2-тур қандли диабет; Инсулинорезистентлик"
+  },
+  {
+   "id": "dipyridamole",
+   "nomi": "Дипиридамол (Курантил)",
+   "savdo_nomlari": [
+    "Курантил 25"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "25 мг 1–2 марта — 2 ой",
+   "dalil": "—",
+   "izoh": "Сизнинг қарорингиз: стандартдан олинади, керак бўлса шаблондан қўшилади.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "faqat_shablon",
+   "blankalarda_soni": 8,
+   "kop_tashxislar": "Витамин D танқислиги; Гипотиреоз; Анемия"
+  },
+  {
+   "id": "epoetin",
+   "nomi": "Эпоэтин (Репогем/Эпоксем)",
+   "savdo_nomlari": [
+    "Репогем 6000 МЕ",
+    "Эпоксем 10 000 МЕ"
+   ],
+   "guruh": "Анемия",
+   "odatiy_sxema": "т/о 4–10 кунда 1 марта №5",
+   "dalil": "A — фақат ХБК анемиясида",
+   "izoh": "Сизнинг қарорингиз: стандартдан олинади, «томчи ва укол шаблонлари»да бир тугма билан қўшилади. ХБК бўлмаса — қизил огоҳлантириш.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "faqat_shablon",
+   "blankalarda_soni": 7,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Анемия"
+  },
+  {
+   "id": "betahistine",
+   "nomi": "Бетагистин",
+   "savdo_nomlari": [
+    "Бетасерк 24 мг"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "1 таб 2 марта",
+   "dalil": "B (Меньер, вестибуляр бош айланиши)",
+   "izoh": "ХБК беморларида 50% — кўрсатма ташхисда ёзилсин.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 7,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия; Витамин D танқислиги"
+  },
+  {
+   "id": "sodium_bicarbonate",
+   "nomi": "Натрий гидрокарбонат (Бикарбонорм)",
+   "savdo_nomlari": [
+    "Бикарбонорм 1000 мг"
+   ],
+   "guruh": "Буйрак/ХБК",
+   "odatiy_sxema": "1–2 г 2–3 марта",
+   "dalil": "A (ХБК да метаболик ацидоз, бикарбонат <22)",
+   "izoh": "Бикарбонат таҳлили билан.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 7,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия"
+  },
+  {
+   "id": "iron_iv",
+   "nomi": "Темир (в/в: феркари/фермед)",
+   "savdo_nomlari": [
+    "Феркари",
+    "Фермед"
+   ],
+   "guruh": "Анемия",
+   "odatiy_sxema": "NaCl 100 мл + препарат в/в №1–5",
+   "dalil": "A (перорал самарасиз/оғир танқислик)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 7,
+   "kop_tashxislar": "Гипотиреоз; Инсулинорезистентлик; Анемия"
+  },
+  {
+   "id": "maxi_hair",
+   "nomi": "Махи-Хаир (соч)",
+   "savdo_nomlari": [
+    "Махи-Хаир"
+   ],
+   "guruh": "Соч/тери",
+   "odatiy_sxema": "2 таб эрталаб — 3 ой",
+   "dalil": "БАД",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "Алопеция; Витамин D танқислиги; Анемия"
+  },
+  {
+   "id": "ketoanalogues",
+   "nomi": "Кетоаналоглар (Кетобест/Кетостерил)",
+   "savdo_nomlari": [
+    "Кетобест/Кетостерил"
+   ],
+   "guruh": "Буйрак/ХБК",
+   "odatiy_sxema": "4–8 таб 3 марта овқат билан",
+   "dalil": "B (ХБК 4–5, кам оқсилли пархез билан)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия"
+  },
+  {
+   "id": "depress20",
+   "nomi": "Депресс 20 (флуоксетин?)",
+   "savdo_nomlari": [
+    "Депресс 20"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "1 таб эрталаб 10:00 да — 3 ой",
+   "dalil": "аниқлансин",
+   "izoh": "Халқаро номи базада аниқ ёзилсин.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "inn_aniqlansin",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "Витамин D танқислиги; Гипотиреоз; 2-тур қандли диабет"
+  },
+  {
+   "id": "melatonin",
+   "nomi": "Мелатонин",
+   "savdo_nomlari": [
+    "Мелатонин 1–5 мг"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "кечқурун ухлашдан 1 соат олдин",
+   "dalil": "B (уйқуга кетиш бузилиши)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Семизлик"
+  },
+  {
+   "id": "escitalopram",
+   "nomi": "Эсциталопрам/циталопрам",
+   "savdo_nomlari": [
+    "Медалопрам 10"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "10 мг эрталаб",
+   "dalil": "A",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "2-тур қандли диабет; Эркак: гипогонадизм; Семизлик"
+  },
+  {
+   "id": "aluminium_chloride",
+   "nomi": "Алюминий хлорид (Dry-Dry)",
+   "savdo_nomlari": [
+    "Dry-Dry 15%"
+   ],
+   "guruh": "Соч/тери",
+   "odatiy_sxema": "кечқурун қуруқ терига",
+   "dalil": "A (гипергидроз 1-қатор)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "Гипергидроз; Витамин D танқислиги; Вегетатив дисфункция"
+  },
+  {
+   "id": "acei_arb",
+   "nomi": "иАПФ/сартан комбинациялари",
+   "savdo_nomlari": [
+    "Диротон",
+    "Ко-Валодип",
+    "Нолипрель",
+    "Трипликсам"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "эрталаб",
+   "dalil": "A (АГ, альбуминурия)",
+   "izoh": "ҚД2 + альбуминурия (А/К >3) бўлса мажбурий; калий ва креатинин назорати.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 6,
+   "kop_tashxislar": "2-тур қандли диабет; Диабетик нефропатия; Инсулинорезистентлик"
+  },
+  {
+   "id": "diclofenac",
+   "nomi": "Диклофенак",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 5,
+   "kop_tashxislar": "АИТ; Витамин D танқислиги; Семизлик"
+  },
+  {
+   "id": "estradiol_mht",
+   "nomi": "Фемостон/ЗГТ эстроген",
+   "savdo_nomlari": [
+    "Фемостон 1/10",
+    "Ланзетто гель"
+   ],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "доимий",
+   "dalil": "A (климакс симптомлари)",
+   "izoh": "Маммография, коагуляция, қарши кўрсатмалар назорати.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 5,
+   "kop_tashxislar": "Витамин D танқислиги; Климакс"
+  },
+  {
+   "id": "dpp4",
+   "nomi": "иДПП-4 (вилда/ситаглиптин)",
+   "savdo_nomlari": [
+    "Галвус",
+    "Ситадиабмет",
+    "Новусита"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "50 мг 1–2 марта",
+   "dalil": "A",
+   "izoh": "ГПП-1 агонист билан бирга ёзилмайди.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 5,
+   "kop_tashxislar": "2-тур қандли диабет; Гипотиреоз; Вегетатив дисфункция"
+  },
+  {
+   "id": "l_carnitine",
+   "nomi": "L-карнитин",
+   "savdo_nomlari": [
+    "L-карнитин 1000 мг"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1000 мг эрталаб — 1 ой",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Инсулинорезистентлик; Витамин D танқислиги; 2-тур қандли диабет"
+  },
+  {
+   "id": "immuno_metabolic_iv",
+   "nomi": "Полиоксидоний/Цитофловин/Кокарбоксилаза",
+   "savdo_nomlari": [
+    "Полиоксидоний 6 мг",
+    "Цитофловин",
+    "Кокарбоксилаза"
+   ],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "NaCl 200 мл + аралашма в/в №5",
+   "dalil": "исботи йўқ",
+   "izoh": "Сизнинг қарорингиз: «томчи шаблонлари»га, бир тугма билан.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "faqat_shablon",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "АИТ; Витамин D танқислиги; Инсулинорезистентлик"
+  },
+  {
+   "id": "pari_flo",
+   "nomi": "Пари-Фло",
+   "savdo_nomlari": [
+    "Пари-Фло"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "1 таб 2 марта — 1 ой",
+   "dalil": "БАД",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "АИТ; Витамин D танқислиги; Тиреотоксикоз"
+  },
+  {
+   "id": "pantoprazole",
+   "nomi": "Пантопразол",
+   "savdo_nomlari": [
+    "Пантопразол/Нольпаза 40 мг"
+   ],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "40 мг эрталаб оч қоринга — 14 кун",
+   "dalil": "A (кўрсатма бўлса)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Тиреотоксикоз; Семизлик; Гипотиреоз"
+  },
+  {
+   "id": "berberine",
+   "nomi": "Берберин",
+   "savdo_nomlari": [
+    "Берберин 500"
+   ],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "500 мг 2 марта — 3 ой",
+   "dalil": "C/B (ИР)",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Инсулинорезистентлик; Гипотиреоз; Витамин D танқислиги"
+  },
+  {
+   "id": "spironolactone",
+   "nomi": "Спиронолактон",
+   "savdo_nomlari": [
+    "Верошпирон 50/100 мг"
+   ],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "50–100 мг эрталаб — 2 ой",
+   "dalil": "A (гирсутизм, ПКОС)",
+   "izoh": "Тератоген — контрацепция шарт; калий назорати.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Витамин D танқислиги; Климакс; ПКОС"
+  },
+  {
+   "id": "mariamin",
+   "nomi": "Мариамин форте",
+   "savdo_nomlari": [
+    "Мариамин форте"
+   ],
+   "guruh": "Соч/тери",
+   "odatiy_sxema": "—",
+   "dalil": "C",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Витамин D танқислиги; АИТ"
+  },
+  {
+   "id": "hydroxyzine",
+   "nomi": "Гидроксизин (Атаракс)",
+   "savdo_nomlari": [
+    "Атаракс 25 мг"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "25 мг кечқурун",
+   "dalil": "B (хавотир, қисқа курс)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Гипотиреоз; Инсулинорезистентлик"
+  },
+  {
+   "id": "amoxiclav",
+   "nomi": "Амоксиклав",
+   "savdo_nomlari": [
+    "Амоксиклав 875/125",
+    "1000"
+   ],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "2 марта — 5 кун",
+   "dalil": "A (инфекция бўлса)",
+   "izoh": "Бланкада инфекция ташхиси ёзилмаган.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 4,
+   "kop_tashxislar": "Семизлик; Витамин D танқислиги; Анемия"
+  },
+  {
+   "id": "moxonidine",
+   "nomi": "Моксонидин (Физиотенз)",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "2-тур қандли диабет; Гипотиреоз; Анемия"
+  },
+  {
+   "id": "psyllium",
+   "nomi": "Псиллиум",
+   "savdo_nomlari": [],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "Гипергидроз; Вегетатив дисфункция; Жигар ёғланиши"
+  },
+  {
+   "id": "detralex",
+   "nomi": "Детралекс",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "2-тур қандли диабет; Семизлик; Инсулинорезистентлик"
+  },
+  {
+   "id": "neuropathic_pain",
+   "nomi": "Дулоксетин/Габапентин (нейропатик оғриқ)",
+   "savdo_nomlari": [
+    "Друаликс 60",
+    "Габанерв 300"
+   ],
+   "guruh": "Нейропатия",
+   "odatiy_sxema": "кечқурун, дозани аста ошириш",
+   "dalil": "A (оғриқли нейропатия)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "2-тур қандли диабет; Семизлик; Нейропатия"
+  },
+  {
+   "id": "testosterone",
+   "nomi": "Тестостерон (Омнадрен)",
+   "savdo_nomlari": [
+    "Омнадрен 250",
+    "Небидо"
+   ],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "1 мл м/о 15 кунда 1 марта",
+   "dalil": "A (тасдиқланган гипогонадизм)",
+   "izoh": "Функционал (семизлик/ҚД2) гипогонадизмда аввал вазн ва қанд назорати. Фарзанд режаси бўлса — ХГЧ. Гематокрит, ПСА назорати.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги; Преддиабет"
+  },
+  {
+   "id": "tongkat_ali",
+   "nomi": "Тонгкат Али",
+   "savdo_nomlari": [
+    "Тонгкат Али форте"
+   ],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "2 капс 2 марта",
+   "dalil": "БАД",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "2-тур қандли диабет; Эркак: гипогонадизм"
+  },
+  {
+   "id": "fluvoxamine",
+   "nomi": "Флувоксамин (Феварин)",
+   "savdo_nomlari": [
+    "Феварин 50"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "50 мг кечқурун — 3 ой",
+   "dalil": "A",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 3,
+   "kop_tashxislar": "Вегетатив дисфункция; Гипергидроз; Жигар ёғланиши"
+  },
+  {
+   "id": "primrose_oil",
+   "nomi": "Примула ёғи",
+   "savdo_nomlari": [],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Депрессия"
+  },
+  {
+   "id": "insulin_bolus",
+   "nomi": "Болюс инсулин",
+   "savdo_nomlari": [],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "2-тур қандли диабет"
+  },
+  {
+   "id": "sulodexide",
+   "nomi": "Сулодексид (Вессел Дуэ Ф)",
+   "savdo_nomlari": [
+    "Вессел Дуэ Ф"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "1 капс 2 марта",
+   "dalil": "C/B",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "2-тур қандли диабет; Нейропатия"
+  },
+  {
+   "id": "mastodynon",
+   "nomi": "Мастодинон/Долмасто",
+   "savdo_nomlari": [],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Гипотиреоз; АИТ; Вегетатив дисфункция"
+  },
+  {
+   "id": "paroxetine",
+   "nomi": "Пароксетин (Рексетин)",
+   "savdo_nomlari": [
+    "Рексетин 20"
+   ],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "½ таб эрталаб → 1 таб",
+   "dalil": "A",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Гипотиреоз"
+  },
+  {
+   "id": "meldonium",
+   "nomi": "Мельдоний (Милдронат)",
+   "savdo_nomlari": [
+    "Милдронат 500"
+   ],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "—",
+   "dalil": "исботи йўқ",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "korib_chiqish",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Гипотиреоз"
+  },
+  {
+   "id": "lactulose",
+   "nomi": "Лактулоза",
+   "savdo_nomlari": [],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги; Гипотиреоз; АИТ"
+  },
+  {
+   "id": "lazart",
+   "nomi": "Лазарт",
+   "savdo_nomlari": [],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Гипотиреоз"
+  },
+  {
+   "id": "insulin_glp1",
+   "nomi": "Инсулин+ГПП-1 (Соликва)",
+   "savdo_nomlari": [
+    "Соликва СолоСтар"
+   ],
+   "guruh": "Қанд/инсулин",
+   "odatiy_sxema": "10–14 ЕД нонуштадан олдин, 3–4 кунда +2 ЕД",
+   "dalil": "A",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "2-тур қандли диабет; Витамин D танқислиги; Семизлик"
+  },
+  {
+   "id": "creatine_protein",
+   "nomi": "Креатин/протеин",
+   "savdo_nomlari": [],
+   "guruh": "Метаболик БАД",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги"
+  },
+  {
+   "id": "ascorbic_iv",
+   "nomi": "Аскорбин к-та в/в",
+   "savdo_nomlari": [],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Анемия"
+  },
+  {
+   "id": "b12",
+   "nomi": "B12 (цианокобаламин)",
+   "savdo_nomlari": [
+    "Витамин B12"
+   ],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "2 мл м/о №10",
+   "dalil": "A (B12 танқислиги)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Анемия"
+  },
+  {
+   "id": "tirzepatide",
+   "nomi": "Тирзепатид",
+   "savdo_nomlari": [
+    "Мунджаро 5 мг"
+   ],
+   "guruh": "Вазн (ГПП-1)",
+   "odatiy_sxema": "ҳафтада 1 марта",
+   "dalil": "A",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик; Семизлик"
+  },
+  {
+   "id": "benzathine_penicillin",
+   "nomi": "Бензатин пенициллин (Бициллин-5)",
+   "savdo_nomlari": [
+    "Бициллин-5 1",
+    "5 млн ЕД"
+   ],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "—",
+   "dalil": "A (кўрсатма бўлса)",
+   "izoh": "Бланкада кўрсатма ёзилмаган.",
+   "bad": false,
+   "tomchi_shabloni": true,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Семизлик; Инсулинорезистентлик; 2-тур қандли диабет"
+  },
+  {
+   "id": "levomekol",
+   "nomi": "Левомеколь",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 2,
+   "kop_tashxislar": "Семизлик; Инсулинорезистентлик; 2-тур қандли диабет"
+  },
+  {
+   "id": "hcg",
+   "nomi": "ХГЧ (хорионик гонадотропин)",
+   "savdo_nomlari": [],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Эркак: гипогонадизм"
+  },
+  {
+   "id": "amlodipine",
+   "nomi": "Амлодипин",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Тугунли буқоқ; Артериал гипертензия; Буйрак усти"
+  },
+  {
+   "id": "levofloxacin",
+   "nomi": "Левофлоксацин",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "2-тур қандли диабет"
+  },
+  {
+   "id": "artichoke",
+   "nomi": "Артишок",
+   "savdo_nomlari": [],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Витамин D танқислиги; АИТ"
+  },
+  {
+   "id": "potassium_orotate",
+   "nomi": "Калий оротат",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Витамин D танқислиги"
+  },
+  {
+   "id": "vitarich",
+   "nomi": "Поливитамин (Витарич)",
+   "savdo_nomlari": [],
+   "guruh": "Витамин/минерал",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "2-тур қандли диабет"
+  },
+  {
+   "id": "vinpocetine",
+   "nomi": "Винпоцетин (Кавинтон)",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "clopidogrel",
+   "nomi": "Клопидогрел",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "citicoline",
+   "nomi": "Цитиколин",
+   "savdo_nomlari": [],
+   "guruh": "Томчи (умумий)",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "activated_charcoal",
+   "nomi": "Активланган кўмир",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "2-тур қандли диабет"
+  },
+  {
+   "id": "tadalafil",
+   "nomi": "Тадалафил",
+   "savdo_nomlari": [
+    "Тадалафил 5 мг"
+   ],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "5 мг кунига 1 марта",
+   "dalil": "A (эректил дисфункция)",
+   "izoh": "Нитратлар билан мумкин эмас; юрак хавфини баҳолаш.",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Эркак: гипогонадизм"
+  },
+  {
+   "id": "carvedilol",
+   "nomi": "Карведилол",
+   "savdo_nomlari": [],
+   "guruh": "Юрак-қон томир",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "itopride",
+   "nomi": "Итоприд",
+   "savdo_nomlari": [],
+   "guruh": "Жигар/ОИТ",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Семизлик; Гипотиреоз"
+  },
+  {
+   "id": "cabergoline",
+   "nomi": "Каберголин",
+   "savdo_nomlari": [
+    "Каберголин/Достинекс 0",
+    "5"
+   ],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "ҳафтада 1–2 марта",
+   "dalil": "A (гиперпролактинемия)",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Витамин D танқислиги; Инсулинорезистентлик"
+  },
+  {
+   "id": "dapoxetine",
+   "nomi": "Дапоксетин",
+   "savdo_nomlari": [],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Семизлик; Эркак: гипогонадизм"
+  },
+  {
+   "id": "lidocaine_spray",
+   "nomi": "Лидокаин спрей",
+   "savdo_nomlari": [],
+   "guruh": "Бошқа",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Семизлик; Эркак: гипогонадизм"
+  },
+  {
+   "id": "htp5",
+   "nomi": "5-HTP",
+   "savdo_nomlari": [],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "",
+   "dalil": "",
+   "izoh": "",
+   "bad": true,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 1,
+   "kop_tashxislar": "Витамин D танқислиги; Семизлик; Вегетатив дисфункция"
+  },
+  {
+   "id": "hydrocortisone",
+   "nomi": "Гидрокортизон (Кортеф)",
+   "savdo_nomlari": [],
+   "guruh": "Буйрак усти",
+   "odatiy_sxema": "15–25 мг/кун, 2–3 га бўлиб",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "prednisolone",
+   "nomi": "Преднизолон",
+   "savdo_nomlari": [],
+   "guruh": "Буйрак усти",
+   "odatiy_sxema": "3–5 мг эрталаб",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "fludrocortisone",
+   "nomi": "Флудрокортизон (Кортинефф)",
+   "savdo_nomlari": [],
+   "guruh": "Буйрак усти",
+   "odatiy_sxema": "0,05–0,2 мг эрталаб",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "nebido",
+   "nomi": "Тестостерон ундеканоат (Небидо)",
+   "savdo_nomlari": [],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "1000 мг м/о, 6 ҳафтадан кейин, кейин ҳар 10–14 ҳафтада",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "clomiphene",
+   "nomi": "Кломифен",
+   "savdo_nomlari": [],
+   "guruh": "Эркаклар",
+   "odatiy_sxema": "25 мг кунига ёки кун ора",
+   "dalil": "B",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "coc",
+   "nomi": "Комбинацияланган орал контрацептив",
+   "savdo_nomlari": [],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "гинеколог билан",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "progesterone",
+   "nomi": "Прогестерон (Утрожестан)",
+   "savdo_nomlari": [],
+   "guruh": "Аёллар/ПКОС",
+   "odatiy_sxema": "200 мг ҳар ой 12 кун (ёки 100 мг ҳар куни)",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  },
+  {
+   "id": "ssri_vasomotor",
+   "nomi": "Пароксетин/эсциталопрам (гормонсиз климакс)",
+   "savdo_nomlari": [],
+   "guruh": "Асаб/уйқу",
+   "odatiy_sxema": "кичик доза, 3 ой",
+   "dalil": "A",
+   "izoh": "Протоколдан, бланкаларда учрамаган",
+   "bad": false,
+   "tomchi_shabloni": false,
+   "statsionarda": false,
+   "holat": "standart",
+   "blankalarda_soni": 0,
+   "kop_tashxislar": ""
+  }
+ ]
+}
