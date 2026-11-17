@@ -923,7 +923,7 @@ function GormonikTashxis() {
           <div className="card mt-4 px-[18px] py-4">
             <h3 className="mt-0 mb-1.5">Бухоро филиали бланкаси</h3>
             <p className="hint mt-0">
-              Бухоро филиали учун шапка расмини юкланг (Тошкент бланкаси каби, кенг PNG/JPG). Юкланмагунча Бухоро ҳужжатларида матнли шапка чиқади.
+              Бухоро филиали учун шапка расмини юкланг (Тошкент бланкаси каби, кенг PNG/JPG). Юкланмагунча Бухоро ҳужжатларида стандарт Бухоро бланкаси чиқади.
             </p>
             <div className="actions mt-0">
               <input type="file" id="buxLogo" accept="image/*" className="w-auto" />

@@ -1187,7 +1187,9 @@ $('#exWord').onclick=async()=>{
   setTimeout(()=>{btn.textContent='Word хулоса';btn.disabled=false},2000)};
 /* ---------- филиал ---------- */
 const BRN={tash:'Тошкент филиали',bux:'Бухоро филиали'};
-let BR='tash',BUXLOGO=null;try{BR=localStorage.getItem('gp_branch')||'tash'}catch(e){}
+let BR='tash',BUXLOGO=null,BUXDEF=null;
+(async()=>{try{const r=await fetch('/gormonik-tashxis/letterhead-bux.jpg');if(!r.ok)return;const b=await r.blob();const url=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});BUXDEF={url,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}})();
+try{BR=localStorage.getItem('gp_branch')||'tash'}catch(e){}
 $('#branch').value=BR;$('#ldropBr').textContent=BRN[BR];
 $('#branch').onchange=()=>{BR=$('#branch').value;try{localStorage.setItem('gp_branch',BR)}catch(e){}$('#ldropBr').textContent=BRN[BR];
   if(typeof renderLabs==='function')renderLabs();if(LABSEL.length){LABSEL.forEach(t=>{const l=LABS.find(x=>x.id===t.id);if(l)t.price=priceOf(l)});renderOrder(true)}};
@@ -1200,7 +1202,8 @@ $('#buxLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   catch(err){$('#buxMsg').textContent='Сақлаб бўлмади (фақат муҳаррир ёки расм жуда катта).'}};
 function hdrParas(w,h){const D=window.docx;
   if(BR==='bux'){
-    if(BUXLOGO)return [new D.Paragraph({children:[new D.ImageRun({type:'jpg',data:b64bytes(BUXLOGO.url),transformation:{width:w,height:Math.round(w*BUXLOGO.h/BUXLOGO.w)}})],alignment:D.AlignmentType.CENTER,spacing:{after:60}})];
+    const L=BUXLOGO||BUXDEF;
+    if(L)return [new D.Paragraph({children:[new D.ImageRun({type:'jpg',data:b64bytes(L.url),transformation:{width:w,height:Math.round(w*L.h/L.w)}})],alignment:D.AlignmentType.CENTER,spacing:{after:60}})];
     const t=(x,o={})=>new D.TextRun({text:x,font:'Calibri',size:o.size||20,bold:!!o.b,color:o.c||'00523A'});
     return [new D.Paragraph({children:[t('GORMONIK PLUS',{b:true,size:40}),t('   |   GORMON VA DIABET MARKAZI',{b:true,size:24})],alignment:D.AlignmentType.CENTER,spacing:{after:0}}),
       new D.Paragraph({children:[t('BUXORO FILIALI',{b:true,size:20,c:'75AA3E'})],alignment:D.AlignmentType.CENTER,spacing:{after:40}}),
