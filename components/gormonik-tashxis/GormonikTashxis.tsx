@@ -516,9 +516,9 @@ function GormonikTashxis() {
             </fieldset>
 
             <div className="actions">
-              <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
               {/* ⚡ Тезкор — клиника протоколи бўйича (сунъий интеллектсиз ҳам ишлайди) */}
               <button type="button" id="tez" style={{ borderColor: 'var(--brand)', color: 'var(--brand)', fontWeight: 700 }}>⚡ Тезкор</button>
+              <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
               <span className="hint" id="tm_warn" />
               <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
