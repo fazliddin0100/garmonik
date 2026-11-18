@@ -66,10 +66,25 @@
   }
 
   function fill(text, ctx) {
-    return text.replace(/\{(\w+)\}/g, (m, k) => (ctx.lab[k] != null ? String(ctx.lab[k]).replace('.', ',') : (ctx.matn && ctx.matn[k]) || '…'));
+    const b = ctx.belgi || {}, q = ctx.qolda || {};
+    const extra = {};
+    if (/\{fenotip\}/.test(text)) { const ov = !!b.sikl_buzilgan, ha = !!(b.girsutizm || q['Тестостерон/ЭАИ юқори']), pco = !!q['УЗИда ПКО ёки АМГ юқори'];
+      extra.fenotip = ov && ha && pco ? 'A' : ov && ha ? 'B' : ha && pco ? 'C' : ov && pco ? 'D' : null; }
+    const out = text.replace(/\{(\w+)\}/g, (m, k) => (ctx.lab[k] != null ? String(ctx.lab[k]).replace('.', ',') : extra[k] || (ctx.matn && ctx.matn[k]) || '\u0000'));
+    // тўлдирилмаган жой — қавс билан бирга олиб ташланади (бланкада «…» қолмайди)
+    return out.replace(/\s*\([^()]*\u0000[^()]*\)/g, '').replace(/,?\s*\u0000/g, '').replace(/\s{2,}/g, ' ').trim();
   }
 
   // Асосий функция
+  // Шартлардаги, лекин киритилмаган таҳлиллар (ҳисобланадиганлари — манбаси билан)
+  function missingLabs(conds, ctx) {
+    const out = new Set(), l = ctx.lab || {};
+    const SRC = { homa_ir: ['glucose', 'insulin'], bmi: ['weight', 'height'], egfr: ['egfr'], fib4: ['ast', 'alt', 'plt'] };
+    const walk = c => { if (!c || typeof c !== 'object') return; if (Array.isArray(c)) return c.forEach(walk);
+      if (c.lab && l[c.lab] == null) (SRC[c.lab] || [c.lab]).forEach(k => { if (l[k] == null) out.add(k); });
+      Object.values(c).forEach(v => typeof v === 'object' && walk(v)); };
+    conds.forEach(walk); return [...out];
+  }
   function buildPlan(base, drugsDb, ctx) {
     derive(ctx);
     ctx.rejadagi = new Set();
@@ -79,13 +94,19 @@
 
     // 1) Ташхислар — ҳар протоколдан мос келган энг охирги (энг оғир) вариант
     for (const p of protos) {
-      const ok = p.tashxislar.filter(t => evalCond(t.shart, ctx) === true);
+      let ok = p.tashxislar.filter(t => evalCond(t.shart, ctx) === true);
+      const okLab = ok.filter(t => !t.shifokor_asosi); if (okLab.length) ok = okLab;   // таҳлил асосидаги ташхис устун
       if (ok.length) {
         const t = ok[ok.length - 1]; let mkb = t.mkb;
         if (p.id === 'diabetes_t2') mkb = diabetText(ctx);
         res.tashxislar.push({ protokol: p.id, matn: fill(t.matn, ctx), mkb });
       }
-      else res.ogohlantirish.push({ daraja: 'amber', matn: `${p.nomi}: ташхис мезонлари тўлиқ эмас — «Дастлабки ташхис» ёки таҳлил қўшинг` });
+      else {
+        const miss = missingLabs(p.tashxislar.map(t => t.shart), ctx).map(k => (base.laboratoriya || {})[k] || k);
+        res.tashxis_yoq = res.tashxis_yoq || [];
+        res.tashxis_yoq.push({ protokol: p.id, nomi: p.nomi, etishmaydi: miss });
+        res.ogohlantirish.push({ daraja: 'amber', matn: `${p.nomi}: ташхис қўйилмади — ${miss.length ? 'етишмайди: ' + miss.join(', ') + '. Ёки ' : ''}«Ташхис асоси» саволига жавоб беринг` });
+      }
     }
 
     // 2) Дорилар — икки марта ўтилади (dori_bor шартлари учун)
@@ -164,6 +185,6 @@
     return W;
   }
 
-  const api = { buildPlan, checkGlobal, evalCond, derive };
+  const api = { buildPlan, checkGlobal, evalCond, derive, missingLabs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tezkor = api;
 })(this);
