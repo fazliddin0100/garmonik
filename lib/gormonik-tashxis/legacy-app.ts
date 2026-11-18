@@ -1193,11 +1193,18 @@ $('#branch').value=BR;$('#ldropBr').textContent=BRN[BR];
 $('#branch').onchange=()=>{BR=$('#branch').value;try{localStorage.setItem('gp_branch',BR)}catch(e){}$('#ldropBr').textContent=BRN[BR];
   if(typeof renderLabs==='function')renderLabs();if(LABSEL.length){LABSEL.forEach(t=>{const l=LABS.find(x=>x.id===t.id);if(l)t.price=priceOf(l)});renderOrder(true)}};
 const priceOf=l=>Number(l?.['price_'+BR]??l?.price??0)||0;
-(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;try{const s=await db.doc('settings/branding').get();BUXLOGO=(s.exists&&s.data().bux)||null;if(BUXLOGO)$('#buxMsg').textContent='Бухоро бланкаси юкланган.'}catch(e){}})();
+function buxTrim(c){const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;const mx=Math.ceil(W*0.015),my=Math.ceil(H*0.015);let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const i=(y*W+x)*4;if(d[i]<230||d[i+1]<230||d[i+2]<230){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return c;const p=Math.round(W*0.01);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);
+  const w=x1-x0+1,h=y1-y0+1;if(w>=W*0.97&&h>=H*0.97)return c;
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(c,x0,y0,w,h,0,0,w,h);return o}
+async function buxFit(src){const bmp=await createImageBitmap(src);const k=Math.min(1,1600/bmp.width);const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);const t=buxTrim(c);
+  return {url:t.toDataURL('image/jpeg',0.88),w:t.width,h:t.height}}
+(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;try{const s=await db.doc('settings/branding').get();BUXLOGO=(s.exists&&s.data().bux)||null;if(BUXLOGO)$('#buxMsg').textContent='Бухоро бланкаси юкланган.';
+  if(BUXLOGO&&BUXLOGO.h>BUXLOGO.w*0.5){try{const b=await (await fetch(BUXLOGO.url)).blob();BUXLOGO=await buxFit(b)}catch(e){}}}catch(e){}})();
 $('#buxLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const bmp=await createImageBitmap(f);const k=Math.min(1,1600/bmp.width);const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
-    const o={url:c.toDataURL('image/jpeg',0.88),w:c.width,h:c.height};await db.doc('settings/branding').set({bux:o});BUXLOGO=o;$('#buxMsg').textContent='Сақланди.'}
+  try{const o=await buxFit(f);await db.doc('settings/branding').set({bux:o});BUXLOGO=o;$('#buxMsg').textContent='Сақланди.'}
   catch(err){$('#buxMsg').textContent='Сақлаб бўлмади (фақат муҳаррир ёки расм жуда катта).'}};
 function hdrParas(w,h){const D=window.docx;
   if(BR==='bux'){
