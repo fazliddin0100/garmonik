@@ -1,0 +1,88 @@
+/* ===== КЛИНИКА ЛАБОРАТОРИЯСИ PDF — СУНЪИЙ ИНТЕЛЛЕКТСИЗ ЎҚИШ (v1, 19.11.2026) =====
+   Гормоник Плюс лабораторияси бланкаси (устунлар: Tahlil · Natija · Meyori · O`lchov birligi).
+   PDF ташланса — қийматлар қоида бўйича ўқилади: тез, бепул, интернетсиз.
+   Бошқа лаборатория, расм ёки ўқилмаган PDF — олдингидек сунъий интеллектга ўтади.
+   Талаб: window.pdfjsLib (саҳифада бор), глобал processFiles, F (форма), renderCalc, renderAlerts.
+   Офлайн учун: pdf.min.js ва pdf.worker.min.js сервернинг ўзида турсин (window.PDF_WORKER = '/static/pdf.worker.min.js'). */
+(function(){
+const N=s=>{const m=String(s).match(/^[<>˂˃]?\s*(\d+(?:[.,]\d+)?)/);return m?+m[1].replace(',','.'):null};
+// [майдон, қатор боши (regex), бўлим чеклови]
+const MAP=[
+ ['hb',/^Гемоглобин\s*\(HGB\)/i],['hct',/^Гематокрит/i],['mcv',/\(MCV\)/],['plt',/^Тромбоцитлар\s*\(PLT\)/i],
+ ['hba1c',/HbA1c/i],['glu',/^Глюкоза(?!\.)/i,'qon'],['cr',/^Креатинин/i,'qon'],['alt',/^АЛТ/],['ast',/^АСТ/],
+ ['k',/^Калий/i],['na',/^Натрий/i],['ca',/^Кальций/i],['p',/^Фосфор/i],['ldl',/ЛПНП/],
+ ['tsh',/^ТТГ/],['ft4',/(эркин|свободный)\s*Т4|FT4/i],['tpo',/^Анти[\s-]*ТПО/i],['ferr',/^Ферритин/i],['b12',/B12|Цианокобаламин/i],
+ ['testo',/^Тестостерон(?!\s*эркин)/i],['prl',/^Пролактин/i],['ins',/^Инсулин/i],['cpep',/^С[-–]?пептид/i],['vitd',/25\s*OH|25-OH/i],['acr',/\(ACR\)/],
+];
+// «Бошқа натижалар» га (Тезкор шу матндан ТГ, ГГТ, эстрадиол ва б. ни олади)
+const OTH=[[/^Триглицерид/i,'Триглицеридлар'],[/^ГГТ/,'ГГТ'],[/^Холестерин\s*ЛПВП/i,'ЛПВП'],[/^Холестерин(?!\s*ЛП)/i,'Умумий холестерин'],
+ [/^С[-–]?реактив/i,'СРБ'],[/^Кортизол/i,'Кортизол'],[/^Эстрадиол/i,'Эстрадиол'],[/^Умумий билирубин/i,'Умумий билирубин'],
+ [/^Ишқорий фосфатаза/i,'Ишқорий фосфатаза'],[/^Мочевина/i,'Мочевина'],[/^Сийдик кислота/i,'Сийдик кислотаси'],[/^Магний/i,'Магний'],[/^Темир/i,'Темир (зардоб)'],
+ [/\(ЭЧТ|СОЭ/,'СОЭ'],[/^Лейкоцитлар\s*\(WBC\)/i,'Лейкоцитлар'],[/^Анти[\s-]*ТГ/i,'Анти-ТГ'],[/^ЛГ\b|лютеин/i,'ЛГ'],[/^ФСГ/i,'ФСГ'],[/^Микроальбумин/i,'Микроальбумин (сийдик)','siydik']];
+const UNIT=/(ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
+async function lines(file){
+  const L=window.pdfjsLib;if(!L)throw new Error('pdf');
+  L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+  for(let i=1;i<=Math.min(doc.numPages,10);i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
+    for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x,s:it.str.trim()})}
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.c.sort((a,b)=>a.x-b.x)))}
+  return out}
+function parse(rows){
+  const all=rows.map(c=>c.map(z=>z.s).join(' '));const txt=all.join('\n');
+  if(!/Natija/i.test(txt)||!/Meyori/i.test(txt))return null;                // бизнинг бланка эмас
+  const f={},oth=[];let sec='qon',MX=1e9;
+  const hd=txt.match(/Ф\.И\.О:?\s*([^\d\n]+?)\s+(\d{4})\s*йил/);if(hd){f.name=hd[1].trim().replace(/\s+/g,' ');f.byear=hd[2]}
+  for(const cc of rows){const c=cc.map(z=>z.s),line=c.join(' ');
+    {const ni=cc.find(z=>/^Natija$/i.test(z.s));if(ni){MX=ni.x+45;continue}}   // натижа «Natija» устуни остида; ундан ўнгдаги рақам — норма
+    if(/СИЙДИК ТАҲЛИЛИ|НЕЧИПОРЕНКО/i.test(line)){sec='siydik';continue}
+    if(/ТАҲЛИЛ|ТАҲЛИЛЛАР|ЭЛЕКТРОЛИТ|ЛИПИД|РЕВМО|ГОРМОН|ВИТАМИН|КОАГУЛО/i.test(line)&&c.length<=3&&!/\d/.test(line)){sec=/КОАГУЛО/i.test(line)?'koag':'qon';continue}
+    // қийматли устун: номдан кейинги биринчи «рақам» катаги
+    const vi=c.findIndex((s,i)=>i>0&&cc[i].x<MX&&/^[<>˂˃]?\s*\d+(?:[.,]\d+)?$/.test(s));if(vi<1)continue;
+    const nm=c.slice(0,vi).join(' '),raw=c[vi],v=N(raw);if(v==null)continue;
+    const u=(line.match(UNIT)||[])[1]||'';
+    const m=MAP.find(([k,re,s])=>re.test(nm)&&(!s||s===sec));
+    if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){f[m[0]]=m[0]==='vitd'?Math.round(v*10)/10:v;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
+    const o=OTH.find(([re,,s])=>re.test(nm)&&(!s||s===sec));if(o&&!oth.some(x=>x.startsWith(o[1]+':')))oth.push(`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}
+  if(/^(.+?)(ов|ев|ёв)\s/i.test((f.name||'')+' '))f.sex='эркак';else if(/^(.+?)(ова|ева|ёва)\s/i.test((f.name||'')+' '))f.sex='аёл';
+  return {f,oth}}
+async function tryLocal(list){
+  const res=[];for(const fl of list){const r=parse(await lines(fl));if(!r)return null;res.push(r)}
+  const f={},oth=[];res.forEach(r=>{Object.assign(f,r.f);r.oth.forEach(x=>{if(!oth.includes(x))oth.push(x)})});
+  const keys=Object.keys(f).filter(k=>!k.startsWith('_')&&!['name','byear','sex'].includes(k));if(keys.length<3)return null;return {f,oth,keys}}
+// 1) Асосий дастурдаги readPdf фақат 4 бетни ўқир эди — 5-бетдаги D витамин йўқолар эди. Энди 15 бетгача, қаторлар тартиби сақланади.
+if(typeof window.readPdf==='function')window.readPdf=readPdf=async function(file){
+  const L=window.pdfjsLib;if(!L)throw {code:'pdf'};L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,15);let text='';
+  for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
+    for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x:it.transform[4],s:it.str.trim()})}
+    text+=rows.sort((a,b)=>b.y-a.y).map(r=>r.c.sort((a,b)=>a.x-b.x).map(z=>z.s).join('  ')).join('\n')+'\n'}
+  if(text.replace(/\s/g,'').length>150)return {text};
+  const mx=typeof maxImgs==='number'?maxImgs:5;const imgs=[];for(let i=1;i<=Math.min(n,mx);i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1.7});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',0.88)))}
+  return {imgs}};
+// 2) Сунъий интеллект ўқигандан кейин назорат: файлда бор, лекин формага тушмаган кўрсаткичлар — сариқ огоҳлантириш
+const BOR={vitd:[/витамин\s*D|25\s*-?\s*OH|кальцифер/i,'D витамин'],hba1c:[/HbA1c|гликирл|гликозил/i,'HbA1c'],tsh:[/ТТГ|TSH/,'ТТГ'],ft4:[/(эркин|свобод\S*)\s*Т4|FT4/i,'Эркин Т4'],tpo:[/ТПО|TPO/i,'Анти-ТПО'],
+ testo:[/тестостерон|testosteron/i,'Тестостерон'],prl:[/пролактин|prolactin/i,'Пролактин'],ldl:[/ЛПНП|LDL/i,'ЛПНП'],ferr:[/ферритин|ferritin/i,'Ферритин'],b12:[/B12|цианокобал/i,'B12'],
+ ins:[/инсулин(?!орез)|insulin/i,'Инсулин'],cpep:[/пептид|peptide/i,'С-пептид'],hb:[/\(HGB\)|\bHGB\b|^\s*Гемоглобин\b/im,'Гемоглобин'],alt:[/\bАЛТ\b|\bALT\b|аланин/i,'АЛТ'],ast:[/\bАСТ\b|\bAST\b|аспартат/i,'АСТ'],
+ cr:[/креатинин|creatinin/i,'Креатинин'],glu:[/глюкоза|glucose/i,'Глюкоза'],k:[/калий|\bK\+/i,'Калий'],na:[/натрий|\bNa\+/i,'Натрий'],plt:[/\(PLT\)|тромбоцитлар/i,'Тромбоцит'],acr:[/\(ACR\)|альбумин.{0,4}креатинин/i,'Альбумин/креатинин']};
+async function missedAfterAI(list){let t='';try{for(const f of list.filter(x=>x.type==='application/pdf'||/\.pdf$/i.test(x.name)))t+=(await readPdf(f)).text||''}catch(e){}
+  if(!t)return;const E=F.elements;const miss=Object.entries(BOR).filter(([k,[re]])=>E[k]&&!String(E[k].value||'').trim()&&re.test(t)).map(([k,[,nm]])=>nm);
+  if(!miss.length)return;const box=document.getElementById('extractOut');if(box)box.insertAdjacentHTML('beforeend',`<div class="al amber" style="margin-top:6px">⚠ Файлда бор, лекин формага тушмаган: <b>${esc(miss.join(', '))}</b> — қўлда киритинг ёки файлни қайта юкланг.</div>`)}
+const orig=window.processFiles;if(typeof orig!=='function')return;
+window.processFiles=processFiles=async function(list){
+  const pdf=list.length&&list.every(x=>x.type==='application/pdf'||/\.pdf$/i.test(x.name));
+  if(pdf){let r=null;try{r=await tryLocal(list.slice(0,6))}catch(e){r=null}
+    if(r){const box=document.getElementById('extractOut'),E=F.elements;let n=0;
+      document.getElementById('fileList').innerHTML=list.slice(0,6).map(x=>`<span>${esc(x.name)}</span>`).join('');
+      for(const[k,v]of Object.entries(r.f)){if(k.startsWith('_'))continue;const el=E[k];if(!el)continue;
+        if(['name','byear','sex'].includes(k)&&el.value)continue;               // қўлда ёзилганини алмаштирмаймиз
+        el.value=String(v);el.classList.add('ff');n++;if(k==='cpep'&&E.cpepu)E.cpepu.value='ng';if(typeof MORE!=='undefined'&&MORE.includes(k)){const m=document.getElementById('more');if(m)m.open=true}}
+      if(r.oth.length&&E.other){const o=E.other;const old=o.value.split('\n').filter(l=>!r.oth.some(x=>l.startsWith(x.split(':')[0]+':')));o.value=[...old.filter(Boolean),...r.oth].join('\n');o.classList.add('ff')}
+      try{renderCalc();renderAlerts()}catch(e){}
+      const sx=r.f.sex?' Жинс фамилиядан аниқланди — текширинг.':' <b>Жинсни танланг.</b>';
+      box.innerHTML=`<div class="note"><b>${n} та кўрсаткич киритилди</b> — клиника лабораторияси бланкаси, сунъий интеллектсиз ўқилди (интернет шарт эмас).${sx} Сариқ майдонларни текширинг.${r.oth.length?`<br><span class="hint">«Бошқа натижалар»га: ${esc(r.oth.join('; '))}</span>`:''}</div>`;
+      window.LAB_PDF_LAST=r;return}}
+  const res=await orig(list);try{await missedAfterAI(list)}catch(e){}return res};
+window.LabPDF={parse,lines,tryLocal};
+})();

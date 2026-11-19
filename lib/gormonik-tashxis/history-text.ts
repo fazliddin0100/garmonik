@@ -1,4 +1,4 @@
-import { fv, memoText, type LegacySnapshot, type PlanResult, type VisitDrugs } from './bridge';
+import { fv, memoText, type LegacySnapshot, type PlanResult, type VisitDrugs, type VisitSnapshot } from './bridge';
 import { KIND_LABEL, STATUS_LABEL, type TashxisEpisode } from './episode-types';
 import { buildDynamics, fmtNum, TREND_LABEL } from './lab-dynamics';
 
@@ -22,6 +22,14 @@ export const SIGN_LABELS: [string, string][] = [
 
 export function episodePlan(e: TashxisEpisode): PlanResult | null {
   return e.payload?.approvedPlan ?? e.payload?.snapshot?.R ?? null;
+}
+
+/** «Тезкор» динамикаси учун олдинги қабуллар (эскидан янгига): {at, f — форма, r — режа}. */
+export function buildHist(episodes: TashxisEpisode[]): VisitSnapshot[] {
+  return [...episodes]
+    .sort((a, b) => a.seq - b.seq)
+    .map((e) => ({ at: e.approvedAt ?? e.createdAt, f: e.payload?.snapshot?.form ?? null, r: episodePlan(e) }))
+    .filter((v): v is VisitSnapshot => !!v.at && !!v.f);
 }
 
 /** Davolash boshlangan va (reja muddati bo‘yicha) tugaydigan sana. */

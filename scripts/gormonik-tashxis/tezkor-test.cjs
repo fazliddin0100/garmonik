@@ -6,8 +6,8 @@
 const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const T = require(path.join(root, 'public/gormonik-tashxis/tezkor/tezkor_engine.js'));
-const P = require(path.join(root, 'lib/gormonik-tashxis/tezkor/protocols.json'));
-const D = require(path.join(root, 'lib/gormonik-tashxis/tezkor/drugs.json'));
+const P = require(path.join(root, 'public/gormonik-tashxis/tezkor/protocols.json'));
+const D = require(path.join(root, 'public/gormonik-tashxis/tezkor/drugs.json'));
 function show(name,ctx){const r=T.buildPlan(P,D,ctx);console.log('\n=== '+name);
 r.tashxislar.forEach(t=>console.log('DX',t.matn,'|',t.mkb));
 r.dorilar.forEach(d=>console.log('RX',d.nomi,'—',d.sabab||'асосий'));

@@ -4,21 +4,13 @@ import { query, queryOne } from '@/lib/db/query';
 import { getActiveDatabaseUrl } from '@/lib/db/request-context';
 import { ensureTashxisSchema } from './schema';
 import { HttpError } from './repository';
-import protocols from './tezkor/protocols.json';
-import drugs from './tezkor/drugs.json';
 
 /* =====================================================================
  *  «Тезкор» — Гормоник протокол (TZ_Tezkor_bolimi)
- *  - протокол ва дорилар базаси (JSON — Бобир ака тасдиқлаган, қўлда таҳрирланмайди);
+ *  - протокол ва дорилар: public/gormonik-tashxis/tezkor/ (статик файллар, қўлда таҳрирланмайди);
  *  - журнал (7-бўлим): ҳар бир бланка — бир қатор, исмсиз.
  * ===================================================================== */
 
-/** Протокол версияси (protocols.json → versiya). */
-export const TEZKOR_VERSION: string = String((protocols as { versiya?: unknown }).versiya ?? '');
-
-export function tezkorConfig() {
-  return { versiya: TEZKOR_VERSION, protocols, drugs };
-}
 
 const MIGRATION_FILE = '20261117120000_create_gormonik_tezkor_journal.sql';
 const ensuredUrls = new Set<string>();
@@ -114,7 +106,7 @@ export async function addTezkorJournal(clinicId: string, userId: string, input: 
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
     [
       clinicId, rejim, list(input.protokollar), list(input.mkb), list(input.qoshilgan_dorilar), list(input.olingan_dorilar),
-      count(input.qizil_soni), count(input.sariq_soni), str(input.versiya, 40) || (rejim === 'tezkor' ? TEZKOR_VERSION : ''), userId,
+      count(input.qizil_soni), count(input.sariq_soni), str(input.versiya, 40), userId,
     ],
   );
   return { id: row!.id };

@@ -61,7 +61,7 @@ export type LegacyBridge = {
   /** `keep` — formada qoldiriladigan maydonlar (masalan, shifokor F.I.Sh.). */
   restore(s: Partial<LegacySnapshot> | null, keep?: string[]): void;
   /** `visits` — oldingi qabullardagi dorilar (eskidan yangiga): dori kursi muddati nazorati uchun. */
-  setMode(m: { mode: 'first' | 'revisit'; history: string; visits?: VisitDrugs[] }): void;
+  setMode(m: { mode: 'first' | 'revisit'; history: string; visits?: VisitDrugs[]; hist?: VisitSnapshot[] }): void;
   getR(): PlanResult | null;
   setR(r: PlanResult | null): void;
   processFiles(files: File[]): Promise<void>;
@@ -72,6 +72,7 @@ export type LegacyBridge = {
 };
 
 export type VisitDrugs = { at: string; dori: { inn: string }[] };
+export type VisitSnapshot = { at: string; f: Record<string, string | boolean>; r: PlanResult | null };
 
 export type HubEvent =
   | { type: 'ready' }

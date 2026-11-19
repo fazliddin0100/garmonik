@@ -1,5 +1,5 @@
 {
- "versiya": "2026-11-18",
+ "versiya": "2026-11-19 v3",
  "manba": "Гормоник протоколлари (Claude Docs) + 265 бланка",
  "shart_grammatikasi": {
   "lab": "{lab, op(<,<=,>,>=,=), qiymat} — лаборатория майдони",
@@ -55,7 +55,30 @@
   "sex": "Жинс (erkak/ayol)",
   "fib4": "FIB-4 (ҳисобланади)",
   "pulse": "Пульс",
-  "ft3": "Эркин Т3"
+  "ft3": "Эркин Т3",
+  "sbp": "Систолик босим (юқори рақам)",
+  "dbp": "Диастолик босим (пастки рақам)",
+  "uric": "Сийдик кислотаси, мкмоль/л",
+  "tscore": "T-баҳо (денситометрия)",
+  "tirads": "TI-RADS тоифаси (1–5)",
+  "tugun": "Энг катта тугун, мм",
+  "ogtt0": "ОГТТ оч қоринга, ммоль/л",
+  "ogtt1": "ОГТТ 1 соатдан кейин",
+  "ogtt2": "ОГТТ 2 соатдан кейин",
+  "prl_ng": "Пролактин, нг/мл (мМЕ/л бўлса 21,2 га бўлинг)",
+  "hafta": "Ҳомиладорлик муддати, ҳафта",
+  "ca": "Кальций умумий, ммоль/л",
+  "cpeptid": "С-пептид, нг/мл",
+  "amg": "АМГ, нг/мл",
+  "usi_hajm": "Қалқонсимон без ҳажми (УЗИ), мл",
+  "pbf": "Ёғ фоизи, % (InBody)",
+  "vfl": "Висцерал ёғ даражаси (InBody)",
+  "smm": "Скелет мушаги, кг (InBody)",
+  "whr": "Бел-сон нисбати (InBody)",
+  "bmr": "Асосий алмашинув, ккал (InBody)",
+  "smi": "Скелет-мушак индекси, кг/м² (InBody)",
+  "e2": "Эстрадиол, пг/мл",
+  "ggt": "ГГТ, Б/л"
  },
  "belgilar": {
   "xavotir": "Хавотир, асабийлик, уйқусизлик",
@@ -87,7 +110,17 @@
   "tovon": "Диабетик товон / оёқ ишемияси",
   "gidrokortizon_yoq": "Гидрокортизон топилмайди",
   "tvt_anamnez": "Вена тромбози анамнезда",
-  "sut_bezi_saraton": "Сут бези / эндометрий саратони"
+  "sut_bezi_saraton": "Сут бези / эндометрий саратони",
+  "chekadi": "Чекади (сигарет, носвой, кальян)",
+  "alkogol": "Мунтазам алкоголь",
+  "xurrak": "Хуррак / уйқуда нафас тўхташи",
+  "nefropatiya": "Диабетик нефропатия / ХБК",
+  "proliferativ": "Пролифератив ретинопатия (окулист)",
+  "tosh_urat": "Буйракда урат тоши",
+  "sinish": "Паст травмали синиш (умуртқа, сон, билак)",
+  "uzoq_steroid": "Преднизолон ≥3 ой ичган / ичяпти",
+  "galaktoreya": "Кўкракдан сут ажралиши",
+  "kop_tugun": "Бир нечта тугун (УЗИ)"
  },
  "protokollar": [
   {
@@ -334,17 +367,42 @@
      "sxema": "Т4 1,5 баравар → 10–15 мг; 2–3 баравар → 20–30 мг кунига. Т4 нормага келгач 5–10 мг, 12–18 ой",
      "asosiy": true,
      "shart": {
-      "any": [
+      "all": [
        {
-        "lab": "trab",
-        "op": ">",
-        "qiymat": 1.75
+        "any": [
+         {
+          "lab": "trab",
+          "op": ">",
+          "qiymat": 1.75
+         },
+         {
+          "qolda": "УЗИ/сцинтиграфияда токсик тугун"
+         },
+         {
+          "qolda": "Тиреотоксикоз аввал тасдиқланган, Тирозол ичяпти"
+         }
+        ]
        },
        {
-        "qolda": "УЗИ/сцинтиграфияда токсик тугун"
-       },
-       {
-        "qolda": "Тиреотоксикоз аввал тасдиқланган, Тирозол ичяпти"
+        "emas": {
+         "all": [
+          {
+           "belgi": "homilador"
+          },
+          {
+           "any": [
+            {
+             "lab_yoq": "hafta"
+            },
+            {
+             "lab": "hafta",
+             "op": "<",
+             "qiymat": 16
+            }
+           ]
+          }
+         ]
+        }
        }
       ]
      },
@@ -385,6 +443,46 @@
       "belgi": "orbitopatiya"
      },
      "sabab": "енгил офтальмопатия"
+    },
+    {
+     "dori": "propylthiouracil",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "hafta"
+         },
+         {
+          "lab": "hafta",
+          "op": "<",
+          "qiymat": 16
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "lab": "trab",
+          "op": ">",
+          "qiymat": 1.75
+         },
+         {
+          "qolda": "Тиреотоксикоз аввал тасдиқланган, Тирозол ичяпти"
+         },
+         {
+          "qolda": "УЗИ/сцинтиграфияда токсик тугун"
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "ҳомиладорлик I триместри"
     }
    ],
    "tahlillar": [
@@ -685,6 +783,67 @@
     },
     {
      "shart": {
+      "any": [
+       {
+        "all": [
+         {
+          "jins": "erkak"
+         },
+         {
+          "lab": "pbf",
+          "op": ">",
+          "qiymat": 25
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "jins": "ayol"
+         },
+         {
+          "lab": "pbf",
+          "op": ">",
+          "qiymat": 32
+         }
+        ]
+       },
+       {
+        "lab": "vfl",
+        "op": ">=",
+        "qiymat": 10
+       },
+       {
+        "all": [
+         {
+          "jins": "erkak"
+         },
+         {
+          "lab": "whr",
+          "op": ">",
+          "qiymat": 0.9
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "jins": "ayol"
+         },
+         {
+          "lab": "whr",
+          "op": ">",
+          "qiymat": 0.85
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Абдоминал семизлик (тана таркиби: ёғ {pbf}%, висцерал ёғ {vfl}, бел-сон {whr}; ТМИ {bmi})",
+     "mkb": "E66.8"
+    },
+    {
+     "shart": {
       "all": [
        {
         "lab": "bmi",
@@ -732,7 +891,7 @@
      "shart": {
       "qolda": "Болаликдан бошланган, оилавий"
      },
-     "matn": "… болаликдан бошланган, оилавий семизлик",
+     "matn": "Болаликдан бошланган, оилавий семизлик (ТМИ {bmi})",
      "mkb": "E66.8"
     },
     {
@@ -1493,13 +1652,6 @@
     },
     {
      "shart": {
-      "qolda": "УЗИда жигар ёғланиши"
-     },
-     "matn": "Метаболик дисфункция билан боғлиқ жигар стеатози (FIB-4 {fib4})",
-     "mkb": "K76.0"
-    },
-    {
-     "shart": {
       "qolda": "Холестерин аввал юқори, статин ичяпти"
      },
      "matn": "Гиперхолестеринемия, даво фонида",
@@ -1586,25 +1738,6 @@
       ]
      },
      "sabab": "жигар + ТМИ"
-    },
-    {
-     "dori": "udca",
-     "sxema": "500 мг кечқурун, 1–3 ой",
-     "asosiy": false,
-     "shart": {
-      "any": [
-       {
-        "belgi": "ut_loyqasi"
-       },
-       {
-        "belgi": "xolestaz"
-       },
-       {
-        "dori_bor": "semaglutide"
-       }
-      ]
-     },
-     "sabab": "ўт лойқаси/холестаз"
     }
    ],
    "tahlillar": [
@@ -2178,6 +2311,22 @@
       "qiymat": 30
      },
      "sabab": "25-OH-D паст"
+    },
+    {
+     "dori": "insulin_bolus",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "dori_bor": "insulin_basal"
+       },
+       {
+        "qolda": "Базал инсулин етарли эмас (оч қоринга нормал, HbA1c юқори)"
+       }
+      ]
+     },
+     "sabab": "базал етарли эмас"
     }
    ],
    "tahlillar": [
@@ -2481,6 +2630,65 @@
         "qiymat": 12
        },
        {
+        "lab_yoq": "lh"
+       }
+      ]
+     },
+     "matn": "Дастлабки: гипогонадизм (тестостерон {testosterone} нмоль/л; ЛГ/ФСГ ва такрорий эрталабки тестостерон керак)",
+     "mkb": "E29.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
+        "lab_yoq": "lh"
+       },
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 30
+         },
+         {
+          "lab": "vfl",
+          "op": ">=",
+          "qiymat": 10
+         },
+         {
+          "lab": "pbf",
+          "op": ">",
+          "qiymat": 25
+         },
+         {
+          "lab": "whr",
+          "op": ">",
+          "qiymat": 0.9
+         },
+         {
+          "diagnoz_bor": "diabetes_t2"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Дастлабки: функционал гипогонадизм, семизлик фонида (тестостерон {testosterone} нмоль/л; ЛГ/ФСГ керак)",
+     "mkb": "E23.0"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "testosterone",
+        "op": "<",
+        "qiymat": 12
+       },
+       {
         "any": [
          {
           "lab": "lh",
@@ -2575,6 +2783,23 @@
      "matn": "Эркакларда гипогонадизм (тури аниқланмаган)",
      "mkb": "E29.1",
      "shifokor_asosi": true
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "qolda": "Бошқа лабораторияда тестостерон паст (<12)"
+       },
+       {
+        "lab": "bmi",
+        "op": ">=",
+        "qiymat": 30
+       }
+      ]
+     },
+     "matn": "Дастлабки: функционал гипогонадизм (семизлик фонида; ЛГ/ФСГ билан тасдиқланади)",
+     "mkb": "E23.0",
+     "shifokor_asosi": true
     }
    ],
    "tashxis_sharti": "Тестостерон эрталаб 7–11 да ИККИ марта ўлчанган бўлиши керак; бир марталик натижада «Дастлабки ташхис».",
@@ -2598,13 +2823,35 @@
         ]
        },
        {
+        "qolda": "Тестостерон 2 марта эрталаб паст + белгилар бор (либидо, эрекция, ҳолсизлик)"
+       },
+       {
+        "emas": {
+         "qolda": "Небидо ўрнига Омнадрен (ҳар 2 ҳафтада)"
+        }
+       },
+       {
         "emas": {
          "belgi": "farzand_rejasi"
+        }
+       },
+       {
+        "emas": {
+         "lab": "hct",
+         "op": ">=",
+         "qiymat": 54
+        }
+       },
+       {
+        "emas": {
+         "lab": "e2",
+         "op": ">",
+         "qiymat": 60
         }
        }
       ]
      },
-     "sabab": ""
+     "sabab": "тасдиқланмаган (2 марта эрталаб + белгилар)"
     },
     {
      "dori": "testosterone",
@@ -2613,18 +2860,38 @@
      "shart": {
       "all": [
        {
-        "lab": "testosterone",
-        "op": "<",
-        "qiymat": 12
+        "any": [
+         {
+          "lab": "testosterone",
+          "op": "<",
+          "qiymat": 12
+         },
+         {
+          "qolda": "Бошқа лабораторияда тестостерон паст (<12)"
+         }
+        ]
+       },
+       {
+        "qolda": "Тестостерон 2 марта эрталаб паст + белгилар бор (либидо, эрекция, ҳолсизлик)"
+       },
+       {
+        "qolda": "Небидо ўрнига Омнадрен (ҳар 2 ҳафтада)"
        },
        {
         "emas": {
          "belgi": "farzand_rejasi"
         }
+       },
+       {
+        "emas": {
+         "lab": "hct",
+         "op": ">=",
+         "qiymat": 54
+        }
        }
       ]
      },
-     "sabab": "Небидо ўрнига"
+     "sabab": "Небидо ўрнига танланса"
     },
     {
      "dori": "hcg",
@@ -2893,6 +3160,1553 @@
    ],
    "jins": null,
    "mezon": "эрталабки кортизол <140 + АКТГ"
+  },
+  {
+   "id": "hypertension",
+   "nomi": "Артериал гипертензия",
+   "jins": null,
+   "mezon": "Клиникада босим ≥140/90 (бир марталик ўлчовда — уйда ≥135/85 билан тасдиқланади)",
+   "tashxislar": [
+    {
+     "shart": {
+      "any": [
+       {
+        "lab": "sbp",
+        "op": ">=",
+        "qiymat": 140
+       },
+       {
+        "lab": "dbp",
+        "op": ">=",
+        "qiymat": 90
+       }
+      ]
+     },
+     "matn": "Артериал гипертензия 1 даража (босим {sbp}/{dbp})",
+     "mkb": "I10"
+    },
+    {
+     "shart": {
+      "any": [
+       {
+        "lab": "sbp",
+        "op": ">=",
+        "qiymat": 160
+       },
+       {
+        "lab": "dbp",
+        "op": ">=",
+        "qiymat": 100
+       }
+      ]
+     },
+     "matn": "Артериал гипертензия 2 даража (босим {sbp}/{dbp})",
+     "mkb": "I10"
+    },
+    {
+     "shart": {
+      "any": [
+       {
+        "lab": "sbp",
+        "op": ">=",
+        "qiymat": 180
+       },
+       {
+        "lab": "dbp",
+        "op": ">=",
+        "qiymat": 110
+       }
+      ]
+     },
+     "matn": "Артериал гипертензия 3 даража (босим {sbp}/{dbp})",
+     "mkb": "I10"
+    },
+    {
+     "shart": {
+      "qolda": "Гипертензия аввал тасдиқланган, дори ичяпти"
+     },
+     "matn": "Артериал гипертензия, даво фонида",
+     "mkb": "I10",
+     "shifokor_asosi": true
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "aspirin",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "belgi": "yukqtk"
+     },
+     "sabab": "юрак-қон томир касаллиги бўлса"
+    }
+   ],
+   "nazorat": "",
+   "tahlillar": [],
+   "yozilmaydi": [],
+   "savollar": [
+    "Олдинги даво: 1 та дори билан мақсадга етмаган",
+    "Олдинги даво: 2 та дори билан мақсадга етмаган",
+    "Олдинги даво: 3 та дори билан мақсадга етмаган (резистент)"
+   ],
+   "guruhlar": [
+    {
+     "id": "mono",
+     "nomi": "1-қадам: битта дори (1 даража, хавф паст, 80+ ёш)",
+     "dorilar": [
+      "perindopril",
+      "losartan",
+      "amlodipine"
+     ]
+    },
+    {
+     "id": "ikki",
+     "nomi": "2-қадам: иккита дори битта таблеткада (кўпчилик беморлар)",
+     "dorilar": [
+      "amlessa",
+      "lortenza",
+      "vamloset",
+      "valodip",
+      "ekvator",
+      "noliprel"
+     ]
+    },
+    {
+     "id": "uch",
+     "nomi": "3-қадам: учта дори битта таблеткада",
+     "dorilar": [
+      "co_amlessa",
+      "ekvapress",
+      "co_vamloset",
+      "co_valodip"
+     ]
+    },
+    {
+     "id": "rez",
+     "nomi": "Резистент гипертензия ва қўшимча",
+     "dorilar": [
+      "spironolactone",
+      "bisoprolol",
+      "moxonidine",
+      "torasemide"
+     ]
+    },
+    {
+     "id": "hom",
+     "nomi": "Ҳомиладорликда",
+     "dorilar": [
+      "methyldopa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diabetes_t1",
+   "nomi": "1-тур қандли диабет",
+   "asorat": false,
+   "mezon": "Анамнезда 1-тур диабет (ёшликдан инсулинда) ёки С-пептид паст + аутоантитаналар; кетоацидоз",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "cpeptid",
+        "op": "<",
+        "qiymat": 0.6
+       },
+       {
+        "any": [
+         {
+          "lab": "hba1c",
+          "op": ">=",
+          "qiymat": 6.5
+         },
+         {
+          "lab": "glucose",
+          "op": ">=",
+          "qiymat": 7.0
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "1-тур қандли диабет (HbA1c {hba1c}%)",
+     "mkb": "E10.9"
+    },
+    {
+     "shart": {
+      "qolda": "1-тур диабет аввал тасдиқланган, инсулинда"
+     },
+     "matn": "1-тур қандли диабет (HbA1c {hba1c}%), инсулин даволаш фонида",
+     "mkb": "E10.9",
+     "shifokor_asosi": true
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "insulin_basal",
+     "sxema": "",
+     "asosiy": true,
+     "shart": null,
+     "sabab": ""
+    },
+    {
+     "dori": "insulin_bolus",
+     "sxema": "",
+     "asosiy": true,
+     "shart": null,
+     "sabab": ""
+    },
+    {
+     "dori": "statin",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "yosh": [
+         40,
+         120
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": "40 ёшдан катта"
+    },
+    {
+     "dori": "acei_arb",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "acr",
+          "op": ">",
+          "qiymat": 3
+         },
+         {
+          "belgi": "ag"
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "альбуминурия/АГ"
+    }
+   ],
+   "tekshiruv": [
+    "HbA1c",
+    "ТТГ ва анти-ТПО (йилда)",
+    "креатинин, сийдикда А/К",
+    "кўз туби",
+    "целиакия антитаналари (бир марта)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "dm_nephropathy",
+   "nomi": "Диабетик нефропатия / ХБК",
+   "asorat": true,
+   "mezon": "eGFR <60 ёки А/К >3 мг/ммоль (3 ой ичида 2 марта)",
+   "tashxislar": [
+    {
+     "shart": {
+      "lab": "acr",
+      "op": ">",
+      "qiymat": 3
+     },
+     "matn": "Диабетик нефропатия: ХБК, альбуминурия (А/К {acr} мг/ммоль, eGFR {egfr})",
+     "mkb": "E11.2, N18.1"
+    },
+    {
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 60
+     },
+     "matn": "Диабетик нефропатия: ХБК С3а (eGFR {egfr}) (А/К {acr} мг/ммоль)",
+     "mkb": "E11.2, N18.3"
+    },
+    {
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 45
+     },
+     "matn": "Диабетик нефропатия: ХБК С3б (eGFR {egfr}) (А/К {acr} мг/ммоль)",
+     "mkb": "E11.2, N18.3"
+    },
+    {
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 30
+     },
+     "matn": "Диабетик нефропатия: ХБК С4 (eGFR {egfr}) (А/К {acr} мг/ммоль)",
+     "mkb": "E11.2, N18.4"
+    },
+    {
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 15
+     },
+     "matn": "Диабетик нефропатия: ХБК С5 (eGFR {egfr})",
+     "mkb": "E11.2, N18.5"
+    },
+    {
+     "shart": {
+      "qolda": "ХБК аввал тасдиқланган (нефролог)"
+     },
+     "matn": "Диабетик нефропатия, ХБК (нефролог хулосаси)",
+     "mkb": "E11.2, N18.9",
+     "shifokor_asosi": true
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "acei_arb",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "emas": {
+         "lab": "egfr",
+         "op": "<",
+         "qiymat": 15
+        }
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "k"
+         },
+         {
+          "emas": {
+           "lab": "k",
+           "op": ">",
+           "qiymat": 5.5
+          }
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "eGFR <15 ёки калий >5,5"
+    },
+    {
+     "dori": "sglt2",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "emas": {
+         "lab": "egfr",
+         "op": "<",
+         "qiymat": 20
+        }
+       },
+       {
+        "emas": {
+         "diagnoz_bor": "diabetes_t1"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "eGFR <20 ёки 1-тур диабет"
+    },
+    {
+     "dori": "statin",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "farzand_rejasi"
+        }
+       }
+      ]
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "sodium_bicarbonate",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "lab": "bicarb",
+      "op": "<",
+      "qiymat": 22
+     },
+     "sabab": "бикарбонат <22"
+    },
+    {
+     "dori": "ketoanalogues",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "ХБК С4–5"
+    }
+   ],
+   "tekshiruv": [
+    "креатинин ва калий",
+    "сийдикда А/К",
+    "умумий қон таҳлили (Hb)",
+    "буйрак УЗИ"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "dm_neuropathy",
+   "nomi": "Диабетик нейропатия / товон",
+   "asorat": true,
+   "mezon": "Белгилар + монофиламент/вибрация ёки DN4 ≥4",
+   "tashxislar": [
+    {
+     "shart": {
+      "belgi": "neyropatiya"
+     },
+     "matn": "Диабетик дистал сенсомотор полинейропатия",
+     "mkb": "E11.4"
+    },
+    {
+     "shart": {
+      "belgi": "ogriqli_neyropatiya"
+     },
+     "matn": "Диабетик дистал полинейропатия, оғриқли шакли",
+     "mkb": "E11.4"
+    },
+    {
+     "shart": {
+      "belgi": "tovon"
+     },
+     "matn": "Диабетик товон синдроми",
+     "mkb": "E11.5"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "thioctic_acid",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "belgi": "neyropatiya"
+       },
+       {
+        "belgi": "ogriqli_neyropatiya"
+       }
+      ]
+     },
+     "sabab": "нейропатия"
+    },
+    {
+     "dori": "milgamma",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "any": [
+       {
+        "belgi": "neyropatiya"
+       },
+       {
+        "belgi": "ogriqli_neyropatiya"
+       }
+      ]
+     },
+     "sabab": "нейропатия"
+    },
+    {
+     "dori": "neuropathic_pain",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "belgi": "ogriqli_neyropatiya"
+     },
+     "sabab": "оғриқли нейропатия"
+    }
+   ],
+   "tekshiruv": [
+    "монофиламент ва вибрация сезгиси",
+    "оёқ томирларида пульс",
+    "B12 (метформинда)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "dm_retinopathy",
+   "nomi": "Диабетик ретинопатия",
+   "asorat": true,
+   "mezon": "Окулист хулосаси (кўз туби)",
+   "tashxislar": [
+    {
+     "shart": {
+      "qolda": "Окулист: нопролифератив ретинопатия"
+     },
+     "matn": "Диабетик нопролифератив ретинопатия",
+     "mkb": "E11.3"
+    },
+    {
+     "shart": {
+      "belgi": "proliferativ"
+     },
+     "matn": "Диабетик пролифератив ретинопатия",
+     "mkb": "E11.3"
+    }
+   ],
+   "dorilar": [],
+   "tekshiruv": [
+    "окулист: кўз туби (кенгайтирилган қорачиқ билан)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "nodular_goiter",
+   "nomi": "Буқоқ (тугунли / диффуз)",
+   "mezon": "УЗИда тугун ёки ҳажм аёлда >18, эркакда >25 мл; ТТГ паст бўлса — «Тиреотоксикоз»",
+   "tashxislar": [
+    {
+     "shart": {
+      "any": [
+       {
+        "all": [
+         {
+          "lab": "usi_hajm",
+          "op": ">",
+          "qiymat": 18
+         },
+         {
+          "jins": "ayol"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "lab": "usi_hajm",
+          "op": ">",
+          "qiymat": 25
+         },
+         {
+          "jins": "erkak"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Диффуз буқоқ (ҳажм {usi_hajm} мл), эутиреоз",
+     "mkb": "E04.0"
+    },
+    {
+     "shart": {
+      "lab": "tugun",
+      "op": ">",
+      "qiymat": 0
+     },
+     "matn": "Тугунли буқоқ (TI-RADS {tirads}, {tugun} мм), эутиреоз",
+     "mkb": "E04.1"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "tugun",
+        "op": ">",
+        "qiymat": 0
+       },
+       {
+        "belgi": "kop_tugun"
+       }
+      ]
+     },
+     "matn": "Кўп тугунли буқоқ (энг катта тугун TI-RADS {tirads}, {tugun} мм), эутиреоз",
+     "mkb": "E04.2"
+    }
+   ],
+   "dorilar": [],
+   "tekshiruv": [
+    "ТТГ",
+    "анти-ТПО",
+    "кальцитонин (бир марта)"
+   ],
+   "yozilmaydi": [
+    {
+     "dori": "levothyroxine",
+     "shart": {
+      "emas": {
+       "lab": "tsh",
+       "op": ">",
+       "qiymat": 4
+      }
+     },
+     "sabab": "Тугунни кичрайтириш учун левотироксин берилмайди (ТТГ нормал)",
+     "daraja": "red"
+    },
+    {
+     "dori": "potassium_iodide",
+     "shart": {
+      "emas": {
+       "belgi": "homilador"
+      }
+     },
+     "sabab": "Тугунли буқоқда йод препарати одатда берилмайди",
+     "daraja": "amber"
+    }
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": ""
+  },
+  {
+   "id": "gout",
+   "nomi": "Подагра / гиперурикемия",
+   "mezon": "Сийдик кислотаси эркакда >420, аёлда >360 мкмоль/л; подагра — бўғим хуружи анамнезда",
+   "tashxislar": [
+    {
+     "shart": {
+      "any": [
+       {
+        "all": [
+         {
+          "lab": "uric",
+          "op": ">",
+          "qiymat": 420
+         },
+         {
+          "jins": "erkak"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "lab": "uric",
+          "op": ">",
+          "qiymat": 360
+         },
+         {
+          "jins": "ayol"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Гиперурикемия (сийдик кислотаси {uric} мкмоль/л)",
+     "mkb": "E79.0"
+    },
+    {
+     "shart": {
+      "qolda": "Бўғим хуружи бўлган (подагра)"
+     },
+     "matn": "Подагра, сурункали артрит (сийдик кислотаси {uric} мкмоль/л)",
+     "mkb": "M10.0"
+    },
+    {
+     "shart": {
+      "qolda": "Ҳозир ўткир хуруж"
+     },
+     "matn": "Подагра, ўткир артрит хуружи",
+     "mkb": "M10.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "allopurinol",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "qolda": "Бўғим хуружи бўлган (подагра)"
+         },
+         {
+          "belgi": "tosh_urat"
+         },
+         {
+          "lab": "uric",
+          "op": ">=",
+          "qiymat": 540
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "подагра хуружи, урат тоши ёки ≥540"
+    },
+    {
+     "dori": "colchicine",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "dori_bor": "allopurinol"
+       },
+       {
+        "qolda": "Ҳозир ўткир хуруж"
+       }
+      ]
+     },
+     "sabab": "аллопуринол бошланганда ёки хуруж"
+    }
+   ],
+   "tekshiruv": [
+    "сийдик кислотаси",
+    "креатинин (eGFR)",
+    "буйрак УЗИ (тош)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "hyperprolactinemia",
+   "nomi": "Гиперпролактинемия",
+   "mezon": "Пролактин аёлда >25, эркакда >20 нг/мл (макропролактин, дорилар, гипотиреоз, ҳомиладорлик истисно қилинган)",
+   "tashxislar": [
+    {
+     "shart": {
+      "any": [
+       {
+        "all": [
+         {
+          "lab": "prl_ng",
+          "op": ">",
+          "qiymat": 25
+         },
+         {
+          "jins": "ayol"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "lab": "prl_ng",
+          "op": ">",
+          "qiymat": 20
+         },
+         {
+          "jins": "erkak"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Гиперпролактинемия (пролактин {prl_ng} нг/мл)",
+     "mkb": "E22.1"
+    },
+    {
+     "shart": {
+      "qolda": "МРТ: гипофиз микроаденомаси (<10 мм)"
+     },
+     "matn": "Пролактинома (гипофиз микроаденомаси), пролактин {prl_ng} нг/мл",
+     "mkb": "D35.2, E22.1"
+    },
+    {
+     "shart": {
+      "qolda": "МРТ: гипофиз макроаденомаси (≥10 мм)"
+     },
+     "matn": "Пролактинома (гипофиз макроаденомаси), пролактин {prl_ng} нг/мл",
+     "mkb": "D35.2, E22.1"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "cabergoline",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "prl_ng",
+          "op": ">",
+          "qiymat": 50
+         },
+         {
+          "belgi": "galaktoreya"
+         },
+         {
+          "belgi": "sikl_buzilgan"
+         },
+         {
+          "qolda": "МРТ: гипофиз микроаденомаси (<10 мм)"
+         },
+         {
+          "qolda": "МРТ: гипофиз макроаденомаси (≥10 мм)"
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "белги ёки аденома"
+    }
+   ],
+   "tekshiruv": [
+    "макропролактин",
+    "ТТГ",
+    "ҳомиладорлик тести (аёлда)",
+    "гипофиз МРТ (контраст билан)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "hair_loss",
+   "nomi": "Соч тўкилиши",
+   "mezon": "Шифокор кўриги: диффуз (телоген) ёки андрогенетик тур",
+   "tashxislar": [
+    {
+     "shart": {
+      "qolda": "Диффуз тўкилиш 3 ойдан кўп (телоген)"
+     },
+     "matn": "Телоген соч тўкилиши",
+     "mkb": "L65.0"
+    },
+    {
+     "shart": {
+      "qolda": "Тепа/пешонадан сийраклашиш (андрогенетик)"
+     },
+     "matn": "Андрогенетик алопеция",
+     "mkb": "L64.9"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "iron_oral",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "lab": "ferritin",
+      "op": "<",
+      "qiymat": 40
+     },
+     "sabab": "ферритин <40"
+    },
+    {
+     "dori": "d3",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D <30"
+    },
+    {
+     "dori": "minoxidil",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "qolda": "Тепа/пешонадан сийраклашиш (андрогенетик)"
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       },
+       {
+        "emas": {
+         "belgi": "emizish"
+        }
+       }
+      ]
+     },
+     "sabab": "андрогенетик тур"
+    },
+    {
+     "dori": "zinc",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "qolda": "Диффуз тўкилиш 3 ойдан кўп (телоген)"
+     },
+     "sabab": "телоген"
+    },
+    {
+     "dori": "maxi_hair",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "qolda": "Диффуз тўкилиш 3 ойдан кўп (телоген)"
+     },
+     "sabab": "телоген"
+    }
+   ],
+   "tekshiruv": [
+    "ферритин",
+    "ТТГ",
+    "25-OH-D",
+    "умумий қон таҳлили",
+    "аёлда: тестостерон, ДГЭА-С (андрогенетик бўлса)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "osteoporosis",
+   "nomi": "Остеопороз",
+   "mezon": "T-баҳо ≤ −2,5 ёки паст травмали синиш; −1…−2,5 — остеопения",
+   "tashxislar": [
+    {
+     "shart": {
+      "lab": "tscore",
+      "op": "<",
+      "qiymat": -1
+     },
+     "matn": "Остеопения (T-баҳо {tscore})",
+     "mkb": "M85.8"
+    },
+    {
+     "shart": {
+      "lab": "tscore",
+      "op": "<=",
+      "qiymat": -2.5
+     },
+     "matn": "Остеопороз (T-баҳо {tscore})",
+     "mkb": "M81.0"
+    },
+    {
+     "shart": {
+      "belgi": "sinish"
+     },
+     "matn": "Остеопороз, паст травмали синиш билан (T-баҳо {tscore})",
+     "mkb": "M80.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "calcium_d3",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "lab_yoq": "ca"
+       },
+       {
+        "emas": {
+         "lab": "ca",
+         "op": ">",
+         "qiymat": 2.6
+        }
+       }
+      ]
+     },
+     "sabab": "кальций юқори"
+    },
+    {
+     "dori": "d3",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D <30"
+    },
+    {
+     "dori": "alendronate",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "lab": "tscore",
+          "op": "<=",
+          "qiymat": -2.5
+         },
+         {
+          "belgi": "sinish"
+         },
+         {
+          "all": [
+           {
+            "lab": "tscore",
+            "op": "<",
+            "qiymat": -1.5
+           },
+           {
+            "belgi": "uzoq_steroid"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "egfr"
+         },
+         {
+          "emas": {
+           "lab": "egfr",
+           "op": "<",
+           "qiymat": 35
+          }
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "ca"
+         },
+         {
+          "emas": {
+           "lab": "ca",
+           "op": "<",
+           "qiymat": 2.1
+          }
+         }
+        ]
+       },
+       {
+        "emas": {
+         "belgi": "homilador"
+        }
+       }
+      ]
+     },
+     "sabab": "T ≤−2,5 / синиш; eGFR ≥35"
+    }
+   ],
+   "tekshiruv": [
+    "кальций, фосфор",
+    "25-OH-D",
+    "креатинин (eGFR)",
+    "ПТГ (кальций юқори/паст бўлса)",
+    "стоматолог кўриги (бисфосфонатдан олдин)"
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "gdm",
+   "nomi": "Гестацион қандли диабет",
+   "jins": "ayol",
+   "mezon": "Ҳомиладорликда: оч қоринга 5,1–6,9 ёки ОГТТ 1 соат ≥10,0 ёки 2 соат ≥8,5; оч қоринга ≥7,0 ёки HbA1c ≥6,5 — манифест",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "lab": "glucose",
+          "op": ">=",
+          "qiymat": 5.1
+         },
+         {
+          "lab": "ogtt0",
+          "op": ">=",
+          "qiymat": 5.1
+         },
+         {
+          "lab": "ogtt1",
+          "op": ">=",
+          "qiymat": 10.0
+         },
+         {
+          "lab": "ogtt2",
+          "op": ">=",
+          "qiymat": 8.5
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Гестацион қандли диабет (ҳомиладорлик {hafta} ҳафта)",
+     "mkb": "O24.4"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "lab": "glucose",
+          "op": ">=",
+          "qiymat": 7.0
+         },
+         {
+          "lab": "ogtt0",
+          "op": ">=",
+          "qiymat": 7.0
+         },
+         {
+          "lab": "hba1c",
+          "op": ">=",
+          "qiymat": 6.5
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Ҳомиладорликда биринчи аниқланган қандли диабет (ҳомиладорлик {hafta} ҳафта)",
+     "mkb": "O24.3"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "insulin_basal",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "qolda": "Пархездан 1–2 ҳафтада оч қоринга қанд мақсадга етмади"
+         },
+         {
+          "lab": "glucose",
+          "op": ">=",
+          "qiymat": 7.0
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "пархез етарли эмас"
+    },
+    {
+     "dori": "insulin_bolus",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "qolda": "Овқатдан 1 соат кейинги қанд 7,0 дан юқори"
+       }
+      ]
+     },
+     "sabab": "овқатдан кейинги қанд"
+    }
+   ],
+   "tekshiruv": [
+    "қанд кундалиги 1–2 ҳафта",
+    "сийдикда кетон",
+    "туғруқдан 6–12 ҳафта кейин ОГТТ"
+   ],
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "preg_thyroid",
+   "nomi": "Ҳомиладорликда гипотиреоз",
+   "jins": "ayol",
+   "mezon": "Ҳомиладорликда ТТГ >2,5 (анти-ТПО+) ёки >4,0; олдин Эутирокс ичаётган аёлда доза 25–30% оширилади",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "lab": "tsh",
+          "op": ">",
+          "qiymat": 4.0
+         },
+         {
+          "all": [
+           {
+            "lab": "tsh",
+            "op": ">",
+            "qiymat": 2.5
+           },
+           {
+            "lab": "anti_tpo",
+            "op": ">",
+            "qiymat": 34
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Ҳомиладорликда субклиник гипотиреоз (ТТГ {tsh}; ҳомиладорлик {hafta} ҳафта)",
+     "mkb": "O99.2, E03.8"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "lab": "tsh",
+        "op": ">",
+        "qiymat": 10
+       }
+      ]
+     },
+     "matn": "Ҳомиладорликда манифест гипотиреоз (ТТГ {tsh}; ҳомиладорлик {hafta} ҳафта)",
+     "mkb": "O99.2, E03.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "qolda": "Ҳомиладорликдан олдин Эутирокс ичарди"
+       }
+      ]
+     },
+     "matn": "Ҳомиладорликда гипотиреоз, ўрин босувчи даво фонида (ҳомиладорлик {hafta} ҳафта)",
+     "mkb": "O99.2, E03.9",
+     "shifokor_asosi": true
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "levothyroxine",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "belgi": "homilador"
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "potassium_iodide",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "belgi": "homilador"
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "folic_acid",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "all": [
+       {
+        "belgi": "homilador"
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "hafta"
+         },
+         {
+          "lab": "hafta",
+          "op": "<",
+          "qiymat": 13
+         }
+        ]
+       }
+      ]
+     },
+     "sabab": "12 ҳафтагача"
+    }
+   ],
+   "tekshiruv": [
+    "ТТГ ва эркин Т4 ҳар 4 ҳафтада (20-ҳафтагача)"
+   ],
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
+  },
+  {
+   "id": "infertility",
+   "nomi": "Бепуштлик (эндокрин текширув)",
+   "mezon": "12 ой мунтазам жинсий ҳаётда ҳомиладорлик йўқ (аёл 35 ёшдан катта — 6 ой)",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "qolda": "12 ой ҳомиладорлик бўлмаган (35+ ёшда 6 ой)"
+       },
+       {
+        "jins": "ayol"
+       }
+      ]
+     },
+     "matn": "Аёл бепуштлиги, эндокрин сабаби текширилмоқда",
+     "mkb": "N97.9"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "qolda": "12 ой ҳомиладорлик бўлмаган (35+ ёшда 6 ой)"
+       },
+       {
+        "jins": "erkak"
+       }
+      ]
+     },
+     "matn": "Эркак бепуштлиги, эндокрин сабаби текширилмоқда",
+     "mkb": "N46"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "folic_acid",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "jins": "ayol"
+     },
+     "sabab": ""
+    },
+    {
+     "dori": "d3",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "lab": "vitd",
+      "op": "<",
+      "qiymat": 30
+     },
+     "sabab": "25-OH-D <30"
+    },
+    {
+     "dori": "zinc",
+     "sxema": "",
+     "asosiy": false,
+     "shart": {
+      "jins": "erkak"
+     },
+     "sabab": ""
+    }
+   ],
+   "tekshiruv": [
+    "Аёл: ҳайзнинг 2–3-кунида ЛГ, ФСГ, эстрадиол, пролактин, АМГ; ТТГ, анти-ТПО; 21-кунда прогестерон; кичик тос УЗИ; найчалар ўтказувчанлиги (гинеколог)",
+    "Эркак: спермограмма, тестостерон, ЛГ, ФСГ, пролактин"
+   ],
+   "yozilmaydi": [
+    {
+     "dori": "nebido",
+     "shart": {
+      "emas": {
+       "jins": "ayol"
+      }
+     },
+     "sabab": "Бепуштликда тестостерон мумкин эмас — сперматогенезни тўхтатади",
+     "daraja": "red"
+    },
+    {
+     "dori": "testosterone",
+     "shart": {
+      "emas": {
+       "jins": "ayol"
+      }
+     },
+     "sabab": "Бепуштликда тестостерон мумкин эмас",
+     "daraja": "red"
+    }
+   ],
+   "jins": null,
+   "tahlillar": [],
+   "nazorat": ""
+  },
+  {
+   "id": "masld",
+   "nomi": "Жигар ёғланиши (МАСЛД)",
+   "jins": null,
+   "mezon": "АЛТ >40 ёки УЗИда ёғланиш + метаболик хавф (семизлик, ИР, диабет); алкоголь бўлса — MetALD",
+   "tashxislar": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "alt",
+        "op": ">",
+        "qiymat": 40
+       },
+       {
+        "any": [
+         {
+          "lab": "bmi",
+          "op": ">=",
+          "qiymat": 25
+         },
+         {
+          "lab": "homa_ir",
+          "op": ">",
+          "qiymat": 2.7
+         },
+         {
+          "lab": "hba1c",
+          "op": ">=",
+          "qiymat": 5.7
+         },
+         {
+          "lab": "tg",
+          "op": ">=",
+          "qiymat": 1.7
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Дастлабки: метаболик дисфункция билан боғлиқ жигар ёғланиши (МАСЛД), АЛТ {alt} Б/л",
+     "mkb": "K76.0"
+    },
+    {
+     "shart": {
+      "qolda": "УЗИда жигар ёғланиши"
+     },
+     "matn": "Метаболик дисфункция билан боғлиқ жигар ёғланиши (МАСЛД), FIB-4 {fib4}",
+     "mkb": "K76.0"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "belgi": "alkogol"
+       },
+       {
+        "any": [
+         {
+          "lab": "alt",
+          "op": ">",
+          "qiymat": 40
+         },
+         {
+          "qolda": "УЗИда жигар ёғланиши"
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Дастлабки: метаболик ва алкоголь билан боғлиқ жигар ёғланиши (MetALD), АЛТ {alt} Б/л",
+     "mkb": "K70.0, K76.0"
+    }
+   ],
+   "dorilar": [
+    {
+     "dori": "udca",
+     "sxema": "",
+     "asosiy": true,
+     "shart": {
+      "any": [
+       {
+        "lab": "alt",
+        "op": ">",
+        "qiymat": 40
+       },
+       {
+        "qolda": "УЗИда жигар ёғланиши"
+       }
+      ]
+     },
+     "sabab": "АЛТ юқори ёки УЗИ"
+    }
+   ],
+   "tekshiruv": [
+    "HBsAg",
+    "анти-HCV",
+    "ГГТ",
+    "жигар УЗИ",
+    "FIB-4 (АСТ, АЛТ, тромбоцит)"
+   ],
+   "tahlillar": [],
+   "nazorat": "",
+   "yozilmaydi": []
   }
  ],
  "tomchi_shablonlari": [
@@ -3148,6 +4962,231 @@
    "vaqt": "ойига 1 марта",
    "kurs": "6 ой",
    "izoh": "пенициллинга аллергия сўралади; юборишдан кейин 30 дақиқа кузатув"
+  },
+  {
+   "id": "t_zoledronic",
+   "tugma": "Золедрон кислота (йилда 1)",
+   "tarkib": null,
+   "dorilar": [
+    "zoledronic"
+   ],
+   "shart": {
+    "all": [
+     {
+      "any": [
+       {
+        "lab": "tscore",
+        "op": "<=",
+        "qiymat": -2.5
+       },
+       {
+        "belgi": "sinish"
+       }
+      ]
+     },
+     {
+      "emas": {
+       "lab": "egfr",
+       "op": "<",
+       "qiymat": 35
+      }
+     },
+     {
+      "emas": {
+       "lab": "vitd",
+       "op": "<",
+       "qiymat": 30
+      }
+     }
+    ]
+   },
+   "shart_bajarilmasa": "red",
+   "nomi": "Золедрон кислота (Акласта 5 мг)",
+   "preparat": "Акласта 5 мг/100 мл (тайёр эритма)",
+   "yol": "вена ичига томчилаб",
+   "vaqt": "йилда 1 марта",
+   "kurs": "3 йил",
+   "izoh": "олдин ва кейин 1–2 стакан сув; 1–3 кун иситма ва мушак оғриғи бўлиши мумкин — парацетамол; D витамин ≥30 ва кальций нормал бўлиши шарт",
+   "tur": "томчи",
+   "tezlik": "15 дақиқадан тез эмас"
+  },
+  {
+   "id": "t_tivortin",
+   "tugma": "Тивортин",
+   "tarkib": null,
+   "dorilar": [
+    "tivortin"
+   ],
+   "shart": {
+    "all": [
+     {
+      "any": [
+       {
+        "lab_yoq": "egfr"
+       },
+       {
+        "emas": {
+         "lab": "egfr",
+         "op": "<",
+         "qiymat": 30
+        }
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "lab_yoq": "k"
+       },
+       {
+        "emas": {
+         "lab": "k",
+         "op": ">",
+         "qiymat": 5.0
+        }
+       }
+      ]
+     },
+     {
+      "emas": {
+       "belgi": "homilador"
+      }
+     }
+    ]
+   },
+   "shart_bajarilmasa": null,
+   "nomi": "L-аргинин (Тивортин 4,2%)",
+   "preparat": "Тивортин 4,2% — 100 мл (тайёр эритма)",
+   "yol": "вена ичига томчилаб, секин",
+   "vaqt": "кунига 1 марта",
+   "kurs": "кетма-кет 5 кун (№5)",
+   "izoh": "тез юборилса юз қизариши, кўнгил айниши бўлади — тезликни камайтиринг",
+   "tezlik": "биринчи 10–15 дақиқа 10 томчи/дақиқа, кейин 30 томчи/дақиқагача",
+   "tur": "томчи"
+  },
+  {
+   "id": "t_fdp",
+   "tugma": "ФДП (Эсафосфина)",
+   "tarkib": null,
+   "dorilar": [
+    "fdp"
+   ],
+   "shart": {
+    "all": [
+     {
+      "any": [
+       {
+        "lab_yoq": "egfr"
+       },
+       {
+        "emas": {
+         "lab": "egfr",
+         "op": "<",
+         "qiymat": 30
+        }
+       }
+      ]
+     },
+     {
+      "emas": {
+       "belgi": "homilador"
+      }
+     }
+    ]
+   },
+   "shart_bajarilmasa": null,
+   "nomi": "Фруктоза-1,6-дифосфат (ФДП 5 г)",
+   "preparat": "ФДП 5 г",
+   "yol": "вена ичига томчилаб",
+   "vaqt": "кунига 1 марта",
+   "kurs": "№5",
+   "izoh": "кукун юборишдан олдин эритилади; тез юборилса юз қизариши ва юрак уриши бўлади",
+   "eritma": "Натрий хлорид 0,9% — 50 мл",
+   "tezlik": "10 мл/дақиқадан тез эмас",
+   "tur": "томчи"
+  },
+  {
+   "id": "t_trental",
+   "tugma": "Трентал",
+   "tarkib": null,
+   "dorilar": [
+    "pentoxifylline"
+   ],
+   "shart": {
+    "all": [
+     {
+      "emas": {
+       "belgi": "proliferativ"
+      }
+     },
+     {
+      "emas": {
+       "belgi": "homilador"
+      }
+     },
+     {
+      "emas": {
+       "qolda": "Охирги 3 ойда инфаркт, инсульт ёки қон кетиш"
+      }
+     }
+    ]
+   },
+   "shart_bajarilmasa": null,
+   "nomi": "Пентоксифиллин (Трентал 100 мг)",
+   "preparat": "Трентал 100 мг (5 мл)",
+   "yol": "вена ичига томчилаб, ётган ҳолатда",
+   "vaqt": "кунига 1 марта",
+   "kurs": "№10",
+   "izoh": "босим тушиши ва бош айланиши мумкин — томчидан кейин 15 дақиқа ётиб туринг; қон кетиш ва ретинада қон қуйилишида мумкин эмас",
+   "eritma": "Натрий хлорид 0,9% — 250 мл",
+   "tezlik": "90–180 дақиқада (20–40 томчи/дақиқа)",
+   "tur": "томчи"
+  },
+  {
+   "id": "t_actovegin",
+   "tugma": "Актовегин",
+   "tarkib": null,
+   "dorilar": [
+    "actovegin"
+   ],
+   "shart": {
+    "emas": {
+     "belgi": "homilador"
+    }
+   },
+   "shart_bajarilmasa": null,
+   "nomi": "Актовегин 400 мг",
+   "preparat": "Актовегин 400 мг (10 мл)",
+   "yol": "вена ичига томчилаб",
+   "vaqt": "кунига 1 марта",
+   "kurs": "№10",
+   "izoh": "биринчи юборишдан олдин аллергия синамаси (2 мл мушак орасига)",
+   "eritma": "Натрий хлорид 0,9% — 250 мл",
+   "tezlik": "2 мл/дақиқа (тахминан 40 томчи/дақиқа)",
+   "tur": "томчи"
+  },
+  {
+   "id": "t_mexidol",
+   "tugma": "Мексидол",
+   "tarkib": null,
+   "dorilar": [
+    "mexidol"
+   ],
+   "shart": {
+    "emas": {
+     "belgi": "homilador"
+    }
+   },
+   "shart_bajarilmasa": null,
+   "nomi": "Мексидол 5% (250 мг)",
+   "preparat": "Мексидол 5% — 5 мл (250 мг)",
+   "yol": "вена ичига томчилаб",
+   "vaqt": "кунига 1 марта, эрталаб",
+   "kurs": "№10",
+   "izoh": "кечқурун юборилмайди — уйқуни бузиши мумкин",
+   "eritma": "Натрий хлорид 0,9% — 200 мл",
+   "tezlik": "40–60 томчи/дақиқа",
+   "tur": "томчи"
   }
  ],
  "bad_bloki": [

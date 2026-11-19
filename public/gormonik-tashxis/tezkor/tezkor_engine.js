@@ -72,7 +72,7 @@
       extra.fenotip = ov && ha && pco ? 'A' : ov && ha ? 'B' : ha && pco ? 'C' : ov && pco ? 'D' : null; }
     const out = text.replace(/\{(\w+)\}/g, (m, k) => (ctx.lab[k] != null ? String(ctx.lab[k]).replace('.', ',') : extra[k] || (ctx.matn && ctx.matn[k]) || '\u0000'));
     // тўлдирилмаган жой — қавс билан бирга олиб ташланади (бланкада «…» қолмайди)
-    return out.replace(/\s*\([^()]*\u0000[^()]*\)/g, '').replace(/,?\s*\u0000/g, '').replace(/\s{2,}/g, ' ').trim();
+    return out.replace(/\(([^()]*\u0000[^()]*)\)/g, (m, inner) => { const k = inner.split(/;\s+|,\s+/).filter(x => !x.includes('\u0000')); return k.length ? '(' + k.join(', ') + ')' : '\u0001'; }).replace(/\s*\u0001/g, '').replace(/,?\s*\u0000/g, '').replace(/\s{2,}/g, ' ').trim();
   }
 
   // Асосий функция
