@@ -5,7 +5,7 @@
  */
 
 const SCRIPTS: { global: string; src: string }[] = [
-  { global: 'pdfjsLib', src: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js' },
+  { global: 'pdfjsLib', src: '/gormonik-tashxis/pdfjs/pdf.min.js' },
   { global: 'docx', src: 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js' },
   { global: 'qrcode', src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js' },
   { global: 'XLSX', src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' },

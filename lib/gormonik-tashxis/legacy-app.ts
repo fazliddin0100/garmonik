@@ -626,7 +626,7 @@ async function toJpeg(file){try{const bmp=await createImageBitmap(file);const k=
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.9))}catch(e){return file}}
 async function readPdf(file){
   if(!window.pdfjsLib)throw {code:'pdf'};
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/gormonik-tashxis/pdfjs/pdf.worker.min.js';
   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';const n=Math.min(doc.numPages,4);
   for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();text+=tc.items.map(x=>x.str).join(' ')+'\n'}
   if(text.replace(/\s/g,'').length>150)return {text};
@@ -1676,7 +1676,7 @@ function sdPreClear(){if(SD_PRE)SD_PRE.urls.forEach(u=>{try{URL.revokeObjectURL(
 /* PDF: ҳамма саҳифа (60 тагача), қаторлар сақланади; матн қатлами бўлмаса (скан) — саҳифалар расмга айлантирилади. */
 async function sdReadPdf(file){
   if(!window.pdfjsLib)throw {code:'pdf'};
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/gormonik-tashxis/pdfjs/pdf.worker.min.js';
   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,60);let text='';
   for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();let y=null,line='';
     for(const it of tc.items){const ty=Math.round(it.transform?it.transform[5]:0);if(y!==null&&Math.abs(ty-y)>3){text+=line.trim()+'\n';line=''}y=ty;line+=it.str+' '}
@@ -2303,7 +2303,7 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       if(!p||!p.protokollar||!d||!d.dorilar)throw new Error('протокол файллари бўш');
       TEZ_P=p;TEZ_D=d;window.TEZ_P=p;window.TEZ_D=d;
       window.USI_MOUNT='[name="objective"]';window.USI_TARGET='textarea[name="complaint"]';window.ANAM_TARGET='textarea[name="complaint"]';
-      window.processFiles=processFiles;window.readPdf=readPdf;
+      window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{R.tezkor_meta={protokollar:[],qoshilgan:[],olingan:[],qizil:0,sariq:(R.ogoh||[]).length,versiya:(TEZ_P&&TEZ_P.versiya)||''}}catch(e){}changed('plan')};
