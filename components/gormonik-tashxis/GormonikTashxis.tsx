@@ -182,13 +182,6 @@ function GormonikTashxis() {
                 <label>Манзили<input name="address" placeholder="Бемор манзили" /></label>
                 <label>Аллергия<input name="allergy" placeholder="йўқ" /></label>
               </div>
-              <div className="ctplRow mt-2.5">
-                <label>
-                  Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
-                  <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
-                </label>
-                <TplButtons field="chronic" label="Мавжуд касалликлар ва дорилар" />
-              </div>
             </fieldset>
 
             <fieldset id="revisitBox" hidden>
@@ -243,7 +236,14 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>Анамнез</legend>
+              <legend>3. Анамнез <small>мавжуд касалликлар, ривожланиши, ҳаёт тарзи</small></legend>
+              <div className="ctplRow mb-2.5">
+                <label>
+                  Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
+                  <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
+                </label>
+                <TplButtons field="chronic" label="Мавжуд касалликлар ва дорилар" />
+              </div>
               <div className="gt-grid">
                 <label>Касаллик қачондан (йил/ой)<input name="an_dur" placeholder="масалан: 5 йил" /></label>
                 <label>
@@ -313,7 +313,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>3. Объектив кўрик</legend>
+              <legend>4. Объектив кўрик</legend>
               <div className="gt-grid">
                 <label>Қон босими<input name="bp" placeholder="130/80" /></label>
                 <label>Пульс, /дақ<input name="pulse" type="number" /></label>
@@ -352,7 +352,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>4. Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
+              <legend>5. Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
               <div className="actions mt-0">
                 <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
                 <span className="hint" id="labMsg" />
@@ -375,7 +375,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>5. Таҳлил натижалари <small>қўлда, PDF, расм ёки лаборатория тизимидан</small></legend>
+              <legend>6. Таҳлил натижалари <small>қўлда, PDF, расм ёки лаборатория тизимидан</small></legend>
               <div className="drop" id="drop">
                 <div className="dropText">
                   <b>Таҳлил натижасини шу ерга ташланг</b>
@@ -403,7 +403,7 @@ function GormonikTashxis() {
                 </label>
                 <label>HbA1c, %<input name="hba1c" type="number" step="0.1" /></label>
                 <label>Глюкоза, ммоль/л<input name="glu" type="number" step="0.01" /></label>
-                <label>
+                <label className="gt-wide">
                   С-пептид
                   <span className="unit">
                     <input name="cpep" type="number" step="0.01" />
@@ -462,7 +462,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>6. Даволаш мақсади ва этаплари</legend>
+              <legend>7. Даволаш мақсади ва этаплари</legend>
               <label className="mb-2.5">
                 Тайёр шаблон (этап ва мақсадни тўлдиради — кейин тузатиш мумкин)
                 <select id="preset" defaultValue="">
@@ -510,7 +510,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset id="tm_box">
-              <legend>Мавзу модуллари <small>керак бўлганини танланг — бир нечтаси бирга бўлиши мумкин</small></legend>
+              <legend>8. Мавзу модуллари <small>керак бўлганини танланг — бир нечтаси бирга бўлиши мумкин</small></legend>
               <div className="tmToggles" id="tm_toggles" />
               <div id="tm_mods" />
             </fieldset>

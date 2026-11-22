@@ -312,12 +312,62 @@
   .gt-root .dlist button { @apply rounded-lg px-2.5 py-1 text-[12.5px]; }
   .gt-root .drugwrap { @apply max-h-[70vh] overflow-auto rounded-2xl border border-gt-line bg-gt-panel; box-shadow: var(--gt-shadow); }
 
+  /* Тезкор: тўлдирилмаган мажбурий майдон */
+  .gt-root input.gt-miss, .gt-root select.gt-miss, .gt-root textarea.gt-miss {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent);
+  }
+  .gt-root legend { flex-wrap: wrap; }
+  /* fieldset сукут бўйича min-width: min-content — телефонда ўнгга чиқиб кетмасин */
+  .gt-root fieldset { min-width: 0; }
+
+  /* ---- Телефон ва планшет ---- */
+  @media (max-width: 900px) {
+    /* асосий тугмалар (⚡ Тезкор, режа тузиш) экран пастида доим кўриниб турсин */
+    .gt-root form#f > .actions:last-child {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      margin-top: 12px;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+    }
+    .gt-root form#f > .actions:last-child { flex-wrap: nowrap; gap: 8px; }
+    .gt-root form#f > .actions:last-child > button { flex: 1 1 0; min-width: 0; padding: 10px 12px; font-size: 14px; line-height: 1.25; }
+    .gt-root form#f > .actions:last-child > button.primary { flex-grow: 1.6; }
+    .gt-root form#f > .actions:last-child > .hint { display: none; }
+  }
   @media (max-width: 640px) {
     .gt-root .gt-hero { @apply rounded-2xl p-4; }
+    .gt-root .gt-hero h1 { @apply text-[1.35rem]; }
+    .gt-root .gt-hero-sub { @apply hidden; }
+    .gt-root .gt-logo { @apply size-11 text-lg; }
+    .gt-root .tabs button { @apply px-3 py-1.5 text-[14px]; }
     .gt-root .card { @apply rounded-2xl px-4; }
     .gt-root .sheet-body { @apply px-4; }
-    .gt-root .gt-grid { @apply grid-cols-1; }
+    .gt-root .sheet-head, .gt-root .sheet-foot, .gt-root .addbox { @apply px-4; }
+    .gt-root .gt-grid { @apply grid-cols-2 gap-x-2.5; }
+    .gt-root .gt-grid > label:has(textarea), .gt-root .gt-grid > .gt-wide, .gt-root .gt-grid > .ctplRow, .gt-root .gt-grid > .tmMulti { grid-column: 1 / -1; }
     .gt-root .gt-hero select.gt-branch { @apply w-full; }
+    /* iOS да майдонга босганда экран катталашмасин */
+    .gt-root input, .gt-root select, .gt-root textarea { font-size: 16px; }
+    .gt-root input[type="checkbox"], .gt-root input[type="radio"] { @apply size-5; }
+    .gt-root .actions > button { flex: 1 1 auto; }
+    .gt-root .drop { @apply p-4; }
+    .gt-root .drop > button { @apply w-full; }
+    .gt-root .ctplBtns { @apply gap-1; }
+    .gt-root .ctplIcon { @apply h-10 w-10; }
+    .gt-root .gt-signs { @apply grid grid-cols-1 gap-y-2.5; }
+    .gt-root .gt-modal { @apply items-end p-0; }
+    .gt-root .gt-modal-box { @apply max-h-[94vh] rounded-b-none p-4; }
+    .gt-root .al { @apply flex-wrap; }
+    .gt-root table.t { @apply text-[13px]; }
+  }
+  @media (max-width: 340px) {
+    .gt-root .gt-grid { @apply grid-cols-1; }
   }
 }
 

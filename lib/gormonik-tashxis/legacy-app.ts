@@ -2314,7 +2314,23 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
 let tezkorCheckAI=r=>{if(typeof window.tezkorCheckAI!=='function')return r;const n0=(r&&r.ogoh||[]).length;const o=window.tezkorCheckAI(r);
   if(o&&!o.tezkor){const add=(o.ogoh||[]).slice(0,Math.max(0,(o.ogoh||[]).length-n0));o.tz_qizil=add.filter(x=>/^⛔/.test(x)).length;o.tz_sariq=add.length-o.tz_qizil}return o};
 $('#out').addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#tzGo'))TEZ_ARMED=true},true);
-$('#tez').onclick=async()=>{if(!(await tezLoad())){$('#out').innerHTML=`<div class="err">Тезкор файллари юкланмади: ${esc(TEZ_ERR||'номаълум сабаб')}. Бир неча сониядан кейин қайта босинг.</div>`;return}window.tezkorOpen()};
+/* Тезкор: аввал тугмагача бўлган маълумотлар текширилади — бўш бемор учун режа чиқмайди */
+const TEZ_LABS=['hba1c','glu','cpep','ins','tsh','hb','cr','ket','ft4','tpo','ferr','mcv','b12','k','na','ca','p','acr','ldl','alt','ast','plt','testo','prl','hct','vitd','pbf','smm','vfl'];
+function tezMissing(){const miss=[];const need=(ok,t,n)=>{if(!ok)miss.push({t,n})};
+  need(val('name'),'Бемор Ф.И.Ш.','name');need(val('sex'),'Жинси','sex');need(val('age')||val('byear'),'Ёши ёки туғилган йили','age');
+  need(val('complaint'),'Шикоятлар (2-бўлим)','complaint');
+  need(val('bp'),'Қон босими','bp');need(val('weight'),'Вазн','weight');need(val('height'),'Бўй','height');
+  need(TEZ_LABS.some(k=>val(k)!=='')||val('other'),'Камида битта таҳлил натижаси (6-бўлим)','glu');
+  return miss}
+function tezShowMissing(miss){F.querySelectorAll('.gt-miss').forEach(e=>e.classList.remove('gt-miss'));
+  miss.forEach(m=>{const e=F.elements[m.n];if(e&&e.classList)e.classList.add('gt-miss')});
+  $('#out').innerHTML=`<div class="err"><b>⚡ Тезкор ишга тушмади — қуйидаги маълумотлар киритилмаган:</b><ul class="plain" style="margin-top:6px">${miss.map(m=>`<li><button type="button" class="gt-linkbtn" data-tzmiss="${esc(m.n)}">${esc(m.t)}</button></li>`).join('')}</ul><div class="hint" style="margin-top:6px">Тўлдириб, «⚡ Тезкор» ни қайта босинг.</div></div>`;
+  $('#out').querySelectorAll('[data-tzmiss]').forEach(b=>b.onclick=()=>{const e=F.elements[b.dataset.tzmiss];if(!e)return;const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({behavior:'smooth',block:'center'});e.focus({preventScroll:true})});
+  const first=F.elements[miss[0].n];if(first){const d=first.closest('details');if(d)d.open=true;first.scrollIntoView({behavior:'smooth',block:'center'})}}
+F.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('gt-miss')&&String(t.value).trim())t.classList.remove('gt-miss')},{signal});
+F.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('gt-miss')&&String(t.value).trim())t.classList.remove('gt-miss')},{signal});
+$('#tez').onclick=async()=>{const miss=tezMissing();if(miss.length){tezShowMissing(miss);return}
+  if(!(await tezLoad())){$('#out').innerHTML=`<div class="err">Тезкор файллари юкланмади: ${esc(TEZ_ERR||'номаълум сабаб')}. Бир неча сониядан кейин қайта босинг.</div>`;return}window.tezkorOpen()};
 tezLoad();
 
 /* ---------- Тезкор журнали (7-бўлим): бланка тузилганда бир қатор, исмсиз ---------- */
