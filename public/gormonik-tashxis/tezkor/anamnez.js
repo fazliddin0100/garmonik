@@ -54,11 +54,13 @@ window.ANAMNEZ=D;
 const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LAB={shikoyat:'Шикоят',rivoj:'Касаллик тарихи',dori:'Дорилар',ogir:'Оғир ҳолатлар',irsiyat:'Ирсият',ayol:'Аёлларда',obyektiv:'Объектив'};
 function mount(){const ta=document.querySelector(window.ANAM_TARGET||'textarea[name="complaint"]');if(!ta||document.getElementById('anamBox'))return;
-  const w=document.createElement('div');w.id='anamBox';w.style.margin='6px 0';
-  w.innerHTML=`<select id="anamG" style="width:auto"><option value="">📋 Тайёр жумлалар — ташхисни танланг</option>${Object.keys(D).map(k=>`<option>${A(k)}</option>`).join('')}</select><div id="anamC"></div>`;
-  (ta.closest('label')||ta).insertAdjacentElement('afterend',w);
+  const w=document.createElement('div');w.id='anamBox';
+  w.style.cssText='display:block;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line,#e3e8ef);border-radius:12px;background:var(--panel-soft,#f8fafc)';
+  w.innerHTML=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><b style="font-size:13px">📋 Тайёр жумлалар</b><select id="anamG" style="width:auto;min-width:220px;max-width:100%;flex:0 1 320px"><option value="">— ташхисни танланг —</option>${Object.keys(D).map(k=>`<option>${A(k)}</option>`).join('')}</select></div><div id="anamC"></div>`;
+  // ≡/+ тугмалари қатори (.ctplRow) ичига эмас — қатордан кейин алоҳида блок бўлиб турсин
+  (ta.closest('.ctplRow')||ta.closest('label')||ta).insertAdjacentElement('afterend',w);
   const sel=w.querySelector('#anamG'),box=w.querySelector('#anamC');
-  sel.onchange=()=>{const g=D[sel.value];box.innerHTML=!g?'':Object.entries(g).map(([k,a])=>`<div style="margin-top:4px"><span class="hint" style="min-width:110px;display:inline-block">${LAB[k]||k}:</span> ${a.map(x=>`<button type="button" data-anam="${A(x)}" style="padding:2px 8px;margin:2px;border-radius:14px;font-size:13px">${A(x)}</button>`).join('')}</div>`).join('');
+  sel.onchange=()=>{const g=D[sel.value];box.innerHTML=!g?'':Object.entries(g).map(([k,a])=>`<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e3e8ef)"><span class="hint" style="flex:0 0 130px;padding-top:4px;font-weight:600">${LAB[k]||k}</span><div style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 260px;min-width:0">${a.map(x=>`<button type="button" data-anam="${A(x)}" style="padding:3px 10px;margin:0;border-radius:14px;font-size:13px;line-height:1.4;white-space:normal;text-align:left">${A(x)}</button>`).join('')}</div></div>`).join('');
     box.querySelectorAll('[data-anam]').forEach(b=>b.onclick=()=>{const t=b.dataset.anam;const v=ta.value.trim();ta.value=v?(/[.;:]$/.test(v)?v+' ':v+'; ')+t:t.replace(/^./,x=>x.toUpperCase());
       ta.dispatchEvent(new Event('input',{bubbles:true}));const i=ta.value.indexOf('…');ta.focus();if(i>=0)try{ta.setSelectionRange(i,i+1)}catch(e){}})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
