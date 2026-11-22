@@ -61,7 +61,12 @@ function mount(){const ta=document.querySelector(window.ANAM_TARGET||'textarea[n
   (ta.closest('.ctplRow')||ta.closest('label')||ta).insertAdjacentElement('afterend',w);
   const sel=w.querySelector('#anamG'),box=w.querySelector('#anamC');
   sel.onchange=()=>{const g=D[sel.value];box.innerHTML=!g?'':Object.entries(g).map(([k,a])=>`<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e3e8ef)"><span class="hint" style="flex:0 0 130px;padding-top:4px;font-weight:600">${LAB[k]||k}</span><div style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 260px;min-width:0">${a.map(x=>`<button type="button" data-anam="${A(x)}" style="padding:3px 10px;margin:0;border-radius:14px;font-size:13px;line-height:1.4;white-space:normal;text-align:left">${A(x)}</button>`).join('')}</div></div>`).join('');
-    box.querySelectorAll('[data-anam]').forEach(b=>b.onclick=()=>{const t=b.dataset.anam;const v=ta.value.trim();ta.value=v?(/[.;:]$/.test(v)?v+' ':v+'; ')+t:t.replace(/^./,x=>x.toUpperCase());
-      ta.dispatchEvent(new Event('input',{bubbles:true}));const i=ta.value.indexOf('…');ta.focus();if(i>=0)try{ta.setSelectionRange(i,i+1)}catch(e){}})}}
+    box.querySelectorAll('[data-anam]').forEach(b=>b.onclick=()=>{if(used(b.dataset.anam))return;const t=b.dataset.anam;const v=ta.value.trim();ta.value=v?(/[.;:]$/.test(v)?v+' ':v+'; ')+t:t.replace(/^./,x=>x.toUpperCase());
+      ta.dispatchEvent(new Event('input',{bubbles:true}));sync();const i=ta.value.indexOf('…');ta.focus();if(i>=0)try{ta.setSelectionRange(i,i+1)}catch(e){}});sync()};
+  // майдонга қўшилган жумла тугмаси ўчиқ турсин; матндан ўчирилса — яна фаол бўлади
+  const used=t=>ta.value.toLowerCase().includes(String(t).toLowerCase());
+  const sync=()=>box.querySelectorAll('[data-anam]').forEach(b=>{const u=used(b.dataset.anam);b.disabled=u;b.title=u?'Майдонга қўшилган':'';
+    b.style.opacity=u?'.45':'';b.style.cursor=u?'not-allowed':'';b.style.textDecoration=u?'line-through':''});
+  ta.addEventListener('input',sync);ta.addEventListener('change',sync)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();

@@ -204,7 +204,7 @@ function compute(){
 function draw(){
   if(!init()){$('#out').innerHTML='<div class="al amber">Тезкор маълумотлари юкланмади</div>';return}
   const c=ctx();const sug=suggest(c);const o=[];
-  TZ.open=true;const em=emergency(c).filter(w=>w.daraja==='red');if(em.length)o.push(`<div class="al red" style="font-size:15px;font-weight:700">${em.map(w=>esc(w.matn)).join('<br>')}${em.some(w=>!w.noblock)?'<div style="font-weight:400;font-size:13px;margin-top:4px">Тезкор — амбулатор протокол; бу ҳолатда амбулатор бланка тузилмайди.</div>':''}</div>`);
+  TZ.open=true;SRC=[];clearSrc();const em=emergency(c).filter(w=>w.daraja==='red');if(em.length)o.push(`<div class="al red" style="font-size:15px;font-weight:700;display:block">${em.map(w=>`<div>${srcTxt(w)}</div>`).join('')}${em.some(w=>!w.noblock)?'<div style="font-weight:400;font-size:13px;margin-top:4px">Тезкор — амбулатор протокол; бу ҳолатда амбулатор бланка тузилмайди.</div>':''}</div>`);
   o.push(`<span class="mode">⚡ Тезкор — Гормоник протокол</span> <span class="hint">версия ${esc(window.TEZKOR_VERSIYA||'')} · база ${esc(TP.versiya||'')}</span>`);
   {const dn=dinamika(c),pd=prevDrugs(),pv=prevVisit();if(pv){const dt=new Date(pv.at);
     o.push(`<div class="sec"><h3>Динамика — олдинги ташриф ${isNaN(dt)?'':esc(dt.toLocaleDateString('ru-RU'))}</h3>${dn.length?`<div class="tw"><table class="t"><tr><th>Кўрсаткич</th><th>Олдин</th><th>Ҳозир</th><th>Баҳо</th></tr>${dn.map(m=>`<tr><td>${esc(m.k)}</td><td>${esc(m.oldin)}</td><td><b>${esc(m.hozir)}</b></td><td style="color:${/ёмонлаш/.test(m.baho)?'#b42318':/✓|яхшилан/.test(m.baho)?'#0B6B4A':'inherit'}">${esc(m.baho)}</td></tr>`).join('')}</table></div>`:'<div class="hint">Солиштириладиган кўрсаткич йўқ — олдинги ва ҳозирги таҳлилларда бир хил кўрсаткич киритилмаган.</div>'}
@@ -251,8 +251,8 @@ function draw(){
     </div></div>`);
   const red=p.W.filter(w=>w.daraja==='red'),amb=p.W.filter(w=>w.daraja!=='red');
   o.push(`<div class="sec"><h3>5. Текширув</h3>${!p.W.length?'<div class="al" style="background:var(--brand-soft);color:var(--brand)">✓ Хато топилмади</div>':''}
-    ${red.map(w=>`<div class="al red">⚠ <span>${esc(w.matn)}</span></div>`).join('')}
-    ${amb.map(w=>`<div class="al amber">• <span>${esc(w.matn)}</span> ${TZ.ack[w.matn]?'<b>✓ кўрилди</b>':`<button type="button" data-tzack="${A(w.matn)}" style="margin-left:6px">Кўрдим</button>`}</div>`).join('')}</div>`);
+    ${red.map(w=>`<div class="al red">⚠ <span>${srcTxt(w)}</span></div>`).join('')}
+    ${amb.map(w=>`<div class="al amber">• <span>${srcTxt(w)}</span> ${TZ.ack[w.matn]?'<b>✓ кўрилди</b>':`<button type="button" data-tzack="${A(w.matn)}" style="margin-left:6px">Кўрдим</button>`}</div>`).join('')}</div>`);
   const blockingRed=red.some(w=>!w.noblock);
   const block=!p.tashxislar.length&&!TZ.dx.length?'камида битта ташхис керак':blockingRed?'қизил огоҳлантиришни ҳал қилинг':amb.some(w=>!TZ.ack[w.matn])?'сариқ огоҳлантиришларга «Кўрдим» босинг':'';
   o.push(`<div class="actions"><button type="button" class="primary" id="tzGo" ${block?'disabled':''}>Бланкага ўтказиш</button><button type="button" id="tzAi">Сунъий интеллект билан излаш</button><span class="hint">${block?'Бланка учун: '+block:''}</span></div>`);
@@ -284,6 +284,7 @@ function bind(){
   q('[data-tzdoza]').forEach(b=>b.onclick=()=>{const [id,x]=b.dataset.tzdoza.split('|');TZ.doza[id]=x;draw()});
   q('[data-tzhtnreset]').forEach(b=>b.onclick=()=>{TZ.htn=null;draw()});
   q('[data-tzack]').forEach(b=>b.onclick=()=>{TZ.ack[b.dataset.tzack]=true;draw()});
+  q('[data-tzsrc]').forEach(b=>{b.onclick=()=>showSrc(+b.dataset.tzsrc);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showSrc(+b.dataset.tzsrc)}}});
   const s=(id,fn)=>{const e=$('#'+id);if(e)e.onchange=()=>{if(e.value)fn(e.value);draw()}};
   s('tzTom',v=>{if(!TZ.tomchi.includes(v))TZ.tomchi.push(v)});s('tzBad',v=>{if(!TZ.extra.includes(v))TZ.extra.push(v)});s('tzAny',v=>{delete TZ.off[v];if(!TZ.extra.includes(v))TZ.extra.push(v)});
   const da=$('#tzDxAdd');if(da)da.onclick=()=>{const t=$('#tzDxT').value.trim(),i=$('#tzDxI').value.trim();if(t){TZ.dx.push({t,icd:i});draw()}};
@@ -298,17 +299,37 @@ function goiter(c){const t=c.lab.tirads,s=c.lab.tugun;if(!t||!s)return null;
 function missingForDrugs(p,c){const out=new Set();
   TP.protokollar.filter(q=>TZ.sel.includes(q.id)).forEach(q=>q.dorilar.forEach(d=>{if(p.ochiq.some(o=>o.dori===d.dori&&o.holat==='маълумот етишмайди'))T.missingLabs([d.shart],c).forEach(k=>out.add(TP.laboratoriya[k]||k))}));
   return [...out].filter(x=>!/ҳисобланади/.test(x))}
+// «Сабаб» тугмаси: огоҳлантиришга сабаб бўлган майдон(лар)ни қизил билан белгилайди
+let SRC=[];
+// огоҳлантириш матнининг ўзи босиладиган бўлади — босилса сабаб бўлган жойга олиб боради
+function srcTxt(w){if(!w||!w.src)return esc(w.matn);SRC.push(w);const i=SRC.length-1;
+  return `<span data-tzsrc="${i}" role="button" tabindex="0" title="Босинг — огоҳлантиришга сабаб бўлган жойга ўтади" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px">${esc(w.matn)} 🔍</span>`}
+const HL='tz-src-hl';
+function clearSrc(){document.querySelectorAll('.'+HL).forEach(e=>{e.classList.remove(HL);e.style.outline=e.dataset.tzOl||'';e.style.background=e.dataset.tzBg||'';delete e.dataset.tzOl;delete e.dataset.tzBg})}
+function fieldName(e){const l=e.closest('label');let t=l?[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '):'';
+  t=(t||e.getAttribute('placeholder')||e.name||'').replace(/\s+/g,' ').trim();return t.length>60?t.slice(0,57)+'…':t}
+function showSrc(i){const w=SRC[i];if(!w)return;clearSrc();const s=w.src,hit=[];
+  const mark=(e,t)=>{if(!e||hit.includes(e))return;hit.push(e);e.dataset.tzOl=e.style.outline;e.dataset.tzBg=e.style.background;e.classList.add(HL);
+    e.style.outline='2px solid #d92d20';e.style.background='#fef3f2';const d=e.closest('details');if(d)d.open=true;
+    e.addEventListener('input',function h(){e.classList.remove(HL);e.style.outline=e.dataset.tzOl||'';e.style.background=e.dataset.tzBg||'';e.removeEventListener('input',h)})};
+  const lab=k=>{const f=MAP[k]||k;document.querySelectorAll(`[name="${f}"],[data-tzlab="${k}"]`).forEach(e=>{if(e.value!=='')mark(e,`«${fieldName(e)||k}»: ${e.value}`)})};
+  (s.lab||[]).forEach(lab);(s.f||[]).forEach(f=>document.querySelectorAll(`[name="${f}"]`).forEach(e=>mark(e,`«${fieldName(e)||f}»: ${e.value}`)));
+  let sel=null;if(s.re){const re=new RegExp(s.re.source,'i');document.querySelectorAll('#f textarea,#f input,textarea').forEach(e=>{if(/^(hidden|number|checkbox|radio|file)$/.test(e.type))return;const m=String(e.value||'').match(re);
+    if(m){mark(e,`«${fieldName(e)||'матн'}» майдонида «${m[0]}» сўзи`);if(!sel)sel=[e,m.index,m.index+m[0].length]}})}
+  if(hit.length){hit[0].scrollIntoView({behavior:'smooth',block:'center'});if(sel)try{sel[0].focus({preventScroll:true});sel[0].setSelectionRange(sel[1],sel[2])}catch(e){}}}
 // Шошилинч ҳолатлар (ABCDE даражаси): амбулатор протокол ўрнига стационар
 function emergency(c){const l=c.lab,W=[];let txt='';try{txt=[...document.querySelectorAll('#f textarea,#f input,textarea')].filter(e=>!/^(hidden|number|checkbox|radio|file)$/.test(e.type)).map(e=>e.value).join(' ')}catch(e){}
-  const g=l.glucose,keto=/кетоацидоз|кетоцидоз|кетоз|ацетон|кетонури/i.test(txt),F=x=>String(x).replace('.',',');
-  if(g!=null&&g>=13.9&&keto)W.push({daraja:'red',matn:`🔴 ШОШИЛИНЧ ҲОЛАТ: қанд ${F(g)} + кетоацидоз белгиси — амбулатор бланка эмас. Шошилинч госпитализация: вена ичига инсулин, суюқлик, калий, рН ва кетонлар назорати`});
-  else if(g!=null&&g>=25)W.push({daraja:'red',matn:`🔴 Қанд ${F(g)} — гипергликемик криз хавфи: кетонлар, рН, калий, осмолярлик текширилмагунча амбулатор даво бошланмайди`});
-  else if(keto&&g==null)W.push({daraja:'red',noblock:true,matn:'🔴 Анамнезда кетоацидоз — қанд, кетон ва рН ни дарҳол текширинг'});
-  if(g!=null&&g<3.0)W.push({daraja:'red',matn:`🔴 Қанд ${F(g)} — оғир гипогликемия: дарҳол глюкоза`});
-  if(l.k>=6.5)W.push({daraja:'red',matn:`🔴 Калий ${F(l.k)} — ЭКГ ва шошилинч ёрдам`});
-  if(l.na!=null&&l.na<125)W.push({daraja:'red',matn:`🔴 Натрий ${F(l.na)} — оғир гипонатриемия`});
-  if(l.sbp>=180&&l.dbp>=120)W.push({daraja:'amber',matn:'🔴 Босим ≥180/120 — бош оғриғи, кўкрак оғриғи, неврологик белги бўлса шошилинч ёрдам'});
-  if(l.sbp!=null&&l.sbp<90&&/аддисон|буйрак усти/i.test(txt))W.push({daraja:'red',matn:'🔴 Паст босим + буйрак усти етишмовчилиги — криз: вена ичига гидрокортизон'});
+  const KETO=/кетоацидоз|кетоцидоз|кетоз|ацетон|кетонури/i,ADD=/аддисон|буйрак усти/i;
+  const g=l.glucose,keto=KETO.test(txt),F=x=>String(x).replace('.',',');
+  // src — огоҳлантиришга сабаб бўлган майдонлар: lab — таҳлил калити, re — матн майдонидаги сўз («Сабаб» тугмаси учун)
+  if(g!=null&&g>=13.9&&keto)W.push({daraja:'red',src:{lab:['glucose'],re:KETO},matn:`🔴 ШОШИЛИНЧ ҲОЛАТ: қанд ${F(g)} + кетоацидоз белгиси — амбулатор бланка эмас. Шошилинч госпитализация: вена ичига инсулин, суюқлик, калий, рН ва кетонлар назорати`});
+  else if(g!=null&&g>=25)W.push({daraja:'red',src:{lab:['glucose']},matn:`🔴 Қанд ${F(g)} — гипергликемик криз хавфи: кетонлар, рН, калий, осмолярлик текширилмагунча амбулатор даво бошланмайди`});
+  else if(keto&&g==null)W.push({daraja:'red',noblock:true,src:{re:KETO},matn:'🔴 Анамнезда кетоацидоз — қанд, кетон ва рН ни дарҳол текширинг'});
+  if(g!=null&&g<3.0)W.push({daraja:'red',src:{lab:['glucose']},matn:`🔴 Қанд ${F(g)} — оғир гипогликемия: дарҳол глюкоза`});
+  if(l.k>=6.5)W.push({daraja:'red',src:{lab:['k']},matn:`🔴 Калий ${F(l.k)} — ЭКГ ва шошилинч ёрдам`});
+  if(l.na!=null&&l.na<125)W.push({daraja:'red',src:{lab:['na']},matn:`🔴 Натрий ${F(l.na)} — оғир гипонатриемия`});
+  if(l.sbp>=180&&l.dbp>=120)W.push({daraja:'amber',src:{f:['bp']},matn:'🔴 Босим ≥180/120 — бош оғриғи, кўкрак оғриғи, неврологик белги бўлса шошилинч ёрдам'});
+  if(l.sbp!=null&&l.sbp<90&&ADD.test(txt))W.push({daraja:'red',src:{f:['bp'],re:ADD},matn:'🔴 Паст босим + буйрак усти етишмовчилиги — криз: вена ичига гидрокортизон'});
   const U=window.TIROID_USI;if(U&&U.otkir)W.push({daraja:'amber',matn:'⚠ УЗИда ярим ўткир тиреоидит шубҳаси: СОЭ, СРБ, ТТГ, эркин Т4 топширинг. Тиамазол бермаслик — тиреотоксикоз вақтинча (без яллиғланиши); оғриқ учун НЯҚВ, кучли бўлса преднизолон.'});
   return W}
 document.addEventListener('tiroid-usi',()=>{try{if(TZ.open&&TZ.sel)draw()}catch(e){}});
