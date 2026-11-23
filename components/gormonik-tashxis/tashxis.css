@@ -970,3 +970,143 @@
 @layer components {
   .gt-root .tmToggle, .gt-root label:has(> input.sr-only) { position: relative; }
 }
+
+/* =====================================================================
+   Тезкор 4.2 модуллари — shadcn/ui токенлари асосида алоҳида дизайн
+   (модуллар коди ўзгармайди: фақат id ва data-атрибутлар орқали)
+   ===================================================================== */
+@layer components {
+  /* ---------- Бланка остидаги асбоблар панели: Word, Word — русча, Эпикриз ---------- */
+  .gt-root .sheet-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .gt-root .sheet-foot > #ruMsg,
+  .gt-root .sheet-foot > #epiMsg {
+    order: 20;
+    flex-basis: 100%;
+    margin-left: 0 !important;
+    font-size: 12.5px;
+  }
+  .gt-root .sheet-foot > #ruMsg:empty, .gt-root .sheet-foot > #epiMsg:empty { display: none; }
+  .gt-root #ruWord, .gt-root #epiBtn {
+    gap: 0.5rem;
+    color: var(--brand-deep);
+    background: #ffffff;
+    border-color: color-mix(in oklab, var(--brand) 35%, var(--line));
+  }
+  .gt-root #ruWord::before, .gt-root #epiBtn::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    background: var(--brand);
+    mask: var(--gt-ico) center / contain no-repeat;
+  }
+  /* lucide: languages */
+  .gt-root #ruWord { --gt-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 6 6'/%3E%3Cpath d='m4 14 6-6 2-3'/%3E%3Cpath d='M2 5h12'/%3E%3Cpath d='M7 2h1'/%3E%3Cpath d='m22 22-5-10-5 10'/%3E%3Cpath d='M14 18h6'/%3E%3C/svg%3E"); }
+  /* lucide: file-clock (ҳамма кўриклар бўйича ҳужжат) */
+  .gt-root #epiBtn { --gt-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 22h2a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Ccircle cx='8' cy='16' r='6'/%3E%3Cpath d='M9.5 17.5 8 16.25V14'/%3E%3C/svg%3E"); }
+  .gt-root #ruWord:hover:not(:disabled), .gt-root #epiBtn:hover:not(:disabled) {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  /* ---------- «Бошқа таҳлиллар»: қидирув ва гуруҳлар (lab_panel.js) ---------- */
+  .gt-root #lpWrap { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
+  .gt-root #lpWrap #lpFind {
+    margin: 0 !important;
+    padding-left: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356675f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0.85rem center;
+    background-size: 1rem;
+  }
+  .gt-root #lpWrap .lp-g {
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--field);
+  }
+  .gt-root #lpWrap .lp-h {
+    margin: 0 0 0.65rem !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--ink) !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .gt-root #lpWrap .lp-h::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--brand);
+  }
+  .gt-root #lpWrap .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.75rem;
+  }
+  .gt-root #lpWrap .grid > label { justify-content: flex-end; }
+  .gt-root #lpWrap .lp-x input.ff,
+  .gt-root #lpWrap input.ff { border-color: var(--brand); background-color: var(--brand-soft); }
+
+  /* ---------- Тезкор ойнаси: ташхис ва йўл тугмалари, саволнома ---------- */
+  .gt-root #out .mode { margin-right: 0.35rem; }
+  .gt-root #out #tzSelf {
+    min-height: 1.9rem !important;
+    padding: 0.2rem 0.7rem !important;
+    font-size: 12px !important;
+    border-radius: 9999px;
+  }
+  .gt-root #out [data-tzp],
+  .gt-root #out [data-tzoz] {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.8rem !important;
+    border-radius: 0.65rem;
+    font-size: 13px;
+  }
+  .gt-root #out [data-tzoz][style*="background:var(--brand)"],
+  .gt-root #out [data-tzoz][style*="background: var(--brand)"] {
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--brand) 90%, transparent);
+  }
+  /* Вазн камайтириш йўли ва бошқа панеллар — карта кўринишида */
+  .gt-root #out .sec > div[style*="border:1px solid var(--line)"] {
+    padding: 0.85rem 1rem !important;
+    border-radius: 0.9rem !important;
+    background: var(--field);
+  }
+  /* FSS / PHQ-2 / GAD-2 саволномаси: ҳар савол — алоҳида қатор, жавоб — ихчам танлов */
+  .gt-root #out div:has(> select[data-tzfss]) {
+    gap: 0 0.75rem !important;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .gt-root #out div:has(> select[data-tzfss]) > span {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .gt-root #out div:has(> select[data-tzfss]) > select {
+    margin: 0.3rem 0.6rem 0.3rem 0;
+  }
+  .gt-root #out select[data-tzfss] {
+    min-height: 2.1rem;
+    min-width: 4.5rem;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+  }
+  .gt-root #out select[data-tzfss]:has(option:checked:not([value="0"])) {
+    border-color: var(--brand);
+    background-color: var(--brand-soft);
+  }
+  @media (max-width: 640px) {
+    .gt-root #lpWrap .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gt-root .sheet-foot > button { flex: 1 1 auto; }
+  }
+}

@@ -1,0 +1,56 @@
+/* ===== «БОШҚА ТАҲЛИЛЛАР» — ГУРУҲЛАНГАН ВА ҚИДИРУВЛИ (v1, 22.11.2026) =====
+   • Мавжуд майдонлар (ft4, tpo, ca, vitd …) кўп ишлатилишига қараб гуруҳларга кўчирилади.
+     Майдон номлари, база, сервер коди ЎЗГАРМАЙДИ — фақат экрандаги жойи.
+   • Қўшимча таҳлиллар (ЛПВП, ТГ, ЛГ, ФСГ, кортизол, ПТГ …) — алоҳида катак. Ёзилган қиймат
+     «Бошқа натижалар» матнига «Номи: қиймат бирлик» қатори бўлиб тушади (янги база майдони керак эмас);
+     Тезкор ва лаборатория PDF и шу қатордан ўқийди, PDF дан келган қиймат катакка ҳам чиқади.
+   • Тепада «🔎 таҳлилни топинг» — ёзсангиз фақат мос катаклар қолади.
+   Созлаш: window.LABP_MORE (гуруҳлар қўйиладиган блок, одатий '#more'),
+           window.LABP_OTHER (матн майдони, одатий 'textarea[name="other"]'). */
+(function(){
+// [сарлавҳа, [майдон номи ёки [қўшимча: ном, бирлик]] …] — тартиб: кўп ишлатилгани олдин
+const G=[
+ ['Умумий',['preg','hair']],
+ ['Қалқонсимон без',['ft4','tpo',['Эркин Т3','пг/мл'],['Анти-рТТГ','МЕ/мл'],['Анти-ТГ','МЕ/мл'],['Тиреоглобулин','нг/мл'],['Кальцитонин','пг/мл']]],
+ ['Липидлар ва жигар',['ldl',['Умумий холестерин','ммоль/л'],['ЛПВП','ммоль/л'],['Триглицеридлар','ммоль/л'],'alt','ast',['ГГТ','Б/л'],['Умумий билирубин','мкмоль/л'],['Ишқорий фосфатаза','Б/л']]],
+ ['Витаминлар ва анемия',['vitd','ferr','b12','mcv',['Фолий кислотаси','нг/мл'],['Темир (зардоб)','мкмоль/л'],'hct','plt']],
+ ['Электролитлар ва суяк',['ca','p','k','na',['Магний','ммоль/л'],['Паратгормон','пг/мл']]],
+ ['Буйрак ва подагра',['acr',['Сийдик кислотаси','мг/дл'],['Мочевина','ммоль/л'],['Микроальбумин (сийдик)','мг/л']]],
+ ['Жинсий гормонлар',['testo','prl',['ЛГ','мМЕ/мл'],['ФСГ','мМЕ/мл'],['Эстрадиол','пг/мл'],['Прогестерон','нмоль/л'],['ГСПГ','нмоль/л'],['Эркин тестостерон','пг/мл'],['АМГ','нг/мл'],['DHEA-S','мкг/дл'],['17-OH прогестерон','нг/мл'],['ПСА умумий','нг/мл']]],
+ ['Буйрак усти ва гипофиз',[['Кортизол','нмоль/л'],['АКТГ','пг/мл'],['Ренин','мкМЕ/мл'],['Альдостерон','пг/мл'],['ИФР-1','нг/мл'],['Метанефрин (плазма)','пг/мл']]],
+ ['Диабет — қўшимча',['gad','ket',['ОГТТ 0 соат','ммоль/л'],['ОГТТ 2 соат','ммоль/л'],['Липаза','Б/л'],['Амилаза','Б/л']]],
+ ['Яллиғланиш ва юрак',[['СРБ','мг/л'],['СОЭ','мм/соат'],['NT-proBNP','пг/мл']]],
+ ['InBody',['pbf','smm','vfl']],
+];
+const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const RX=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const OT=()=>document.querySelector(window.LABP_OTHER||'textarea[name="other"]');
+const lineRe=n=>new RegExp('^\\s*'+RX(n)+'\\s*[:：]?\\s*([<>˂˃]?\\s*\\d+(?:[.,]\\d+)?)','im');
+let last=null;
+function toText(n,u,v){const o=OT();if(!o)return;const rest=o.value.split('\n').filter(l=>!lineRe(n).test(l)&&!new RegExp('^\\s*'+RX(n)+'\\s*[:：]\\s*$','i').test(l));
+  v=String(v||'').trim();if(v)rest.push(`${n}: ${v.replace('.',',')} ${u}`.trim());o.value=rest.filter((l,i,a)=>l.trim()||i<a.length-1).join('\n').replace(/^\n+/,'');last=o.value;
+  o.dispatchEvent(new Event('input',{bubbles:true}))}
+function fromText(){const o=OT();if(!o||o.value===last)return;last=o.value;
+  let skip=false;document.querySelectorAll('[data-lx]').forEach(e=>{if(document.activeElement===e){skip=true;return}const re=lineRe(e.dataset.lx),ms=o.value.split('\n').map(l=>l.match(re)).filter(Boolean),m=ms[ms.length-1];const v=m?m[1].replace(/\s/g,'').replace('.',','):'';if(e.value!==v){e.value=v;e.classList.toggle('ff',!!v)}});if(skip)last=null}
+function mount(){const more=document.querySelector(window.LABP_MORE||'#more');if(!more||more.dataset.lp)return;more.dataset.lp='1';
+  const F=more.closest('form')||document;const grid=more.querySelector('.grid')||more;const used=new Set();
+  if(!document.getElementById('lpCss')){const st=document.createElement('style');st.id='lpCss';st.textContent='#lpWrap .grid label{display:flex;flex-direction:column;justify-content:flex-end}';document.head.appendChild(st)}
+  const wrap=document.createElement('div');wrap.id='lpWrap';
+  wrap.innerHTML=`<input id="lpFind" placeholder="Таҳлилни топинг: кальций, ЛГ, D витамин…" aria-label="Таҳлилни топиш" style="margin:8px 0 4px;width:100%">`;
+  for(const[t,list]of G){const g=document.createElement('div');g.className='lp-g';g.innerHTML=`<div class="lp-h" style="font-weight:700;color:var(--brand,#0B6B4A);margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.03em">${A(t)}</div><div class="grid"></div>`;
+    const gg=g.querySelector('.grid');
+    for(const it of list){if(typeof it==='string'){const el=F.querySelector(`[name="${it}"]`);const lb=el&&(el.closest('label'));if(lb){gg.appendChild(lb);used.add(lb)}}
+      else{const[n,u]=it;const lb=document.createElement('label');lb.className='lp-x';lb.innerHTML=`${A(n)}, ${A(u)}<input data-lx="${A(n)}" data-lu="${A(u)}" type="text" inputmode="decimal">`;gg.appendChild(lb)}}
+    if(gg.children.length)wrap.appendChild(g)}
+  // гуруҳга кирмаган эски майдонлар — йўқолмасин
+  const rest=[...grid.querySelectorAll(':scope > label')].filter(l=>!used.has(l));
+  if(rest.length){const g=document.createElement('div');g.className='lp-g';g.innerHTML=`<div class="lp-h" style="font-weight:700;margin:10px 0 4px;font-size:13px">БОШҚА</div><div class="grid"></div>`;rest.forEach(l=>g.querySelector('.grid').appendChild(l));wrap.appendChild(g)}
+  grid.parentNode.insertBefore(wrap,grid);if(grid!==more&&!grid.children.length)grid.remove();
+  wrap.querySelectorAll('[data-lx]').forEach(e=>e.addEventListener('change',()=>{toText(e.dataset.lx,e.dataset.lu,e.value);e.classList.toggle('ff',!!e.value)}));
+  const fd=wrap.querySelector('#lpFind');fd.addEventListener('input',()=>{const q=fd.value.trim().toLowerCase();
+    wrap.querySelectorAll('.lp-g').forEach(g=>{let any=false;g.querySelectorAll('label').forEach(l=>{const ok=!q||l.textContent.toLowerCase().includes(q)||(g.querySelector('.lp-h').textContent.toLowerCase().includes(q));l.style.display=ok?'':'none';if(ok)any=true});g.style.display=any?'':'none'})});
+  const o=OT();if(o)o.addEventListener('input',()=>{if(o.value!==last)fromText()});
+  last=null;fromText();setInterval(fromText,1200)}           // PDF/AI матнни ёзганда катаклар ўзи тўлади
+window.LabPanel={mount,groups:G,sync:fromText,set:(n,u,v)=>{toText(n,u,v);last=null;fromText()}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();

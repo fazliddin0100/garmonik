@@ -2286,7 +2286,8 @@ $('#cl_list').addEventListener('click',async e=>{const b=e.target.closest('[data
    Журнал: /api/doctor/gormonik-tashxis/tezkor/journal (бланка тузилганда, исмсиз).
    ===================================================================== */
 const TEZ_DIR='/gormonik-tashxis/tezkor/';
-const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js'];
+/* 4.2: lab_panel («Бошқа таҳлиллар» гуруҳлари), ru_word («Word — русча»), epikriz — йўриқномадаги тартибда, охирида. */
+const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js','lab_panel.js','ru_word.js','epikriz.js'];
 let TEZ_P=null,TEZ_D=null,TEZ_ERR='',TEZ_LOADING=null,TEZ_READY=false,TEZ_ARMED=false,HIST=[];
 const TZ_DOC=new Proxy(window.document,{get(t,k){if(k==='addEventListener')return (ty,l,o)=>t.addEventListener(ty,l,{...(o&&typeof o==='object'?o:{capture:!!o}),signal});
   const v=Reflect.get(t,k);return typeof v==='function'?v.bind(t):v}});
@@ -2294,7 +2295,9 @@ const TZ_SCOPE={get R(){return R},set R(v){R=v},get render(){return render},set 
   get processFiles(){return processFiles},set processFiles(v){processFiles=v},get readPdf(){return readPdf},set readPdf(v){readPdf=v},
   get generate(){return generate},get val(){return val},get num(){return num},get egfr(){return egfr},get ageNow(){return ageNow},get esc(){return esc},
   get $(){return $},get F(){return F},get MORE(){return MORE},get maxImgs(){return maxImgs},get HIST(){return HIST},
-  get renderCalc(){return renderCalc},get renderAlerts(){return renderAlerts},get document(){return TZ_DOC}};
+  get renderCalc(){return renderCalc},get renderAlerts(){return renderAlerts},get document(){return TZ_DOC},
+  // 4.2: ru_word — сунъий интеллект (таржима), epikriz — dl.save (юклаб олиш + бемор карточкасига, базага)
+  get sample(){return sample},get dl(){return dl}};
 function tezRun(name,code){try{new Function('__tz','with(__tz){'+code+'\n}')(TZ_SCOPE);return true}catch(e){console.error('Тезкор: '+name,e);TEZ_ERR=name+' — '+((e&&e.message)||'хато');return false}}
 function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)return TEZ_LOADING;
   TEZ_LOADING=(async()=>{try{
@@ -2308,6 +2311,10 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       TEZ_P=p;TEZ_D=d;window.TEZ_P=p;window.TEZ_D=d;
       window.USI_MOUNT='[name="objective"]';window.USI_TARGET='textarea[name="complaint"]';window.ANAM_TARGET='textarea[name="complaint"]';
       window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
+      // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
+      window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';
+      window.JSZIP_URL='/gormonik-tashxis/vendor/jszip.min.js';window.RU_CACHE_URL='/api/doctor/gormonik-tashxis/translations';
+      window.RU_WORD_BTN='#word';window.EPI_BTN='#word';
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{R.tezkor_meta={protokollar:[],qoshilgan:[],olingan:[],qizil:0,sariq:(R.ogoh||[]).length,versiya:(TEZ_P&&TEZ_P.versiya)||''}}catch(e){}changed('plan')};

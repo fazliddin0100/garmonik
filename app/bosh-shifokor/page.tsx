@@ -13,7 +13,10 @@ async function enter(): Promise<string> {
   if (!r.ok || !j.targets?.length) throw new Error(j.error || 'Ochiladigan bo‘lim yo‘q');
   // «Bosh shifokor paneli» tugmasi (?tab=kassa) — filial buxgalteriyasi ochiladi;
   // aks holda (masalan, kassa sessiyasi tugab qaytganda) — oxirgi ochilgan bo'lim.
-  const wantKassa = new URLSearchParams(window.location.search).get('tab') === 'kassa';
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  const wantKassa = tab === 'kassa';
+  const doctor = tab === 'doctor' ? j.targets.find((t) => t.kind === 'doctor') : undefined;
+  if (doctor) return chiefSwitch(doctor.key);
   let saved = '';
   try { saved = sessionStorage.getItem('gp_chief_tab') || ''; } catch { /* ignore */ }
   const kassa = j.targets.filter((t) => t.kind === 'kassa');

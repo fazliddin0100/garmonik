@@ -224,6 +224,12 @@ async function handleProxy(request: NextRequest) {
       return redirect(new URL('/dashboard', request.url));
     }
 
+    // Bosh shifokor buxgalteriyada (kassa sessiyasi) turib shifokor sahifasini ochsa — login emas,
+    // sessiya «Shifokor» bo'limiga almashtiriladi.
+    if (group === 'clinical' && (await chiefModeActive(request, session))) {
+      return redirect(new URL('/bosh-shifokor?tab=doctor', request.url));
+    }
+
     return redirect(loginUrl(request, pathname));
   }
 

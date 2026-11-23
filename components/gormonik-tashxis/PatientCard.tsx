@@ -634,7 +634,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       case 'saved': return `✓ Автоматик сақланди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
       case 'need-identity': return 'Сақлаш учун Ф.И.Ш. ва туғилган йил (ёки телефон / ЖШШИР) ни киритинг';
       case 'match': return 'Мос бемор топилди — танланг';
-      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — браузерда заҳира нусха бор, қайта уриниш…`;
+      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — қоралама серверда сақланган, қайта уриниш…`;
       case 'locked': return '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
       case 'view': return 'Кўриш режими';
       default: return 'Янги бемор — маълумот киритилиши билан сақлана бошлайди';
