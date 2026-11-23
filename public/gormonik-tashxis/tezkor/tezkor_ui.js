@@ -301,15 +301,8 @@ function missingForDrugs(p,c){const out=new Set();
 // Шошилинч ҳолатлар (ABCDE даражаси): амбулатор протокол ўрнига стационар
 function emergency(c){const l=c.lab,W=[];let txt='';try{txt=[...document.querySelectorAll('#f textarea,#f input,textarea')].filter(e=>!/^(hidden|number|checkbox|radio|file)$/.test(e.type)).map(e=>e.value).join(' ')}catch(e){}
   const KETO=/кетоацидоз|кетоцидоз|кетоз|ацетон|кетонури/i,ADD=/аддисон|буйрак усти/i;
-  const g=l.glucose,keto=KETO.test(txt),F=x=>String(x).replace('.',',');
-  if(g!=null&&g>=13.9&&keto)W.push({daraja:'red',matn:`🔴 ШОШИЛИНЧ ҲОЛАТ: қанд ${F(g)} + кетоацидоз белгиси — амбулатор бланка эмас. Шошилинч госпитализация: вена ичига инсулин, суюқлик, калий, рН ва кетонлар назорати`});
-  else if(g!=null&&g>=25)W.push({daraja:'red',matn:`🔴 Қанд ${F(g)} — гипергликемик криз хавфи: кетонлар, рН, калий, осмолярлик текширилмагунча амбулатор даво бошланмайди`});
-  else if(keto&&g==null)W.push({daraja:'red',noblock:true,matn:'🔴 Анамнезда кетоацидоз — қанд, кетон ва рН ни дарҳол текширинг'});
-  if(g!=null&&g<3.0)W.push({daraja:'red',matn:`🔴 Қанд ${F(g)} — оғир гипогликемия: дарҳол глюкоза`});
-  if(l.k>=6.5)W.push({daraja:'red',matn:`🔴 Калий ${F(l.k)} — ЭКГ ва шошилинч ёрдам`});
-  if(l.na!=null&&l.na<125)W.push({daraja:'red',matn:`🔴 Натрий ${F(l.na)} — оғир гипонатриемия`});
-  if(l.sbp>=180&&l.dbp>=120)W.push({daraja:'amber',matn:'🔴 Босим ≥180/120 — бош оғриғи, кўкрак оғриғи, неврологик белги бўлса шошилинч ёрдам'});
-  if(l.sbp!=null&&l.sbp<90&&ADD.test(txt))W.push({daraja:'red',matn:'🔴 Паст босим + буйрак усти етишмовчилиги — криз: вена ичига гидрокортизон'});
+  // Шифокор илтимосига кўра қанд/калий/натрий/босим/кетоацидоз бўйича шошилинч (қизил) огоҳлантиришлар чиқарилмайди.
+  void l;void txt;void KETO;void ADD;
   const U=window.TIROID_USI;if(U&&U.otkir)W.push({daraja:'amber',matn:'⚠ УЗИда ярим ўткир тиреоидит шубҳаси: СОЭ, СРБ, ТТГ, эркин Т4 топширинг. Тиамазол бермаслик — тиреотоксикоз вақтинча (без яллиғланиши); оғриқ учун НЯҚВ, кучли бўлса преднизолон.'});
   return W}
 document.addEventListener('tiroid-usi',()=>{try{if(TZ.open&&TZ.sel)draw()}catch(e){}});

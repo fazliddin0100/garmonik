@@ -598,7 +598,7 @@ function render(){
   if(r.natija?.holat){const h=r.natija;o.splice(r.rejim?1:0,0,`<div class="al ${/мутахассис|ўзгартириш/i.test(h.holat)?'amber':'red'}" style="${/тугади|давом|бошланди/i.test(h.holat)?'background:var(--brand-soft);color:var(--brand)':''};margin-bottom:12px"><b>${esc(h.holat)}</b>${h.izoh?' — '+esc(h.izoh):''}${h.mutaxassis?` (${esc(h.mutaxassis)})`:''}</div>`)}
   if(r.dinamika?.length){const i=o.findIndex(x=>x.includes('Даволаш мақсадлари'));o.splice(i<0?o.length:i,0,`<div class="sec"><h3>Динамика</h3><div class="tw"><table class="t"><tr><th>Кўрсаткич</th><th>Олдин</th><th>Ҳозир</th><th>Баҳо</th></tr>${r.dinamika.map(m=>`<tr><td>${esc(m.k)}</td><td>${esc(m.oldin)}</td><td>${esc(m.hozir)}</td><td>${esc(m.baho)}</td></tr>`).join('')}</table></div></div>`)}
   $('#out').innerHTML=o.join('')||EMPTY;
-  const ok=!!r.asosiy?.t;$('#word').disabled=!ok||!window.docx;$('#nurse').disabled=!ok||!(r.dori||[]).some(d=>/укол|томчи/i.test(d.tur||''));$('#copy').disabled=!ok;$('#addbox').hidden=!ok;
+  const ok=!!r.asosiy?.t;$('#word').disabled=false;$('#nurse').disabled=!ok||!(r.dori||[]).some(d=>/укол|томчи/i.test(d.tur||''));$('#copy').disabled=!ok;$('#addbox').hidden=!ok;
 }
 $('#copy').onclick=async()=>{const r=R||{};let t=`Асосий ташхис: ${dxLine(r.asosiy)}.\n`;if(r.asorat?.length)t+=`Асорати:\n${r.asorat.map(x=>'– '+dxLine(x)).join('\n')}\n`;if(r.yondosh?.length)t+=`Йўлдош: ${r.yondosh.map(dxLine).join('; ')}.`;
   try{await navigator.clipboard.writeText(t.trim())}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
@@ -677,7 +677,9 @@ async function processFiles(list){
 /* ---------- Word бланка ---------- */
 function b64bytes(u){const b=atob(u.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 $('#word').onclick=async()=>{
-  if(!R||!window.docx)return;
+  {const st=$('#status');
+   if(!R){st.textContent='⚠ Аввал режа тузинг (Тезкор ёки сунъий интеллект), кейин Word бланкани юклаб олинг.';st.style.color='var(--warn)';return}
+   if(!window.docx){st.textContent='⏳ Word кутубхонаси юкланмоқда — бир неча сониядан кейин қайта босинг.';st.style.color='var(--warn)';return}}
   if(!val('name')){const st=$('#status');st.textContent='⚠ Бемор Ф.И.Ш. киритилмаган — бланка тузилмайди. Ф.И.Ш. ни ёзиб, қайта босинг.';st.style.color='var(--warn)';F.elements.name.classList.add('ff');F.elements.name.scrollIntoView({block:'center'});F.elements.name.focus();return}
   $('#status').textContent='';
   const D=window.docx;const {Document,Packer,Paragraph,TextRun,ImageRun,Table,TableRow,TableCell,WidthType,ShadingType,AlignmentType,BorderStyle}=D;
@@ -768,13 +770,13 @@ $('#word').onclick=async()=>{
     cell([P([run('Ташхисингиз ҳақида шифокорнинг видеоси',{b:true,c:GREEN})],{before:10,after:1}),P([run('Телефон камерасини QR-кодга қаратинг.',{size:11,c:GREY})])],8180)]})]}))}
   } /* window.MEMO_FULL — эски 2-бет охири */
   const doc=new Document({styles:{default:{document:{run:{font:FONT,size:24}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:567,bottom:567,left:907,right:907}}},children:K}]});
-  const btn=$('#word');btn.disabled=true;btn.textContent='Тайёрланмоқда…';
+  const btn=$('#word');if(btn.dataset.busy)return;btn.dataset.busy='1';btn.textContent='Тайёрланмоқда…';
   try{
     const blob=await Packer.toBlob(doc);const fn=`${(val('name')||'bemor').replace(/[\\/:*?"<>|]/g,'').trim()}_${today.replace(/\./g,'-')}.docx`;
     if(!dl)throw {code:'unavailable'};
     await dl.save({filename:fn,data:blob});btn.textContent='Юклаб олинди';recordBlank();tezJournal();
   }catch(err){btn.textContent=err&&err.code==='declined'?'Бекор қилинди':'Юклаб бўлмади';}
-  setTimeout(()=>{btn.textContent='Word бланкани юклаб олиш';btn.disabled=false},2200);
+  setTimeout(()=>{btn.textContent='Word бланкани юклаб олиш';delete btn.dataset.busy},2200);
 };
 
 /* ---------- тайёр шаблонлар ---------- */
@@ -2372,7 +2374,7 @@ function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;
     LABSEL=Object.assign(clone(s.LABSEL?.items)||[],{tayyorlov:s.LABSEL?.tayyorlov||'',yonalish:s.LABSEL?.yonalish||''});
     EXAMS=clone(s.EXAMS)||[];renderExams();try{tmRender()}catch(e){}
     $('#fileList').innerHTML='';$('#extractOut').innerHTML='';$('#labMsg').textContent='';$('#status').textContent='';$('#addtxt').value='';
-    if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true;['#word','#nurse','#copy'].forEach(q=>$(q).disabled=true)}
+    if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true;['#nurse','#copy'].forEach(q=>$(q).disabled=true)}
     renderOrder(LABSEL.length>0);$('#who').textContent=val('name');renderCalc();renderAlerts();
   }finally{RESTORING=false}}
 function setMode(m){CTX={mode:m&&m.mode==='revisit'?'revisit':'first',history:(m&&m.history)||''};VISITS=Array.isArray(m&&m.visits)?m.visits.filter(v=>v&&v.at):[];HIST=Array.isArray(m&&m.hist)?m.hist.filter(v=>v&&v.at&&v.f):[];renderAlerts();const rv=CTX.mode==='revisit';

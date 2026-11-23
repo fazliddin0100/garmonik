@@ -571,7 +571,7 @@ function GormonikTashxis() {
                 <button type="button" id="redo">Қўшиб, қайта ёзиш</button>
               </div>
               <div className="sheet-foot">
-                <button type="button" className="primary" id="word" disabled>Word бланкани юклаб олиш</button>
+                <button type="button" className="primary" id="word">Word бланкани юклаб олиш</button>
                 <button type="button" id="gtEditPlan" disabled>Режани таҳрирлаш</button>
                 <button type="button" id="saveDiagnosis">Режани тасдиқлаш</button>
                 <button type="button" id="nurse" disabled>Муолажа варақаси</button>
