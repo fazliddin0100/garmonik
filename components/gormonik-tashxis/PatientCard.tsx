@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fv, type LegacySnapshot, type PlanResult, type TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { cardApi, CardApiError } from '@/lib/gormonik-tashxis/card-api';
+import { fetchUserStore, saveUserStore } from '@/lib/user-store/client';
 import {
   DOC_LABEL, KIND_LABEL, STATUS_LABEL,
   type DocumentKind, type EpisodePayload, type EpisodeStatus, type OpenEpisodeRow, type PatientIdentity,
@@ -34,7 +35,6 @@ import PlanEditor from './PlanEditor';
 type SaveState = 'idle' | 'need-identity' | 'match' | 'saving' | 'saved' | 'error' | 'locked' | 'view';
 type Panel = 'history' | 'dynamics' | 'docs' | 'epicrisis' | null;
 
-const BACKUP_KEY = 'gt_card_draft_v1';
 const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu'];
 const digits = (s: string) => s.replace(/\D/g, '');
 
@@ -66,20 +66,40 @@ function docKindFor(filename: string): DocumentKind {
 const timeRu = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
-function readBackup(): { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string } | null {
+type CardDraft = { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string };
+
+/*
+ * Сақланмаган карта қораламаси — браузерда эмас, серверда (ҳар бир шифокорга алоҳида).
+ * Ҳар сақлашдан олдин хотирада тутилади; сервер сақлашни рад этса — қоралама серверга ёзилади
+ * ва кейинги очилишда «Сақланмаган маълумот топилди» деб таклиф қилинади.
+ */
+let pendingDraft: CardDraft | null = null;
+let draftOnServer = false;
+
+async function readBackup(): Promise<CardDraft | null> {
   try {
-    const raw = localStorage.getItem(BACKUP_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const d = await fetchUserStore<CardDraft>('tashxis-card-draft');
+    draftOnServer = Boolean(d);
+    return d;
   } catch {
     return null;
   }
 }
-function writeBackup(v: { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string } | null) {
+function writeBackup(v: CardDraft | null) {
+  pendingDraft = v;
+  if (!v && draftOnServer) {
+    draftOnServer = false;
+    void saveUserStore('tashxis-card-draft', null).catch(() => {});
+  }
+}
+/** Асосий сақлаш муваффақиятсиз бўлганда — қораламани серверга алоҳида ёзиб қўяди. */
+async function persistPendingDraft() {
+  if (!pendingDraft) return;
   try {
-    if (v) localStorage.setItem(BACKUP_KEY, JSON.stringify(v));
-    else localStorage.removeItem(BACKUP_KEY);
+    await saveUserStore('tashxis-card-draft', pendingDraft);
+    draftOnServer = true;
   } catch {
-    /* браузер хотираси йўқ — сервердаги нусха асосий */
+    /* сервер бутунлай жавоб бермаяпти */
   }
 }
 
@@ -110,7 +130,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [editor, setEditor] = useState<{ approve: boolean } | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [backup, setBackup] = useState<ReturnType<typeof readBackup>>(null);
+  const [backup, setBackup] = useState<CardDraft | null>(null);
   const [notice, setNotice] = useState('');
   /* «Қатъий назорат»: беморнинг фаол назорати, шифокорлар рўйхати ва ойналар */
   const [monitoring, setMonitoring] = useState<MonitoringItem | null>(null);
@@ -232,6 +252,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
           setSaveMsg('');
         } catch (error) {
           setMode('error');
+          void persistPendingDraft();
           setSaveMsg(error instanceof CardApiError ? error.message : 'Сақланмади');
           if (error instanceof CardApiError && error.code === 'approved') setMode('locked');
           break;
@@ -301,8 +322,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
 
   useEffect(() => {
     void refreshOpen();
-    const b = readBackup();
-    if (b?.snap && (b.snap.form?.name || b.snap.R)) setBackup(b);
+    void readBackup().then((b) => {
+      if (b?.snap && (b.snap.form?.name || b.snap.R)) setBackup(b);
+    });
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };

@@ -1,3 +1,4 @@
+import { passwordPolicyError } from '@/lib/auth/password-policy';
 import {
   invalidatePasswordResetChallenge,
   normalizeResetLogin,
@@ -28,11 +29,9 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
-    if (newPassword.length < 6) {
-      return NextResponse.json(
-        { error: "Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak" },
-        { status: 400 },
-      );
+    const weak = passwordPolicyError(newPassword, rawLogin);
+    if (weak) {
+      return NextResponse.json({ error: weak }, { status: 400 });
     }
 
     const loginNorm = normalizeResetLogin(rawLogin);
@@ -59,8 +58,8 @@ export async function POST(request: NextRequest) {
     if (!candidate) {
       const fail = recordAuthFailure(rateKey);
       return NextResponse.json(
-        { error: fail.ok ? 'Foydalanuvchi topilmadi' : fail.error },
-        { status: fail.ok ? 404 : 429 },
+        { error: fail.ok ? "Kod noto'g'ri yoki muddati o'tgan" : fail.error },
+        { status: fail.ok ? 400 : 429 },
       );
     }
 

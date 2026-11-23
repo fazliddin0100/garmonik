@@ -28,8 +28,7 @@ import {
   DAYS,
 } from '@/lib/gormonik-plus/types';
 import {
-  loadGormonikPlusData,
-  saveGormonikPlusData,
+  emptyGormonikPlusData,
   fetchDbGormonikPlusData,
   saveDbGormonikPlusData,
   loadActiveUser,
@@ -82,7 +81,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 // 30-min vaqt slotlari (09:00 - 17:30)
@@ -108,7 +107,7 @@ export default function GormonikPlusWorkspace({
   defaultRole?: string;
   defaultTab?: TabId;
 } = {}) {
-  const [data, setData] = useState(() => loadGormonikPlusData());
+  const [data, setData] = useState(() => emptyGormonikPlusData());
   const [branch, setBranch] = useState<BranchId>('tsh');
   const [activeTab, setActiveTab] = useState<TabId>(() => defaultTab ?? (defaultRole === 'call' ? 'bem' : 'joy'));
   const [activeRole, setActiveRole] = useState(() => defaultRole ?? 'asoschi');
@@ -143,41 +142,48 @@ export default function GormonikPlusWorkspace({
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [dbStatus, setDbStatus] = useState<'loading' | 'connected' | 'offline'>('loading');
 
-  // Initial yuklash: avval local tez yuklash, keyin PostgreSQL bazasidan sinxronlash
-  useEffect(() => {
-    const u = loadActiveUser();
-    setUserName(u.name);
-    setActiveRole(u.role);
-    setData(loadGormonikPlusData());
+  /** Bazadan muvaffaqiyatli yuklanganmi — yuklanmagan bo'sh holat bazaga hech qachon yozilmaydi. */
+  const loadedRef = useRef(false);
 
+  // Initial yuklash: faqat PostgreSQL bazasidan (brauzer xotirasi ishlatilmaydi)
+  const loadFromDb = useCallback(async () => {
+    setDbStatus('loading');
+    const dbData = await fetchDbGormonikPlusData();
+    if (dbData) {
+      loadedRef.current = true;
+      setData(dbData);
+      setDbStatus('connected');
+      return true;
+    }
+    setDbStatus('offline');
+    return false;
+  }, []);
+
+  useEffect(() => {
     let active = true;
     void (async () => {
-      try {
-        const dbData = await fetchDbGormonikPlusData();
-        if (!active) return;
-        if (dbData) {
-          setData(dbData);
-          setDbStatus('connected');
-        } else {
-          setDbStatus('offline');
-        }
-      } catch {
-        if (active) setDbStatus('offline');
-      }
+      const u = await loadActiveUser();
+      if (!active) return;
+      setUserName(u.name);
+      if (!defaultRole) setActiveRole(u.role);
     })();
-
+    void loadFromDb();
     return () => {
       active = false;
     };
-  }, []);
+  }, [defaultRole, loadFromDb]);
 
-  // Save helper: har doim keshga + PostgreSQL bazasiga yozadi
+  // Save helper: har bir o'zgarish darhol PostgreSQL bazasiga yoziladi
   const updateData = useCallback((updater: (prev: typeof data) => typeof data) => {
+    if (!loadedRef.current) {
+      toast.error("Baza bilan aloqa yo'q — o'zgarish saqlanmaydi. Sahifani yangilang.");
+      return;
+    }
     setData((prev) => {
       const next = updater(prev);
-      saveGormonikPlusData(next);
       void saveDbGormonikPlusData(next).then((ok) => {
         setDbStatus(ok ? 'connected' : 'offline');
+        if (!ok) toast.error("Bazaga saqlanmadi! Internet/serverni tekshirib, amalni qaytaring.");
       });
       return next;
     });
@@ -363,7 +369,7 @@ export default function GormonikPlusWorkspace({
               )}
               {dbStatus === 'offline' && (
                 <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  <Database className="size-3" /> Mahalliy kesh
+                  <Database className="size-3" /> Bazaga ulanmadi
                 </span>
               )}
             </div>
@@ -421,9 +427,8 @@ export default function GormonikPlusWorkspace({
               title="Namuna ma'lumotlarni qayta tiklash"
               onClick={() => {
                 if (confirm("Gormonik Plus ma'lumotlarini namuna holatiga qaytarishni xohlaysizmi?")) {
-                  const init = resetGormonikPlusData();
-                  setData(init);
-                  toast.success("Namuna ma'lumotlar qayta yuklandi!");
+                  updateData(() => resetGormonikPlusData());
+                  toast.success("Namuna ma'lumotlar bazaga yozildi");
                 }
               }}
               className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 shadow-xs hover:bg-slate-50 hover:text-slate-700">
@@ -2124,7 +2129,9 @@ export default function GormonikPlusWorkspace({
           onSave={(name, role) => {
             setUserName(name);
             setActiveRole(role);
-            saveActiveUser(name, role);
+            void saveActiveUser(name, role).then((ok) => {
+              if (!ok) toast.error('Rol bazaga saqlanmadi');
+            });
             setIsRoleModalOpen(false);
             toast.success(`Rol ${ROLES.find((r) => r.id === role)?.nm}ga o'zgartirildi`);
           }}

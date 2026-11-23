@@ -1,3 +1,4 @@
+import { allowAiRequest } from '@/lib/server/ai-rate-limit';
 import { NextResponse, type NextRequest } from 'next/server';
 import { withTashxis } from '@/lib/gormonik-tashxis/access';
 import { AiError, runSample, type AiImage, type AiTier } from '@/lib/gormonik-tashxis/ai';
@@ -19,7 +20,10 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif
  * Javob: { text, json? } yoki { error, code }.
  */
 export async function POST(request: NextRequest) {
-  return withTashxis(request, async () => {
+  return withTashxis(request, async (ctx) => {
+    if (!allowAiRequest(ctx.userId)) {
+      return NextResponse.json({ error: 'AI сўровлари чегарасига етилди. Бироздан кейин уриниб кўринг.', code: 'rate_limited' }, { status: 429 });
+    }
     let form: FormData;
     try {
       form = await request.formData();

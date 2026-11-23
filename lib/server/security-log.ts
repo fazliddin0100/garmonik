@@ -5,6 +5,7 @@ import { insertSecurityEventLog } from '@/lib/db/logs';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 
 import type { NextRequest } from 'next/server';
+import { clientIpFromHeaders } from '@/lib/server/client-ip';
 
 
 
@@ -22,34 +23,17 @@ type SecurityEventType =
 
   | 'admin_created'
 
-  | 'clinic_data_write';
+  | 'clinic_data_write'
+
+  | 'password_changed';
 
 
 
-function firstHeader(v: string | null): string {
-
-  if (!v) return '';
-
-  const idx = v.indexOf(',');
-
-  return (idx >= 0 ? v.slice(0, idx) : v).trim();
-
-}
 
 
 
 export function clientIpFromRequest(request: NextRequest): string {
-
-  return (
-
-    firstHeader(request.headers.get('x-forwarded-for')) ||
-
-    firstHeader(request.headers.get('x-real-ip')) ||
-
-    ''
-
-  );
-
+  return clientIpFromHeaders(request.headers);
 }
 
 

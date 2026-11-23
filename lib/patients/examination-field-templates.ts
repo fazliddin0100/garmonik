@@ -1,63 +1,60 @@
+'use client';
+
 import type { PrimaryExamTextFieldKey } from '@/lib/patients/primary-examination';
+import {
+  normalizeTemplate,
+  type ExaminationFieldTemplate,
+} from '@/lib/patients/examination-field-template-model';
+import { fetchUserStore, saveUserStore } from '@/lib/user-store/client';
 
-export type ExaminationFieldTemplate = {
-  id: string;
-  fieldKey: PrimaryExamTextFieldKey;
-  title: string;
-  body: string;
-  createdAt: string;
-};
+export type { ExaminationFieldTemplate };
 
-const STORAGE_KEY = 'garmonik-primary-exam-field-templates-v1';
+/**
+ * Shablonlar har bir foydalanuvchiga alohida, serverda (PostgreSQL) saqlanadi —
+ * istalgan kompyuter va brauzerda bir xil chiqadi. Brauzer xotirasiga yozilmaydi.
+ */
+const STORE = 'exam-field-templates' as const;
 
-function readAll(): ExaminationFieldTemplate[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map(normalizeTemplate)
-      .filter((x): x is ExaminationFieldTemplate => x !== null);
-  } catch {
-    return [];
+let cache: ExaminationFieldTemplate[] | null = null;
+let loading: Promise<ExaminationFieldTemplate[]> | null = null;
+
+async function readAll(): Promise<ExaminationFieldTemplate[]> {
+  if (cache) return cache;
+  if (!loading) {
+    loading = fetchUserStore<unknown>(STORE)
+      .then((raw) => {
+        const list = Array.isArray(raw) ? raw : [];
+        cache = list.map(normalizeTemplate).filter((x): x is ExaminationFieldTemplate => x !== null);
+        return cache;
+      })
+      .finally(() => {
+        loading = null;
+      });
   }
+  return loading;
 }
 
-function writeAll(items: ExaminationFieldTemplate[]) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+async function writeAll(items: ExaminationFieldTemplate[]): Promise<void> {
+  await saveUserStore(STORE, items);
+  cache = items;
 }
 
-function normalizeTemplate(raw: unknown): ExaminationFieldTemplate | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const id = typeof r.id === 'string' ? r.id.trim() : '';
-  const fieldKey = typeof r.fieldKey === 'string' ? r.fieldKey.trim() : '';
-  const title = typeof r.title === 'string' ? r.title.trim() : '';
-  const body = typeof r.body === 'string' ? r.body.trim() : '';
-  const createdAt = typeof r.createdAt === 'string' ? r.createdAt.trim() : '';
-  if (!id || !fieldKey || !body || !createdAt) return null;
-  return { id, fieldKey: fieldKey as PrimaryExamTextFieldKey, title: title || 'Shablon', body, createdAt };
-}
-
-export function getExaminationFieldTemplates(
+export async function getExaminationFieldTemplates(
   fieldKey: PrimaryExamTextFieldKey,
-): ExaminationFieldTemplate[] {
-  return readAll()
+): Promise<ExaminationFieldTemplate[]> {
+  return (await readAll())
     .filter((item) => item.fieldKey === fieldKey)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-export function saveExaminationFieldTemplate(input: {
+export async function saveExaminationFieldTemplate(input: {
   fieldKey: PrimaryExamTextFieldKey;
   title: string;
   body: string;
-}): ExaminationFieldTemplate {
+}): Promise<ExaminationFieldTemplate> {
   const body = input.body.trim();
   if (!body) {
-    throw new Error('Shablon matni bo\'sh bo\'lmasligi kerak');
+    throw new Error("Shablon matni bo'sh bo'lmasligi kerak");
   }
   const next: ExaminationFieldTemplate = {
     id: crypto.randomUUID(),
@@ -66,19 +63,19 @@ export function saveExaminationFieldTemplate(input: {
     body,
     createdAt: new Date().toISOString(),
   };
-  writeAll([next, ...readAll()]);
+  await writeAll([next, ...(await readAll())]);
   return next;
 }
 
-export function deleteExaminationFieldTemplate(id: string): void {
-  writeAll(readAll().filter((item) => item.id !== id));
+export async function deleteExaminationFieldTemplate(id: string): Promise<void> {
+  await writeAll((await readAll()).filter((item) => item.id !== id));
 }
 
-export function updateExaminationFieldTemplate(
+export async function updateExaminationFieldTemplate(
   id: string,
   patch: { title?: string; body?: string },
-): ExaminationFieldTemplate | null {
-  const items = readAll();
+): Promise<ExaminationFieldTemplate | null> {
+  const items = [...(await readAll())];
   const index = items.findIndex((item) => item.id === id);
   if (index < 0) return null;
   const current = items[index];
@@ -89,6 +86,11 @@ export function updateExaminationFieldTemplate(
   };
   if (!next.body.trim()) return null;
   items[index] = next;
-  writeAll(items);
+  await writeAll(items);
   return next;
+}
+
+/** Brauzerdan bazaga ko'chirilgandan keyin keshni tozalash uchun. */
+export function resetExaminationFieldTemplatesCache() {
+  cache = null;
 }

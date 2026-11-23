@@ -208,17 +208,19 @@ export default function QueueLivePanel({
         const me = (await res.json()) as {
           kind?: string;
           role?: string;
+          routeGroup?: string;
           id?: string;
           fullName?: string;
+          displayName?: string;
         };
         if (cancelled) return;
-        if (
-          me?.kind === 'staff' &&
-          (me.role === 'doctor' || me.role === 'shifokor') &&
-          typeof me.id === 'string'
-        ) {
+        const isDoctor =
+          (me?.kind === 'staff' && (me.role === 'doctor' || me.role === 'shifokor')) ||
+          (me?.kind === 'admin' && me.routeGroup === 'clinical');
+        if (isDoctor && typeof me.id === 'string') {
           setAssignedDoctorId(me.id);
-          setAssignedDoctorName(typeof me.fullName === 'string' ? me.fullName : '');
+          const name = me.fullName || me.displayName;
+          setAssignedDoctorName(typeof name === 'string' ? name : '');
         }
       } catch {
         if (!cancelled) {

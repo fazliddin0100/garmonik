@@ -99,8 +99,13 @@ document.querySelectorAll('header .tabs button').forEach(b=>b.onclick=()=>{
   if(!sample){$('#go').disabled=true;$('#pick').disabled=true;$('#status').textContent='AI уланмаган — серверда ANTHROPIC_API_KEY созланг.'}
 })();
 
-try{const d=localStorage.getItem('gp_doctor');if(d)F.elements.doctor.value=d}catch(e){}
-F.elements.doctor.addEventListener('change',()=>{try{localStorage.setItem('gp_doctor',F.elements.doctor.value.trim())}catch(e){}});
+/* Шахсий танловлар (шифокор исми, филиал, кўрилган янгилик) — браузерда эмас, серверда (ҳар бир фойдаланувчига алоҳида). */
+const PREF={};let prefT=null;
+const prefLoad=fetch('/api/user-store/tashxis-prefs',{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():null)
+  .then(j=>{if(j&&j.data&&typeof j.data==='object')Object.assign(PREF,j.data);return PREF}).catch(()=>PREF);
+const prefSet=(k,v)=>{PREF[k]=v;clearTimeout(prefT);prefT=setTimeout(()=>{fetch('/api/user-store/tashxis-prefs',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(PREF)}).catch(()=>{})},400)};
+prefLoad.then(p=>{if(p.doctor&&!F.elements.doctor.value)F.elements.doctor.value=p.doctor});
+F.elements.doctor.addEventListener('change',()=>prefSet('doctor',F.elements.doctor.value.trim()));
 const val=n=>{const e=F.elements[n];return e?String(e.value).trim():''};
 const num=n=>{const v=val(n).replace(',','.');return v===''?null:parseFloat(v)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -913,32 +918,20 @@ let CTPL_FIELD='complaint',CTPL_LABEL='Шикоятлар',CTPL=[],ctplEdit=null
 /* Ҳар бир шаблон фақат ўз майдонига ва фақат уни ёзган шифокорга тегишли:
    заҳира нусха калити ҳам фойдаланувчи + майдон бўйича ажратилган (умумий компьютерда аралашмасин). */
 let TPL_UID=null;
-const ctplOldKey=f=>f==='complaint'?'gp_complaint_tpl':'gp_tpl_'+f;
-const ctplKey=f=>'gp_tpl_u_'+TPL_UID+'_'+f;
 /* Шаблонлар серверда (ҳар бир шифокорга алоҳида, tpl/me) сақланади — исталган компьютер ва браузерда чиқади.
-   localStorage — фақат заҳира нусха (сервер жавоб бермаса ёки ҳали юкланмаган бўлса). */
+   Браузер хотирасига ёзилмайди. */
 let TPL_SRV=null,tplSaveT=null;
-const ctplRead=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
-const ctplLocal=f=>TPL_UID?ctplRead(ctplKey(f)):[];
-const ctplOldLocal=f=>ctplRead(ctplOldKey(f));
 /* сервер юклангач — фақат сервердаги (шу шифокорнинг) рўйхат; бўш майдон учун заҳирага қайтилмайди */
-const ctplLoad=f=>TPL_SRV?(Array.isArray(TPL_SRV[f])?TPL_SRV[f]:[]):ctplLocal(f);
+const ctplLoad=f=>TPL_SRV&&Array.isArray(TPL_SRV[f])?TPL_SRV[f]:[];
 const ctplFields=()=>[...new Set([...F.querySelectorAll('[data-tpl-act]')].map(b=>b.dataset.tplField).filter(Boolean))];
 function tplPush(){if(!db||!TPL_SRV)return;clearTimeout(tplSaveT);
   tplSaveT=setTimeout(async()=>{try{await db.doc('tpl/me').set({fields:TPL_SRV})}catch(e){try{ctplNote('Шаблон серверга сақланмади: '+errText(e))}catch(_){}}},300)}
 (async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;
   try{TPL_UID=String((user&&await user.id())||'').replace(/[^A-Za-z0-9_-]/g,'')||null}catch(e){TPL_UID=null}
-  try{const snap=await db.doc('tpl/me').get();const srv=(snap.exists&&snap.data().fields)||{};
-    let migrated=false;try{migrated=localStorage.getItem('gp_tpl_migrated')==='1'}catch(e){}
-    let changed=false;
-    if(!migrated){for(const f of ctplFields()){const loc=ctplOldLocal(f);if(!loc.length)continue;const cur=Array.isArray(srv[f])?srv[f]:[];const ids=new Set(cur.map(t=>t.id));
-      const add=loc.filter(t=>t&&t.text&&!ids.has(t.id));if(add.length){srv[f]=[...cur,...add];changed=true}}}
-    if(changed)await db.doc('tpl/me').set({fields:srv});
-    TPL_SRV=srv;
-    try{localStorage.setItem('gp_tpl_migrated','1');if(TPL_UID)for(const f of Object.keys(srv))localStorage.setItem(ctplKey(f),JSON.stringify(srv[f]))}catch(e){}
+  try{const snap=await db.doc('tpl/me').get();TPL_SRV=(snap.exists&&snap.data().fields)||{};
     if(!$('#ctplListModal').hidden){CTPL=ctplLoad(CTPL_FIELD);ctplRender();ctplSelInfo()}}
-  catch(e){/* сервер жавоб бермади — заҳира нусха (localStorage) ишлатилади */}})();
-const ctplStore=()=>{try{if(TPL_UID)localStorage.setItem(ctplKey(CTPL_FIELD),JSON.stringify(CTPL))}catch(e){}if(TPL_SRV){TPL_SRV[CTPL_FIELD]=CTPL;tplPush()}return true};
+  catch(e){/* сервер жавоб бермади — шаблонлар юкланмади, ўзгартириш ҳам сақланмайди */}})();
+const ctplStore=()=>{if(!TPL_SRV)return false;TPL_SRV[CTPL_FIELD]=CTPL;tplPush();return true};
 const ctplTarget=()=>F.elements[CTPL_FIELD];
 function ctplUse(f,label){CTPL_FIELD=f;CTPL_LABEL=label||f;CTPL=ctplLoad(f);ctplSel=[]}
 function ctplNote(text){const n=$('#micMsg');if(n&&CTPL_FIELD==='complaint'){n.textContent=text;return}
@@ -979,7 +972,7 @@ $('#ctplSave').onclick=()=>{const text=$('#ctplText').value.trim();if(!text){$('
   const name=$('#ctplName').value.trim()||text.split('\n')[0].slice(0,60);
   if(ctplEdit){const t=CTPL.find(x=>x.id===ctplEdit);if(t){t.name=name;t.text=text;t.at=Date.now()}}
   else CTPL.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,text,at:Date.now()});
-  if(!ctplStore()){$('#ctplMsg').textContent='Браузер хотирасига ёзиб бўлмади.';return}
+  if(!ctplStore()){$('#ctplMsg').textContent='Шаблонлар сервердан юкланмаган — сақланмади. Саҳифани янгиланг.';return}
   ctplRender();ctplClose('ctplSaveModal');ctplNote('«'+name+'» шаблони сақланди.')};
 $('#ctplDel').onclick=()=>{
   if(ctplEdit){if(ctplRemove(CTPL.find(x=>x.id===ctplEdit),$('#ctplDel'))){ctplClose('ctplSaveModal');ctplNote('Шаблон ўчирилди.')}return}
@@ -1189,10 +1182,11 @@ $('#exWord').onclick=async()=>{
 const BRN={tash:'Тошкент филиали',bux:'Бухоро филиали'};
 let BR='tash',BUXLOGO=null,BUXDEF=null;
 (async()=>{try{const r=await fetch('/gormonik-tashxis/letterhead-bux.jpg');if(!r.ok)return;const b=await r.blob();const url=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});BUXDEF={url,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}})();
-try{BR=localStorage.getItem('gp_branch')||'tash'}catch(e){}
 $('#branch').value=BR;$('#ldropBr').textContent=BRN[BR];
-$('#branch').onchange=()=>{BR=$('#branch').value;try{localStorage.setItem('gp_branch',BR)}catch(e){}$('#ldropBr').textContent=BRN[BR];
+const branchApply=()=>{BR=$('#branch').value;$('#ldropBr').textContent=BRN[BR];
   if(typeof renderLabs==='function')renderLabs();if(LABSEL.length){LABSEL.forEach(t=>{const l=LABS.find(x=>x.id===t.id);if(l)t.price=priceOf(l)});renderOrder(true)}};
+$('#branch').onchange=()=>{branchApply();prefSet('branch',BR)};
+prefLoad.then(p=>{if(p.branch&&p.branch!==BR&&BRN[p.branch]){$('#branch').value=p.branch;branchApply()}});
 const priceOf=l=>Number(l?.['price_'+BR]??l?.price??0)||0;
 function buxTrim(c){const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;const mx=Math.ceil(W*0.015),my=Math.ceil(H*0.015);let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const i=(y*W+x)*4;if(d[i]<230||d[i+1]<230||d[i+2]<230){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
@@ -2240,11 +2234,12 @@ const clApi=()=>db&&db.changelog?db.changelog:null;
 const clLocalDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const clFmt=iso=>{try{return new Date(iso+'T00:00:00').toLocaleDateString('ru-RU')}catch(e){return iso}};
 function clBanner(){try{const b=$('#cl_banner');if(!b)return;const last=CL.find(x=>x.doctorNote);
-    let seen='';try{seen=localStorage.getItem('gp_cl_seen')||''}catch(e){}
+    const seen=String(PREF.clSeen||'');
     if(!last||seen===last.id){b.hidden=true;b.innerHTML='';return}
     b.className='clBanner';b.hidden=false;
     b.innerHTML=`<div><b>Янгилик ${esc(clFmt(last.releasedOn))}${last.version?' · '+esc(last.version):''}</b><p>${esc(last.doctorNote)}</p></div><button type="button" id="cl_seen">Тушунарли</button>`;
-    $('#cl_seen').onclick=()=>{try{localStorage.setItem('gp_cl_seen',last.id)}catch(e){}b.hidden=true}}catch(e){}}
+    $('#cl_seen').onclick=()=>{prefSet('clSeen',last.id);b.hidden=true}}catch(e){}}
+prefLoad.then(()=>clBanner());
 function clRender(){try{const L=$('#cl_list');if(!L)return;
     L.innerHTML=CL.length?CL.map(x=>`<tr><td>${esc(clFmt(x.releasedOn))}</td><td>${esc(x.version||'—')}</td><td>${esc(x.summary)}${x.doctorNote?`<div class="g">Шифокорларга: ${esc(x.doctorNote)}</div>`:''}</td>
       <td class="${x.patientsOk===5&&x.checksOk===x.checksTotal?'stOk':'stFix'}"><b>${x.patientsOk}/5</b>${x.patientsOk===5?' ✓':''}<div class="g">текширув ${x.checksOk}/${x.checksTotal}</div></td><td class="g">${esc(x.releasedBy||'')}</td>

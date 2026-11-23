@@ -5,6 +5,7 @@ import { insertAccessAuditLog } from '@/lib/db/logs';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 
 import type { NextRequest } from 'next/server';
+import { clientIpFromHeaders } from '@/lib/server/client-ip';
 
 
 
@@ -24,15 +25,6 @@ type DeniedAuditInput = {
 
 
 
-function firstHeader(v: string | null): string {
-
-  if (!v) return '';
-
-  const idx = v.indexOf(',');
-
-  return (idx >= 0 ? v.slice(0, idx) : v).trim();
-
-}
 
 
 
@@ -40,13 +32,7 @@ export async function logClinicDataDeniedAccess(input: DeniedAuditInput): Promis
 
   try {
 
-    const ip =
-
-      firstHeader(input.request.headers.get('x-forwarded-for')) ||
-
-      firstHeader(input.request.headers.get('x-real-ip')) ||
-
-      '';
+    const ip = clientIpFromHeaders(input.request.headers);
 
     const userAgent = input.request.headers.get('user-agent') ?? '';
 

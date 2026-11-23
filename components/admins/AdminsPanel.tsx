@@ -734,8 +734,8 @@ export default function AdminsPanel() {
       setPwdError('Joriy parolni kiriting (tizimga kirgan parolingiz).');
       return;
     }
-    if (newPwd.length < 6) {
-      setPwdError('Yangi parol kamida 6 belgidan iborat bo‘lsin.');
+    if (newPwd.length < 8) {
+      setPwdError('Yangi parol kamida 8 belgidan iborat bo‘lsin.');
       return;
     }
     if (newPwd !== confirmPwd) {

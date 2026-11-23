@@ -126,15 +126,21 @@ export async function PUT(request: NextRequest) {
           const sets = keys.map((k, i) => `"${k}" = $${i + 3}`).join(', ');
           await client.query(
             `update public.patients set ${sets} where clinic_id = $1 and id = $2`,
-            [clinicId, id, ...Object.values(patch)],
+            [clinicId, id, ...keys.map((k) => patch[k])],
           );
           updated++;
         } else {
-          const keys = Object.keys(payload).filter(k => IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]));
+          // Ustunlar va qiymatlar bir xil tartibda; clinic_id doim sessiyadan (importdan emas).
+          const keys = [
+            'clinic_id',
+            ...Object.keys(payload).filter(
+              (k) => k !== 'clinic_id' && IMPORTABLE_FIELDS.includes(k as typeof IMPORTABLE_FIELDS[number]),
+            ),
+          ];
           const placeholders = keys.map((_, i) => `$${i + 1}`).join(', ');
           await client.query(
             `insert into public.patients (${keys.map(k => `"${k}"`).join(', ')}) values (${placeholders})`,
-            Object.values(payload),
+            keys.map((k) => (payload as Record<string, unknown>)[k]),
           );
           imported++;
         }

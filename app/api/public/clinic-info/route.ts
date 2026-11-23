@@ -1,3 +1,4 @@
+import { clientIpFromHeaders } from '@/lib/server/client-ip';
 import { queryOne } from '@/lib/db/query';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { NextResponse } from 'next/server';
@@ -21,9 +22,7 @@ function checkRateLimit(ip: string): boolean {
 }
 
 export async function GET(request: Request) {
-  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0]?.trim() ||
-    (request.headers.get('x-real-ip') || '').trim() ||
-    'unknown';
+  const ip = clientIpFromHeaders(request.headers) || 'unknown';
 
   if (!checkRateLimit(ip)) {
     return NextResponse.json(

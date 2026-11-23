@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { databaseUrlWithName } from '@/lib/db/database-url';
 import { getMainDatabaseUrl } from '@/lib/db/pool';
@@ -8,6 +9,12 @@ import { sweepAll } from '@/lib/strict-monitoring/repository';
 
 export const runtime = 'nodejs';
 
+function secretMatches(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 /**
  * Эслатмаларни текширувчи хизмат (ҳар 5–15 дақиқада чақиринг). Асосий база ва барча филиал базалари.
  * Ҳимоя: `x-cron-secret` сарлавҳаси .env даги STRICT_MONITORING_CRON_SECRET га тенг бўлиши шарт.
@@ -16,7 +23,7 @@ export const runtime = 'nodejs';
  */
 async function handle(request: NextRequest) {
   const secret = process.env.STRICT_MONITORING_CRON_SECRET?.trim();
-  if (!secret || request.headers.get('x-cron-secret') !== secret) {
+  if (!secret || !secretMatches(request.headers.get('x-cron-secret') ?? '', secret)) {
     return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   }
   const main = getMainDatabaseUrl();

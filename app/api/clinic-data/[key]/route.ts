@@ -1,3 +1,4 @@
+import { clientIpFromHeaders } from '@/lib/server/client-ip';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import type { VerifiedSession } from '@/lib/auth/session-jwt';
 import { adminCanAccessClinicResource } from '@/lib/admins/portal-routes';
@@ -27,9 +28,7 @@ function checkRateLimit(ip: string): boolean {
 }
 
 function getClientIp(request: NextRequest): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    'unknown';
+  return clientIpFromHeaders(request.headers) || 'unknown';
 }
 
 function canAccessResource(

@@ -1,3 +1,4 @@
+import { passwordPolicyError } from '@/lib/auth/password-policy';
 import {
   createPortalAuthUser,
   deletePortalAuthUser,
@@ -100,8 +101,9 @@ export async function createPharmacistStaffAccount(
   if (!input.fullName.trim() || !login) {
     throw new Error('F.I.SH va login majburiy');
   }
-  if (password.length < 6) {
-    throw new Error('Parol kamida 6 belgidan iborat bo‘lishi kerak');
+  {
+    const weak = passwordPolicyError(password, login);
+    if (weak) throw new Error(weak);
   }
 
   const taken = await findPortalLoginByCredential(login);
@@ -175,8 +177,9 @@ export async function updatePharmacistStaffAccount(
 
   const password = input.password?.trim();
   if (password) {
-    if (password.length < 6) {
-      throw new Error('Parol kamida 6 belgidan iborat bo‘lishi kerak');
+    {
+      const weak = passwordPolicyError(password, login);
+      if (weak) throw new Error(weak);
     }
     await updatePortalAuthPassword(profile.user_id, password);
   }

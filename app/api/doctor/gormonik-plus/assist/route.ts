@@ -1,3 +1,4 @@
+import { allowAiRequest } from '@/lib/server/ai-rate-limit';
 import { getDoctorToolsSession } from '@/lib/gormonik-plus/doctor-access';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -207,6 +208,9 @@ async function readUploadedFiles(formData: FormData) {
 export async function POST(request: NextRequest) {
   const session = await getDoctorToolsSession(request);
   if (!session) return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
+  if (!allowAiRequest(session.id)) {
+    return NextResponse.json({ error: 'AI сўровлари чегарасига етилди. Бироздан кейин уриниб кўринг.' }, { status: 429 });
+  }
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return NextResponse.json({ error: 'AI хизмати уланмаган. Серверда ANTHROPIC_API_KEY созланг.' }, { status: 503 });
 

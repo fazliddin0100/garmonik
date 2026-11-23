@@ -1,3 +1,4 @@
+import { clientIpFromHeaders } from '@/lib/server/client-ip';
 import {
   createAppointmentRequestForClinic,
   parseAppointmentRequestCreateBody,
@@ -26,9 +27,7 @@ function checkRateLimit(ip: string): boolean {
 }
 
 function getClientIp(request: NextRequest): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    'unknown';
+  return clientIpFromHeaders(request.headers) || 'unknown';
 }
 
 export async function POST(request: NextRequest) {

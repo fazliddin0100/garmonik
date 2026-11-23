@@ -1,6 +1,7 @@
 import SessionAlivePoller from '@/components/auth/SessionAlivePoller';
 import GarmonikChatRoot from '@/components/assistant/GarmonikChatRoot';
 import ChiefBar from '@/components/chief/ChiefBar';
+import BrowserStorageImporter from '@/components/storage/BrowserStorageImporter';
 import { Toaster } from '@/components/ui/sonner';
 import type { Metadata } from 'next';
 import './globals.css';
@@ -38,6 +39,7 @@ export default function RootLayout({
         className="notranslate min-h-full flex w-full min-w-0 flex-col font-sans"
         suppressHydrationWarning>
         <SessionAlivePoller />
+        <BrowserStorageImporter />
         <ChiefBar />
         {children}
         <GarmonikChatRoot />

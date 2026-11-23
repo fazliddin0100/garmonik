@@ -19,11 +19,11 @@ import { useEffect, useState } from 'react';
 
 const INTRO: Partial<Record<StaffRole, string>> = {
   doctor:
-    'Bemorlar kartotekasi, jonli navbat va hisobotlar вЂ” barchasi shifokor kabinetidan.',
+    'Bemorlar kartotekasi, jonli navbat va hisobotlar — barchasi shifokor kabinetidan.',
   shifokor:
-    'Bemorlar kartotekasi, jonli navbat va hisobotlar вЂ” barchasi shifokor kabinetidan.',
+    'Bemorlar kartotekasi, jonli navbat va hisobotlar — barchasi shifokor kabinetidan.',
   laboratory:
-    'Kassa toвЂlovi qilingan bemorlar va tahlil natijalarini kiritish.',
+    'Kassa to‘lovi qilingan bemorlar va tahlil natijalarini kiritish.',
   nurse:
     'Protseduralar, navbat va bemorlar bilan ishlash. Shifokorlar bilan bir xil modullarga cheklangan kabinet orqali kirish.',
   head_nurse:
@@ -94,14 +94,14 @@ export default function StaffPortalWorkspace() {
         <div className="space-y-4">
           <p className="text-sm text-slate-500">
             {patientsMode === 'doctor' ?
-              'Bemorlar bazasi вЂ” tavsiya, tashxis, tahlillar, dorilar va toвЂliq tibbiy tarix modullari orqali'
+              'Bemorlar bazasi — tavsiya, tashxis, tahlillar, dorilar va to‘liq tibbiy tarix modullari orqali'
             : patientsMode === 'laboratory' ?
-              'ToвЂlangan bemorlar вЂ” natijalar kiritilgach roвЂyxatdan chiqadi'
+              'To‘langan bemorlar — natijalar kiritilgach ro‘yxatdan chiqadi'
             : patientsMode === 'nurse' ?
-              'Bemorlar вЂ” tahlil natijalarini kiritish'
+              'Bemorlar — tahlil natijalarini kiritish'
             : patientsMode === 'specialist' ?
-              'Sizga yo\'naltirilgan bemorlar вЂ” tekshiruv natijasini kiriting'
-            : 'Bemorlar (tahlil buyurtmalari bilan bogвЂliq)'}
+              'Sizga yo\'naltirilgan bemorlar — tekshiruv natijasini kiriting'
+            : 'Bemorlar (tahlil buyurtmalari bilan bog‘liq)'}
           </p>
           {patientsMode === 'doctor' ?
             <ClinicalPatientsRouteView
@@ -175,14 +175,14 @@ export default function StaffPortalWorkspace() {
           {patientsMode === 'doctor' ?
             <>
               <p className="text-sm text-slate-500">
-                Siz qabul qilgan bemorlar va belgilangan tahlillar boвЂyicha hisobot
+                Siz qabul qilgan bemorlar va belgilangan tahlillar bo‘yicha hisobot
               </p>
               <DoctorReportsPanel />
             </>
           : patientsMode === 'laboratory' ?
             <>
               <p className="text-sm text-slate-500">
-                Siz kiritgan laboratoriya natijalari boвЂyicha qisqa hisobot
+                Siz kiritgan laboratoriya natijalari bo‘yicha qisqa hisobot
               </p>
               <LaboratoryReportsPanel />
             </>

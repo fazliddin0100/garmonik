@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     root: appRoot,
   },
   output: "standalone",
+  poweredByHeader: false,
   async headers() {
     return [
       {
@@ -21,6 +22,11 @@ const nextConfig: NextConfig = {
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          // Skriptlarni cheklamaydigan, lekin clickjacking, <base> va plagin hujumlarini yopadigan CSP.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+          },
         ],
       },
     ];

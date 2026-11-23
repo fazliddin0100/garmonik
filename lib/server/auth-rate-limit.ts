@@ -9,6 +9,8 @@ const LOCKOUT_MS = 15 * 60 * 1000;
 type Bucket = {
   fails: number;
   lockedUntil: number;
+  /** Hisoblash oynasi boshlangan vaqt — 15 daqiqadan eski xatolar unutiladi. */
+  windowStart: number;
 };
 
 const buckets = new Map<string, Bucket>();
@@ -27,7 +29,7 @@ export type AuthRateLimitResult =
   | { ok: true }
   | { ok: false; retryAfterSec: number; error: string };
 
-export function checkAuthRateLimit(key: string): AuthRateLimitResult {
+function checkBucket(key: string): AuthRateLimitResult {
   const bucket = buckets.get(key);
   if (!bucket) return { ok: true };
 
@@ -50,10 +52,9 @@ export function checkAuthRateLimit(key: string): AuthRateLimitResult {
   return { ok: true };
 }
 
-/** Noto‘g‘ri urinish — 5-dan keyin 15 daqiqa blok. */
-export function recordAuthFailure(key: string): AuthRateLimitResult {
+function recordBucket(key: string, maxFails: number): AuthRateLimitResult {
   const existing = buckets.get(key);
-  const bucket: Bucket = existing ?? { fails: 0, lockedUntil: 0 };
+  const bucket: Bucket = existing ?? { fails: 0, lockedUntil: 0, windowStart: now() };
 
   if (bucket.lockedUntil > now()) {
     const retryAfterSec = Math.max(
@@ -67,15 +68,19 @@ export function recordAuthFailure(key: string): AuthRateLimitResult {
     };
   }
 
+  if (now() - bucket.windowStart > LOCKOUT_MS) {
+    bucket.fails = 0;
+    bucket.windowStart = now();
+  }
   bucket.fails += 1;
-  if (bucket.fails >= MAX_FAILED_ATTEMPTS) {
+  if (bucket.fails >= maxFails) {
     bucket.lockedUntil = now() + LOCKOUT_MS;
     bucket.fails = 0;
     buckets.set(key, bucket);
     return {
       ok: false,
       retryAfterSec: Math.ceil(LOCKOUT_MS / 1000),
-      error: `5 marta noto'g'ri urinish. Hisob ${Math.ceil(LOCKOUT_MS / 60000)} daqiqaga bloklandi`,
+      error: `Ko‘p marta noto'g'ri urinish. ${Math.ceil(LOCKOUT_MS / 60000)} daqiqaga bloklandi`,
     };
   }
 
@@ -84,7 +89,58 @@ export function recordAuthFailure(key: string): AuthRateLimitResult {
   return { ok: true };
 }
 
+/**
+ * Kalit: `scope|login|ip`. Har bir noto‘g‘ri urinish uch hisoblagichga yoziladi:
+ *  - login + IP — 5 ta;
+ *  - faqat IP (har xil loginlarga parol «purkash») — 30 ta;
+ *  - faqat login (ko‘p IP dan bitta hisobni terish) — 15 ta.
+ */
+const IP_MAX_FAILS = 30;
+const LOGIN_MAX_FAILS = 15;
+const SEP = '|';
+
+function relatedKeys(key: string): { key: string; max: number }[] {
+  const parts = key.split(SEP);
+  if (parts.length !== 3) return [{ key, max: MAX_FAILED_ATTEMPTS }];
+  const [scope, login, ip] = parts;
+  return [
+    { key, max: MAX_FAILED_ATTEMPTS },
+    { key: `${scope}${SEP}*${SEP}${ip}`, max: IP_MAX_FAILS },
+    { key: `${scope}${SEP}${login}${SEP}*`, max: LOGIN_MAX_FAILS },
+  ];
+}
+
+function pruneAll(): void {
+  if (buckets.size < 10_000) return;
+  const t = now();
+  for (const [k, b] of buckets) {
+    if (b.lockedUntil <= t && t - b.windowStart > LOCKOUT_MS) buckets.delete(k);
+  }
+  if (buckets.size > 50_000) buckets.clear();
+}
+
+export function checkAuthRateLimit(key: string): AuthRateLimitResult {
+  for (const k of relatedKeys(key)) {
+    const r = checkBucket(k.key);
+    if (!r.ok) return r;
+  }
+  return { ok: true };
+}
+
+/** Noto‘g‘ri urinish — chegaradan keyin 15 daqiqa blok. */
+export function recordAuthFailure(key: string): AuthRateLimitResult {
+  pruneAll();
+  let result: AuthRateLimitResult = { ok: true };
+  for (const k of relatedKeys(key)) {
+    const r = recordBucket(k.key, k.max);
+    if (!r.ok && result.ok) result = r;
+  }
+  return result;
+}
+
 export function clearAuthRateLimit(key: string): void {
+  // Faqat login+IP hisoblagichi tozalanadi: muvaffaqiyatli kirish IP/login bo‘yicha
+  // umumiy hisoblagichni nolga tushirmasin (aks holda o‘z hisobi bilan «tozalab» terish mumkin).
   buckets.delete(key);
 }
 
@@ -93,7 +149,8 @@ export function authRateLimitKey(
   loginNorm: string,
   ip: string,
 ): string {
-  const login = loginNorm.trim().toLowerCase() || '-';
-  const ipPart = ip.trim() || 'unknown';
-  return `${scope}:${login}:${ipPart}`;
+  const clean = (v: string) => v.replaceAll(SEP, '_');
+  const login = clean(loginNorm.trim().toLowerCase()) || '-';
+  const ipPart = clean(ip.trim()) || 'unknown';
+  return `${clean(scope)}${SEP}${login}${SEP}${ipPart}`;
 }

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   getKadrlarRoleLabel,
   isKadrlarManagedAdminRouteGroup,
@@ -27,15 +28,6 @@ import {
 } from '@/lib/patients/specialist-staff';
 import { ensureStaffPortalSeed } from '@/lib/staff-portal/db-staff';
 import type { StaffAccount } from '@/lib/staff-portal/types';
-
-/** Demo parollar — `initial-data` dagi bcrypt bilan mos */
-const DEMO_STAFF_PASSWORDS: Record<string, string> = {
-  doctor: 'Garmonik Plus Klinik — Shifokor',
-  laborant: 'Garmonik Plus Klinik — Laborant',
-  hamshira: 'Garmonik Plus Klinik — Hamshira',
-  boshhamshira: 'Garmonik Plus Klinik — Bosh hamshira',
-  kabinet: 'Garmonik Plus Klinik — Kabinet',
-};
 
 export type KadrlarEmployeeInput = StaffAccount & {
   /** Yangi yoki yangilangan parol */
@@ -73,7 +65,9 @@ function rowToAccount(r: PortalProfileRow): StaffAccount {
 function plainPasswordForAccount(a: KadrlarEmployeeInput): string {
   const plain = a.plainPassword?.trim();
   if (plain && plain.length >= 6) return plain;
-  return DEMO_STAFF_PASSWORDS[a.login.trim().toLowerCase()] ?? 'changeme123';
+  // Oldindan ma'lum (demo / «changeme123») parol berilmaydi — tasodifiy, hech kimga ma'lum bo'lmagan parol.
+  // Xodimga parolni administrator alohida o'rnatadi.
+  return randomBytes(24).toString('base64url');
 }
 
 async function deleteKadrlarManagedProfiles() {

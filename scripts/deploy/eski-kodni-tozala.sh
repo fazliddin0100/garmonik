@@ -28,13 +28,16 @@
 # =============================================================================
 set -euo pipefail
 
-BRANCH="${BRANCH:-main}"
-PM2_NAME="${PM2_NAME:-garmonik}"
-PORT="${PORT:-3000}"
-BACKUP_DIR="${BACKUP_DIR:-$HOME/garmonik-backups}"
-
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT_DIR"
+
+# PM2 nomi va port .env dan olinadi (yangila bilan bir xil) — nginx shu portga ulanadi
+ENV_FILE=".env"; [[ -f "$ENV_FILE" ]] || ENV_FILE=".env.local"
+envval() { [[ -f "$ENV_FILE" ]] || return 0; { grep -E "^$1=" "$ENV_FILE" || true; } | tail -1 | cut -d= -f2- | tr -d '\r' | sed -e "s/^[\"']//" -e "s/[\"']$//"; }
+BRANCH="${BRANCH:-main}"
+PM2_NAME="${PM2_NAME:-$(envval PM2_NAME)}"; PM2_NAME="${PM2_NAME:-garmonik}"
+PORT="${PORT:-$(envval PORT)}"; PORT="${PORT:-3000}"
+BACKUP_DIR="${BACKUP_DIR:-$HOME/garmonik-backups}"
 
 YES=0
 DRY=0
@@ -56,7 +59,7 @@ KEEP=(
   -e '.env' -e '.env.*' -e '*.pem' -e '*.key' -e '*.p12' -e '*.pfx'
   -e 'secrets/' -e 'credentials/' -e 'backups/' -e '.yangila/' -e '.next.oldingi/'
   -e 'ozgarishlar/' -e 'dist/' -e 'print-agent/*.log' -e 'print-agent/*.pid'
-  -e 'node_modules/' -e '.next/'
+  -e 'node_modules/' -e '.next/' -e 'yangila.sh' -e '*.local' -e 'uploads/'
 )
 
 # ---------------------------------------------------------------- tekshiruv
@@ -154,7 +157,13 @@ fi
 # ---------------------------------------------------------------- qayta ishga tushirish
 log "PM2 qayta ishga tushirilmoqda..."
 if command -v pm2 >/dev/null; then
-  pm2 restart "$PM2_NAME" --update-env || pm2 start ecosystem.config.cjs
+  if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
+    pm2 restart "$PM2_NAME" --update-env
+  else
+    # boshqa nom bilan ishlayotgan ilova bo'lsa, ikkinchisini ochib port to'qnashuvi qilmaymiz
+    pm2 ls
+    die "pm2 da \"$PM2_NAME\" topilmadi. Yuqoridagi ro'yxatdan nomni toping va qayta: PM2_NAME=<nom> bash $0 --ha"
+  fi
   pm2 save >/dev/null
 else
   warn "pm2 topilmadi — saytni qo'lda qayta ishga tushiring."
@@ -163,7 +172,7 @@ fi
 log "Sayt tekshirilmoqda (http://127.0.0.1:$PORT)..."
 ok=0
 for i in $(seq 1 30); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/" || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/auth/login" || true)"
   if [[ "$code" =~ ^(200|301|302|307|308)$ ]]; then ok=1; break; fi
   sleep 2
 done
@@ -172,6 +181,7 @@ if [[ $ok -eq 1 ]]; then
   echo "Zaxira: $ARCHIVE (+ .bundle, .commit)"
   echo "Brauzerda eski fayllar ko'rinsa: Ctrl+Shift+R (telefonda — sahifani yangilang yoki keshni tozalang)."
 else
-  warn "Sayt 60 soniyada javob bermadi. Tekshiring: pm2 logs $PM2_NAME"
+  pm2 logs "$PM2_NAME" --lines 60 --nostream 2>/dev/null || true
+  warn "Sayt 60 soniyada javob bermadi (port $PORT). Yuqoridagi loglarni ko'ring."
   exit 1
 fi

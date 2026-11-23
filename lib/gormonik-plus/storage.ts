@@ -4,9 +4,12 @@ import {
   ROOMS,
 } from './types';
 
-const STORAGE_KEY = 'gormonik_plus_store_v1';
-const USER_KEY = 'gormonik_plus_user';
-const ROLE_KEY = 'gormonik_plus_role';
+/** Eski versiyada brauzerda (localStorage) saqlangan kalitlar — faqat bazaga ko'chirish uchun. */
+export const GORMONIK_PLUS_LEGACY_KEYS = {
+  store: 'gormonik_plus_store_v1',
+  user: 'gormonik_plus_user',
+  role: 'gormonik_plus_role',
+} as const;
 
 export function pad(n: number): string {
   return n < 10 ? '0' + n : '' + n;
@@ -410,45 +413,15 @@ export function createInitialSeed(): GormonikPlusData {
   };
 }
 
-export function loadGormonikPlusData(): GormonikPlusData {
-  if (typeof window === 'undefined') return createInitialSeed();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const init = createInitialSeed();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-      return init;
-    }
-    const parsed = JSON.parse(raw) as Partial<GormonikPlusData>;
-    return {
-      beds: parsed.beds || {},
-      pat: parsed.pat || {},
-      cal: parsed.cal || {},
-      queue: parsed.queue || {},
-      med: parsed.med || {},
-      pay: parsed.pay || {},
-      exp: parsed.exp || {},
-      stock: parsed.stock || {},
-      mov: parsed.mov || {},
-      staff: parsed.staff || {},
-      shift: parsed.shift || {},
-      log: parsed.log || {},
-    };
-  } catch (err) {
-    console.error('Error loading Gormonik Plus data:', err);
-    return createInitialSeed();
-  }
+/** Bo'sh tuzilma — bazadan ma'lumot kelguncha ko'rsatiladi (brauzerga hech narsa yozilmaydi). */
+export function emptyGormonikPlusData(): GormonikPlusData {
+  return {
+    beds: {}, pat: {}, cal: {}, queue: {}, med: {}, pay: {},
+    exp: {}, stock: {}, mov: {}, staff: {}, shift: {}, log: {},
+  };
 }
 
-export function saveGormonikPlusData(data: GormonikPlusData) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (err) {
-    console.error('Error saving Gormonik Plus data:', err);
-  }
-}
-
+/** Barcha ma'lumot faqat PostgreSQL bazasidan o'qiladi. Xato bo'lsa null. */
 export async function fetchDbGormonikPlusData(): Promise<GormonikPlusData | null> {
   if (typeof window === 'undefined') return null;
   try {
@@ -458,20 +431,17 @@ export async function fetchDbGormonikPlusData(): Promise<GormonikPlusData | null
       cache: 'no-store',
     });
     if (!res.ok) return null;
-    const json = (await res.json()) as { ok?: boolean; data?: GormonikPlusData };
-    if (json?.ok && json?.data) {
-      saveGormonikPlusData(json.data);
-      return json.data;
-    }
+    const json = (await res.json()) as { ok?: boolean; data?: Partial<GormonikPlusData> };
+    if (json?.ok && json?.data) return { ...emptyGormonikPlusData(), ...json.data };
     return null;
   } catch (err) {
-    console.warn('DB fetch warning (using local fallback):', err);
+    console.warn('Gormonik Plus: bazadan o‘qib bo‘lmadi:', err);
     return null;
   }
 }
 
+/** Butun holatni PostgreSQL bazasiga yozadi. Muvaffaqiyatli bo'lsa true. */
 export async function saveDbGormonikPlusData(data: GormonikPlusData): Promise<boolean> {
-  saveGormonikPlusData(data);
   if (typeof window === 'undefined') return false;
   try {
     const res = await fetch('/api/gormonik-plus', {
@@ -482,35 +452,50 @@ export async function saveDbGormonikPlusData(data: GormonikPlusData): Promise<bo
     });
     return res.ok;
   } catch (err) {
-    console.warn('DB save warning (saved to local cache):', err);
+    console.warn('Gormonik Plus: bazaga saqlanmadi:', err);
     return false;
   }
 }
 
-export function loadActiveUser(): { name: string; role: string } {
-  if (typeof window === 'undefined') return { name: '', role: 'asoschi' };
+const DEFAULT_ACTIVE_USER = { name: 'Registrator', role: 'asoschi' };
+
+/** Tanlangan ism va rol — har bir foydalanuvchi uchun serverda saqlanadi. */
+export async function loadActiveUser(): Promise<{ name: string; role: string }> {
+  if (typeof window === 'undefined') return DEFAULT_ACTIVE_USER;
   try {
+    const res = await fetch('/api/user-store/gormonik-plus-user', {
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    if (!res.ok) return DEFAULT_ACTIVE_USER;
+    const json = (await res.json()) as { data?: { name?: unknown; role?: unknown } | null };
+    const d = json.data;
     return {
-      name: localStorage.getItem(USER_KEY) || 'Registrator',
-      role: localStorage.getItem(ROLE_KEY) || 'asoschi',
+      name: typeof d?.name === 'string' && d.name.trim() ? d.name : DEFAULT_ACTIVE_USER.name,
+      role: typeof d?.role === 'string' && d.role.trim() ? d.role : DEFAULT_ACTIVE_USER.role,
     };
   } catch {
-    return { name: 'Registrator', role: 'asoschi' };
+    return DEFAULT_ACTIVE_USER;
   }
 }
 
-export function saveActiveUser(name: string, role: string) {
-  if (typeof window === 'undefined') return;
+export async function saveActiveUser(name: string, role: string): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
   try {
-    localStorage.setItem(USER_KEY, name);
-    localStorage.setItem(ROLE_KEY, role);
-  } catch {}
+    const res = await fetch('/api/user-store/gormonik-plus-user', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, role }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export function resetGormonikPlusData(): GormonikPlusData {
-  const init = createInitialSeed();
-  saveGormonikPlusData(init);
-  return init;
+  return createInitialSeed();
 }
 
 export function exportCsvFile(filename: string, rows: (string | number)[][]) {

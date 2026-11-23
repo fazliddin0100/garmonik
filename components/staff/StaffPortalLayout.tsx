@@ -101,22 +101,22 @@ type StaffPortalLayoutProps = {
   title: string;
   showPatientsNav?: boolean;
   showServicesNav?: boolean;
-  /** Navbat boвЂlimi (laboratoriya kabinetida oвЂchiriladi) */
+  /** Navbat bo‘limi (laboratoriya kabinetida o‘chiriladi) */
   showQueueNav?: boolean;
-  /** Birinchi ochiladigan boвЂlim */
+  /** Birinchi ochiladigan bo‘lim */
   defaultView?: StaffPortalViewId;
-  /** `/doctor` kabi вЂ” boвЂlimlar URL emas, state orqali almashadi */
+  /** `/doctor` kabi — bo‘limlar URL emas, state orqali almashadi */
   shellBasePath?: string;
   patientsMode?: StaffPortalPatientsMode;
   /** Navbat menyusida yangi onlayn arizalar soni */
   showOnlineNavbatBadge?: boolean;
-  /** Kabinet: Hisobotlar oвЂrniga Kartalar boвЂlimi */
+  /** Kabinet: Hisobotlar o‘rniga Kartalar bo‘limi */
   showCardsNav?: boolean;
   /** Kabinet / Qabul: Gormonik Plus (Joylar, CRM, kalendar, moliya) bo'limi */
   showGormonikPlusNav?: boolean;
   /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
   showStrictMonitoringNav?: boolean;
-  /** Hisobotlar boвЂlimi (Call-markazda oвЂchirilishi mumkin) */
+  /** Hisobotlar bo‘limi (Call-markazda o‘chirilishi mumkin) */
   showReportsNav?: boolean;
   showLabOrderNav?: boolean;
   children: ReactNode;
@@ -592,7 +592,7 @@ export default function StaffPortalLayout({
   if (!session) {
     return (
       <div className="flex min-h-dvh w-full items-center justify-center bg-slate-100 text-slate-500">
-        YuklanmoqdaвЂ¦
+        Yuklanmoqda…
       </div>
     );
   }

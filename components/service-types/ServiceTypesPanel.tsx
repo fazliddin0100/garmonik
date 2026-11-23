@@ -73,7 +73,6 @@ import { toast } from 'sonner';
 const BUILTIN_SERVICE_GROUP_LABELS = SERVICE_GROUPS.map((g) => g.label);
 
 const ALL_TAB = 'all';
-const LEGACY_RESET_KEY = 'garmonik-service-types-reset-v2';
 
 function formatUzs(value: number) {
   return `${new Intl.NumberFormat('ru-RU').format(value)} so'm`;
@@ -168,27 +167,6 @@ export default function ServiceTypesPanel() {
               'medical-service-groups',
             ).catch(() => [] as MedicalServiceGroup[]),
           ]);
-          const shouldReset =
-            typeof window !== 'undefined' &&
-            !window.localStorage.getItem(LEGACY_RESET_KEY);
-          if (shouldReset) {
-            window.localStorage.setItem(LEGACY_RESET_KEY, '1');
-            await saveClinicResource('service-types', []);
-            startTransition(() => {
-              if (cancelled) return;
-              setRows([]);
-              setClinicGroups(
-                Array.isArray(groupsRaw) ?
-                  groupsRaw
-                    .filter((g) => g.name?.trim() && isActiveGroupStatus(g.status))
-                    .map((g) => g.name.trim())
-                : [],
-              );
-              setHydrated(true);
-            });
-            skipFirstPersist.current = true;
-            return;
-          }
           startTransition(() => {
             if (cancelled) return;
             const list = Array.isArray(next) ? next : [];

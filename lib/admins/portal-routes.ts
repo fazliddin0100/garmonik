@@ -334,6 +334,11 @@ export function adminCanAccessClinicResource(
 
   if (rg === 'no_portal') return false;
 
+  // Kabinet adminlari (bosh shifokor, laboratoriya, hamshira, kabinet, mutaxassis) o'z kabinetidagi
+  // xodim bilan bir xil huquqqa ega bo'lishi kerak — aks holda kiritgan ma'lumotlari bazaga yozilmaydi.
+  const cabinet = cabinetAdminAccess(rg, key, method);
+  if (cabinet !== null) return cabinet;
+
   // PUT faqat to'liq klinika admini uchun (cheklangan rollar pastda)
   if (method === 'PUT') return false;
 
@@ -351,29 +356,52 @@ export function adminCanAccessClinicResource(
   if (rg === 'reception' || rg === 'call_center') return key === 'patients' || key === 'queue';
   if (rg === 'it') return key === 'clinic-settings';
 
-  // clinical / laboratory / nursing / office adminlar staff kabinetidagi o'z qoidalariga o'tadi
-  if (rg === 'clinical' || rg === 'nursing' || rg === 'office') {
-    return (
-      key === 'patients' ||
-      key === 'queue' ||
-      key === 'service-prices' ||
-      key === 'service-types'
-    );
-  }
-  if (rg === 'laboratory') {
-    return (
-      key === 'patients' ||
-      key === 'queue' ||
-      key === 'service-prices' ||
-      key === 'service-types' ||
-      key === 'lab-catalog'
-    );
-  }
-  if (rg === 'specialist') {
-    return key === 'patients';
-  }
-
   return false;
+}
+
+/** Barcha kabinetlarda o'qiladigan umumiy ma'lumotlar (xodimlar uchun ham shunday). */
+const CABINET_COMMON_READ: readonly ClinicResourceKey[] = [
+  'patients',
+  'queue',
+  'lab-catalog',
+  'service-prices',
+  'service-types',
+];
+
+/**
+ * Kabinet admini huquqlari — `app/api/clinic-data/[key]` dagi xodim qoidalari bilan bir xil.
+ * Bu guruhga tegishli bo'lmasa null.
+ */
+function cabinetAdminAccess(
+  rg: AdminJwtRouteGroup,
+  key: ClinicResourceKey,
+  method: 'GET' | 'PUT',
+): boolean | null {
+  const read = new Set<ClinicResourceKey>(CABINET_COMMON_READ);
+  const write = new Set<ClinicResourceKey>(['patients', 'queue']);
+  switch (rg) {
+    case 'clinical': // shifokor / bosh shifokor
+      read.add('inpatient-admissions');
+      read.add('pharmacy-products');
+      break;
+    case 'laboratory':
+      write.add('lab-catalog');
+      break;
+    case 'head_nursing':
+      for (const k of ['rooms', 'inpatient-admissions', 'pharmacy-products'] as const) {
+        read.add(k);
+      }
+      write.add('rooms');
+      write.add('inpatient-admissions');
+      break;
+    case 'nursing':
+    case 'office':
+    case 'specialist':
+      break;
+    default:
+      return null;
+  }
+  return method === 'GET' ? read.has(key) : write.has(key);
 }
 
 /** Marshrut guruhi → kabinet URL prefiksi (xodim kabineti) */

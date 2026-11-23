@@ -25,7 +25,7 @@ import {
 } from '@/lib/patients/examination-field-templates';
 import type { PrimaryExamTextFieldKey } from '@/lib/patients/primary-examination';
 import { BookmarkPlus, ChevronDown, Pencil, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 type ExaminationFieldTemplateControlsProps = {
@@ -43,9 +43,8 @@ export default function ExaminationFieldTemplateControls({
   onApply,
   disabled = false,
 }: ExaminationFieldTemplateControlsProps) {
-  const [templates, setTemplates] = useState<ExaminationFieldTemplate[]>(() =>
-    getExaminationFieldTemplates(fieldKey),
-  );
+  const [templates, setTemplates] = useState<ExaminationFieldTemplate[]>([]);
+  const [busy, setBusy] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<ExaminationFieldTemplate | null>(null);
@@ -59,8 +58,32 @@ export default function ExaminationFieldTemplateControls({
     [templates],
   );
 
-  function refreshTemplates() {
-    setTemplates(getExaminationFieldTemplates(fieldKey));
+  const refreshTemplates = useCallback(async () => {
+    try {
+      setTemplates(await getExaminationFieldTemplates(fieldKey));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Shablonlar yuklanmadi');
+    }
+  }, [fieldKey]);
+
+  useEffect(() => {
+    void refreshTemplates();
+  }, [refreshTemplates]);
+
+  /** Serverga yozadi; xato bo'lsa xabar chiqaradi va false qaytaradi. */
+  async function run(action: () => Promise<unknown>, okText: string): Promise<boolean> {
+    setBusy(true);
+    try {
+      await action();
+      await refreshTemplates();
+      toast.success(okText);
+      return true;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Serverga saqlanmadi');
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
 
   function openSaveDialog() {
@@ -81,37 +104,32 @@ export default function ExaminationFieldTemplateControls({
     setPopoverOpen(false);
   }
 
-  function handleSaveNew() {
+  async function handleSaveNew() {
     if (!bodyDraft.trim()) {
       toast.error('Shablon matni bo\'sh bo\'lmasligi kerak');
       return;
     }
-    saveExaminationFieldTemplate({
-      fieldKey,
-      title: titleDraft,
-      body: bodyDraft,
-    });
-    refreshTemplates();
-    setSaveOpen(false);
-    toast.success('Shablon saqlandi');
+    const ok = await run(
+      () => saveExaminationFieldTemplate({ fieldKey, title: titleDraft, body: bodyDraft }),
+      'Shablon saqlandi',
+    );
+    if (ok) setSaveOpen(false);
   }
 
-  function handleUpdateTemplate() {
+  async function handleUpdateTemplate() {
     if (!editTarget || !bodyDraft.trim()) return;
-    updateExaminationFieldTemplate(editTarget.id, {
-      title: titleDraft,
-      body: bodyDraft,
-    });
-    refreshTemplates();
-    setEditOpen(false);
-    setEditTarget(null);
-    toast.success('Shablon yangilandi');
+    const ok = await run(
+      () => updateExaminationFieldTemplate(editTarget.id, { title: titleDraft, body: bodyDraft }),
+      'Shablon yangilandi',
+    );
+    if (ok) {
+      setEditOpen(false);
+      setEditTarget(null);
+    }
   }
 
   function handleDeleteTemplate(id: string) {
-    deleteExaminationFieldTemplate(id);
-    refreshTemplates();
-    toast.success('Shablon o\'chirildi');
+    void run(() => deleteExaminationFieldTemplate(id), 'Shablon o\'chirildi');
   }
 
   function applyTemplate(template: ExaminationFieldTemplate, mode: 'replace' | 'append') {
@@ -232,7 +250,7 @@ export default function ExaminationFieldTemplateControls({
             <Button type="button" variant="outline" onClick={() => setSaveOpen(false)}>
               Bekor qilish
             </Button>
-            <Button type="button" className="bg-violet-600 hover:bg-violet-700" onClick={handleSaveNew}>
+            <Button type="button" className="bg-violet-600 hover:bg-violet-700" disabled={busy} onClick={() => void handleSaveNew()}>
               Saqlash
             </Button>
           </DialogFooter>
@@ -272,7 +290,8 @@ export default function ExaminationFieldTemplateControls({
             <Button
               type="button"
               className="bg-violet-600 hover:bg-violet-700"
-              onClick={handleUpdateTemplate}>
+              disabled={busy}
+              onClick={() => void handleUpdateTemplate()}>
               Yangilash
             </Button>
           </DialogFooter>

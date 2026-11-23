@@ -1,3 +1,4 @@
+import { clientIpFromHeaders } from "@/lib/server/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { loginUser } from "@/lib/kassa/auth";
 import { z } from "zod";
@@ -11,10 +12,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { login, password } = schema.parse(body);
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0] ??
-      request.headers.get("x-real-ip") ??
-      undefined;
+    const ip = clientIpFromHeaders(request.headers) || undefined;
 
     const result = await loginUser(login, password, ip);
 

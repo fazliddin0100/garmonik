@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const DOCTOR_ROLES = new Set(['doctor', 'shifokor']);
 
-// GET /api/lab-orders  вЂ“ buyurtmalar ro'yxati
+// GET /api/lab-orders  – buyurtmalar ro'yxati
 export async function GET(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
   if (!session || session.kind !== 'staff') {
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/lab-orders  вЂ“ yangi buyurtma yaratish (faqat shifokor)
+// POST /api/lab-orders  – yangi buyurtma yaratish (faqat shifokor)
 export async function POST(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
   if (!session || session.kind !== 'staff' || !DOCTOR_ROLES.has(session.role)) {
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PATCH /api/lab-orders?id=...  вЂ“ status o'zgartirish
+// PATCH /api/lab-orders?id=...  – status o'zgartirish
 export async function PATCH(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
   if (!session || session.kind !== 'staff') {
@@ -106,7 +106,7 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
-// DELETE /api/lab-orders?id=...  вЂ“ o'chirish (faqat shifokor)
+// DELETE /api/lab-orders?id=...  – o'chirish (faqat shifokor)
 export async function DELETE(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
   if (!session || session.kind !== 'staff' || !DOCTOR_ROLES.has(session.role)) {

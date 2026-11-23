@@ -1,14 +1,11 @@
-import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
+import { getDoctorToolsSession } from '@/lib/gormonik-plus/doctor-access';
 import { listDoctorQueue } from '@/lib/queue/doctor-queue';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const session = await getVerifiedSessionFromRequest(request);
-  if (!session || session.kind !== 'staff') {
-    return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
-  }
-
-  if (session.role !== 'doctor' && session.role !== 'shifokor') {
+  // Shifokor xodim yoki shifokor kabinetiga kirgan klinika admini (bosh shifokor)
+  const session = await getDoctorToolsSession(request);
+  if (!session) {
     return NextResponse.json({ error: 'Faqat shifokor uchun' }, { status: 403 });
   }
 
