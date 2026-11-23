@@ -1,5 +1,13 @@
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
-import { setEmployeeObjektivka } from '@/lib/kadrlar/employee-profiles';
+import {
+  assertKadrlarEmployeeExists,
+  EmployeeNotFoundError,
+  setEmployeeObjektivka,
+} from '@/lib/kadrlar/employee-profiles';
+import {
+  kadrlarStorageRoot,
+  objektivkaUrlForRelative,
+} from '@/lib/kadrlar/objektivka-storage';
 import type { KadrlarStaffKind } from '@/lib/kadrlar/staff-kind';
 import { mkdir, writeFile } from 'fs/promises';
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,8 +16,14 @@ import path from 'path';
 function canAccess(
   session: NonNullable<Awaited<ReturnType<typeof getAdminSessionFromRequest>>>,
 ) {
-  return session.routeGroup === 'admin_only' || session.routeGroup === 'hr';
+  return (
+    session.routeGroup === 'admin_only' ||
+    session.routeGroup === 'hr' ||
+    session.routeGroup === 'superadmin'
+  );
 }
+
+export const runtime = 'nodejs';
 
 const STAFF_KINDS = new Set<KadrlarStaffKind>([
   'doctor',
@@ -98,19 +112,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Noto‘g‘ri fayl turi' }, { status: 400 });
     }
 
+    // Faqat shu klinikada mavjud xodim uchun (begona/uydirma id — rad etiladi).
+    await assertKadrlarEmployeeExists(employeeId, staffKind);
+
+    // public/ dan tashqarida — fayl faqat himoyalangan API orqali beriladi.
+    const employeeSegment = safeSegment(employeeId);
     const uploadDir = path.join(
-      process.cwd(),
-      'public',
-      'uploads',
-      'kadrlar',
+      /*turbopackIgnore: true*/ kadrlarStorageRoot(),
       staffKind,
-      safeSegment(employeeId),
+      employeeSegment,
     );
-    await mkdir(uploadDir, { recursive: true });
 
     const { randomBytes } = await import('crypto');
     const fileName = `${randomBytes(16).toString('hex')}${ext}`;
-    const filePathFs = path.join(uploadDir, fileName);
+    const filePathFs = path.join(/*turbopackIgnore: true*/ uploadDir, fileName);
     const buffer = Buffer.from(await file.arrayBuffer());
 
     const magicBytes = buffer.slice(0, 4);
@@ -128,9 +143,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Fayl turi mos kelmadi' }, { status: 400 });
     }
 
-    await writeFile(filePathFs, buffer);
+    await mkdir(uploadDir, { recursive: true, mode: 0o750 });
+    await writeFile(filePathFs, buffer, { mode: 0o640 });
 
-    const publicPath = `/uploads/kadrlar/${staffKind}/${safeSegment(employeeId)}/${fileName}`;
+    const publicPath = objektivkaUrlForRelative(
+      `${staffKind}/${employeeSegment}/${fileName}`,
+    );
     const profile = await setEmployeeObjektivka(
       employeeId,
       staffKind,
@@ -145,6 +163,9 @@ export async function POST(request: NextRequest) {
       objektivkaFileName: profile.objektivkaFileName,
     });
   } catch (error) {
+    if (error instanceof EmployeeNotFoundError) {
+      return NextResponse.json({ error: 'Xodim topilmadi' }, { status: 404 });
+    }
     console.error('kadrlar/objektivka POST:', error);
     return NextResponse.json({ error: 'Server xatoligi' }, { status: 500 });
   }

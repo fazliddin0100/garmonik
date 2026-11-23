@@ -7,6 +7,7 @@ import {
 } from '@/lib/kassa/patient-bridge';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { NextRequest, NextResponse } from 'next/server';
+import { kassaErrorResponse } from '@/lib/kassa/errors';
 
 export async function GET(request: NextRequest) {
   const session = await requireSession();
@@ -46,7 +47,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(synced);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Qidiruv xatosi';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return kassaErrorResponse(error, 'Qidiruv xatosi', 'GET /api/kassa/patients/search failed');
   }
 }

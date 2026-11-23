@@ -30,6 +30,11 @@ function loginMatchesConfigured(login: string): boolean {
   return configuredSuperAdminLogins().some((c) => c === t);
 }
 
+/** Superadmin uchun band qilingan login (env ro'yxati + `superadmin`). Klinika direktori bularni bera olmaydi. */
+export function isReservedSuperAdminLogin(login: string | null | undefined): boolean {
+  return typeof login === 'string' && login.trim() !== '' && loginMatchesConfigured(login);
+}
+
 export function isSuperAdminUser(
   login: string,
   roleLabel?: string | null,

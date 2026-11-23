@@ -1,3 +1,4 @@
+import { KassaUserError } from './errors';
 import type { PatientRow } from '@/lib/db/patients';
 import { findPatientById } from '@/lib/db/patients';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
@@ -96,7 +97,7 @@ export async function resolveKassaPatientForInvoice(input: {
 }) {
   if (input.kassaPatientId) {
     const found = await prisma.patient.findUnique({ where: { id: input.kassaPatientId } });
-    if (!found) throw new Error('Kassa bemori topilmadi');
+    if (!found) throw new KassaUserError('Kassa bemori topilmadi');
     return found;
   }
 
@@ -108,7 +109,7 @@ export async function resolveKassaPatientForInvoice(input: {
 
     const clinicId = await getDefaultClinicId();
     const garmonik = await findPatientById(clinicId, input.garmonikPatientId);
-    if (!garmonik) throw new Error('Klinika bemori topilmadi');
+    if (!garmonik) throw new KassaUserError('Klinika bemori topilmadi');
     return ensureKassaPatientForGarmonik({
       id: String(garmonik.id),
       full_name: String(garmonik.full_name),

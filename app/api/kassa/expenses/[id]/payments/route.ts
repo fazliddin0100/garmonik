@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAudit, requireSession } from "@/lib/kassa/auth";
 import { applyExpensePayment } from "@/lib/kassa/expense-payments";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { z } from "zod";
 
 const schema = z.object({
@@ -50,7 +51,6 @@ export async function POST(
       return NextResponse.json({ error: "Ma'lumotlar noto'g'ri" }, { status: 400 });
     }
 
-    const message = e instanceof Error ? e.message : "To'lov saqlanmadi";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return kassaErrorResponse(e, "To'lov saqlanmadi", "POST /api/kassa/expenses/[id]/payments failed");
   }
 }

@@ -1,6 +1,7 @@
 import {
   adminHomePathForRouteGroup,
   adminRoleLabelToJwtRouteGroup,
+  isUnrecognizedAdminRoleLabel,
   isAdminJwtRouteGroup,
 } from '@/lib/admins/portal-routes';
 import {
@@ -34,7 +35,7 @@ export function portalLoginRedirect(row: PortalLoginProfile, loginNorm: string):
     row.role_label,
     row.staff_login || loginNorm,
   );
-  if (fromLabel !== 'admin_only') {
+  if (fromLabel !== 'admin_only' && !isUnrecognizedAdminRoleLabel(row.role_label, row.staff_login || loginNorm)) {
     return adminHomePathForRouteGroup(fromLabel);
   }
   if (row.admin_route_group && isAdminJwtRouteGroup(row.admin_route_group)) {

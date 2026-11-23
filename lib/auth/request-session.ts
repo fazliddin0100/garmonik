@@ -1,7 +1,9 @@
 import { readSessionTokenFromRequest } from '@/lib/auth/session-cookie';
-import { verifySessionToken } from '@/lib/auth/session-jwt';
+import { verifySessionTokenDetailed } from '@/lib/auth/session-jwt';
+import { queryOne } from '@/lib/db/query';
 import { bindSessionDatabase } from '@/lib/filials/branches';
 import type { NextRequest } from 'next/server';
+import { kassaUserStillValid } from '@/lib/kassa/session-validity';
 import { loadVerifiedSessionFromUserId } from './portal-session';
 import type { VerifiedSession } from './session-jwt';
 
@@ -13,7 +15,18 @@ export { sessionCookieOptions } from '@/lib/auth/session-cookie';
  * Kassa sessiyalari o'z jadvalida tekshiriladi, bu yerda emas.
  */
 const VALIDITY_TTL_MS = 30_000;
-const validityCache = new Map<string, { ok: boolean; at: number }>();
+const validityCache = new Map<string, { ok: boolean; changedAtMs: number; at: number }>();
+
+/** Parol oxirgi marta qachon almashtirilgan (`app_users.updated_at`); topilmasa 0. */
+async function passwordChangedAtMs(userId: string): Promise<number> {
+  const row = await queryOne<{ t: string | null }>(
+    `select (extract(epoch from updated_at) * 1000)::bigint::text as t
+     from public.app_users where id = $1 limit 1`,
+    [userId],
+  );
+  const n = Number(row?.t ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
 
 function sameAccess(a: VerifiedSession, b: VerifiedSession): boolean {
   if (a.kind !== b.kind) return false;
@@ -23,24 +36,31 @@ function sameAccess(a: VerifiedSession, b: VerifiedSession): boolean {
   return true;
 }
 
-async function sessionStillValid(s: VerifiedSession): Promise<boolean> {
-  if (s.kind === 'kassa') return true;
+async function sessionStillValid(s: VerifiedSession, issuedAtSec: number): Promise<boolean> {
+  if (s.kind === 'kassa') {
+    return kassaUserStillValid({ id: s.id, role: String(s.role), databaseName: s.databaseName });
+  }
   const key = `${s.databaseName ?? 'main'}:${s.id}:${s.kind}:${s.kind === 'staff' ? s.role : ''}`;
   const now = Date.now();
+  // Parol almashtirilgandan oldin chiqarilgan token (o'g'irlangan cookie) endi ishlamaydi.
+  const issuedBeforeChange = (changedAtMs: number) =>
+    changedAtMs > 0 && issuedAtSec > 0 && issuedAtSec * 1000 < changedAtMs - 2000;
   const hit = validityCache.get(key);
-  if (hit && now - hit.at < VALIDITY_TTL_MS) return hit.ok;
+  if (hit && now - hit.at < VALIDITY_TTL_MS) return hit.ok && !issuedBeforeChange(hit.changedAtMs);
   let ok: boolean;
+  let changedAtMs = 0;
   try {
     const fresh = await loadVerifiedSessionFromUserId(s.id);
     ok = Boolean(fresh && sameAccess(s, fresh));
+    if (ok) changedAtMs = await passwordChangedAtMs(s.id).catch(() => 0);
   } catch (error) {
     // Baza vaqtincha javob bermasa — sessiyani o'chirmaymiz (route o'zi bazaga murojaat qiladi).
     console.error('[session] profilni tekshirib bo‘lmadi', error instanceof Error ? error.message : error);
     return true;
   }
   if (validityCache.size > 5000) validityCache.clear();
-  validityCache.set(key, { ok, at: now });
-  return ok;
+  validityCache.set(key, { ok, changedAtMs, at: now });
+  return ok && !issuedBeforeChange(changedAtMs);
 }
 
 export async function getVerifiedSessionFromRequest(
@@ -50,12 +70,13 @@ export async function getVerifiedSessionFromRequest(
   const token = readSessionTokenFromRequest(req);
   if (!token) return null;
 
-  const fromJwt = await verifySessionToken(token);
-  if (!fromJwt) return null;
+  const detailed = await verifySessionTokenDetailed(token);
+  if (!detailed) return null;
+  const fromJwt = detailed.session;
 
   await bindSessionDatabase(fromJwt.databaseName);
 
-  if (!(await sessionStillValid(fromJwt))) return null;
+  if (!(await sessionStillValid(fromJwt, detailed.issuedAtSec))) return null;
 
   if (opts?.fresh) {
     const fresh = await loadVerifiedSessionFromUserId(fromJwt.id);

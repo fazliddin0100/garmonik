@@ -1,5 +1,6 @@
 import {
   adminRoleLabelToJwtRouteGroup,
+  isUnrecognizedAdminRoleLabel,
   isAdminJwtRouteGroup,
 } from '@/lib/admins/portal-routes';
 import {
@@ -418,8 +419,12 @@ export function profileToVerifiedSession(
         profile.admin_route_group
       : null;
     // Rol maxsus kabinetga tegishli bo‘lsa (masalan, Ta'minot) — eski admin_only ni yengamiz
+    const storedSafe = stored === 'superadmin' ? null : stored;
     const routeGroup =
-      fromLabel !== 'admin_only' ? fromLabel : (stored ?? fromLabel);
+      isUnrecognizedAdminRoleLabel(profile.role_label, profile.staff_login || profile.auth_email) ?
+        (storedSafe ?? 'no_portal')
+      : fromLabel !== 'admin_only' ? fromLabel
+      : (storedSafe ?? fromLabel);
 
     return {
       kind: 'admin',

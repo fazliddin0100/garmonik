@@ -5,7 +5,28 @@ import {
   correctInvoicePaymentAmount,
   listIncomeCorrections,
 } from "@/lib/kassa/admin-corrections";
+import { kassaErrorResponse, KassaUserError } from "@/lib/kassa/errors";
+import { prisma } from "@/lib/kassa/prisma";
+import { toNumber } from "@/lib/kassa/utils";
 import { z } from "zod";
+
+function invoiceAmounts(invoice: {
+  subtotal: { toString(): string };
+  discount: { toString(): string };
+  total: { toString(): string };
+  amountPaid: { toString(): string };
+  balanceDue: { toString(): string };
+  status: string;
+}) {
+  return {
+    subtotal: toNumber(invoice.subtotal),
+    discount: toNumber(invoice.discount),
+    total: toNumber(invoice.total),
+    amountPaid: toNumber(invoice.amountPaid),
+    balanceDue: toNumber(invoice.balanceDue),
+    status: invoice.status,
+  };
+}
 
 export async function GET(request: NextRequest) {
   const session = await requireSession(["ADMIN"]);
@@ -51,6 +72,13 @@ export async function PATCH(request: NextRequest) {
     const body = patchSchema.parse(await request.json());
 
     if (body.type === "payment") {
+      const oldPayment = await prisma.invoicePayment.findUnique({
+        where: { id: body.paymentId },
+        include: { invoice: true },
+      });
+      if (!oldPayment) {
+        throw new KassaUserError("To'lov topilmadi", 404);
+      }
       const invoice = await correctInvoicePaymentAmount(body.paymentId, body.amount);
       await logAudit(
         session.id,
@@ -58,9 +86,25 @@ export async function PATCH(request: NextRequest) {
         "invoice_payment",
         body.paymentId,
         undefined,
-        `Yangi summa: ${body.amount}`
+        JSON.stringify({
+          invoiceId: oldPayment.invoiceId,
+          invoiceNumber: invoice.invoiceNumber,
+          old: {
+            paymentAmount: toNumber(oldPayment.amount),
+            invoice: invoiceAmounts(oldPayment.invoice),
+          },
+          new: {
+            paymentAmount: body.amount,
+            invoice: invoiceAmounts(invoice),
+          },
+        })
       );
       return NextResponse.json(invoice);
+    }
+
+    const oldInvoice = await prisma.invoice.findUnique({ where: { id: body.invoiceId } });
+    if (!oldInvoice) {
+      throw new KassaUserError("Chek topilmadi", 404);
     }
 
     const invoice = await correctInvoiceAmounts(body.invoiceId, {
@@ -75,9 +119,14 @@ export async function PATCH(request: NextRequest) {
       body.invoiceId,
       undefined,
       JSON.stringify({
-        total: body.total,
-        discount: body.discount,
-        amountPaid: body.amountPaid,
+        invoiceNumber: invoice.invoiceNumber,
+        requested: {
+          total: body.total,
+          discount: body.discount,
+          amountPaid: body.amountPaid,
+        },
+        old: invoiceAmounts(oldInvoice),
+        new: invoiceAmounts(invoice),
       })
     );
     return NextResponse.json(invoice);
@@ -85,7 +134,6 @@ export async function PATCH(request: NextRequest) {
     if (e instanceof z.ZodError) {
       return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
     }
-    const message = e instanceof Error ? e.message : "Saqlashda xatolik";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return kassaErrorResponse(e, "Saqlashda xatolik", "PATCH /api/kassa/admin/corrections/income failed");
   }
 }

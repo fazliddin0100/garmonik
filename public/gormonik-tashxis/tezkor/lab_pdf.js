@@ -22,7 +22,7 @@ const OTH=[[/^Триглицерид/i,'Триглицеридлар'],[/^ГГТ
 const UNIT=/(ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
 async function lines(file){
   const L=window.pdfjsLib;if(!L)throw new Error('pdf');
-  L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'/gormonik-tashxis/pdfjs/pdf.worker.min.js';
   const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
   for(let i=1;i<=Math.min(doc.numPages,10);i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
     for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x,s:it.str.trim()})}
@@ -52,7 +52,7 @@ async function tryLocal(list){
   const keys=Object.keys(f).filter(k=>!k.startsWith('_')&&!['name','byear','sex'].includes(k));if(keys.length<3)return null;return {f,oth,keys}}
 // 1) Асосий дастурдаги readPdf фақат 4 бетни ўқир эди — 5-бетдаги D витамин йўқолар эди. Энди 15 бетгача, қаторлар тартиби сақланади.
 if(typeof window.readPdf==='function')window.readPdf=readPdf=async function(file){
-  const L=window.pdfjsLib;if(!L)throw {code:'pdf'};L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const L=window.pdfjsLib;if(!L)throw {code:'pdf'};L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'/gormonik-tashxis/pdfjs/pdf.worker.min.js';
   const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,15);let text='';
   for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
     for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x:it.transform[4],s:it.str.trim()})}

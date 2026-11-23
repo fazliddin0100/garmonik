@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import {
   createAppointmentRequestForClinic,
   parseAppointmentRequestCreateBody,
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
       );
       return NextResponse.json({ newCount });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+      const message = publicErrorMessage(error, 'O‘qib bo‘lmadi');
       return NextResponse.json({ error: message }, { status: 500 });
     }
   }
@@ -79,7 +80,7 @@ export async function GET(request: NextRequest) {
     const items = await listAppointmentRequestsByClinic(session.clinicId, status);
     return NextResponse.json({ items });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+    const message = publicErrorMessage(error, 'O‘qib bo‘lmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -114,7 +115,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Saqlanmadi';
+    const message = publicErrorMessage(error, 'Saqlanmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -173,7 +174,7 @@ export async function PATCH(request: NextRequest) {
     const item = await updateAppointmentRequest(session.clinicId, id, patch);
     return NextResponse.json({ item });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Yangilanmadi';
+    const message = publicErrorMessage(error, 'Yangilanmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

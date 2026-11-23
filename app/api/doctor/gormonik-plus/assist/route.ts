@@ -224,6 +224,14 @@ export async function POST(request: NextRequest) {
   if (!['extract-results', 'extract-catalog', 'recommend', 'draft-field', 'suggest-diagnosis'].includes(action)) {
     return NextResponse.json({ error: 'AI amal turi noto‘g‘ri' }, { status: 400 });
   }
+  // Matn maydonlari hajmi cheklanadi (pullik AI'ga ulkan so'rov yuborilmasin).
+  for (const key of ['clinical', 'catalog', 'instruction', 'field'] as const) {
+    const v = formData.get(key);
+    const limit = key === 'catalog' ? 300_000 : key === 'instruction' ? 2_000 : 60_000;
+    if (typeof v === 'string' && v.length > limit) {
+      return NextResponse.json({ error: 'So‘rov matni juda katta' }, { status: 413 });
+    }
+  }
 
   try {
     if (action === 'recommend') {

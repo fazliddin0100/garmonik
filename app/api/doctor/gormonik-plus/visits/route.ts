@@ -1,5 +1,6 @@
 import { getDoctorToolsSession, doctorDisplayName, doctorUserId } from '@/lib/gormonik-plus/doctor-access';
 import { ensureDoctorGormonikSchema } from '@/lib/gormonik-plus/ensure-doctor-schema';
+import { isEditor } from '@/lib/gormonik-tashxis/access';
 import {
   createDoctorVisit,
   deleteDoctorVisit,
@@ -64,7 +65,8 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get('id')?.trim();
   if (!id) return NextResponse.json({ error: 'id kerak' }, { status: 400 });
   try {
-    const ok = await deleteDoctorVisit(id, session.clinicId);
+    // Shifokor faqat o'z tashrifini o'chiradi; muharrir (bosh shifokor) — istalganini.
+    const ok = await deleteDoctorVisit(id, session.clinicId, isEditor(session) ? undefined : doctorUserId(session));
     return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Topilmadi' }, { status: 404 });
   } catch (error) {
     console.error('doctor gormonik visits DELETE:', error);

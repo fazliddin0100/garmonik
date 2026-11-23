@@ -7,7 +7,14 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function PATCH(request: NextRequest, { params }: Ctx) {
   const { id } = await params;
   return withTashxis(request, async (ctx) => {
-    const ok = await updateLab(ctx.clinicId, id, await readJson(request));
+    const patch = await readJson(request);
+    // Narxlarni faqat muharrir (bosh shifokor) o'zgartiradi.
+    if (!ctx.canEdit) {
+      delete patch.price;
+      delete patch.price_tash;
+      delete patch.price_bux;
+    }
+    const ok = await updateLab(ctx.clinicId, id, patch);
     return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Топилмади' }, { status: 404 });
   });
 }

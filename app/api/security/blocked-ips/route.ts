@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import {
   deleteBlockedIp,
   listBlockedIps,
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     }));
     return NextResponse.json({ items });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+    const message = publicErrorMessage(error, 'O‘qib bo‘lmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Saqlanmadi';
+    const message = publicErrorMessage(error, 'Saqlanmadi');
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

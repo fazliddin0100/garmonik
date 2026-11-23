@@ -8,7 +8,7 @@ const loginSchema = z.string().email().or(z.string().min(3));
 
 const createSchema = z.object({
   login: loginSchema,
-  password: z.string().min(6),
+  password: z.string().min(8).max(200),
   fullName: z.string().min(2),
   role: z.enum(["ADMIN", "CASHIER"]),
 });
@@ -18,7 +18,7 @@ const updateSchema = z
     userId: z.string().min(1),
     fullName: z.string().min(2).optional(),
     login: loginSchema.optional(),
-    newPassword: z.string().min(6).optional(),
+    newPassword: z.string().min(8).max(200).optional(),
     isActive: z.boolean().optional(),
   })
   .refine(

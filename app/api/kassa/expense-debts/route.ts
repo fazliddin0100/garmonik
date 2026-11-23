@@ -10,6 +10,7 @@ import {
   OTHER_EXPENSE_CATEGORY,
 } from "@/lib/kassa/expenses";
 import { createExpenseDebt } from "@/lib/kassa/expense-payments";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { z } from "zod";
 
 export async function GET() {
@@ -112,7 +113,6 @@ export async function POST(request: NextRequest) {
       const msg = e.issues[0]?.message || "Ma'lumotlar noto'g'ri";
       return NextResponse.json({ error: msg }, { status: 400 });
     }
-    const message = e instanceof Error ? e.message : "Saqlashda xatolik";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return kassaErrorResponse(e, "Saqlashda xatolik", "POST /api/kassa/expense-debts failed");
   }
 }

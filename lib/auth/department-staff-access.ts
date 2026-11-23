@@ -17,6 +17,19 @@ export function canManageDepartmentStaff(
   return allowed.includes(session.routeGroup);
 }
 
+/**
+ * Mavjud xodim parolini almashtirish — hisobni egallab olishga teng, shuning uchun bo'lim
+ * rahbari emas, faqat klinika direktori, superadmin yoki kadrlar bo'limi.
+ */
+export function canResetDepartmentStaffPassword(session: SessionLike): boolean {
+  if (!session) return false;
+  return (
+    session.routeGroup === 'admin_only' ||
+    session.routeGroup === 'superadmin' ||
+    session.routeGroup === 'hr'
+  );
+}
+
 export function canAccessKadrlarHr(session: SessionLike): boolean {
   return canManageDepartmentStaff(session, 'hr');
 }

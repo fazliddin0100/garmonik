@@ -1,25 +1,10 @@
-import { clientIpFromHeaders } from '@/lib/server/client-ip';
+import { clientIpFromHeaders, createRateLimiter } from '@/lib/server/client-ip';
 import { queryOne } from '@/lib/db/query';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { NextResponse } from 'next/server';
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 30;
-const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const bucket = rateLimitBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateLimitBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false;
-  }
-  bucket.count++;
-  return true;
-}
+// Har IP uchun daqiqasiga 30 ta so'rov (xotira o'zi tozalanadi).
+const checkRateLimit = createRateLimiter({ windowMs: 60_000, max: 30 });
 
 export async function GET(request: Request) {
   const ip = clientIpFromHeaders(request.headers) || 'unknown';

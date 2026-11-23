@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { listAccessAuditLogs, listSecurityEventLogs } from '@/lib/db/logs';
 import { requireSuperadminApiSession } from '@/lib/server/require-superadmin-api';
 import { NextRequest, NextResponse } from 'next/server';
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ denied, events });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+    const message = publicErrorMessage(error, 'O‘qib bo‘lmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

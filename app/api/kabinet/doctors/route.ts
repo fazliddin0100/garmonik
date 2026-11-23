@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import { isClinicPortalSession } from '@/lib/auth/session-guards';
 import { listDoctorsInClinic } from '@/lib/db/portal-profiles';
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
     }));
     return NextResponse.json({ items });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+    const message = publicErrorMessage(error, 'O‘qib bo‘lmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

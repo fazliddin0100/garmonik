@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { objektivkaHref } from '@/lib/kadrlar/objektivka-url';
 import {
   Dialog,
   DialogContent,
@@ -197,7 +198,7 @@ export default function KadrlarEmployeeProfileDialog({
                     {objektivkaFileName || 'Yuklangan fayl'}
                   </span>
                   <Button asChild size="sm" variant="outline">
-                    <a href={objektivkaPath} target="_blank" rel="noopener noreferrer">
+                    <a href={objektivkaHref(objektivkaPath)} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="mr-1.5 size-3.5" />
                       Ochish
                     </a>

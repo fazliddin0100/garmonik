@@ -1,6 +1,7 @@
 'use client';
 
 import KadrlarEmployeeProfileDialog from '@/components/kadrlar/KadrlarEmployeeProfileDialog';
+import { objektivkaHref } from '@/lib/kadrlar/objektivka-url';
 import KadrlarEmployeeDialog from '@/components/kadrlar/KadrlarEmployeeDialog';
 import {
   departmentAccentForRole,
@@ -384,7 +385,7 @@ export default function KadrlarEmployeesListPage() {
                         {user.objektivkaPath ?
                           <Button asChild size="sm" variant="ghost" className="h-8 px-2">
                             <a
-                              href={user.objektivkaPath}
+                              href={objektivkaHref(user.objektivkaPath)}
                               target="_blank"
                               rel="noopener noreferrer"
                               title={user.objektivkaFileName || 'Obyektivka'}>

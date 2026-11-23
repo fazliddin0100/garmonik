@@ -5,6 +5,18 @@ import { requireSession } from "@/lib/kassa/auth";
 import { ensureKassaPaymentTypesAvailable } from "@/lib/kassa/ensure-payment-types";
 import { prisma } from "@/lib/kassa/prisma";
 import { checkGatewayHealth, isGatewayConfigured } from "@/lib/kassa/payment-gateway";
+import { GatewayTargetError, validateGatewayTarget } from "@/lib/kassa/gateway-host";
+
+function gatewayErrorResponse(e: unknown, fallback: string) {
+  if (e instanceof GatewayTargetError) {
+    return NextResponse.json({ error: e.message }, { status: 400 });
+  }
+  if (e instanceof z.ZodError) {
+    return NextResponse.json({ error: "Ma'lumotlar noto'g'ri" }, { status: 400 });
+  }
+  console.error(e);
+  return NextResponse.json({ error: fallback }, { status: 400 });
+}
 
 function serializeForCashier(type: {
   id: string;
@@ -65,17 +77,17 @@ export async function GET() {
 const updateSchema = z.object({
   id: z.string(),
   name: z.string().min(2).optional(),
-  gatewayHost: z.string().optional(),
+  gatewayHost: z.string().max(253).optional(),
   gatewayPort: z.number().int().min(1).max(65535).optional(),
-  gatewayPath: z.string().min(1).optional(),
+  gatewayPath: z.string().min(1).max(200).startsWith("/").optional(),
   isActive: z.boolean().optional(),
 });
 
 const createSchema = z.object({
   name: z.string().min(2),
-  gatewayHost: z.string().min(3),
+  gatewayHost: z.string().min(3).max(253),
   gatewayPort: z.number().int().min(1).max(65535).default(8080),
-  gatewayPath: z.string().min(1).default("/api/kassa/payment"),
+  gatewayPath: z.string().min(1).max(200).startsWith("/").default("/api/kassa/payment"),
 });
 
 export async function PATCH(request: NextRequest) {
@@ -97,23 +109,40 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Naqt pul uchun IP sozlash shart emas" }, { status: 400 });
     }
 
+    // Yakuniy (birlashtirilgan) manzilni tekshiramiz
+    const nextHost =
+      data.gatewayHost !== undefined ? data.gatewayHost.trim() : existing.gatewayHost ?? "";
+    const touchesGateway =
+      data.gatewayHost !== undefined ||
+      data.gatewayPort !== undefined ||
+      data.gatewayPath !== undefined;
+    let normalized: { host: string; port: number; path: string } | null = null;
+    if (touchesGateway && nextHost) {
+      normalized = validateGatewayTarget({
+        host: nextHost,
+        port: data.gatewayPort ?? existing.gatewayPort,
+        path: data.gatewayPath ?? existing.gatewayPath,
+      });
+    }
+
     const updated = await prisma.paymentType.update({
       where: { id },
       data: {
         ...(data.name !== undefined && { name: data.name }),
         ...(data.gatewayHost !== undefined && {
-          gatewayHost: data.gatewayHost.trim() || null,
+          gatewayHost: normalized ? normalized.host : null,
         }),
         ...(data.gatewayPort !== undefined && { gatewayPort: data.gatewayPort }),
-        ...(data.gatewayPath !== undefined && { gatewayPath: data.gatewayPath }),
+        ...(data.gatewayPath !== undefined && {
+          gatewayPath: normalized ? normalized.path : data.gatewayPath.trim(),
+        }),
         ...(data.isActive !== undefined && { isActive: data.isActive }),
       },
     });
 
     return NextResponse.json(serializeForAdmin(updated));
   } catch (e) {
-    console.error(e);
-    return NextResponse.json({ error: "Saqlashda xatolik" }, { status: 400 });
+    return gatewayErrorResponse(e, "Saqlashda xatolik");
   }
 }
 
@@ -125,6 +154,11 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = createSchema.parse(await request.json());
+    const target = validateGatewayTarget({
+      host: body.gatewayHost,
+      port: body.gatewayPort,
+      path: body.gatewayPath,
+    });
 
     const maxOrder = await prisma.paymentType.aggregate({ _max: { sortOrder: true } });
 
@@ -132,23 +166,22 @@ export async function POST(request: NextRequest) {
       data: {
         name: body.name.trim(),
         platform: PaymentPlatform.CUSTOM,
-        gatewayHost: body.gatewayHost.trim(),
-        gatewayPort: body.gatewayPort,
-        gatewayPath: body.gatewayPath,
+        gatewayHost: target.host,
+        gatewayPort: target.port,
+        gatewayPath: target.path,
         sortOrder: (maxOrder._max.sortOrder ?? 0) + 1,
       },
     });
 
     return NextResponse.json(serializeForAdmin(created), { status: 201 });
   } catch (e) {
-    console.error(e);
-    return NextResponse.json({ error: "Qo'shishda xatolik" }, { status: 400 });
+    return gatewayErrorResponse(e, "Qo'shishda xatolik");
   }
 }
 
 const testSchema = z.object({
   id: z.string(),
-  gatewayHost: z.string().optional(),
+  gatewayHost: z.string().max(253).optional(),
   gatewayPort: z.number().int().min(1).max(65535).optional(),
 });
 
@@ -173,10 +206,10 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "IP manzil kiritilmagan" }, { status: 400 });
     }
 
+    validateGatewayTarget({ host, port });
     const result = await checkGatewayHealth(host, port);
     return NextResponse.json(result);
   } catch (e) {
-    console.error(e);
-    return NextResponse.json({ error: "Tekshirishda xatolik" }, { status: 400 });
+    return gatewayErrorResponse(e, "Tekshirishda xatolik");
   }
 }

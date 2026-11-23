@@ -80,6 +80,16 @@ install_postgresql() {
     export POSTGRES_PASSWORD="$pg_pass"
   fi
 
+  # Parol SQL ichiga qo'yiladi — faqat xavfsiz belgilar (tirnoq bilan SQL buzilmasin).
+  if [[ ! "$pg_pass" =~ ^[A-Za-z0-9._~-]{12,}$ ]]; then
+    echo "POSTGRES_PASSWORD kamida 12 ta belgi va faqat A-Z a-z 0-9 . _ ~ - bo'lishi kerak" >&2
+    exit 1
+  fi
+  if [[ ! "$PG_USER" =~ ^[a-z_][a-z0-9_]*$ ]] || [[ ! "$PG_DB" =~ ^[a-z_][a-z0-9_]*$ ]]; then
+    echo "PG_USER / PG_DB nomi noto'g'ri" >&2
+    exit 1
+  fi
+
   log "PostgreSQL foydalanuvchi/baza: ${PG_USER} / ${PG_DB}"
   sudo -u postgres psql -v ON_ERROR_STOP=1 <<EOSQL
 DO \$\$
@@ -113,7 +123,15 @@ write_env() {
 
   local pg_pass="${GENERATED_PG_PASS:-}"
   if [[ -z "$pg_pass" ]]; then
-    pg_pass="$(grep -E '^POSTGRES_PASSWORD=' .env 2>/dev/null | cut -d= -f2- || random_secret 24)"
+    # `grep | cut || random` hech qachon fallback bermaydi (cut doim 0 qaytaradi) — alohida tekshiramiz.
+    pg_pass="$(grep -E '^POSTGRES_PASSWORD=' .env 2>/dev/null | cut -d= -f2- || true)"
+  fi
+  if [[ -z "$pg_pass" ]]; then
+    pg_pass="$(random_secret 24)"
+  fi
+  if [[ -z "$pg_pass" ]]; then
+    echo "PostgreSQL paroli bo'sh — to'xtatildi" >&2
+    exit 1
   fi
 
   local jwt

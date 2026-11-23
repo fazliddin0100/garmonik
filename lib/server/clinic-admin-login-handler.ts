@@ -1,6 +1,7 @@
 import {
   adminHomePathForRouteGroup,
   adminRoleLabelToJwtRouteGroup,
+  isUnrecognizedAdminRoleLabel,
   isAdminJwtRouteGroup,
 } from '@/lib/admins/portal-routes';
 import {
@@ -154,11 +155,8 @@ export async function handleClinicAdminLogin(
           passwordStr,
         );
         if (kassaUser) {
-          try {
-            await updatePortalAuthPassword(profile.user_id, passwordStr);
-          } catch {
-            /* kassa session still valid */
-          }
+          // Kassa paroli portal parolini jimgina almashtirmaydi (avval shunday qilinardi):
+          // kassa ADMIN boshqaradigan jadval portal hisobini belgilamasligi kerak.
           await updateProfileLastLogin(profile.user_id);
           return kassaSessionResponse(request, logTarget, rateKey, kassaUser);
         }
@@ -189,10 +187,13 @@ export async function handleClinicAdminLogin(
         profile.admin_route_group
       : null;
 
+    // Superadmin huquqi faqat login/rol nomidan kelib chiqadi, bazadagi eski qiymatdan emas.
+    const storedSafe = stored === 'superadmin' ? null : stored;
     const rg =
-      fromLabel !== 'admin_only' ? fromLabel
+      isUnrecognizedAdminRoleLabel(roleLabel, dispLogin) ? (storedSafe ?? 'no_portal')
+      : fromLabel !== 'admin_only' ? fromLabel
       : isKassaPortalRole(roleLabel) ? 'finance'
-      : (stored ?? fromLabel);
+      : (storedSafe ?? fromLabel);
 
     if (stored !== rg) {
       try {

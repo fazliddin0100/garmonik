@@ -30,6 +30,18 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     const current = await getEpisode(ctx.clinicId, id);
     if (!current) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
     const status = typeof body.status === 'string' ? body.status : undefined;
+    // Boshqa shifokorning qabulini tasdiqlash/qayta ochish va tasdiqlangan qabulni o'zgartirish —
+    // faqat muallif yoki muharrir (bosh shifokor).
+    if (
+      current.doctorUserId !== ctx.userId &&
+      !ctx.canEdit &&
+      (status !== undefined || current.status === 'approved')
+    ) {
+      return NextResponse.json(
+        { error: 'Бошқа шифокор қабули — фақат муаллиф ёки бош шифокор ўзгартиради', code: 'permission_denied' },
+        { status: 403 },
+      );
+    }
     if (current.status === 'approved' && body.payload && !status) {
       return NextResponse.json({ error: 'Қабул тасдиқланган — ўзгартириш учун қайта очинг', code: 'approved' }, { status: 409 });
     }

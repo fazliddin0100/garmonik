@@ -116,7 +116,12 @@ function pruneAll(): void {
   for (const [k, b] of buckets) {
     if (b.lockedUntil <= t && t - b.windowStart > LOCKOUT_MS) buckets.delete(k);
   }
-  if (buckets.size > 50_000) buckets.clear();
+  // Hamma bloklarni birdan o'chirmaymiz (aks holda ko'p IP bilan «tozalab» terish mumkin) —
+  // faqat eng eski yozuvlarni olib tashlaymiz; faol bloklar saqlanadi.
+  for (const [k, b] of buckets) {
+    if (buckets.size <= 40_000) break;
+    if (b.lockedUntil <= t) buckets.delete(k);
+  }
 }
 
 export function checkAuthRateLimit(key: string): AuthRateLimitResult {

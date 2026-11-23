@@ -1,15 +1,16 @@
 /**
  * Asl dastur <head> da yuklagan kutubxonalar (aynan o‘sha versiyalar):
- * pdf.js 3.11.174 · docx 9.5.1 · qrcode-generator 1.4.4 · SheetJS 0.18.5 · mammoth 1.6.0.
+ * pdf.js 3.11.174 · docx 9.5.1 · qrcode-generator 1.4.4 · SheetJS 0.20.3 · mammoth 1.6.0.
+ * Hammasi o‘z serverimizda (public/gormonik-tashxis/{pdfjs,vendor}) — tashqi CDN yo‘q.
  * Ular brauzerda `window` global sifatida ishlatiladi, shuning uchun bir marta yuklanadi.
  */
 
 const SCRIPTS: { global: string; src: string }[] = [
   { global: 'pdfjsLib', src: '/gormonik-tashxis/pdfjs/pdf.min.js' },
-  { global: 'docx', src: 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js' },
-  { global: 'qrcode', src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js' },
-  { global: 'XLSX', src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' },
-  { global: 'mammoth', src: 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js' },
+  { global: 'docx', src: '/gormonik-tashxis/vendor/docx.iife.js' },
+  { global: 'qrcode', src: '/gormonik-tashxis/vendor/qrcode.min.js' },
+  { global: 'XLSX', src: '/gormonik-tashxis/vendor/xlsx.full.min.js' },
+  { global: 'mammoth', src: '/gormonik-tashxis/vendor/mammoth.browser.min.js' },
 ];
 
 const pending = new Map<string, Promise<void>>();

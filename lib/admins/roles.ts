@@ -8,10 +8,12 @@ import {
 
 export type AdminRoleOption = { value: string; label: string };
 
-/** Yangi administrator yaratish — faqat ikkita rol (AdminsPanel) */
+/**
+ * Yangi administrator yaratish (AdminsPanel). «Super administrator» bu yerda yo'q:
+ * uni klinika direktori bera olmaydi — faqat Xavfsizlik markazi / seed skripti orqali.
+ */
 export const ADMIN_CREATION_ROLE_OPTIONS: AdminRoleOption[] = [
   { value: 'Administrator', label: 'Administrator' },
-  { value: 'Super administrator', label: 'Super administrator' },
 ];
 
 /** @deprecated Admin yaratish uchun ADMIN_CREATION_ROLE_OPTIONS ishlating */

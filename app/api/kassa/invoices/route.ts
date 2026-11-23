@@ -11,25 +11,36 @@ import {
   chargePaymentGateway,
   computeCashChange,
   computeInvoiceStatus,
-  recordInvoicePayment,
+  handleFailureAfterCharge,
+  type GatewayChargeResult,
 } from "@/lib/kassa/invoice-payments";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { resolveKassaPatientForInvoice } from "@/lib/kassa/patient-bridge";
 import { markPatientAfterKassaPayment } from "@/lib/kassa/payment-queue";
 import { syncInpatientRoomPaymentAfterInvoice } from "@/lib/inpatient/mark-room-payment";
 import { prisma } from "@/lib/kassa/prisma";
 import { z } from "zod";
 
+/** Bitta qo'shimcha (custom) xizmatning maksimal narxi, so'm. */
+const MAX_CUSTOM_UNIT_PRICE = 100_000_000;
+/** Bir qatordagi maksimal miqdor. */
+const MAX_ITEM_QUANTITY = 1000;
+/** ADMIN bo'lmagan kassir beradigan maksimal chegirma (subtotal ulushi). */
+const CASHIER_MAX_DISCOUNT_RATIO = 0.3;
+/** Decimal(12,2) ustuniga sig'adigan maksimal summa. */
+const MAX_INVOICE_AMOUNT = 9_999_999_999;
+
 const catalogItemSchema = z.object({
   type: z.literal("catalog"),
   serviceId: z.string(),
-  quantity: z.number().int().min(1),
+  quantity: z.number().int().min(1).max(MAX_ITEM_QUANTITY),
 });
 
 const customItemSchema = z.object({
   type: z.literal("custom"),
-  customName: z.string().min(2),
-  customPrice: z.number().positive(),
-  quantity: z.number().int().min(1),
+  customName: z.string().trim().min(2).max(200),
+  customPrice: z.number().positive().max(MAX_CUSTOM_UNIT_PRICE),
+  quantity: z.number().int().min(1).max(MAX_ITEM_QUANTITY),
 });
 
 const itemSchema = z.discriminatedUnion("type", [catalogItemSchema, customItemSchema]);
@@ -41,10 +52,10 @@ const schema = z.object({
   garmonikPatientId: z.string().uuid().optional(),
   referralNote: z.string().optional(),
   paymentTypeId: z.string(),
-  discount: z.number().min(0).default(0),
-  amountPaid: z.number().min(0),
+  discount: z.number().min(0).max(MAX_INVOICE_AMOUNT).default(0),
+  amountPaid: z.number().min(0).max(MAX_INVOICE_AMOUNT),
   isPartialPayment: z.boolean().optional().default(false),
-  items: z.array(itemSchema).min(1),
+  items: z.array(itemSchema).min(1).max(200),
 });
 
 export async function GET(request: NextRequest) {
@@ -167,7 +178,32 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const discount = data.discount;
+    // Pul summalarini tiyingacha yaxlitlaymiz (float xatolarini kamaytirish)
+    subtotal = Math.round(subtotal * 100) / 100;
+    const discount = Math.round(data.discount * 100) / 100;
+
+    if (subtotal > MAX_INVOICE_AMOUNT) {
+      return NextResponse.json({ error: "Chek summasi juda katta" }, { status: 400 });
+    }
+
+    if (discount > subtotal) {
+      return NextResponse.json(
+        { error: "Chegirma jami summadan oshmasligi kerak" },
+        { status: 400 }
+      );
+    }
+
+    if (session.role !== "ADMIN" && discount > subtotal * CASHIER_MAX_DISCOUNT_RATIO) {
+      return NextResponse.json(
+        {
+          error: `Kassir chegirmasi ${Math.round(
+            CASHIER_MAX_DISCOUNT_RATIO * 100
+          )}% dan oshmasligi kerak. Kattaroq chegirma uchun administratorga murojaat qiling.`,
+        },
+        { status: 403 }
+      );
+    }
+
     const total = Math.max(0, subtotal - discount);
 
     const paymentType = await prisma.paymentType.findUnique({
@@ -215,15 +251,7 @@ export async function POST(request: NextRequest) {
     const balanceDue = Math.max(0, total - appliedAmount);
     const status = computeInvoiceStatus(total, appliedAmount);
 
-    if (appliedAmount > 0) {
-      await chargePaymentGateway({
-        paymentType,
-        amount: appliedAmount,
-        reference: `INV-${Date.now()}-${session.id.slice(-6)}`,
-        description: data.patientName,
-      });
-    }
-
+    // Bemorni terminaldan oldin aniqlaymiz: pul yechilgandan keyin xato chiqish ehtimoli kamayadi
     const patient = await resolveKassaPatientForInvoice({
       kassaPatientId: data.kassaPatientId,
       garmonikPatientId: data.garmonikPatientId,
@@ -231,69 +259,108 @@ export async function POST(request: NextRequest) {
       patientPhone: data.patientPhone,
     });
 
-    const invoiceWithPayments = await prisma.$transaction(async (tx) => {
-      const created = await tx.invoice.create({
-        data: {
-          patientId: patient.id,
-          cashierId: session.id,
-          paymentTypeId: data.paymentTypeId,
+    const charge: GatewayChargeResult | null =
+      appliedAmount > 0
+        ? await chargePaymentGateway({
+            paymentType,
+            amount: appliedAmount,
+            reference: `INV-${Date.now()}-${session.id.slice(-6)}`,
+            description: data.patientName,
+          })
+        : null;
+
+    let invoiceWithPayments;
+    try {
+      invoiceWithPayments = await prisma.$transaction(async (tx) => {
+        const created = await tx.invoice.create({
+          data: {
+            patientId: patient.id,
+            cashierId: session.id,
+            paymentTypeId: data.paymentTypeId,
+            subtotal,
+            discount,
+            total,
+            amountPaid: appliedAmount,
+            balanceDue,
+            changeAmount,
+            referralNote: data.referralNote,
+            status,
+            items: { create: lineItems },
+          },
+        });
+
+        if (appliedAmount > 0) {
+          await tx.invoicePayment.create({
+            data: {
+              invoiceId: created.id,
+              cashierId: session.id,
+              paymentTypeId: paymentType.id,
+              amount: appliedAmount,
+              changeAmount,
+            },
+          });
+        }
+
+        return tx.invoice.findUniqueOrThrow({
+          where: { id: created.id },
+          include: {
+            patient: true,
+            paymentType: true,
+            cashier: { select: { fullName: true } },
+            items: { include: { service: true } },
+            payments: {
+              orderBy: { createdAt: "asc" },
+              include: {
+                paymentType: true,
+                cashier: { select: { fullName: true } },
+              },
+            },
+          },
+        });
+      });
+    } catch (txError) {
+      throw await handleFailureAfterCharge({
+        charge,
+        error: txError,
+        userId: session.id,
+        amount: appliedAmount,
+        paymentTypeId: paymentType.id,
+        context: "createInvoice",
+      });
+    }
+
+    const invoice = invoiceWithPayments;
+
+    const customItems = data.items
+      .filter((i): i is z.infer<typeof customItemSchema> => i.type === "custom")
+      .map((i) => ({ name: i.customName, price: i.customPrice, quantity: i.quantity }));
+
+    try {
+      await logAudit(
+        session.id,
+        "INVOICE_CREATED",
+        "invoice",
+        invoice.id,
+        undefined,
+        JSON.stringify({
+          patientName: data.patientName,
+          invoiceNumber: invoice.invoiceNumber,
           subtotal,
           discount,
           total,
           amountPaid: appliedAmount,
-          balanceDue,
-          changeAmount,
-          referralNote: data.referralNote,
-          status,
-          items: { create: lineItems },
-        },
-      });
-
-      if (appliedAmount > 0) {
-        await tx.invoicePayment.create({
-          data: {
-            invoiceId: created.id,
-            cashierId: session.id,
-            paymentTypeId: paymentType.id,
-            amount: appliedAmount,
-            changeAmount,
-          },
-        });
-      }
-
-      return tx.invoice.findUniqueOrThrow({
-        where: { id: created.id },
-        include: {
-          patient: true,
-          paymentType: true,
-          cashier: { select: { fullName: true } },
-          items: { include: { service: true } },
-          payments: {
-            orderBy: { createdAt: "asc" },
-            include: {
-              paymentType: true,
-              cashier: { select: { fullName: true } },
-            },
-          },
-        },
-      });
-    });
-
-    const invoice = invoiceWithPayments;
-
-    await logAudit(
-      session.id,
-      "INVOICE_CREATED",
-      "invoice",
-      invoice.id,
-      undefined,
-      JSON.stringify({
-        patientName: data.patientName,
-        amountPaid: appliedAmount,
-        invoiceNumber: invoice.invoiceNumber,
-        isPartial,
-      })
-    );
+          isPartial,
+          role: session.role,
+          ...(customItems.length > 0 ? { customItems } : {}),
+          ...(charge?.charged
+            ? { gatewayReference: charge.reference, transactionId: charge.transactionId }
+            : {}),
+        })
+      );
+    } catch (auditError) {
+      // Chek allaqachon saqlangan — audit xatosi to'lovni bekor qilmasligi kerak
+      console.error("Invoice audit log failed:", auditError);
+    }
 
     if (data.garmonikPatientId) {
       try {
@@ -313,8 +380,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(invoiceWithPayments, { status: 201 });
   } catch (e) {
-    console.error("Invoice POST error:", e);
-
     if (e instanceof z.ZodError) {
       const first = e.issues[0];
       const field = first?.path.join(".") || "";
@@ -324,23 +389,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (e instanceof Error) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-
-    if (e && typeof e === "object" && "code" in e) {
-      const prismaError = e as { code?: string; message?: string };
-      if (prismaError.message?.includes("customLabel")) {
-        return NextResponse.json(
-          {
-            error:
-              "Server yangilanishi kerak. Dev serverni to'xtatib, npx prisma generate va npm run dev qiling.",
-          },
-          { status: 500 }
-        );
-      }
-    }
-
-    return NextResponse.json({ error: "To'lov saqlanmadi" }, { status: 400 });
+    return kassaErrorResponse(e, "To'lov saqlanmadi", "Invoice POST error");
   }
 }

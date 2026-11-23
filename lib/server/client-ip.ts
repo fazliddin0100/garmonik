@@ -32,7 +32,11 @@ export function createRateLimiter(opts: { windowMs: number; max: number; maxKeys
 
   function prune(now: number) {
     for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
-    if (buckets.size > maxKeys) buckets.clear();
+    // Hammasini birdan o'chirish o'rniga — eng eski yozuvlar (Map tartibi = qo'shilish tartibi).
+    for (const k of buckets.keys()) {
+      if (buckets.size <= maxKeys * 0.8) break;
+      buckets.delete(k);
+    }
   }
 
   return function allow(key: string): boolean {

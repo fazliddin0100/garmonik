@@ -1,4 +1,8 @@
-import { canManageDepartmentStaff } from '@/lib/auth/department-staff-access';
+import { publicErrorMessage } from '@/lib/server/public-error';
+import {
+  canManageDepartmentStaff,
+  canResetDepartmentStaffPassword,
+} from '@/lib/auth/department-staff-access';
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
 import {
   createNurseStaffAccount,
@@ -10,7 +14,7 @@ import { normalizeNurseStaffRole } from '@/lib/nurses/types';
 import { NextRequest, NextResponse } from 'next/server';
 
 function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : 'Server xatoligi';
+  return publicErrorMessage(e, 'Server xatoligi');
 }
 
 function canAccess(admin: Awaited<ReturnType<typeof getAdminSessionFromRequest>>) {
@@ -52,6 +56,12 @@ export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const id = String(body?.id ?? '').trim();
+    if (id && body?.password && !canResetDepartmentStaffPassword(admin)) {
+      return NextResponse.json(
+        { error: 'Mavjud xodim parolini faqat klinika direktori yoki kadrlar bo‘limi almashtiradi' },
+        { status: 403 },
+      );
+    }
     const input = nurseInputFromBody(body);
     const item = id
       ? await updateNurseStaffAccount({ id, ...input })
@@ -71,6 +81,12 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const id = String(body?.id ?? '').trim();
+    if (id && body?.password && !canResetDepartmentStaffPassword(admin)) {
+      return NextResponse.json(
+        { error: 'Mavjud xodim parolini faqat klinika direktori yoki kadrlar bo‘limi almashtiradi' },
+        { status: 403 },
+      );
+    }
     if (!id) {
       return NextResponse.json({ error: 'ID majburiy' }, { status: 400 });
     }

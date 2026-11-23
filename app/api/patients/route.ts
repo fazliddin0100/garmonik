@@ -19,9 +19,32 @@ import { NextRequest, NextResponse } from 'next/server';
 
 type Session = Awaited<ReturnType<typeof getVerifiedSessionFromRequest>>;
 
+/** Bemorlar ro'yxati (F.I.Sh., JSHSHIR, telefon) — faqat tibbiy va qabul bo'limlari. */
+const PATIENT_VIEW_STAFF_ROLES = new Set<string>([
+  'doctor',
+  'shifokor',
+  'laboratory',
+  'nurse',
+  'head_nurse',
+  'kabinet',
+  'specialist',
+  'call_center',
+]);
+const PATIENT_VIEW_ADMIN_GROUPS = new Set<string>([
+  'superadmin',
+  'admin_only',
+  'clinical',
+  'laboratory',
+  'nursing',
+  'office',
+  'reception',
+  'call_center',
+]);
+
 function canViewPatients(session: Session): session is ClinicPortalSession {
   if (!session || session.kind === 'kassa') return false;
-  return true;
+  if (session.kind === 'staff') return PATIENT_VIEW_STAFF_ROLES.has(session.role);
+  return PATIENT_VIEW_ADMIN_GROUPS.has(session.routeGroup);
 }
 
 function canManagePatients(session: Session): session is ClinicPortalSession {
@@ -63,7 +86,8 @@ export async function GET(request: NextRequest) {
     const data = await listPatientsByClinic(session.clinicId);
     return NextResponse.json({ items: data });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘qib bo‘lmadi';
+    console.error('patients api', error);
+    const message = 'O‘qib bo‘lmadi';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -180,12 +204,13 @@ export async function POST(request: NextRequest) {
         }
         return NextResponse.json({ item }, { status: 201 });
       } catch (fallbackError) {
-        const message =
-          fallbackError instanceof Error ? fallbackError.message : 'Saqlanmadi';
+        console.error('patients api', fallbackError);
+    const message = 'Saqlanmadi';
         return NextResponse.json({ error: message }, { status: 500 });
       }
     }
-    const message = error instanceof Error ? error.message : 'Saqlanmadi';
+    console.error('patients api', error);
+    const message = 'Saqlanmadi';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -291,12 +316,13 @@ export async function PATCH(request: NextRequest) {
         if (jshshir) item.jshshir = jshshir;
         return NextResponse.json({ item });
       } catch (fallbackError) {
-        const message =
-          fallbackError instanceof Error ? fallbackError.message : 'Yangilanmadi';
+        console.error('patients api', fallbackError);
+    const message = 'Yangilanmadi';
         return NextResponse.json({ error: message }, { status: 500 });
       }
     }
-    const message = error instanceof Error ? error.message : 'Yangilanmadi';
+    console.error('patients api', error);
+    const message = 'Yangilanmadi';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -317,7 +343,8 @@ export async function DELETE(request: NextRequest) {
     await deletePatient(session.clinicId, id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'O‘chirib bo‘lmadi';
+    console.error('patients api', error);
+    const message = 'O‘chirib bo‘lmadi';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

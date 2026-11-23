@@ -1,10 +1,14 @@
 import { adminRoleLabelToJwtRouteGroup } from '@/lib/admins/portal-routes';
+import { isAllowedPortalAdminCreationRole } from '@/lib/admins/roles';
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
+import { passwordPolicyError } from '@/lib/auth/password-policy';
+import { isReservedSuperAdminLogin, isSuperAdminUser } from '@/lib/auth/superadmin';
 import {
   deletePortalAuthUser,
   updatePortalAuthPassword,
 } from '@/lib/auth/portal-session';
 import {
+  adminLoginExists,
   findAdminProfileByLogin,
   findProfileInClinic,
   updatePortalProfile,
@@ -64,8 +68,44 @@ export async function PATCH(request: NextRequest) {
     const phone = typeof body.phone === 'string' ? body.phone.trim() : undefined;
     const newLogin =
       typeof body.newLogin === 'string' ? body.newLogin.trim().toLowerCase() : '';
-    const password =
-      typeof body.password === 'string' ? body.password.trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    // Klinika direktori superadmin hisobini o'zgartira olmaydi va hech kimni superadmin qila olmaydi.
+    const currentLogin = profile.staff_login || profile.auth_email || '';
+    if (isSuperAdminUser(currentLogin, profile.role_label)) {
+      return NextResponse.json(
+        { error: 'Super administrator hisobini faqat Xavfsizlik markazida o‘zgartirish mumkin' },
+        { status: 403 },
+      );
+    }
+    if (roleName !== undefined) {
+      if (
+        !roleName ||
+        roleName.length > 200 ||
+        !isAllowedPortalAdminCreationRole(roleName) ||
+        isSuperAdminUser(newLogin || currentLogin, roleName)
+      ) {
+        return NextResponse.json({ error: 'Bu rolni berib bo‘lmaydi' }, { status: 400 });
+      }
+    }
+    if (newLogin) {
+      if (newLogin.length < 2 || newLogin.length > 100) {
+        return NextResponse.json({ error: 'Login noto‘g‘ri' }, { status: 400 });
+      }
+      if (isReservedSuperAdminLogin(newLogin)) {
+        return NextResponse.json({ error: 'Bu login band' }, { status: 409 });
+      }
+      if (
+        newLogin !== currentLogin.trim().toLowerCase() &&
+        (await adminLoginExists(newLogin, newLogin))
+      ) {
+        return NextResponse.json({ error: 'Bu login allaqachon band' }, { status: 409 });
+      }
+    }
+    if (password) {
+      const weak = passwordPolicyError(password, newLogin || currentLogin);
+      if (weak) return NextResponse.json({ error: weak }, { status: 400 });
+    }
 
     if (phone !== undefined && phone && !PHONE_UZ.test(phone)) {
       return NextResponse.json(
@@ -106,7 +146,7 @@ export async function PATCH(request: NextRequest) {
       patch.display_name = parts.join(' ');
     }
 
-    if (password.length >= 8) {
+    if (password) {
       await updatePortalAuthPassword(profile.user_id, password);
     }
 
@@ -204,6 +244,12 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json(
         { error: 'O‘zingizni o‘chirib bo‘lmaydi' },
         { status: 400 },
+      );
+    }
+    if (isSuperAdminUser(profile.staff_login || profile.auth_email || '', profile.role_label)) {
+      return NextResponse.json(
+        { error: 'Super administrator hisobini bu yerda o‘chirib bo‘lmaydi' },
+        { status: 403 },
       );
     }
 

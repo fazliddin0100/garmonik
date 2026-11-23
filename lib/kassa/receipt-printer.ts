@@ -1,3 +1,4 @@
+import { KassaUserError } from "./errors";
 import net from "net";
 import fs from "fs";
 import os from "os";
@@ -27,7 +28,7 @@ function sendEscPosViaTcp(
     };
 
     socket.setTimeout(timeoutMs);
-    socket.once("timeout", () => finish(new Error("Printer javob bermadi (timeout)")));
+    socket.once("timeout", () => finish(new KassaUserError("Printer javob bermadi (timeout)")));
     socket.once("error", (error) => finish(error));
     socket.connect(port, host, () => {
       socket.write(data, (error) => {
@@ -125,11 +126,11 @@ export async function sendEscPosToNetworkPrinter(
   }
 
   if (!host.trim()) {
-    throw new Error("Printer IP manzili sozlanmagan");
+    throw new KassaUserError("Printer IP manzili sozlanmagan");
   }
 
   if (!isAllowedPrinterHost(host)) {
-    throw new Error(`Printer manziliga ruxsat yo'q: ${host}`);
+    throw new KassaUserError(`Printer manziliga ruxsat yo'q: ${host}`);
   }
 
   await sendEscPosViaTcp(data, host, port, timeoutMs);

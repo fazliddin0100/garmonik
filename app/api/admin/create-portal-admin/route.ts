@@ -1,6 +1,8 @@
 import { adminRoleLabelToJwtRouteGroup } from '@/lib/admins/portal-routes';
 import { isAllowedPortalAdminCreationRole } from '@/lib/admins/roles';
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
+import { passwordPolicyError } from '@/lib/auth/password-policy';
+import { isReservedSuperAdminLogin, isSuperAdminUser } from '@/lib/auth/superadmin';
 import {
   createPortalAuthUser,
   deletePortalAuthUser,
@@ -42,8 +44,7 @@ export async function POST(request: NextRequest) {
       : NaN;
     const roleName = typeof body.roleName === 'string' ? body.roleName.trim() : '';
     const loginRaw = typeof body.login === 'string' ? body.login.trim() : '';
-    const password =
-      typeof body.password === 'string' ? body.password.trim() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const department =
       typeof body.department === 'string' ? body.department.trim() : '';
@@ -75,11 +76,15 @@ export async function POST(request: NextRequest) {
     if (!loginRaw || loginRaw.length < 2) {
       return NextResponse.json({ error: 'Login juda qisqa' }, { status: 400 });
     }
-    if (!password || password.length < 8) {
+    if (isSuperAdminUser(loginRaw, roleName) || isReservedSuperAdminLogin(loginRaw)) {
       return NextResponse.json(
-        { error: 'Parol kamida 8 belgidan iborat bo‘lsin' },
-        { status: 400 },
+        { error: 'Super administrator hisobini bu yerda yaratib bo‘lmaydi' },
+        { status: 403 },
       );
+    }
+    {
+      const weak = passwordPolicyError(password, loginRaw);
+      if (weak) return NextResponse.json({ error: weak }, { status: 400 });
     }
     if (!PHONE_UZ.test(phone)) {
       return NextResponse.json(

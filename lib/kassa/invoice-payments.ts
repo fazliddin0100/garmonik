@@ -1,4 +1,5 @@
-import type { InvoiceStatus, PaymentPlatform, PaymentType } from ".prisma/kassa-client";
+import { GatewayChargedNotSavedError, KassaUserError } from "./errors";
+import type { InvoiceStatus, PaymentPlatform, PaymentType, Prisma } from ".prisma/kassa-client";
 import { processGatewayPayment, requiresPaymentGateway } from "./payment-gateway";
 import { prisma } from "./prisma";
 import { toNumber } from "./utils";
@@ -14,23 +15,30 @@ export async function resolvePaymentType(paymentTypeId: string) {
     where: { id: paymentTypeId },
   });
   if (!paymentType) {
-    throw new Error("To'lov turi topilmadi");
+    throw new KassaUserError("To'lov turi topilmadi");
   }
   return paymentType;
 }
+
+export type GatewayChargeResult = {
+  /** true — terminal orqali pul haqiqatan yechildi */
+  charged: boolean;
+  reference: string;
+  transactionId?: string;
+};
 
 export async function chargePaymentGateway(params: {
   paymentType: PaymentType;
   amount: number;
   reference: string;
   description: string;
-}) {
+}): Promise<GatewayChargeResult> {
   if (!requiresPaymentGateway(params.paymentType.platform)) {
-    return;
+    return { charged: false, reference: params.reference };
   }
 
   if (!params.paymentType.gatewayHost?.trim()) {
-    return;
+    return { charged: false, reference: params.reference };
   }
 
   const gatewayResult = await processGatewayPayment({
@@ -44,10 +52,71 @@ export async function chargePaymentGateway(params: {
   });
 
   if (!gatewayResult.success) {
-    throw new Error(
+    throw new KassaUserError(
       gatewayResult.error || "To'lov terminali orqali to'lov amalga oshmadi"
     );
   }
+
+  return {
+    charged: true,
+    reference: params.reference,
+    transactionId: gatewayResult.transactionId,
+  };
+}
+
+/**
+ * Karta orqali pul yechilgandan keyin bazaga yozish muvaffaqiyatsiz bo'lsa chaqiriladi:
+ * xavfsizlik/audit hodisasini yozadi va xodimga aniq xabar beruvchi xatoni qaytaradi.
+ * Agar to'lov yechilmagan bo'lsa, asl xatoni o'zgartirmasdan qaytaradi.
+ */
+export async function handleFailureAfterCharge(params: {
+  charge: GatewayChargeResult | null;
+  error: unknown;
+  userId: string;
+  amount: number;
+  paymentTypeId: string;
+  invoiceId?: string;
+  context: string;
+}): Promise<unknown> {
+  if (!params.charge?.charged) {
+    return params.error;
+  }
+
+  const details = {
+    event: "GATEWAY_CHARGED_NOT_SAVED",
+    context: params.context,
+    gatewayReference: params.charge.reference,
+    transactionId: params.charge.transactionId,
+    amount: params.amount,
+    paymentTypeId: params.paymentTypeId,
+    invoiceId: params.invoiceId,
+    error:
+      params.error instanceof Error
+        ? `${params.error.name}: ${params.error.message}`.slice(0, 1000)
+        : String(params.error).slice(0, 1000),
+  };
+
+  console.error("[SECURITY] Gateway charged but DB write failed:", details, params.error);
+
+  try {
+    await prisma.auditLog.create({
+      data: {
+        userId: params.userId,
+        action: "SECURITY_GATEWAY_CHARGED_NOT_SAVED",
+        entity: params.invoiceId ? "invoice" : "payment_gateway",
+        entityId: params.invoiceId ?? params.charge.reference,
+        details: JSON.stringify(details),
+      },
+    });
+  } catch (auditError) {
+    console.error("[SECURITY] Failed to write audit log for charged payment:", auditError);
+  }
+
+  return new GatewayChargedNotSavedError({
+    reference: params.charge.reference,
+    transactionId: params.charge.transactionId,
+    amount: params.amount,
+  });
 }
 
 export function computeCashChange(
@@ -102,6 +171,44 @@ export async function recordInvoicePayment(params: {
   });
 }
 
+/**
+ * Chek qatorini tranzaksiya oxirigacha qulflaydi (SELECT ... FOR UPDATE),
+ * shunda parallel to'lov/qaytarish so'rovlari bir xil eski qiymatni o'qimaydi.
+ */
+export async function lockInvoiceRow(tx: Prisma.TransactionClient, invoiceId: string) {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM "kassa"."invoices" WHERE id = ${invoiceId} FOR UPDATE
+  `;
+  if (rows.length === 0) {
+    throw new KassaUserError("Chek topilmadi", 404);
+  }
+}
+
+const paidInvoiceInclude = {
+  patient: true,
+  paymentType: true,
+  cashier: { select: { fullName: true } },
+  items: { include: { service: true } },
+  payments: {
+    orderBy: { createdAt: "asc" as const },
+    include: {
+      paymentType: true,
+      cashier: { select: { fullName: true } },
+    },
+  },
+};
+
+function assertInvoiceHasDebt(invoice: { status: InvoiceStatus; balanceDue: unknown }) {
+  if (invoice.status !== "PARTIALLY_PAID") {
+    throw new KassaUserError("Bu chek uchun qarz qolmagan");
+  }
+  const balanceDue = toNumber(invoice.balanceDue as { toString(): string });
+  if (balanceDue <= 0) {
+    throw new KassaUserError("Bu chek uchun qarz qolmagan");
+  }
+  return balanceDue;
+}
+
 export async function applyInvoicePayment(params: {
   invoiceId: string;
   cashierId: string;
@@ -109,23 +216,17 @@ export async function applyInvoicePayment(params: {
   patientName: string;
   note?: string;
 }) {
+  // 1) Dastlabki tekshiruv (terminalni bekorga chaqirmaslik uchun)
   const invoice = await prisma.invoice.findUnique({
     where: { id: params.invoiceId },
     include: { patient: true },
   });
 
   if (!invoice) {
-    throw new Error("Chek topilmadi");
+    throw new KassaUserError("Chek topilmadi", 404);
   }
 
-  if (invoice.status !== "PARTIALLY_PAID") {
-    throw new Error("Bu chek uchun qarz qolmagan");
-  }
-
-  const balanceDue = toNumber(invoice.balanceDue);
-  if (balanceDue <= 0) {
-    throw new Error("Bu chek uchun qarz qolmagan");
-  }
+  const initialBalanceDue = assertInvoiceHasDebt(invoice);
 
   const paymentType = await resolvePaymentType(params.payment.paymentTypeId);
   const isCash = paymentType.platform === "CASH";
@@ -133,81 +234,116 @@ export async function applyInvoicePayment(params: {
   const paymentAmount = params.payment.amount;
 
   if (paymentAmount <= 0) {
-    throw new Error("To'lov summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("To'lov summasi 0 dan katta bo'lishi kerak");
   }
 
-  if (!allowOverpay && paymentAmount > balanceDue) {
-    throw new Error(`Maksimal to'lov: ${balanceDue.toLocaleString("uz-UZ")} so'm`);
+  if (!allowOverpay && paymentAmount > initialBalanceDue) {
+    throw new KassaUserError(
+      `Maksimal to'lov: ${initialBalanceDue.toLocaleString("uz-UZ")} so'm`
+    );
   }
 
-  const appliedAmount = allowOverpay
-    ? Math.min(paymentAmount, balanceDue)
+  const chargedAmount = allowOverpay
+    ? Math.min(paymentAmount, initialBalanceDue)
     : paymentAmount;
 
-  const changeAmount = computeCashChange(
+  // 2) Karta terminali (agar kerak bo'lsa) — tranzaksiyadan oldin
+  const charge = await chargePaymentGateway({
     paymentType,
-    paymentAmount,
-    balanceDue,
-    allowOverpay
-  );
-
-  await chargePaymentGateway({
-    paymentType,
-    amount: appliedAmount,
+    amount: chargedAmount,
     reference: `INV-PAY-${Date.now()}-${params.cashierId.slice(-6)}`,
     description: invoice.patient.fullName || params.patientName,
   });
 
-  const newAmountPaid = toNumber(invoice.amountPaid) + appliedAmount;
-  const newBalanceDue = Math.max(0, toNumber(invoice.total) - newAmountPaid);
-  const status = computeInvoiceStatus(toNumber(invoice.total), newAmountPaid);
-  const trimmedNote = params.note?.trim();
-  const referralNote = trimmedNote
-    ? [invoice.referralNote, `Qarz to'lovi: ${trimmedNote}`].filter(Boolean).join(" | ")
-    : invoice.referralNote;
+  // 3) Qulflangan qatorda qayta tekshirib yozish
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await lockInvoiceRow(tx, params.invoiceId);
 
-  const [paymentRecord, updatedInvoice] = await prisma.$transaction([
-    prisma.invoicePayment.create({
-      data: {
-        invoiceId: invoice.id,
-        cashierId: params.cashierId,
-        paymentTypeId: paymentType.id,
-        amount: appliedAmount,
-        changeAmount,
-      },
-      include: {
-        paymentType: true,
-        cashier: { select: { fullName: true } },
-      },
-    }),
-    prisma.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        amountPaid: newAmountPaid,
-        balanceDue: newBalanceDue,
-        status,
-        paymentTypeId:
-          toNumber(invoice.amountPaid) === 0 ? paymentType.id : invoice.paymentTypeId,
-        changeAmount: isCash ? changeAmount : 0,
-        referralNote,
-      },
-      include: {
-        patient: true,
-        paymentType: true,
-        cashier: { select: { fullName: true } },
-        items: { include: { service: true } },
-        payments: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            paymentType: true,
-            cashier: { select: { fullName: true } },
-          },
+      const locked = await tx.invoice.findUniqueOrThrow({
+        where: { id: params.invoiceId },
+      });
+      const balanceDue = assertInvoiceHasDebt(locked);
+
+      let appliedAmount: number;
+      if (charge.charged) {
+        // Terminal aynan chargedAmount yechgan — undan ortiq qarz bo'lmasa, rad etamiz
+        if (chargedAmount > balanceDue + 0.001) {
+          throw new KassaUserError(
+            `Qarz o'zgargan. Maksimal to'lov: ${balanceDue.toLocaleString("uz-UZ")} so'm`,
+            409
+          );
+        }
+        appliedAmount = chargedAmount;
+      } else if (allowOverpay) {
+        appliedAmount = Math.min(paymentAmount, balanceDue);
+      } else {
+        if (paymentAmount > balanceDue + 0.001) {
+          throw new KassaUserError(
+            `Maksimal to'lov: ${balanceDue.toLocaleString("uz-UZ")} so'm`,
+            409
+          );
+        }
+        appliedAmount = paymentAmount;
+      }
+
+      const changeAmount = computeCashChange(
+        paymentType,
+        paymentAmount,
+        balanceDue,
+        allowOverpay
+      );
+
+      const previousPaid = toNumber(locked.amountPaid);
+      const total = toNumber(locked.total);
+      const newAmountPaid = previousPaid + appliedAmount;
+      const newBalanceDue = Math.max(0, total - newAmountPaid);
+      const status = computeInvoiceStatus(total, newAmountPaid);
+      const trimmedNote = params.note?.trim();
+      const referralNote = trimmedNote
+        ? [locked.referralNote, `Qarz to'lovi: ${trimmedNote}`].filter(Boolean).join(" | ")
+        : locked.referralNote;
+
+      const paymentRecord = await tx.invoicePayment.create({
+        data: {
+          invoiceId: locked.id,
+          cashierId: params.cashierId,
+          paymentTypeId: paymentType.id,
+          amount: appliedAmount,
+          changeAmount,
         },
-      },
-    }),
-  ]);
+        include: {
+          paymentType: true,
+          cashier: { select: { fullName: true } },
+        },
+      });
 
-  return { paymentRecord, invoice: updatedInvoice };
+      const updatedInvoice = await tx.invoice.update({
+        where: { id: locked.id },
+        data: {
+          amountPaid: newAmountPaid,
+          balanceDue: newBalanceDue,
+          status,
+          paymentTypeId: previousPaid === 0 ? paymentType.id : locked.paymentTypeId,
+          changeAmount: isCash ? changeAmount : 0,
+          referralNote,
+        },
+        include: paidInvoiceInclude,
+      });
+
+      return { paymentRecord, invoice: updatedInvoice };
+    });
+  } catch (error) {
+    throw await handleFailureAfterCharge({
+      charge,
+      error,
+      userId: params.cashierId,
+      amount: chargedAmount,
+      paymentTypeId: paymentType.id,
+      invoiceId: params.invoiceId,
+      context: "applyInvoicePayment",
+    });
+  }
 }
 
 export function allocatePaymentToServices(

@@ -5,7 +5,18 @@ export function getSslConfigForDatabaseUrl(url: string): ConnectionConfig['ssl']
   const forced = process.env.DATABASE_SSL?.trim().toLowerCase();
   if (forced === 'false' || forced === '0' || forced === 'no') return undefined;
   if (forced === 'true' || forced === '1' || forced === 'yes') {
-    return { rejectUnauthorized: false };
+    // Sertifikat tekshiriladi. O'z-o'zidan imzolangan sertifikat uchun CA faylini bering
+    // (DATABASE_SSL_CA=/path/ca.pem); tekshiruvsiz rejim faqat aniq DATABASE_SSL_INSECURE=true bilan.
+    const caPath = process.env.DATABASE_SSL_CA?.trim();
+    if (caPath) {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const ca = (require('node:fs') as typeof import('node:fs')).readFileSync(caPath, 'utf8');
+      return { rejectUnauthorized: true, ca };
+    }
+    if (process.env.DATABASE_SSL_INSECURE?.trim().toLowerCase() === 'true') {
+      return { rejectUnauthorized: false };
+    }
+    return { rejectUnauthorized: true };
   }
 
   try {

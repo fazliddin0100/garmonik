@@ -166,12 +166,35 @@ export async function upsertEmployeeProfile(
   return next;
 }
 
+export class EmployeeNotFoundError extends Error {
+  constructor() {
+    super('Xodim topilmadi');
+    this.name = 'EmployeeNotFoundError';
+  }
+}
+
+/** Joriy (sessiyaga bog'langan) klinikada shu id va turdagi xodim borligini tekshiradi. */
+export async function assertKadrlarEmployeeExists(
+  employeeId: string,
+  staffKind: KadrlarStaffKind,
+): Promise<void> {
+  const id = employeeId.trim();
+  if (!id) throw new EmployeeNotFoundError();
+  // Dinamik import — department-users bu moduldan import qiladi (aylana bog'liqlikdan qochish).
+  const { listAllKadrlarDepartmentUsers } = await import('@/lib/kadrlar/department-users');
+  const { users } = await listAllKadrlarDepartmentUsers();
+  if (!users.some((u) => u.id === id && u.staffKind === staffKind)) {
+    throw new EmployeeNotFoundError();
+  }
+}
+
 export async function setEmployeeObjektivka(
   employeeId: string,
   staffKind: KadrlarStaffKind,
   objektivkaPath: string,
   objektivkaFileName: string,
 ): Promise<KadrlarEmployeeProfile> {
+  await assertKadrlarEmployeeExists(employeeId, staffKind);
   const all = await listEmployeeProfiles();
   const id = employeeId.trim();
   const idx = all.findIndex(

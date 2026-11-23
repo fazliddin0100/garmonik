@@ -10,11 +10,18 @@ import {
 import { NextRequest, NextResponse } from 'next/server';
 
 const DOCTOR_ROLES = new Set(['doctor', 'shifokor']);
+/** Lab buyurtmalarini ko'rish/holatini o'zgartirish — oshxona, dorixona, call-center emas. */
+const LAB_ORDER_ROLES = new Set(['doctor', 'shifokor', 'laboratory', 'nurse', 'head_nurse', 'specialist']);
+
+function serverError(e: unknown) {
+  console.error('lab-orders', e);
+  return NextResponse.json({ error: 'Serverda xatolik' }, { status: 500 });
+}
 
 // GET /api/lab-orders  – buyurtmalar ro'yxati
 export async function GET(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
-  if (!session || session.kind !== 'staff') {
+  if (!session || session.kind !== 'staff' || !LAB_ORDER_ROLES.has(session.role)) {
     return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
   }
 
@@ -31,7 +38,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ orders });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return serverError(e);
   }
 }
 
@@ -78,14 +85,14 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ order }, { status: 201 });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return serverError(e);
   }
 }
 
 // PATCH /api/lab-orders?id=...  – status o'zgartirish
 export async function PATCH(request: NextRequest) {
   const session = await getVerifiedSessionFromRequest(request);
-  if (!session || session.kind !== 'staff') {
+  if (!session || session.kind !== 'staff' || !LAB_ORDER_ROLES.has(session.role)) {
     return NextResponse.json({ error: 'Ruxsat yoq' }, { status: 403 });
   }
 
@@ -102,7 +109,7 @@ export async function PATCH(request: NextRequest) {
     if (!order) return NextResponse.json({ error: 'Topilmadi' }, { status: 404 });
     return NextResponse.json({ order });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return serverError(e);
   }
 }
 
@@ -117,11 +124,12 @@ export async function DELETE(request: NextRequest) {
   if (!id) return NextResponse.json({ error: 'id kerak' }, { status: 400 });
 
   try {
-    const ok = await deleteLabOrder(id, session.clinicId);
+    // Shifokor faqat o'zi yaratgan buyurtmani o'chiradi.
+    const ok = await deleteLabOrder(id, session.clinicId, session.id);
     if (!ok) return NextResponse.json({ error: 'Topilmadi' }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return serverError(e);
   }
 }
 

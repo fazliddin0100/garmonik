@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import type { ClinicPortalSession } from '@/lib/auth/session-guards';
 import { sessionPersonName } from '@/lib/auth/session-guards';
@@ -247,7 +248,7 @@ export async function GET(request: NextRequest) {
     })),
   });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Hisobot yuklanmadi';
+    const message = publicErrorMessage(error, 'Hisobot yuklanmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

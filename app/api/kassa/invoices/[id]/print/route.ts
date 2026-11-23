@@ -5,6 +5,7 @@ import { getInvoiceForReceipt } from "@/lib/kassa/invoice-receipt";
 import { getReceiptPrinterConfig } from "@/lib/kassa/receipt-print-config";
 import { sendEscPosToNetworkPrinter } from "@/lib/kassa/receipt-printer";
 import { getClinicName } from "@/lib/kassa/receipt-branding";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 
 function resolveReceiptWidth(
   searchParams: URLSearchParams,
@@ -121,8 +122,11 @@ export async function POST(
       width: effectiveWidth,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Printerga yuborib bo'lmadi";
-    return NextResponse.json({ error: message }, { status: 502 });
+    return kassaErrorResponse(
+      error,
+      "Printerga yuborib bo'lmadi. Printer yoqilganini va ulanganini tekshiring.",
+      "POST /api/kassa/invoices/[id]/print failed",
+      502
+    );
   }
 }

@@ -4,7 +4,8 @@
  */
 
 import { query, queryOne } from '@/lib/db/query';
-import { randomInt } from 'crypto';
+import { createHmac, randomInt } from 'crypto';
+import { getJwtSecret } from '@/lib/db/env';
 
 export type PasswordResetAccountKind = 'admin' | 'staff';
 
@@ -16,6 +17,14 @@ export function normalizeResetLogin(login: string): string {
 
 function sixDigitCode(): string {
   return String(randomInt(100000, 1000000));
+}
+
+/**
+ * Bazada kodning o'zi emas, HMAC'i saqlanadi: baza (yoki zaxira nusxa) o'qilsa ham faol
+ * kodlarni bilib bo'lmaydi. Kalit — server siri (JWT_SECRET), 6 xonali kodni oflayn terib bo'lmaydi.
+ */
+function codeDigest(loginNorm: string, code: string): string {
+  return createHmac('sha256', getJwtSecret()).update(`pwreset:${loginNorm}:${code.trim()}`).digest('hex');
 }
 
 export async function savePasswordResetChallenge(
@@ -36,7 +45,7 @@ export async function savePasswordResetChallenge(
     [
       clinicId,
       loginNorm,
-      code,
+      codeDigest(loginNorm, code),
       accountKind,
       new Date(Date.now() + PASSWORD_RESET_TTL_MS).toISOString(),
     ],
@@ -58,7 +67,7 @@ export async function takePasswordResetChallenge(
        and code = $3
        and expires_at > $4
      limit 1`,
-    [clinicId, loginNorm, code.trim(), now],
+    [clinicId, loginNorm, codeDigest(loginNorm, code), now],
   );
   if (!data) return null;
   await query('delete from public.password_reset_tokens where id = $1', [data.id]);

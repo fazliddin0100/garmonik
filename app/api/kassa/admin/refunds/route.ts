@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession, logAudit } from "@/lib/kassa/auth";
 import { listRefundableInvoices, refundInvoiceAmount } from "@/lib/kassa/admin-corrections";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { z } from "zod";
 
 export async function GET(request: NextRequest) {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = schema.parse(await request.json());
-    const invoice = await refundInvoiceAmount({
+    const { invoice, audit } = await refundInvoiceAmount({
       ...body,
       adminId: session.id,
     });
@@ -49,6 +50,9 @@ export async function POST(request: NextRequest) {
         refundAmount: body.refundAmount,
         paymentId: body.paymentId,
         note: body.note,
+        old: { amountPaid: audit.previousAmountPaid, status: audit.previousStatus },
+        new: { amountPaid: audit.newAmountPaid, status: audit.newStatus },
+        paymentTypeId: audit.paymentTypeId,
       })
     );
 
@@ -57,7 +61,6 @@ export async function POST(request: NextRequest) {
     if (e instanceof z.ZodError) {
       return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
     }
-    const message = e instanceof Error ? e.message : "Qaytarishda xatolik";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return kassaErrorResponse(e, "Qaytarishda xatolik", "POST /api/kassa/admin/refunds failed");
   }
 }

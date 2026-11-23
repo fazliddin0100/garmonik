@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { getDoctorToolsSession } from '@/lib/gormonik-plus/doctor-access';
 import { listDoctorQueue } from '@/lib/queue/doctor-queue';
 import { NextRequest, NextResponse } from 'next/server';
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
     const items = await listDoctorQueue(session.id);
     return NextResponse.json({ items });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Navbat yuklanmadi';
+    const message = publicErrorMessage(error, 'Navbat yuklanmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

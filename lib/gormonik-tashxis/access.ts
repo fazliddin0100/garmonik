@@ -22,7 +22,7 @@ export type TashxisContext = {
  *  - shifokor kabinetiga kirgan klinika administratori (routeGroup = clinical);
  *  - yoki GORMONIK_TASHXIS_EDITOR_LOGINS da vergul bilan ko‘rsatilgan shifokor loginlari.
  */
-function isEditor(session: DoctorToolsSession): boolean {
+export function isEditor(session: DoctorToolsSession): boolean {
   if (session.kind === 'admin') return true;
   const list = (process.env.GORMONIK_TASHXIS_EDITOR_LOGINS ?? '')
     .split(',')

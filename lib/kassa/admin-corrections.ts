@@ -1,5 +1,6 @@
+import { KassaUserError } from "./errors";
 import { computeExpenseStatus } from "./expense-payments";
-import { computeInvoiceStatus } from "./invoice-payments";
+import { computeInvoiceStatus, lockInvoiceRow } from "./invoice-payments";
 import { getDateRangeFromStrings, getDayRangeFromDateString, getMonthRangeFromString, parseClinicDateString } from "./date";
 import { OTHER_EXPENSE_CATEGORY } from "./expenses";
 import { prisma } from "./prisma";
@@ -39,7 +40,7 @@ export async function syncInvoiceFinancials(invoiceId: string) {
   });
 
   if (!invoice) {
-    throw new Error("Chek topilmadi");
+    throw new KassaUserError("Chek topilmadi");
   }
 
   // Bekor qilingan qarzni qayta tiriltirmaslik
@@ -92,7 +93,7 @@ export async function syncExpenseFinancials(expenseId: string) {
   });
 
   if (!expense) {
-    throw new Error("Xarajat topilmadi");
+    throw new KassaUserError("Xarajat topilmadi");
   }
 
   const total = toNumber(expense.amount);
@@ -115,7 +116,7 @@ export async function correctInvoicePaymentAmount(
   amount: number
 ) {
   if (amount < 0) {
-    throw new Error("Summa manfiy bo'lishi mumkin emas");
+    throw new KassaUserError("Summa manfiy bo'lishi mumkin emas");
   }
 
   const payment = await prisma.invoicePayment.findUnique({
@@ -123,7 +124,7 @@ export async function correctInvoicePaymentAmount(
   });
 
   if (!payment) {
-    throw new Error("To'lov topilmadi");
+    throw new KassaUserError("To'lov topilmadi");
   }
 
   await prisma.invoicePayment.update({
@@ -144,7 +145,7 @@ export async function correctInvoiceAmounts(
   });
 
   if (!invoice) {
-    throw new Error("Chek topilmadi");
+    throw new KassaUserError("Chek topilmadi");
   }
 
   const update: {
@@ -156,7 +157,7 @@ export async function correctInvoiceAmounts(
 
   if (data.total != null) {
     if (data.total <= 0) {
-      throw new Error("Jami summa 0 dan katta bo'lishi kerak");
+      throw new KassaUserError("Jami summa 0 dan katta bo'lishi kerak");
     }
     const discount = data.discount ?? toNumber(invoice.discount);
     update.total = data.total;
@@ -164,7 +165,7 @@ export async function correctInvoiceAmounts(
     update.subtotal = data.total + discount;
   } else if (data.discount != null) {
     if (data.discount < 0) {
-      throw new Error("Chegirma manfiy bo'lishi mumkin emas");
+      throw new KassaUserError("Chegirma manfiy bo'lishi mumkin emas");
     }
     const currentSubtotal =
       toNumber(invoice.subtotal) > 0
@@ -177,10 +178,10 @@ export async function correctInvoiceAmounts(
 
   if (data.amountPaid != null) {
     if (data.amountPaid < 0) {
-      throw new Error("To'langan summa manfiy bo'lishi mumkin emas");
+      throw new KassaUserError("To'langan summa manfiy bo'lishi mumkin emas");
     }
     if (invoice.payments.length > 0) {
-      throw new Error(
+      throw new KassaUserError(
         "Bu chekda alohida to'lovlar bor. Avval to'lov summasini tahrirlang"
       );
     }
@@ -188,7 +189,7 @@ export async function correctInvoiceAmounts(
   }
 
   if (Object.keys(update).length === 0) {
-    throw new Error("O'zgartirish uchun kamida bitta summa kiriting");
+    throw new KassaUserError("O'zgartirish uchun kamida bitta summa kiriting");
   }
 
   await prisma.invoice.update({
@@ -201,12 +202,12 @@ export async function correctInvoiceAmounts(
 
 export async function correctExpenseAmount(expenseId: string, amount: number) {
   if (amount <= 0) {
-    throw new Error("Xarajat summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("Xarajat summasi 0 dan katta bo'lishi kerak");
   }
 
   const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
   if (!expense) {
-    throw new Error("Xarajat topilmadi");
+    throw new KassaUserError("Xarajat topilmadi");
   }
 
   await prisma.expense.update({
@@ -222,7 +223,7 @@ export async function correctExpensePaymentAmount(
   amount: number
 ) {
   if (amount < 0) {
-    throw new Error("Summa manfiy bo'lishi mumkin emas");
+    throw new KassaUserError("Summa manfiy bo'lishi mumkin emas");
   }
 
   const payment = await prisma.expensePayment.findUnique({
@@ -230,7 +231,7 @@ export async function correctExpensePaymentAmount(
   });
 
   if (!payment) {
-    throw new Error("To'lov topilmadi");
+    throw new KassaUserError("To'lov topilmadi");
   }
 
   await prisma.expensePayment.update({
@@ -246,7 +247,7 @@ export async function correctExpensePaidAmount(
   amountPaid: number
 ) {
   if (amountPaid < 0) {
-    throw new Error("To'langan summa manfiy bo'lishi mumkin emas");
+    throw new KassaUserError("To'langan summa manfiy bo'lishi mumkin emas");
   }
 
   const expense = await prisma.expense.findUnique({
@@ -255,7 +256,7 @@ export async function correctExpensePaidAmount(
   });
 
   if (!expense) {
-    throw new Error("Xarajat topilmadi");
+    throw new KassaUserError("Xarajat topilmadi");
   }
 
   if (expense.payments.length === 1) {
@@ -264,7 +265,7 @@ export async function correctExpensePaidAmount(
       data: { amount: amountPaid },
     });
   } else if (expense.payments.length > 1) {
-    throw new Error(
+    throw new KassaUserError(
       "Bir nechta to'lov bor. Har bir to'lovni alohida tahrirlang"
     );
   } else {
@@ -290,21 +291,21 @@ export async function correctExpenseDetails(
   }
 ) {
   if (data.amount <= 0) {
-    throw new Error("Xarajat summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("Xarajat summasi 0 dan katta bo'lishi kerak");
   }
   if (data.amountPaid < 0) {
-    throw new Error("To'langan summa manfiy bo'lishi mumkin emas");
+    throw new KassaUserError("To'langan summa manfiy bo'lishi mumkin emas");
   }
   if (data.amountPaid > data.amount) {
-    throw new Error("To'langan summa jami xarajatdan oshmasligi kerak");
+    throw new KassaUserError("To'langan summa jami xarajatdan oshmasligi kerak");
   }
   if (data.category === OTHER_EXPENSE_CATEGORY && !data.categoryDetail?.trim()) {
-    throw new Error("Boshqa xarajat turini kiriting");
+    throw new KassaUserError("Boshqa xarajat turini kiriting");
   }
 
   const hasDebt = data.amountPaid > 0 && data.amountPaid < data.amount;
   if (hasDebt && !data.payeeName?.trim()) {
-    throw new Error("Qisman to'lov uchun kimga qarz ekanligini kiriting");
+    throw new KassaUserError("Qisman to'lov uchun kimga qarz ekanligini kiriting");
   }
 
   const expense = await prisma.expense.findUnique({
@@ -313,7 +314,7 @@ export async function correctExpenseDetails(
   });
 
   if (!expense) {
-    throw new Error("Xarajat topilmadi");
+    throw new KassaUserError("Xarajat topilmadi");
   }
 
   await prisma.expense.update({
@@ -342,7 +343,7 @@ export async function correctExpenseDetails(
       0
     );
     if (Math.abs(currentPaid - data.amountPaid) > 0.01) {
-      throw new Error(
+      throw new KassaUserError(
         "Bir nechta to'lov bor. To'langan summani alohida to'lovlar orqali tahrirlang"
       );
     }
@@ -440,16 +441,16 @@ export async function cancelInvoiceDebt(invoiceId: string, note?: string) {
   });
 
   if (!invoice) {
-    throw new Error("Chek topilmadi");
+    throw new KassaUserError("Chek topilmadi");
   }
 
   if (invoice.status !== "PARTIALLY_PAID" && invoice.status !== "PENDING") {
-    throw new Error("Faqat ochiq qarzli chekni bekor qilish mumkin");
+    throw new KassaUserError("Faqat ochiq qarzli chekni bekor qilish mumkin");
   }
 
   const balanceDue = toNumber(invoice.balanceDue);
   if (balanceDue <= 0) {
-    throw new Error("Bu chekda ochiq qarz yo'q");
+    throw new KassaUserError("Bu chekda ochiq qarz yo'q");
   }
 
   const trimmedNote = note?.trim();
@@ -544,74 +545,111 @@ export async function refundInvoiceAmount(params: {
   paymentId?: string;
   note?: string;
 }) {
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: params.invoiceId },
-    include: {
-      patient: true,
-      payments: { orderBy: { createdAt: "asc" } },
-    },
-  });
-
-  if (!invoice) {
-    throw new Error("Chek topilmadi");
+  if (!(params.refundAmount > 0)) {
+    throw new KassaUserError("Qaytarish summasi 0 dan katta bo'lishi kerak");
   }
 
-  if (invoice.status === "CANCELLED" || invoice.status === "REFUNDED") {
-    throw new Error("Bu chek uchun qaytarish mumkin emas");
-  }
+  const refundAmount = Math.round(params.refundAmount * 100) / 100;
 
-  const amountPaid = toNumber(invoice.amountPaid);
-  if (amountPaid <= 0) {
-    throw new Error("Qaytarish uchun to'lov topilmadi");
-  }
-
-  if (params.refundAmount <= 0) {
-    throw new Error("Qaytarish summasi 0 dan katta bo'lishi kerak");
-  }
-
-  if (params.refundAmount > amountPaid) {
-    throw new Error(
-      `Maksimal qaytarish: ${amountPaid.toLocaleString("uz-UZ")} so'm`
-    );
-  }
-
-  if (params.paymentId) {
-    const payment = invoice.payments.find((item) => item.id === params.paymentId);
-    if (!payment) {
-      throw new Error("To'lov topilmadi");
-    }
-    if (toNumber(payment.amount) <= 0) {
-      throw new Error("Bu yozuvdan qaytarib bo'lmaydi");
-    }
-    if (params.refundAmount > toNumber(payment.amount)) {
-      throw new Error("Bu to'lovdan ko'p qaytarib bo'lmaydi");
-    }
-  }
-
-  const newAmountPaid = amountPaid - params.refundAmount;
-  const newBalanceDue = 0;
-  const status = resolveStatusAfterRefund(newAmountPaid);
-
-  const trimmedNote = params.note?.trim();
-  const referralNote = trimmedNote
-    ? [
-        invoice.referralNote,
-        `Pul qaytarildi: ${trimmedNote} (${params.refundAmount.toLocaleString("uz-UZ")} so'm)`,
-      ]
-        .filter(Boolean)
-        .join(" | ")
-    : invoice.referralNote;
-
+  // Barcha tekshiruvlar qulflangan chek qatorida, tranzaksiya ichida bajariladi:
+  // parallel ikkita qaytarish bir xil "amountPaid" ni o'qiy olmaydi.
   return prisma.$transaction(async (tx) => {
+    await lockInvoiceRow(tx, params.invoiceId);
+
+    const invoice = await tx.invoice.findUnique({
+      where: { id: params.invoiceId },
+      include: {
+        patient: true,
+        payments: { orderBy: { createdAt: "asc" } },
+      },
+    });
+
+    if (!invoice) {
+      throw new KassaUserError("Chek topilmadi", 404);
+    }
+
+    if (invoice.status === "CANCELLED" || invoice.status === "REFUNDED") {
+      throw new KassaUserError("Bu chek uchun qaytarish mumkin emas");
+    }
+
+    // Haqiqiy to'langan summa: to'lov yozuvlari bo'lsa — ularning yig'indisi
+    // (oldingi qaytarishlar manfiy yozuv sifatida hisobga olinadi)
+    const amountPaid =
+      invoice.payments.length > 0
+        ? invoice.payments.reduce((sum, p) => sum + toNumber(p.amount), 0)
+        : toNumber(invoice.amountPaid);
+
+    if (amountPaid <= 0) {
+      throw new KassaUserError("Qaytarish uchun to'lov topilmadi");
+    }
+
+    if (refundAmount > amountPaid + 0.001) {
+      throw new KassaUserError(
+        `Maksimal qaytarish: ${amountPaid.toLocaleString("uz-UZ")} so'm`,
+        409
+      );
+    }
+
     const matchedPayment = params.paymentId
       ? invoice.payments.find((item) => item.id === params.paymentId)
-      : invoice.payments[0];
+      : invoice.payments.find((item) => toNumber(item.amount) > 0) ?? invoice.payments[0];
+
+    if (params.paymentId) {
+      if (!matchedPayment) {
+        throw new KassaUserError("To'lov topilmadi");
+      }
+      const paymentAmount = toNumber(matchedPayment.amount);
+      if (paymentAmount <= 0) {
+        throw new KassaUserError("Bu yozuvdan qaytarib bo'lmaydi");
+      }
+      if (refundAmount > paymentAmount + 0.001) {
+        throw new KassaUserError("Bu to'lovdan ko'p qaytarib bo'lmaydi");
+      }
+    }
+
+    // Qaytarish yozuvlari asl to'lovga bog'lanmagan, shuning uchun to'lov turi
+    // bo'yicha hisoblaymiz: shu turdagi to'lovlar minus shu turdagi oldingi qaytarishlar.
+    if (matchedPayment) {
+      const sameType = invoice.payments.filter(
+        (p) => p.paymentTypeId === matchedPayment.paymentTypeId
+      );
+      const paidByType = sameType
+        .filter((p) => toNumber(p.amount) > 0)
+        .reduce((sum, p) => sum + toNumber(p.amount), 0);
+      const refundedByType = sameType
+        .filter((p) => toNumber(p.amount) < 0)
+        .reduce((sum, p) => sum - toNumber(p.amount), 0);
+      const remainingByType = Math.max(0, paidByType - refundedByType);
+
+      if (refundAmount > remainingByType + 0.001) {
+        throw new KassaUserError(
+          `Bu to'lov turi bo'yicha maksimal qaytarish: ${remainingByType.toLocaleString(
+            "uz-UZ"
+          )} so'm (oldingi qaytarishlar hisobga olingan)`,
+          409
+        );
+      }
+    }
+
+    const newAmountPaid = Math.max(0, amountPaid - refundAmount);
+    const newBalanceDue = 0;
+    const status = resolveStatusAfterRefund(newAmountPaid);
+
+    const trimmedNote = params.note?.trim();
+    const referralNote = trimmedNote
+      ? [
+          invoice.referralNote,
+          `Pul qaytarildi: ${trimmedNote} (${refundAmount.toLocaleString("uz-UZ")} so'm)`,
+        ]
+          .filter(Boolean)
+          .join(" | ")
+      : invoice.referralNote;
 
     const paymentTypeId =
       (matchedPayment ? matchedPayment.paymentTypeId : undefined) ?? invoice.paymentTypeId;
 
     if (!paymentTypeId) {
-      throw new Error("To'lov turi topilmadi");
+      throw new KassaUserError("To'lov turi topilmadi");
     }
 
     // Qaytarilgan summa chekni qabul qilgan kassir hisobotidan kamayishi uchun
@@ -623,12 +661,12 @@ export async function refundInvoiceAmount(params: {
         invoiceId: params.invoiceId,
         cashierId: cashierIdForRefund,
         paymentTypeId,
-        amount: -params.refundAmount,
+        amount: -refundAmount,
         changeAmount: 0,
       },
     });
 
-    return tx.invoice.update({
+    const updated = await tx.invoice.update({
       where: { id: params.invoiceId },
       data: {
         amountPaid: newAmountPaid,
@@ -639,5 +677,16 @@ export async function refundInvoiceAmount(params: {
       },
       include: refundableInvoiceInclude,
     });
+
+    return {
+      invoice: updated,
+      audit: {
+        previousAmountPaid: amountPaid,
+        previousStatus: invoice.status,
+        newAmountPaid,
+        newStatus: status,
+        paymentTypeId,
+      },
+    };
   });
 }

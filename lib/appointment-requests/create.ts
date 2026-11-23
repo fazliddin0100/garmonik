@@ -16,8 +16,9 @@ export type AppointmentRequestCreateInput = {
   source: string;
 };
 
+/** Har bir matn maydoni 300 belgigacha qisqartiriladi — ommaviy forma orqali ulkan matn yuborilmasin. */
 function normalizeText(v: unknown): string {
-  return typeof v === 'string' ? v.trim() : '';
+  return typeof v === 'string' ? v.trim().slice(0, 300) : '';
 }
 
 export function nextAppointmentRequestQueueNumber(existing: string[]): string {

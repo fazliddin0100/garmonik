@@ -8,7 +8,8 @@ export const maxDuration = 180;
 
 const MAX_IMAGES = 6;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_PROMPT_CHARS = 400_000;
+const MAX_PROMPT_CHARS = 200_000;
+const MAX_TOTAL_IMAGE_BYTES = 15 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 /**
@@ -41,6 +42,9 @@ export async function POST(request: NextRequest) {
     const files = form.getAll('images').filter((v): v is File => typeof v === 'object' && v !== null && 'arrayBuffer' in v);
     if (files.length > MAX_IMAGES) {
       return NextResponse.json({ error: 'Расмлар кўп', code: 'prompt_too_large' }, { status: 413 });
+    }
+    if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_IMAGE_BYTES) {
+      return NextResponse.json({ error: 'Расмлар жами ҳажми катта', code: 'prompt_too_large' }, { status: 413 });
     }
     const images: AiImage[] = [];
     for (const f of files) {

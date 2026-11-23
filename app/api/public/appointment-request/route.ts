@@ -1,4 +1,4 @@
-import { clientIpFromHeaders } from '@/lib/server/client-ip';
+import { clientIpFromHeaders, createRateLimiter } from '@/lib/server/client-ip';
 import {
   createAppointmentRequestForClinic,
   parseAppointmentRequestCreateBody,
@@ -8,22 +8,12 @@ import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import { blockedIpResponse, isRequestIpBlocked } from '@/lib/server/ip-block';
 import { NextRequest, NextResponse } from 'next/server';
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+// Har IP: daqiqasiga 5 ta, soatiga 20 ta ariza. Xotira cheklangan (createRateLimiter o'zi tozalaydi).
+const perMinute = createRateLimiter({ windowMs: 60_000, max: 5 });
+const perHour = createRateLimiter({ windowMs: 60 * 60_000, max: 20 });
 
 function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const bucket = rateLimitBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateLimitBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false;
-  }
-  bucket.count++;
-  return true;
+  return perMinute(ip) && perHour(ip);
 }
 
 function getClientIp(request: NextRequest): string {

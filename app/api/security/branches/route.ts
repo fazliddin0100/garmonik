@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { listClinicBranches } from '@/lib/filials/branches';
 import { provisionClinicBranch } from '@/lib/filials/provision-branch';
 import { requireSuperadminApiSession } from '@/lib/server/require-superadmin-api';
@@ -7,7 +8,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 function publicError(error: unknown, fallback: string): string {
-  const message = error instanceof Error ? error.message : fallback;
+  const message = publicErrorMessage(error, fallback);
   return message.replace(/postgres(?:ql)?:\/\/\S+/gi, '[database]').slice(0, 400);
 }
 

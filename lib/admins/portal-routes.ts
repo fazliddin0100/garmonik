@@ -87,7 +87,7 @@ export function adminRoleLabelToJwtRouteGroup(
   if (CLINICAL.has(t)) return 'clinical';
   if (LAB.has(t)) return 'laboratory';
   if (NURSING.has(t)) return 'nursing';
-  if (OFFICE.has(t)) return 'office';
+  if (OFFICE.has(t) || folded.startsWith('joylar')) return 'office';
   if (
     FINANCE.has(t) ||
     folded.includes('buxgalter') ||
@@ -117,7 +117,36 @@ export function adminRoleLabelToJwtRouteGroup(
   /** Xo‘jalik / oshxona xodimi — oshxona kabineti */
   if (folded.includes('xojalik')) return 'kitchen';
   if (folded.includes('yurist') || folded.includes('xavfsizlik')) return 'no_portal';
-  return 'admin_only';
+  if (isDirectorRoleText(folded)) return 'admin_only';
+  // Tanilmagan (yangi, xato yozilgan, erkin matn) rol endi klinika direktori huquqini olmaydi.
+  return 'no_portal';
+}
+
+/**
+ * Rol nomi hech bir ma'lum guruhga mos kelmadi (bo'sh, eski yoki erkin matn).
+ * Login paytida bunday hisoblar uchun bazadagi saqlangan guruh ishlatiladi (superadmin'dan tashqari).
+ */
+export function isUnrecognizedAdminRoleLabel(
+  roleLabel: string | undefined | null,
+  login?: string | undefined | null,
+): boolean {
+  if (adminRoleLabelToJwtRouteGroup(roleLabel, login) !== 'no_portal') return false;
+  const folded = foldRoleText(typeof roleLabel === 'string' ? roleLabel : '');
+  return !(folded.includes('yurist') || folded.includes('xavfsizlik'));
+}
+
+/** Klinika direktori (to'liq admin) deb tan olinadigan rol nomlari. */
+function isDirectorRoleText(folded: string): boolean {
+  if (!folded) return false;
+  if (folded === 'admin' || folded === 'administrator' || folded === 'administratorlar') {
+    return true;
+  }
+  return (
+    folded.includes('direktor') ||
+    folded.includes('rahbar') ||
+    folded.startsWith('administrator') ||
+    folded.startsWith('bosh admin')
+  );
 }
 
 /** Kirishdan keyin bosh sahifa */

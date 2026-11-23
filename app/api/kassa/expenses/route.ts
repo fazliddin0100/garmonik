@@ -15,6 +15,7 @@ import { createExpenseWithPayment } from "@/lib/kassa/expense-payments";
 import { getExpenseDebtStats } from "@/lib/kassa/expense-debts";
 import type { Prisma } from ".prisma/kassa-client";
 import { prisma } from "@/lib/kassa/prisma";
+import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -205,7 +206,6 @@ export async function POST(request: NextRequest) {
       const msg = e.issues[0]?.message || "Ma'lumotlar noto'g'ri";
       return NextResponse.json({ error: msg }, { status: 400 });
     }
-    const message = e instanceof Error ? e.message : "Saqlashda xatolik";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return kassaErrorResponse(e, "Saqlashda xatolik", "POST /api/kassa/expenses failed");
   }
 }

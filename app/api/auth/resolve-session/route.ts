@@ -9,5 +9,12 @@ export async function GET(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ kind: 'none' as const }, { status: 200 });
   }
-  return NextResponse.json(session, { status: 200 });
+  // Ichki maydonlar (databaseName — filial bazasi nomi, clinicId) mijozga qaytarilmaydi.
+  const { databaseName: _db, clinicId: _clinic, ...publicFields } = session as typeof session & {
+    databaseName?: string;
+    clinicId?: string;
+  };
+  void _db;
+  void _clinic;
+  return NextResponse.json(publicFields, { status: 200 });
 }

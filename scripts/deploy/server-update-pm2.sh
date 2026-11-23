@@ -45,6 +45,12 @@ npm ci
 log "Migratsiya..."
 npm run deploy:setup-db
 
+# Kadrlar hujjatlari endi public/ da emas — eski fayllar bo'lsa storage/ ga ko'chiriladi.
+if [[ -d public/uploads/kadrlar || -d .next/standalone/public/uploads/kadrlar ]]; then
+  log "Kadrlar hujjatlarini storage/ ga ko'chirish..."
+  bash scripts/deploy/move-kadrlar-uploads.sh
+fi
+
 log "Build..."
 npm run build
 

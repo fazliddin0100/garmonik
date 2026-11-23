@@ -76,3 +76,7 @@ ozgarishlar/
 # VPS yangilanish paketlari
 /dist/
 /.yangila/
+
+# Kadrlar hujjatlari (obyektivka) — public/ da emas, himoyalangan storage/ da
+/public/uploads/kadrlar/
+/storage/

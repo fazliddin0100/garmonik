@@ -1,3 +1,4 @@
+import { publicErrorMessage } from '@/lib/server/public-error';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import { listLaboratoryQueue } from '@/lib/queue/laboratory-queue';
 import { NextRequest, NextResponse } from 'next/server';
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const items = await listLaboratoryQueue();
     return NextResponse.json({ items });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Navbat yuklanmadi';
+    const message = publicErrorMessage(error, 'Navbat yuklanmadi');
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

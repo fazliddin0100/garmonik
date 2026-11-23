@@ -1,3 +1,4 @@
+import { KassaUserError } from "./errors";
 import type { ExpenseStatus, PaymentType } from ".prisma/kassa-client";
 import {
   chargePaymentGateway,
@@ -62,7 +63,7 @@ export async function createExpenseWithPayment(params: {
   const paid = Math.min(params.amountPaid, total);
 
   if (paid <= 0) {
-    throw new Error("To'lov summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("To'lov summasi 0 dan katta bo'lishi kerak");
   }
 
   const balanceDue = Math.max(0, total - paid);
@@ -137,24 +138,24 @@ export async function createExpenseDebt(params: {
 }) {
   const payeeName = params.payeeName.trim();
   if (!payeeName) {
-    throw new Error("Kimga qarz ekanligini kiriting");
+    throw new KassaUserError("Kimga qarz ekanligini kiriting");
   }
 
   const total = params.amount;
   if (total <= 0) {
-    throw new Error("Qarz summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("Qarz summasi 0 dan katta bo'lishi kerak");
   }
 
   const paid = Math.min(Math.max(0, params.amountPaid ?? 0), total);
   if (paid >= total) {
-    throw new Error(
+    throw new KassaUserError(
       "To'liq to'langan xarajat uchun «Xarajatlar» bo'limidan foydalaning",
     );
   }
 
   if (paid > 0) {
     if (!params.paymentTypeId) {
-      throw new Error("Hozir to'lanadigan summa uchun to'lov turini tanlang");
+      throw new KassaUserError("Hozir to'lanadigan summa uchun to'lov turini tanlang");
     }
     return createExpenseWithPayment({
       category: params.category,
@@ -210,16 +211,16 @@ export async function applyExpensePayment(params: {
   });
 
   if (!expense) {
-    throw new Error("Xarajat topilmadi");
+    throw new KassaUserError("Xarajat topilmadi");
   }
 
   if (expense.status !== "PARTIALLY_PAID") {
-    throw new Error("Bu xarajat uchun qarz qolmagan");
+    throw new KassaUserError("Bu xarajat uchun qarz qolmagan");
   }
 
   const balanceDue = toNumber(expense.balanceDue);
   if (balanceDue <= 0) {
-    throw new Error("Bu xarajat uchun qarz qolmagan");
+    throw new KassaUserError("Bu xarajat uchun qarz qolmagan");
   }
 
   const paymentType = await resolvePaymentType(params.payment.paymentTypeId);
@@ -228,11 +229,11 @@ export async function applyExpensePayment(params: {
   const paymentAmount = params.payment.amount;
 
   if (paymentAmount <= 0) {
-    throw new Error("To'lov summasi 0 dan katta bo'lishi kerak");
+    throw new KassaUserError("To'lov summasi 0 dan katta bo'lishi kerak");
   }
 
   if (!allowOverpay && paymentAmount > balanceDue) {
-    throw new Error(`Maksimal to'lov: ${balanceDue.toLocaleString("uz-UZ")} so'm`);
+    throw new KassaUserError(`Maksimal to'lov: ${balanceDue.toLocaleString("uz-UZ")} so'm`);
   }
 
   const appliedAmount = allowOverpay

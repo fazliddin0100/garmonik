@@ -251,11 +251,17 @@ export async function updateLabOrderStatus(
   return row ? parseLabOrder(row) : null;
 }
 
-export async function deleteLabOrder(id: string, clinicId: string): Promise<boolean> {
-  const res = await query(
-    `delete from public.lab_orders where id = $1 and clinic_id = $2`,
-    [id, clinicId],
-  );
+export async function deleteLabOrder(
+  id: string,
+  clinicId: string,
+  doctorUserId?: string,
+): Promise<boolean> {
+  const res = doctorUserId ?
+      await query(
+        `delete from public.lab_orders where id = $1 and clinic_id = $2 and doctor_user_id = $3`,
+        [id, clinicId, doctorUserId],
+      )
+    : await query(`delete from public.lab_orders where id = $1 and clinic_id = $2`, [id, clinicId]);
   return (res.rowCount ?? 0) > 0;
 }
 

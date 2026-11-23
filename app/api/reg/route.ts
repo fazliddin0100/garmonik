@@ -1,4 +1,5 @@
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
+import { passwordPolicyError } from '@/lib/auth/password-policy';
 import { getDefaultClinicId } from '@/lib/server/default-clinic';
 import {
   findStaffRegistrationByLogin,
@@ -56,6 +57,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Ro'yxatdan o'tish faqat administrator uchun" },
         { status: 401 },
+      );
+    }
+    if (
+      admin.routeGroup !== 'admin_only' &&
+      admin.routeGroup !== 'superadmin' &&
+      admin.routeGroup !== 'hr'
+    ) {
+      return NextResponse.json(
+        { error: 'Xodimni faqat klinika direktori yoki kadrlar bo‘limi ro‘yxatdan o‘tkazadi' },
+        { status: 403 },
       );
     }
 
@@ -128,6 +139,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    {
+      const weak = passwordPolicyError(String(password ?? ''), String(login ?? ''));
+      if (weak) return NextResponse.json({ error: weak }, { status: 400 });
+    }
     const hashedPassword = await bcrypt.hash(password, 12);
     const clinicId = await getDefaultClinicId();
 

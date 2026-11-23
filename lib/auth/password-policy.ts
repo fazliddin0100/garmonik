@@ -25,6 +25,10 @@ export function passwordPolicyError(password: string, login?: string | null): st
     return `Parol kamida ${MIN_LENGTH} belgidan iborat bo‘lishi kerak`;
   }
   if (password.length > 200) return 'Parol juda uzun';
+  // Ba'zi login oynalari parolni trim qiladi — bosh/oxiridagi bo'sh joy kirishni buzadi.
+  if (password !== password.trim()) {
+    return 'Parol boshida yoki oxirida bo‘sh joy bo‘lmasligi kerak';
+  }
   const p = password.trim().toLowerCase();
   const l = (login ?? '').trim().toLowerCase();
   if (l && (p === l || p.includes(l) || l.includes(p))) {

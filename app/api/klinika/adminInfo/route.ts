@@ -1,5 +1,6 @@
 import { adminRoleLabelToJwtRouteGroup } from '@/lib/admins/portal-routes';
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
+import { passwordPolicyError } from '@/lib/auth/password-policy';
 import {
   createPortalAuthUser,
   deletePortalAuthUser,
@@ -48,11 +49,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (adminPassword.length < 6) {
-      return NextResponse.json(
-        { error: "Parol kamida 6 ta belgidan iborat bo'lishi kerak" },
-        { status: 400 },
-      );
+    {
+      const weak = passwordPolicyError(adminPassword, adminLogin);
+      if (weak) return NextResponse.json({ error: weak }, { status: 400 });
     }
 
     const adminCount = await queryOne<{ n: string }>(

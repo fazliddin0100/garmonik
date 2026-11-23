@@ -19,7 +19,12 @@ import { insertPortalProfile } from '@/lib/db/portal-profiles';
 import { query, queryOne } from '@/lib/db/query';
 
 const LOGIN = 'superadmin';
-const PASSWORD = process.env.SUPERADMIN_PASSWORD || randomBytes(16).toString('hex');
+/**
+ * `SUPERADMIN_PASSWORD` berilsa — parol shu qiymatga o'rnatiladi.
+ * Berilmasa: mavjud super admin paroliga TEGILMAYDI (har deployda parol yo'qolmasligi uchun);
+ * super admin hali yo'q bo'lsa — tasodifiy parol yaratilib, bir marta konsolga chiqariladi.
+ */
+const ENV_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim() || '';
 const EMAIL = 'superadmin@garmonik.admin.local';
 const ROLE_LABEL = 'Super administrator';
 const ROUTE_GROUP = 'superadmin';
@@ -58,7 +63,9 @@ async function findSuperadmin(): Promise<ProfileHit | null> {
 
 async function markSuperadmin(profile: ProfileHit): Promise<void> {
   const email = profile.auth_email?.trim() || EMAIL;
-  await updatePortalAuthPassword(profile.user_id, PASSWORD);
+  if (ENV_PASSWORD) {
+    await updatePortalAuthPassword(profile.user_id, ENV_PASSWORD);
+  }
   await query(
     `update public.portal_user_profiles
      set account_kind = 'admin',
@@ -85,11 +92,16 @@ async function main(): Promise<void> {
 
   if (existing) {
     await markSuperadmin(existing);
-    console.log(`Super admin yangilandi: login=${LOGIN}`);
+    console.log(
+      ENV_PASSWORD ?
+        `Super admin yangilandi: login=${LOGIN} (parol SUPERADMIN_PASSWORD dan)`
+      : `Super admin mavjud: login=${LOGIN} (parol o'zgartirilmadi)`,
+    );
     return;
   }
 
-  const user = await createPortalAuthUser({ email: EMAIL, password: PASSWORD });
+  const password = ENV_PASSWORD || randomBytes(12).toString('base64url');
+  const user = await createPortalAuthUser({ email: EMAIL, password });
   await insertPortalProfile({
     user_id: user.id,
     clinic_id: clinicId,
@@ -102,6 +114,10 @@ async function main(): Promise<void> {
     is_active: true,
   });
   console.log(`Super admin yaratildi: login=${LOGIN}`);
+  if (!ENV_PASSWORD) {
+    console.log(`  Vaqtinchalik parol: ${password}`);
+    console.log("  Kirgandan so'ng parolni almashtiring (yoki .env ga SUPERADMIN_PASSWORD yozib, qayta ishga tushiring).");
+  }
 }
 
 main()

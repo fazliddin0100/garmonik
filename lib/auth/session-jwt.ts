@@ -5,6 +5,7 @@ import { getJwtSecret } from '@/lib/db/env';
 
 /** Sessiya JWT — maksimal 5 soat */
 const JWT_EXPIRES = '5h';
+const KASSA_JWT_EXPIRES = '30m';
 const SESSION_CLAIM = 'garmonik_session';
 
 function secretKey() {
@@ -90,8 +91,25 @@ export async function signVerifiedSession(
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(session.id)
     .setIssuedAt()
-    .setExpirationTime(JWT_EXPIRES)
+    // Kassa cookie 30 daqiqa yashaydi — token ham undan uzoq yashamasin.
+    .setExpirationTime(session.kind === 'kassa' ? KASSA_JWT_EXPIRES : JWT_EXPIRES)
     .sign(secretKey());
+}
+
+/** Token + uning chiqarilgan vaqti (parol almashtirilgandan keyin eski tokenlarni rad etish uchun). */
+export async function verifySessionTokenDetailed(
+  token: string,
+): Promise<{ session: VerifiedSession; issuedAtSec: number } | null> {
+  try {
+    const { payload } = await jwtVerify(token, secretKey(), {
+      algorithms: ['HS256'],
+    });
+    const session = (payload as Record<string, unknown>)[SESSION_CLAIM];
+    if (!isVerifiedSession(session)) return null;
+    return { session, issuedAtSec: typeof payload.iat === 'number' ? payload.iat : 0 };
+  } catch {
+    return null;
+  }
 }
 
 export async function verifySessionToken(

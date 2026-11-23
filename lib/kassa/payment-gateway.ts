@@ -1,4 +1,5 @@
 import type { PaymentPlatform } from ".prisma/kassa-client";
+import { assertGatewayTargetSafe, GatewayTargetError } from "./gateway-host";
 
 export const GATEWAY_PLATFORMS: PaymentPlatform[] = [
   "HUMO",
@@ -46,12 +47,23 @@ export type GatewayHealthResult = {
 };
 
 function buildGatewayUrl(host: string, port: number, path: string): string {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `https://${host.trim()}:${port}${normalizedPath}`;
+  return `https://${host}:${port}${path}`;
 }
 
 function buildHealthUrl(host: string, port: number): string {
-  return `https://${host.trim()}:${port}/api/health`;
+  return `https://${host}:${port}/api/health`;
+}
+
+async function resolveSafeTarget(host: string, port: number, path?: string) {
+  try {
+    return { target: await assertGatewayTargetSafe({ host, port, path }) };
+  } catch (e) {
+    if (e instanceof GatewayTargetError) {
+      return { error: e.message };
+    }
+    console.error("Gateway target validation failed:", e);
+    return { error: "Terminal manzilini tekshirib bo'lmadi" };
+  }
 }
 
 export async function checkGatewayHealth(
@@ -63,14 +75,20 @@ export async function checkGatewayHealth(
     return { online: false, error: "IP manzil kiritilmagan" };
   }
 
+  const safe = await resolveSafeTarget(host, port);
+  if (!safe.target) {
+    return { online: false, error: safe.error };
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(buildHealthUrl(host, port), {
+    const res = await fetch(buildHealthUrl(safe.target.host, safe.target.port), {
       method: "GET",
       signal: controller.signal,
       cache: "no-store",
+      redirect: "error",
     });
 
     if (res.ok) {
@@ -79,7 +97,11 @@ export async function checkGatewayHealth(
 
     return { online: false, error: `Terminal javob bermadi (${res.status})` };
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Aloqa yo'q";
+    console.error("Gateway health check failed:", e);
+    const message =
+      e instanceof Error && e.name === "AbortError"
+        ? "Terminal javob bermadi (vaqt tugadi)"
+        : "Terminal bilan aloqa yo'q";
     return { online: false, error: message };
   } finally {
     clearTimeout(timer);
@@ -94,6 +116,13 @@ export async function processGatewayPayment(
     return { success: false, error: "To'lov terminali IP manzili sozlanmagan" };
   }
 
+  // Saqlangan manzil eskirgan/qo'lda o'zgartirilgan bo'lishi mumkin — har safar qayta tekshiramiz
+  const safe = await resolveSafeTarget(request.host, request.port, request.path);
+  if (!safe.target) {
+    return { success: false, error: safe.error };
+  }
+  const target = safe.target;
+
   if (process.env.PAYMENT_GATEWAY_MOCK === "true" && process.env.NODE_ENV !== "production") {
     await new Promise((r) => setTimeout(r, 800));
     return {
@@ -107,8 +136,10 @@ export async function processGatewayPayment(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(buildGatewayUrl(request.host, request.port, request.path), {
+    const res = await fetch(buildGatewayUrl(target.host, target.port, target.path), {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       signal: controller.signal,
       body: JSON.stringify({
@@ -150,9 +181,10 @@ export async function processGatewayPayment(
     const message =
       e instanceof Error && e.name === "AbortError"
         ? "Terminal javob bermadi (vaqt tugadi)"
-        : e instanceof Error
-          ? e.message
-          : "Terminal bilan aloqa yo'q";
+        : "Terminal bilan aloqa yo'q";
+    if (!(e instanceof Error && e.name === "AbortError")) {
+      console.error("Gateway payment request failed:", e);
+    }
     return { success: false, error: message };
   } finally {
     clearTimeout(timer);

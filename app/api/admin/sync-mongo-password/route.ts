@@ -1,5 +1,7 @@
 import { getAdminSessionFromRequest } from '@/lib/auth/request-session';
 import { passwordPolicyError } from '@/lib/auth/password-policy';
+import { attachSessionCookie } from '@/lib/auth/session-cookie';
+import { isSuperAdminUser } from '@/lib/auth/superadmin';
 import {
   updatePortalAuthPassword,
   verifyPortalAuthPassword,
@@ -88,6 +90,15 @@ export async function POST(request: NextRequest) {
     if (String(profile.clinic_id) !== String(session.clinicId)) {
       return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
     }
+    if (
+      !isSelf &&
+      isSuperAdminUser(profile.staff_login || profile.auth_email || '', profile.role_label)
+    ) {
+      return NextResponse.json(
+        { error: 'Super administrator parolini faqat uning o‘zi almashtiradi' },
+        { status: 403 },
+      );
+    }
 
     await updatePortalAuthPassword(profile.user_id, newPassword);
     await logSecurityEvent({
@@ -98,10 +109,13 @@ export async function POST(request: NextRequest) {
       meta: { login: norm, self: isSelf },
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       message: 'Parol yangilandi',
     });
+    // Parol almashgach eski tokenlar bekor bo'ladi — o'z parolini almashtirgan foydalanuvchiga yangi cookie.
+    if (isSelf) await attachSessionCookie(response, session);
+    return response;
   } catch (e) {
     console.error('sync-mongo-password:', e);
     return NextResponse.json(

@@ -167,11 +167,20 @@ export async function createDoctorVisit(input: {
   return row;
 }
 
-export async function deleteDoctorVisit(id: string, clinicId: string): Promise<boolean> {
-  const result = await query(
-    `delete from public.doctor_gormonik_visits where id = $1 and clinic_id = $2`,
-    [id, clinicId],
-  );
+export async function deleteDoctorVisit(
+  id: string,
+  clinicId: string,
+  ownerUserId?: string,
+): Promise<boolean> {
+  const result = ownerUserId ?
+      await query(
+        `delete from public.doctor_gormonik_visits where id = $1 and clinic_id = $2 and doctor_user_id = $3`,
+        [id, clinicId, ownerUserId],
+      )
+    : await query(`delete from public.doctor_gormonik_visits where id = $1 and clinic_id = $2`, [
+        id,
+        clinicId,
+      ]);
   return (result.rowCount ?? 0) > 0;
 }
 

@@ -1,4 +1,4 @@
-import { clientIpFromHeaders } from '@/lib/server/client-ip';
+import { clientIpFromHeaders, createRateLimiter } from '@/lib/server/client-ip';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import type { VerifiedSession } from '@/lib/auth/session-jwt';
 import { adminCanAccessClinicResource } from '@/lib/admins/portal-routes';
@@ -9,23 +9,8 @@ import { logSecurityEvent } from '@/lib/server/security-log';
 import { readClinicResource, writeClinicResource } from '@/lib/server/clinic-resource-service';
 import { NextRequest, NextResponse } from 'next/server';
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 60;
-const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const bucket = rateLimitBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateLimitBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false;
-  }
-  bucket.count++;
-  return true;
-}
+// Har IP uchun daqiqasiga 60 ta so'rov (xotira o'zi tozalanadi).
+const checkRateLimit = createRateLimiter({ windowMs: 60_000, max: 60 });
 
 function getClientIp(request: NextRequest): string {
   return clientIpFromHeaders(request.headers) || 'unknown';
@@ -69,8 +54,13 @@ function canAccessResource(
     ) {
       return true;
     }
-    if (method === 'PUT' && key === 'patients') return true;
-    if (method === 'PUT' && key === 'queue') return true;
+    if (
+      method === 'PUT' &&
+      (key === 'patients' || key === 'queue') &&
+      CLINICAL_WRITER_ROLES.has(session.role)
+    ) {
+      return true;
+    }
     if (method === 'PUT' && key === 'lab-catalog' && session.role === 'laboratory') {
       return true;
     }
@@ -90,6 +80,32 @@ function canAccessResource(
     }
   }
   return false;
+}
+
+/** Bemorlar ro'yxati va navbatni yozishi mumkin bo'lgan xodim rollari (oshxona, dorixona, call-center — yo'q). */
+const CLINICAL_WRITER_ROLES = new Set<string>([
+  'doctor',
+  'shifokor',
+  'laboratory',
+  'nurse',
+  'head_nurse',
+  'kabinet',
+  'specialist',
+]);
+
+/**
+ * Xodim bitta so'rov bilan butun ro'yxatni o'chirib yubormasligi uchun:
+ * bo'sh ro'yxat yoki ko'p yozuvni birdaniga olib tashlash rad etiladi.
+ */
+async function rejectsMassDeletion(key: ClinicResourceKey, body: unknown): Promise<boolean> {
+  // Navbatni tozalash (yetim/statsionar qatorlar) qonuniy ravishda ko'p qatorni olib tashlaydi.
+  if (key !== 'patients') return false;
+  if (!Array.isArray(body)) return false;
+  const current = await readClinicResource(key).catch(() => null);
+  if (!Array.isArray(current)) return false;
+  const removed = current.length - body.length;
+  const limit = Math.max(5, Math.ceil(current.length * 0.1));
+  return removed > limit || (body.length === 0 && current.length > 0);
 }
 
 type Ctx = { params: Promise<{ key: string }> };
@@ -171,6 +187,19 @@ export async function PUT(request: NextRequest, ctx: Ctx) {
   }
   try {
     const body = await request.json();
+    if (session?.kind === 'staff' && (await rejectsMassDeletion(raw, body))) {
+      await logClinicDataDeniedAccess({
+        request,
+        session,
+        resourceKey: raw,
+        method: 'PUT',
+        reason: 'mass_deletion_blocked',
+      });
+      return NextResponse.json(
+        { error: 'Bir vaqtda juda ko‘p yozuvni o‘chirib bo‘lmaydi' },
+        { status: 409 },
+      );
+    }
     await writeClinicResource(raw, body);
     await logSecurityEvent({
       request,
@@ -181,9 +210,11 @@ export async function PUT(request: NextRequest, ctx: Ctx) {
     });
     return NextResponse.json({ ok: true });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Saqlab bo‘lmadi';
     console.error('clinic-data PUT', raw, e);
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Saqlab bo‘lmadi: ma’lumot formati noto‘g‘ri' },
+      { status: 400 },
+    );
   }
 }
 
