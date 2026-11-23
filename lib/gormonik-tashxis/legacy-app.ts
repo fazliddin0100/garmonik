@@ -219,7 +219,7 @@ function alertsList(){
   try{tmAlerts().forEach(a=>A.push(a))}catch(e){}
   return A;
 }
-function renderAlerts(){$('#alerts').innerHTML=alertsList().map(a=>`<div class="al ${a.lvl}">${a.lvl==='red'?'⚠':'•'} <span>${esc(a.t)}</span></div>`).join('')}
+function renderAlerts(){if(typeof syncChips==='function')syncChips();$('#alerts').innerHTML=alertsList().map(a=>`<div class="al ${a.lvl}">${a.lvl==='red'?'⚠':'•'} <span>${esc(a.t)}</span></div>`).join('')}
 
 /* ---------- дорилар рўйхати ---------- */
 function subscribeDrugs(){
@@ -244,8 +244,11 @@ $('#d_add').onclick=async()=>{const o={inn:$('#d_inn').value.trim(),trade:$('#d_
 $('#d_bulkadd').onclick=async()=>{const lines=$('#d_bulk').value.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(x=>x[0]);let n=0;
   for(const [inn,trade,dose,group,note,maxm] of lines){try{await addDrug({inn,trade,dose,group,note,maxm});n++}catch(e){break}}
   $('#d_msg').textContent=`${n} та дори қўшилди.`;if(n===lines.length)$('#d_bulk').value=''};
-function renderChips(){const seen=new Set();$('#chips').innerHTML=[...DRUGS.filter(d=>d.pharmacy),...DRUGS.filter(d=>!d.pharmacy)].filter(d=>{const k=String(d.inn||'').toLowerCase().replace(/\s+/g,' ').trim();if(!k||seen.has(k))return false;seen.add(k);return true}).map(d=>`<button type="button" data-inn="${esc(d.inn)}" title="${esc(d.trade)}">${d.pharmacy?'✓ ':''}${esc(d.inn)}</button>`).join('')}
-$('#chips').onclick=e=>{const n=e.target.dataset.inn;if(!n)return;const p=$('#plan');p.value=(p.value.trim()?p.value.trim()+'; ':'')+n;renderAlerts()};
+function renderChips(){const seen=new Set();$('#chips').innerHTML=[...DRUGS.filter(d=>d.pharmacy),...DRUGS.filter(d=>!d.pharmacy)].filter(d=>{const k=String(d.inn||'').toLowerCase().replace(/\s+/g,' ').trim();if(!k||seen.has(k))return false;seen.add(k);return true}).map(d=>`<button type="button" data-inn="${esc(d.inn)}" data-trade="${esc(d.trade)}" title="${esc(d.trade)}">${d.pharmacy?'✓ ':''}${esc(d.inn)}</button>`).join('');syncChips()}
+/* Этапларга қўшилган дори тугмаси «қўшилди» ҳолатида (босиб бўлмайди); матндан ўчирилса — яна фаол. */
+function syncChips(){const p=String($('#plan')?.value||'').toLowerCase();document.querySelectorAll('#chips button[data-inn]').forEach(b=>{const k=String(b.dataset.inn||'').toLowerCase().trim();const on=!!k&&p.includes(k);b.disabled=on;b.classList.toggle('used',on);b.setAttribute('aria-pressed',String(on));b.title=on?'Этапларга қўшилган':(b.dataset.trade||b.title)})}
+$('#chips').onclick=e=>{const b=e.target.closest('button[data-inn]');const n=b?.dataset.inn;if(!n||b.disabled)return;const p=$('#plan');p.value=(p.value.trim()?p.value.trim()+'; ':'')+n;p.dispatchEvent(new Event('input',{bubbles:true}));syncChips();renderAlerts()};
+$('#plan').addEventListener('input',syncChips);
 
 /* ---------- маълумот йиғиш ---------- */
 function collect(){
@@ -643,6 +646,7 @@ const FIELDS={name:'Ф.И.Ш.',byear:'туғилган йили',age:'ёш',sex:
   gad:'матн',ket:'ммоль/л',ft4:'пмоль/л',tpo:'МЕ/мл',ferr:'нг/мл',mcv:'фл',b12:'пг/мл',k:'ммоль/л',na:'ммоль/л',ca:'ммоль/л (умумий)',p:'ммоль/л',acr:'мг/ммоль',ldl:'ммоль/л',alt:'Б/л',ast:'Б/л',plt:'×10⁹/л',testo:'нмоль/л',prl:'мМЕ/л',hct:'%',vitd:'нг/мл'};
 const MORE=['ast','plt','pbf','smm','vfl','vitd','gad','ket','ft4','tpo','ferr','mcv','b12','k','na','ca','p','acr','ldl','alt','testo','prl','hct','other'];
 async function processFiles(list){
+  if(!sample&&list.length){$('#extractOut').innerHTML=`<div class="err">AI уланмаган — файлни ўқиб, маълумотни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.</div>`;return}
   if(!sample||busy||!list.length)return;
   try{ENV.onFiles&&ENV.onFiles(list.slice(0,6))}catch(e){}
   $('#fileList').innerHTML=list.slice(0,6).map(f=>`<span>${esc(f.name)}</span>`).join('');
@@ -876,6 +880,7 @@ const PROMPT_PH=`Бу — клиника аптекасидаги дорилар
 Ҳеч нарсани ўйлаб топма. Фақат JSON: {"items":[{"inn":"","trade":"","dose":"","group":""}]}`;
 async function readTable(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:' ; ',blankrows:false})).join('\n')}
 async function importPharmacy(list){
+  if(!sample&&list.length){$('#p_msg').textContent='AI уланмаган — файлни ўқиб, маълумотни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.';return}
   if(!sample||!db||!list.length)return;const msg=$('#p_msg');
   try{
     msg.textContent='Файл ўқилмоқда…';
@@ -1121,6 +1126,7 @@ JSON: {"tur":"InBody","sana":"","metrics":[{"k":"кўрсаткич","v":"қий
 Қоидалар: аниқ ташхис қўйма; кўринаётган нарсани эҳтиёткорлик билан тавсифла («... га ўхшаш соҳа кўринади»); ишончинг паст бўлса, буни очиқ айт; ўлчамни тасвирдан тахмин қилма, агар тасвирда шкала/ўлчов ёзуви бўлмаса.
 JSON: {"tur":"тахминий текширув тури ва соҳа","sifat":"тасвир сифати","ishonch":"паст|ўрта","topilmalar":[{"t":"","holat":"норма|ўзгариш|аниқ эмас"}],"xulosa":"1–2 жумла, «радиолог хулосаси керак» билан","tavsiya":["радиолог кўриги, қўшимча текширув"]}`};
 async function readExam(list){
+  if(!sample&&list.length){$('#exMsg').textContent='AI уланмаган — файлни ўқиб, маълумотни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.';return}
   if(!sample||busy||!list.length)return;EXF=list.slice(0,6);$('#exList').innerHTML=EXF.map(f=>`<span>${esc(f.name)}</span>`).join('');
   const out=$('#exOut');setBusy(true);thinking(out,'Ўқилмоқда… (20–60 сония)');$('#exAct').hidden=true;
   try{let texts=[],imgs=[];
@@ -1234,6 +1240,7 @@ ldrop.addEventListener('drop',e=>importLabs([...e.dataTransfer.files]));
 const PROMPT_LAB=`Бу — лаборатория нархномаси. Ҳар бир таҳлилни ажрат: "name" — таҳлил номи (қисқа ва аниқ, кирилл ёзувида, масалан «ТТГ», «Гликирланган гемоглобин (HbA1c)», «Умумий қон таҳлили»), "price" — нархи сўмда (фақат рақам), "group" — бири: Гематология, Биокимё, Гормонлар, Қалқонсимон без, Диабет, Витамин ва микроэлементлар, Сийдик, Иммунология ва инфекциялар, Коагулограмма, Бошқа; "prep" — тайёргарлик бўлса (оч қоринга, эрталаб, циклнинг 3–5-куни ва б.), бўлмаса бўш.
 Комплекс/пакетларни ҳам ўз номи билан битта банд қил. Ҳеч нарсани ўйлаб топма. Фақат JSON: {"items":[{"name":"","price":0,"group":"","prep":""}]}`;
 async function importLabs(list){
+  if(!sample&&list.length){$('#l_msg').textContent='AI уланмаган — файлни ўқиб, маълумотни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.';return}
   if(!sample||!db||!list.length)return;const msg=$('#l_msg');
   try{msg.textContent='Файл ўқилмоқда…';let lines=[],imgs=[];
     for(const f of list.slice(0,6)){

@@ -11,7 +11,14 @@ import { runWithDatabase } from '@/lib/db/request-context';
 import { listClinicBranches } from '@/lib/filials/branches';
 import { prisma } from '@/lib/kassa/prisma';
 import { KASSA_SESSION_MAX_AGE_SEC } from '@/lib/kassa/unified-session';
-import { CHIEF_COOKIE_NAME, CHIEF_UI_COOKIE_NAME, isChiefSession, type ChiefAdminSession } from './role';
+import {
+  CHIEF_COOKIE_NAME,
+  CHIEF_UI_COOKIE_NAME,
+  chiefCookieApplies,
+  chiefKassaLogin,
+  isChiefSession,
+  type ChiefAdminSession,
+} from './role';
 
 /* =====================================================================
  *  Bosh shifokor rejimi: bitta sahifada /doctor va filiallar /kassa-admin i.
@@ -26,20 +33,17 @@ type Branch = { key: string; name: string; url: string; databaseName?: string };
 export async function readChief(request: NextRequest): Promise<ChiefAdminSession | null> {
   const currentToken = request.cookies.get(SESSION_COOKIE_NAME)?.value?.trim();
   const current = currentToken ? await verifySessionToken(currentToken) : null;
-  if (!current) return null;
-  if (isChiefSession(current)) return current;
-  // Bosh shifokor cookie faqat joriy sessiya shu bosh shifokor almashtirgan kassa sessiyasi bo'lsa amal qiladi.
-  // Boshqa odam shu brauzerda kirsa yoki sessiya tugasa — rejim avtomatik yopiladi.
+  if (current && isChiefSession(current)) return current;
   const chiefToken = request.cookies.get(CHIEF_COOKIE_NAME)?.value?.trim();
-  if (!chiefToken || current.kind !== 'kassa') return null;
+  if (!chiefToken) return null;
   const chief = await verifySessionToken(chiefToken);
   if (!isChiefSession(chief)) return null;
-  return current.login.toLowerCase() === chiefKassaLogin(chief) ? chief : null;
+  // Filial buxgalteriyasining (kassa) sessiyasi 30 daqiqada tugaydi — bosh shifokorning o'z imzolangan
+  // cookie si (5 soat) amal qilib turgan bo'lsa, qayta login so'ralmaydi. Har bir almashtirishda
+  // hisob bazadan qayta tekshiriladi (freshChief).
+  return chiefCookieApplies(chief, current) ? chief : null;
 }
 
-function chiefKassaLogin(chief: ChiefAdminSession): string {
-  return `bosh.${chief.login}`.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 60);
-}
 
 /** Bazadan qayta tekshiradi: hisob hali mavjud va bosh shifokor rolida. */
 async function freshChief(chief: ChiefAdminSession): Promise<ChiefAdminSession | null> {

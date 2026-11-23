@@ -26,6 +26,10 @@
   --animate-gt-pulse: gt-pulse 1s infinite alternate;
 }
 
+@keyframes gt-draw {
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes gt-pulse {
   from { opacity: 0.25; }
   to { opacity: 1; }
@@ -34,15 +38,17 @@
 @layer components {
   /* ---- ranglar: zamonaviy klinika uslubi, rol (shifokor) rangiga bog'langan ---- */
   .gt-root {
-    --bg: transparent; --panel: #FFFFFF; --ink: #111C2B; --muted: #5B6B7F; --line: #E2E8EE;
+    --bg: transparent; --panel: #FFFFFF; --ink: #13231F; --muted: #56675F; --line: #DCE7E2;
     --brand: var(--role, #0c7ca3); --brand-ink: #FFFFFF; --brand-soft: var(--role-50, #ECFBFE);
     --brand-deep: var(--role-800, #18526c);
     --warn: #BC0C3C; --warn-soft: #FFF1F3; --amber: #92400E; --amber-soft: #FFFBEB;
-    --chip: #EEF2F5; --field: #F8FAFC; --paper: #FFFFFF; --hl: #FEF9C3;
+    --chip: #EAF2EE; --field: #F7FAF8; --paper: #FFFFFF; --hl: #FEF9C3;
     --gt-shadow: 0 1px 2px rgb(15 35 52 / 0.04), 0 8px 24px -16px rgb(15 35 52 / 0.18);
     --gt-shadow-lg: 0 2px 4px rgb(15 35 52 / 0.04), 0 24px 48px -20px rgb(15 35 52 / 0.28);
     --gt-ring: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent);
-    --gt-grad: linear-gradient(135deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 55%, #10b981) 100%);
+    --gt-grad: linear-gradient(135deg, var(--brand) 0%, color-mix(in oklab, var(--brand) 78%, #0f3d3a) 100%);
+    --gt-spruce: var(--doc-spruce, #0f3d3a);
+    --gt-apricot: var(--doc-apricot, #f5a65b);
     color-scheme: light;
     @apply bg-gt-bg font-golos text-[15px] leading-[1.55] text-gt-ink;
   }
@@ -64,62 +70,63 @@
     @apply mr-2 cursor-pointer rounded-lg border-0 bg-gt-brand-soft px-3 py-1.5 font-semibold text-gt-brand;
   }
 
-  /* ---- Banner (sarlavha) ---- */
+  /* ---- Banner (sarlavha): yorug' panel + gormon ritmi chizig'i ---- */
   .gt-root .gt-hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border-radius: 1.5rem;
-    padding: 1.4rem 1.4rem 1rem;
-    color: #fff;
+    border-radius: 1.75rem;
+    padding: 1.5rem 1.5rem 1rem;
+    color: var(--ink);
     background:
-      radial-gradient(26rem 16rem at 90% -10%, rgb(94 234 212 / 0.32), transparent 70%),
-      radial-gradient(22rem 14rem at 0% 120%, rgb(56 189 248 / 0.35), transparent 70%),
-      linear-gradient(125deg, #061620 0%, var(--brand-deep) 50%, var(--brand) 100%);
-    box-shadow: var(--gt-shadow-lg);
+      radial-gradient(30rem 14rem at 100% 0%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
+      linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--brand-soft) 60%, #ffffff) 100%);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgb(19 35 31 / 0.04), 0 18px 40px -30px rgb(15 61 58 / 0.45);
     margin-bottom: 1.25rem;
   }
-  .gt-root .gt-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(circle at 85% 20%, black, transparent 70%);
-  }
-  .gt-root .gt-hero::after {
-    content: "";
+  .gt-root .gt-hero-wave {
     position: absolute;
     z-index: -1;
-    right: -4rem;
-    top: -6rem;
-    width: 18rem;
-    height: 18rem;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgb(255 255 255 / 0.14), transparent 65%);
-    animation: blob 14s ease-in-out infinite;
+    right: 0;
+    top: 0.25rem;
+    width: min(62%, 640px);
+    height: 7.5rem;
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.42;
+    mask-image: linear-gradient(90deg, transparent, black 40%);
   }
-  .gt-root .gt-hero-top { @apply mb-4 flex flex-wrap items-center justify-between gap-4; }
-  .gt-root .gt-hero h1 { @apply text-[1.6rem] leading-tight text-white sm:text-[1.9rem]; }
-  .gt-root .gt-hero-sub { @apply m-0 mt-1 text-[13.5px] text-white/70; }
-  .gt-root .gt-hero-chip {
-    @apply mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10.5px] font-bold tracking-[0.14em] text-[#5eead4] uppercase ring-1 ring-white/15;
+  .gt-root .gt-hero-wave path { vector-effect: non-scaling-stroke; }
+  .gt-root .gt-hero-wave .gt-hero-wave-soft { stroke: var(--gt-apricot); stroke-width: 2; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gt-root .gt-hero-wave path { stroke-dasharray: 900; stroke-dashoffset: 900; animation: gt-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
+    .gt-root .gt-hero-wave .gt-hero-wave-soft { animation-delay: 0.35s; }
   }
-  .gt-root .gt-hero-chip::before { content: ""; @apply size-1.5 rounded-full bg-current; box-shadow: 0 0 8px currentColor; }
+  .gt-root .gt-hero-top { @apply mb-5 flex flex-wrap items-center justify-between gap-4; }
+  .gt-root .gt-hero h1 { @apply text-[1.65rem] leading-tight sm:text-[2rem]; color: var(--ink); letter-spacing: -0.025em; }
+  .gt-root .gt-hero-sub { @apply m-0 mt-1 text-[14px]; color: var(--muted); }
   .gt-root .gt-logo {
-    @apply grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[22px] font-extrabold text-gt-brand;
-    box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.45);
-    transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+    @apply grid size-14 shrink-0 place-items-center rounded-2xl text-[21px] font-extrabold;
+    color: #ffffff;
+    background: var(--gt-spruce);
+    box-shadow: inset 0 -3px 0 var(--gt-apricot), 0 12px 24px -14px rgb(15 61 58 / 0.8);
   }
-  .gt-root .gt-hero:hover .gt-logo { transform: rotate(-8deg) scale(1.05); }
+  .gt-root .gt-branch-wrap { @apply relative flex-row items-center gap-0 text-[14px] font-semibold; color: var(--ink); }
+  .gt-root .gt-branch-pin, .gt-root .gt-branch-caret { position: absolute; pointer-events: none; width: 1.05rem; height: 1.05rem; }
+  .gt-root .gt-branch-pin { left: 0.85rem; color: var(--brand); }
+  .gt-root .gt-branch-caret { right: 0.8rem; color: var(--muted); }
   .gt-root .gt-hero select.gt-branch {
-    @apply h-11 w-auto cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 font-semibold text-white backdrop-blur;
+    @apply h-11 w-auto cursor-pointer appearance-none rounded-xl font-semibold;
+    padding: 0 2.4rem 0 2.4rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgb(19 35 31 / 0.05);
   }
-  .gt-root .gt-hero select.gt-branch option { @apply bg-white text-slate-900; }
-  .gt-root .gt-hero select.gt-branch:hover { @apply bg-white/15; }
+  .gt-root .gt-hero select.gt-branch:hover { border-color: color-mix(in oklab, var(--brand) 40%, var(--line)); }
   .gt-root .gt-main { @apply w-full pb-10; }
 
   /* ---- forma elementlari ---- */
@@ -129,7 +136,7 @@
   .gt-root legend::before {
     content: "";
     @apply inline-block h-4 w-1 rounded-full;
-    background: var(--gt-grad);
+    background: var(--gt-apricot);
   }
   .gt-root legend small { @apply ml-1.5 text-[12.5px] font-normal text-gt-muted; }
   .gt-root label { @apply flex flex-col gap-1.5 text-[12.5px] font-medium text-gt-muted; }
@@ -170,21 +177,27 @@
   }
   .gt-root button:disabled { @apply cursor-default opacity-50; }
 
-  /* ---- yuqori tablar (segment) ---- */
+  /* ---- yuqori tablar (segment, ikonli) ---- */
   .gt-root .tabs {
-    @apply flex gap-1 overflow-x-auto rounded-2xl bg-white/10 p-1.5 ring-1 ring-white/15 backdrop-blur;
+    @apply flex gap-1 overflow-x-auto rounded-2xl p-1.5;
+    background: color-mix(in srgb, var(--chip) 85%, #ffffff);
+    border: 1px solid var(--line);
     scrollbar-width: none;
   }
   .gt-root .tabs::-webkit-scrollbar { display: none; }
   .gt-root .tabs button {
-    @apply shrink-0 rounded-xl border-0 bg-transparent px-4 py-2 font-semibold whitespace-nowrap text-white/75 shadow-none;
+    @apply inline-flex shrink-0 items-center gap-2 rounded-xl border-0 bg-transparent px-3.5 py-2 text-[14px] font-semibold whitespace-nowrap shadow-none;
+    color: var(--muted);
   }
-  .gt-root .tabs button:hover:not(:disabled) { @apply bg-white/10 text-white; }
+  .gt-root .tabs button svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; stroke-width: 2; }
+  .gt-root .tabs button:hover:not(:disabled) { background: rgb(255 255 255 / 0.85); color: var(--ink); }
   .gt-root .tabs button[aria-selected="true"] {
-    @apply bg-white text-gt-brand;
-    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.4);
+    color: #ffffff;
+    background: var(--gt-spruce);
+    box-shadow: 0 8px 18px -10px rgb(15 61 58 / 0.75);
   }
-  .gt-root .tabs button[aria-selected="true"]:hover { @apply bg-white text-gt-brand; }
+  .gt-root .tabs button[aria-selected="true"] svg { color: var(--gt-apricot); }
+  .gt-root .tabs button[aria-selected="true"]:hover { color: #ffffff; background: var(--gt-spruce); }
   /* banner tashqarisidagi tablar (agar bo'lsa) */
   .gt-root .gt-main .tabs { @apply bg-gt-chip ring-0; }
   .gt-root .gt-main .tabs button { @apply text-gt-muted; }
@@ -194,7 +207,7 @@
   .gt-root .card {
     @apply rounded-3xl border border-gt-line bg-gt-panel px-5 pt-2 pb-5 sm:px-6;
     box-shadow: var(--gt-shadow);
-    animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   .gt-root .gt-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-3 gap-y-3; }
   .gt-root .row { @apply flex flex-wrap items-end gap-2; }
@@ -342,6 +355,8 @@
   }
   @media (max-width: 640px) {
     .gt-root .gt-hero { @apply rounded-2xl p-4; }
+    /* telefonda chiziq sarlavha va filial tanlovi bilan to'qnashmasin */
+    .gt-root .gt-hero-wave { width: 72%; height: 3.25rem; top: 0.4rem; opacity: 0.3; }
     .gt-root .gt-hero h1 { @apply text-[1.35rem]; }
     .gt-root .gt-hero-sub { @apply hidden; }
     .gt-root .gt-logo { @apply size-11 text-lg; }
@@ -502,4 +517,456 @@
   .gt-root .clBanner b { @apply block text-[14px]; }
   .gt-root .clBanner p { @apply m-0 mt-0.5 text-[13.5px] text-gt-muted; }
   .gt-root .clBanner button { @apply ml-auto shrink-0 px-3 py-1.5 text-[13px]; }
+}
+
+/* ---- Ikonli tugmalar (Янги бемор, Тезкор, назорат) ---- */
+@layer components {
+  .gt-root .gt-ico-btn, .gt-root button.gt-tez { @apply inline-flex items-center gap-2; }
+  .gt-root .gt-ico-btn svg, .gt-root button.gt-tez svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+  .gt-root .gt-new-patient { border-color: color-mix(in oklab, var(--brand) 35%, var(--line)); color: var(--brand); }
+  .gt-root .gt-new-patient:hover:not(:disabled) { background: var(--brand-soft); }
+  .gt-root button.gt-tez { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+  .gt-root button.gt-tez svg { color: var(--gt-apricot); fill: var(--gt-apricot); }
+  .gt-root button.gt-tez:hover:not(:disabled) { background: var(--brand-soft); }
+}
+
+/* =====================================================================
+   Bo'limlar va boshqaruv elementlari (qulaylik bosqichi)
+   - Bemor formasining har bir bo'limi — alohida karta, raqamli sarlavha bilan;
+   - yopishqoq bo'limlar navigatsiyasi; pastda doim ko'rinadigan amal paneli;
+   - barcha input / select / checkbox / tugmalar uchun yagona, kattaroq uslub.
+   Faqat ko'rinish: id, name va dastur mantiqi o'zgarmaydi.
+   ===================================================================== */
+@layer components {
+  /* ---------- Maydon yorliqlari ---------- */
+  .gt-root label { @apply gap-1.5 text-[13px] font-semibold; color: color-mix(in srgb, var(--ink) 78%, var(--muted)); }
+  .gt-root .hint { @apply leading-snug; }
+
+  /* ---------- Matn maydonlari ---------- */
+  .gt-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+    @apply rounded-xl text-[14.5px] font-normal;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.85rem;
+    color: var(--ink);
+    background-color: #ffffff;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, #9fb5ab);
+    box-shadow: inset 0 1px 1px rgb(19 35 31 / 0.03);
+  }
+  /* oq fon (eski bg-gt-field qoidasidan keyin); .gt-miss / .ff kuchliroq va ustun qoladi */
+  .gt-root input, .gt-root select, .gt-root textarea { background-color: #ffffff; }
+  .gt-root textarea { min-height: 5.5rem; line-height: 1.5; }
+  .gt-root input::placeholder, .gt-root textarea::placeholder { color: #93a39b; opacity: 1; }
+  .gt-root input:hover:not(:focus):not(:disabled),
+  .gt-root select:hover:not(:focus):not(:disabled),
+  .gt-root textarea:hover:not(:focus):not(:disabled) {
+    border-color: color-mix(in oklab, var(--brand) 45%, var(--line));
+  }
+  .gt-root input:focus, .gt-root select:focus, .gt-root textarea:focus {
+    background-color: #ffffff;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent);
+  }
+  .gt-root input:disabled, .gt-root select:disabled, .gt-root textarea:disabled {
+    background-color: var(--chip);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  /* Тезкор: to'ldirilmagan majburiy maydon yangi uslubda ham ajralib tursin */
+  .gt-root input.gt-miss, .gt-root select.gt-miss, .gt-root textarea.gt-miss {
+    border-color: var(--warn);
+    background-color: var(--warn-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent);
+  }
+  .gt-root input.ff, .gt-root select.ff, .gt-root textarea.ff { border-color: var(--amber); background-color: var(--hl); }
+  /* raqamli maydonlardagi kichik strelkalar xalaqit bermasin */
+  .gt-root input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  .gt-root input[type="number"]::-webkit-outer-spin-button,
+  .gt-root input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* ---------- Tanlov (select) — o'z strelkasi bilan ---------- */
+  .gt-root select:not(.gt-branch) {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.4rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356675f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem;
+  }
+  .gt-root .unit select { min-width: 6.5rem; }
+
+  /* ---------- Belgilash katakchalari ---------- */
+  .gt-root input[type="checkbox"], .gt-root input[type="radio"] {
+    width: 1.15rem; height: 1.15rem; min-height: 0; flex-shrink: 0; cursor: pointer;
+    accent-color: var(--brand);
+  }
+  /* Ko'rikda aniqlangan belgilar — bosiladigan «chip»lar */
+  .gt-root .gt-signs { @apply mt-2 flex flex-wrap gap-2; }
+  .gt-root .gt-signs label {
+    @apply flex-row items-center gap-2 rounded-xl px-3.5 py-2 text-[13.5px] font-medium leading-snug;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .gt-root .gt-signs label:hover { border-color: color-mix(in oklab, var(--brand) 45%, var(--line)); }
+  .gt-root .gt-signs label:has(input:checked) {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+  }
+  .gt-root .gt-signs label:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* ---------- Tugmalar: yagona o'lcham va aniq ko'rinishlar ---------- */
+  .gt-root button {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl text-[14px] font-semibold;
+    min-height: 2.6rem;
+    padding: 0.5rem 1rem;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, #9fb5ab);
+    box-shadow: 0 1px 2px rgb(19 35 31 / 0.05);
+    line-height: 1.25;
+  }
+  .gt-root button:hover:not(:disabled) {
+    color: var(--brand-deep);
+    background: color-mix(in srgb, var(--brand-soft) 70%, #ffffff);
+    border-color: color-mix(in oklab, var(--brand) 45%, var(--line));
+  }
+  .gt-root button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .gt-root button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .gt-root button.primary {
+    min-height: 2.85rem;
+    padding: 0.6rem 1.25rem;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--brand);
+    border-color: transparent;
+    box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand) 85%, transparent);
+  }
+  .gt-root button.primary:hover:not(:disabled) {
+    color: #ffffff;
+    background: var(--brand-deep);
+    border-color: transparent;
+    transform: translateY(-1px);
+  }
+  .gt-root button[aria-pressed="true"] {
+    color: var(--brand-deep);
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  .gt-root .ctplDanger { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+  .gt-root .ctplDanger:hover:not(:disabled) { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+  .gt-root .gt-strict-btn { color: #b42318; background: #fff5f4; border-color: #f4b8b2; }
+  .gt-root .gt-strict-btn:hover:not(:disabled) { color: #912018; background: #ffe9e6; border-color: #e8786d; }
+  /* Jadval ichidagi va kichik tugmalar ixchamroq */
+  .gt-root .dlist button, .gt-root table.t button, .gt-root .chips button, .gt-root .tw button {
+    min-height: 2rem; padding: 0.3rem 0.7rem; font-size: 12.5px;
+  }
+  .gt-root .chips button { border-radius: 9999px; background: var(--chip); border-color: transparent; box-shadow: none; }
+  .gt-root .chips button.on { color: var(--brand-ink); background: var(--brand); }
+  .gt-root .ctplIcon { min-height: 0; padding: 0; }
+  .gt-root .ctplAdd { color: var(--brand-ink); background: var(--brand); border-color: var(--brand); }
+  .gt-root .ctplAdd:hover:not(:disabled) { color: var(--brand-ink); background: var(--brand-deep); }
+  .gt-root .ctplX { min-height: 0; }
+  .gt-root .tabs button { min-height: 2.5rem; border: 0; }
+  .gt-root .tabs button:not([aria-selected="true"]) { background: transparent; box-shadow: none; }
+  .gt-root .tabs button[aria-selected="true"] { color: #ffffff; background: var(--gt-spruce); }
+  .gt-root .tabs button[aria-selected="true"]:hover { color: #ffffff; background: var(--gt-spruce); }
+  .gt-root .gt-main .tabs button[aria-selected="true"] { color: var(--brand-deep); background: var(--panel); }
+  .gt-root .gt-pop-row { min-height: 0; justify-content: flex-start; align-items: flex-start; border-radius: 0.75rem; }
+  .gt-root .gt-linkbtn { min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .gt-root .ctplUse, .gt-root .stHistOpen { justify-content: flex-start; align-items: flex-start; }
+  .gt-root .tmToggle { min-height: 2.5rem; }
+
+  /* ---------- Ochiladigan bloklar (details) ---------- */
+  .gt-root details > summary {
+    @apply flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold;
+    list-style: none;
+    background: var(--field);
+    border: 1px dashed var(--line);
+  }
+  .gt-root details > summary::-webkit-details-marker { display: none; }
+  .gt-root details > summary::before {
+    content: "";
+    width: 0.9rem; height: 0.9rem; flex-shrink: 0;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 0.2s ease;
+  }
+  .gt-root details[open] > summary::before { transform: rotate(90deg); }
+  .gt-root details[open] > summary { border-style: solid; background: var(--brand-soft); color: var(--brand-deep); }
+  .gt-root details { border-top: 0; padding-top: 0.75rem; }
+
+  /* ---------- Bemor formasi: har bir bo'lim alohida karta ---------- */
+  .gt-root form#f.card {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .gt-root form#f > fieldset {
+    margin: 0;
+    padding: 0 1.4rem 1.4rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgb(19 35 31 / 0.04), 0 10px 28px -22px rgb(15 61 58 / 0.35);
+    scroll-margin-top: 4.75rem;
+  }
+  .gt-root form#f > fieldset:first-child { padding-top: 0; border-top: 1px solid var(--line); }
+  .gt-root form#f > fieldset[hidden] { display: none; }
+  .gt-root form#f > fieldset#revisitBox {
+    border-color: color-mix(in srgb, var(--gt-apricot) 55%, var(--line));
+    background: color-mix(in srgb, var(--gt-apricot) 6%, #ffffff);
+  }
+  /* legend — kartaning sarlavha qatori (float: oddiy blok kabi joylashadi) */
+  .gt-root form#f > fieldset > legend {
+    float: left;
+    width: calc(100% + 2.8rem);
+    margin: 0 -1.4rem 1.1rem;
+    padding: 1rem 1.4rem 0.9rem;
+    gap: 0.6rem;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .gt-root form#f > fieldset > legend + * { clear: both; }
+  .gt-root form#f > fieldset > legend::before { content: none; }
+  .gt-root form#f > fieldset > legend small {
+    @apply ml-0 basis-full text-[12.5px] font-normal;
+    color: var(--muted);
+    padding-left: 2.35rem;
+    margin-top: -0.2rem;
+  }
+  .gt-root .gt-step {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: 0.6rem;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    background: var(--gt-spruce);
+    box-shadow: inset 0 -2px 0 var(--gt-apricot);
+  }
+  .gt-root .gt-step-icon { background: var(--gt-apricot); color: var(--gt-spruce); box-shadow: none; }
+  .gt-root .gt-step-icon svg { width: 0.95rem; height: 0.95rem; }
+
+  /* ---------- Yopishqoq bo'limlar navigatsiyasi ---------- */
+  .gt-root .gt-secnav {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.45rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, #ffffff 88%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px -18px rgb(15 61 58 / 0.5);
+    scrollbar-width: none;
+  }
+  .gt-root .gt-secnav[hidden] { display: none; }
+  .gt-root .gt-secnav::-webkit-scrollbar { display: none; }
+  .gt-root .gt-secnav button {
+    flex-shrink: 0;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+    gap: 0.45rem;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0.7rem;
+    box-shadow: none;
+  }
+  .gt-root .gt-secnav button:not(:has(.gt-secnav-no)) { padding-left: 0.8rem; }
+  .gt-root .gt-secnav button:hover:not(:disabled) { color: var(--ink); background: var(--chip); }
+  .gt-root .gt-secnav button[aria-current="step"] { color: #ffffff; background: var(--gt-spruce); }
+  .gt-root .gt-secnav button[aria-current="step"]:hover:not(:disabled) { color: #ffffff; background: var(--gt-spruce); }
+  .gt-root .gt-secnav-no {
+    display: inline-grid; place-items: center;
+    width: 1.4rem; height: 1.4rem; border-radius: 0.45rem;
+    font-size: 11.5px; font-weight: 800;
+    color: var(--gt-spruce); background: var(--chip);
+  }
+  .gt-root .gt-secnav button[aria-current="step"] .gt-secnav-no { color: var(--gt-spruce); background: var(--gt-apricot); }
+  /* boshqa tablarda navigatsiya va kartalar orasida joy */
+  .gt-root section > .gt-secnav { margin-bottom: 1rem; }
+  .gt-root section > .card, .gt-root .stWrap > .card { scroll-margin-top: 4.75rem; }
+  /* boshqa tablardagi karta sarlavhalari bir xil */
+  .gt-root section > .card > h3, .gt-root .stWrap > .card > h3, .gt-root .stWrap > .card .stHead > h3 {
+    font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink);
+  }
+
+  /* Pastdagi amal paneli (Тезкор / Режа тузиш) — avvalgidek forma oxirida turadi;
+     telefonda pastga yopishishi asl uslubda (yuqoridagi 900px qoidasi). Desktopda yopishtirilmaydi,
+     aks holda «Мавзу модуллари» va boshqa maydonlarni yopib qo'yadi. */
+  .gt-root form#f > .actions:last-child {
+    margin-top: 0;
+    padding: 1rem 1.25rem;
+    border-radius: 1.1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  /* ---------- O'ng ustun (blanka): desktopda ekranda qotib turadi ---------- */
+  @media (min-width: 1201px) {
+    .gt-root .gt-aside-col {
+      position: sticky;
+      top: 0;
+      max-height: calc(100dvh - 8.5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      border-radius: 1.5rem;
+    }
+  }
+
+  /* ---------- Fayl tashlash zonasi ---------- */
+  .gt-root .drop {
+    border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--line));
+    background: color-mix(in srgb, var(--brand-soft) 55%, #ffffff);
+  }
+  .gt-root .drop .dropText b { color: var(--ink); }
+
+  /* ---------- Bemor kartochkasi (qidiruv, qabul paneli) ---------- */
+  .gt-root .gt-card { border-radius: 1.25rem; padding: 1.1rem 1.4rem; }
+
+  @media (max-width: 900px) {
+    .gt-root form#f > .actions:last-child { border-radius: 1rem 1rem 0 0; }
+  }
+  @media (max-width: 640px) {
+    .gt-root form#f > fieldset { padding: 0 1rem 1.1rem; border-radius: 1rem; }
+    .gt-root form#f > fieldset > legend { width: calc(100% + 2rem); margin: 0 -1rem 1rem; padding: 0.85rem 1rem 0.75rem; font-size: 15px; }
+    .gt-root form#f > fieldset > legend small { padding-left: 0; }
+    .gt-root .gt-secnav { border-radius: 0.85rem; }
+    .gt-root .gt-card { padding: 1rem; }
+    .gt-root .gt-signs { display: flex; }
+    .gt-root .gt-signs label { flex: 1 1 calc(50% - 0.5rem); }
+  }
+}
+
+/* =====================================================================
+   shadcn uslubidagi tanlov (select), «qo'shilgan» dori tugmalari, PDF ko'rinishi
+   Select'lar native qoladi (dastur ularning qiymati va ro'yxatini o'zi boshqaradi),
+   faqat ko'rinishi shadcn/ui Select komponentidagidek: trigger + ochiladigan ro'yxat.
+   ===================================================================== */
+@layer components {
+  @supports (appearance: base-select) {
+    .gt-root select:not(.gt-branch),
+    .gt-root select:not(.gt-branch)::picker(select) {
+      appearance: base-select;
+    }
+    .gt-root select:not(.gt-branch) {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-image: none;
+      padding-right: 0.75rem;
+    }
+    .gt-root select:not(.gt-branch)::picker-icon {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      margin-left: auto;
+      background: var(--muted);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      transition: transform 0.15s ease;
+    }
+    .gt-root select:not(.gt-branch):open::picker-icon { transform: rotate(180deg); }
+    .gt-root select:not(.gt-branch)::picker(select) {
+      margin-top: 0.25rem;
+      padding: 0.25rem;
+      min-width: anchor-size(width);
+      max-height: min(20rem, 60dvh);
+      overflow-y: auto;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      box-shadow: 0 12px 32px -12px rgb(15 61 58 / 0.35), 0 2px 6px rgb(19 35 31 / 0.06);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.12s ease, transform 0.12s ease, overlay 0.12s allow-discrete, display 0.12s allow-discrete;
+    }
+    .gt-root select:not(.gt-branch):open::picker(select) { opacity: 1; transform: none; }
+    @starting-style {
+      .gt-root select:not(.gt-branch):open::picker(select) { opacity: 0; transform: translateY(-4px); }
+    }
+    .gt-root select:not(.gt-branch) option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.25rem;
+      padding: 0.4rem 0.6rem 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .gt-root select:not(.gt-branch) option:hover,
+    .gt-root select:not(.gt-branch) option:focus-visible {
+      outline: none;
+      background: var(--chip);
+    }
+    .gt-root select:not(.gt-branch) option:checked { font-weight: 600; color: var(--brand-deep); }
+    .gt-root select:not(.gt-branch) option::checkmark {
+      order: 1;
+      margin-left: auto;
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      background: var(--brand);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .gt-root select:not(.gt-branch) option:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  /* ---------- Даво этаплари: этапларга қўшилган дори ---------- */
+  /* «✓» белгиси аптекадаги дорини билдиради, шунинг учун «қўшилган» ҳолат — тўқ фон билан */
+  .gt-root .chips button.used,
+  .gt-root .chips button.used:disabled {
+    opacity: 1;
+    color: #ffffff;
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    cursor: default;
+  }
+
+  /* ---------- Стационар дорилари: юкланган файл кўриниши ўқиладиган ўлчамда ---------- */
+  .gt-root #sd_review img {
+    max-height: none !important;
+    width: min(100%, 760px);
+    height: auto;
+    cursor: zoom-in;
+    background: #ffffff;
+  }
+  .gt-root #sd_pretext { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+  /* ---------- Туғилган йили: майдон + календар тугмаси ---------- */
+  .gt-root .gt-date-field { display: flex; align-items: stretch; gap: 0.4rem; }
+  .gt-root .gt-date-field > input { min-width: 0; flex: 1 1 auto; }
+  .gt-root .gt-date-field > button { flex-shrink: 0; min-height: 2.75rem; width: 2.75rem; padding: 0; }
+  .gt-root .gt-date-field > button svg { width: 1.1rem; height: 1.1rem; color: var(--brand); }
+}
+
+/* Ko'rinmas (sr-only) checkbox'li yorliqlar: checkbox o'z yorlig'iga bog'lansin. Aks holda
+   bosilganda fokus uzoqdagi blokni aylantirib yuboradi va ekran bo'sh qolib ketadi. */
+@layer components {
+  .gt-root .tmToggle, .gt-root label:has(> input.sr-only) { position: relative; }
 }

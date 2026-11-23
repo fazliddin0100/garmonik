@@ -28,6 +28,7 @@ import {
   UserRound,
   PhoneCall,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -59,6 +60,36 @@ const staffRoleIcon: Record<StaffRole, LucideIcon> = {
   oshpaz: CookingPot,
   call_center: PhoneCall,
 };
+
+/** Shifokor kabinetida bosh sahifa — «Ташхис ва даво», nazorat — qabul qilingan bemorlar kuzatuvi. */
+function navIconFor(
+  view: StaffPortalViewId,
+  fallback: LucideIcon,
+  patientsMode: StaffPortalPatientsMode | undefined,
+): LucideIcon {
+  if (patientsMode !== 'doctor') return fallback;
+  if (view === 'home') return Stethoscope;
+  if (view === 'nazorat') return ShieldCheck;
+  return fallback;
+}
+
+/** Kun vaqtiga qarab o'zbekcha salom. */
+function greetingForHour(hour: number): string {
+  if (hour >= 5 && hour < 11) return 'Xayrli tong';
+  if (hour >= 11 && hour < 17) return 'Xayrli kun';
+  if (hour >= 17 && hour < 23) return 'Xayrli kech';
+  return 'Xayrli tun';
+}
+
+const UZ_MONTHS = [
+  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+  'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr',
+];
+const UZ_WEEKDAYS = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'];
+
+function uzTodayLabel(d: Date): string {
+  return `${UZ_WEEKDAYS[d.getDay()]}, ${d.getDate()}-${UZ_MONTHS[d.getMonth()]}`;
+}
 
 const groupIcon: Record<StaffRouteGroup, LucideIcon> = {
   clinical: Stethoscope,
@@ -218,7 +249,7 @@ function StaffPortalNavItems({
       portalNav ?
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
-    const N = item.icon;
+    const N = navIconFor(item.view, item.icon, portalNav?.patientsMode);
     const className = `workspace-nav-item workspace-focus-ring group flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold ${active ? 'is-active' : ''}`;
     const badge =
       item.view === 'navbat' ?
@@ -315,7 +346,7 @@ function StaffPortalMobileNav({
       portalNav ?
         portalNav.view === item.view
       : pathname === legacyHref || pathname.startsWith(`${legacyHref}/`);
-    const N = item.icon;
+    const N = navIconFor(item.view, item.icon, portalNav?.patientsMode);
     const className = `workspace-nav-item workspace-focus-ring flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-2.5 py-1.5 text-xs font-semibold ${active ? 'is-active' : 'bg-white/90'}`;
     const badge =
       item.view === 'navbat' ?
@@ -414,11 +445,40 @@ function StaffPortalShell({
     : session.routeGroup === 'pharmacy' ? 'pharmacy'
     : session.routeGroup === 'kitchen' ? 'kitchen'
     : session.routeGroup;
+  const isDoctor = workspaceKey === 'doctor';
+  const now = new Date();
+  const firstName = session.fullName.trim().split(/\s+/)[0] || session.fullName;
 
   return (
     <div className="workspace-theme workspace-atmosphere relative flex h-dvh w-full min-w-0 overflow-hidden" data-workspace={workspaceKey}>
       <aside className="shell-aside z-30 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden md:flex">
-        <div className="shrink-0 border-b border-white/10 px-4 py-4">
+        {isDoctor ?
+          <div className="shrink-0 border-b border-white/10 px-4 py-5">
+            <div className="doc-brand">
+              <span className="doc-brand-mark" aria-hidden>
+                <Stethoscope className="size-5" strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0">
+                <p className="doc-brand-name">Gormonik Plus</p>
+                <p className="doc-brand-sub">{title}</p>
+              </div>
+            </div>
+            <div className="workspace-role-card mt-4 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm">
+              <span className="grid size-8 place-items-center rounded-full text-[12px] font-bold text-white">
+                {session.fullName
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w) => w[0]?.toUpperCase() ?? '')
+                  .join('')}
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold leading-none text-white">{session.fullName}</span>
+                <span className="mt-1 block truncate text-[11.5px] text-white/60">{roleLine}</span>
+              </div>
+            </div>
+          </div>
+        : <div className="shrink-0 border-b border-white/10 px-4 py-4">
           <p className="ui-chip">{portalBadge}</p>
           <p className="font-display mt-2 text-base font-bold tracking-tight text-white">{title}</p>
           <div className="workspace-role-card mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm">
@@ -430,7 +490,7 @@ function StaffPortalShell({
               <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.08em] text-white/70">{roleLine}</span>
             </div>
           </div>
-        </div>
+        </div>}
         <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-y-contain px-3 py-4">
           <StaffPortalNavItems
             base={base}
@@ -452,7 +512,16 @@ function StaffPortalShell({
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header className="shell-header z-20 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-7 md:py-3.5">
-            <div className="page-enter">
+            {isDoctor ?
+              <div className="page-enter">
+                <h1 className="doc-greet">
+                  {portalNav && portalNav.view !== 'home' ?
+                    portalNav.title
+                  : `${greetingForHour(now.getHours())}, ${firstName}`}
+                </h1>
+                <p className="doc-date">{uzTodayLabel(now)}</p>
+              </div>
+            : <div className="page-enter">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--workspace-accent)]">
                 Kabinet
               </p>
@@ -461,12 +530,12 @@ function StaffPortalShell({
                   portalNav.title
                 : title}
               </h1>
-            </div>
+            </div>}
             <div className="flex items-center gap-3">
               {session.kind === 'admin_portal' &&
               String(session.roleLabel || '').trim().toLowerCase() === 'bosh shifokor' ?
                 <Link
-                  href="/bosh-shifokor"
+                  href="/bosh-shifokor?tab=kassa"
                   className="hidden rounded-full bg-[var(--workspace-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--workspace-accent)] ring-1 ring-[var(--workspace-border)] transition hover:brightness-95 sm:inline-flex">
                   Bosh shifokor paneli
                 </Link>

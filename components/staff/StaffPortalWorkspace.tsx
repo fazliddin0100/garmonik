@@ -16,6 +16,14 @@ import { requestOpenPatient } from '@/lib/strict-monitoring/api-client';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
 import { useEffect, useState } from 'react';
+import type { StaffPortalViewId } from '@/lib/staff-portal/views';
+
+const DOCTOR_HIDDEN_VIEWS = new Set<StaffPortalViewId>([
+  'bemorlar',
+  'navbat',
+  'tahlil-buyurtmasi',
+  'hisobotlar',
+]);
 
 const INTRO: Partial<Record<StaffRole, string>> = {
   doctor:
@@ -34,7 +42,7 @@ const INTRO: Partial<Record<StaffRole, string>> = {
 
 export default function StaffPortalWorkspace() {
   const {
-    view,
+    view: requestedView,
     basePath,
     showPatientsNav,
     showServicesNav,
@@ -76,6 +84,13 @@ export default function StaffPortalWorkspace() {
   }, [staffRole]);
 
   const isLab = role === 'laboratory';
+
+  // Shifokor kabinetida Bemorlar, Navbat, Gormonik Plus va Hisobotlar bo'limlari yo'q —
+  // eski havola yoki saqlangan ko'rinish bo'lsa, bosh sahifa ochiladi.
+  const view =
+    patientsMode === 'doctor' && DOCTOR_HIDDEN_VIEWS.has(requestedView) ?
+      'home'
+    : requestedView;
 
   switch (view) {
     case 'home':

@@ -51,7 +51,7 @@ type Props = {
 const field = 'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40';
 const labelCls = 'flex flex-col gap-1.5 text-[13px] font-medium text-slate-700';
 const chip = (on: boolean) =>
-  `rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${on ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:bg-sky-50'}`;
+  `rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${on ? 'border-[var(--role)] bg-[var(--role)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--role-400)] hover:bg-[var(--role-50)]'}`;
 
 export default function MonitoringFormDialog({ open, onOpenChange, defaults, item, doctors, me, onSaved }: Props) {
   const editing = !!item;
@@ -160,7 +160,7 @@ export default function MonitoringFormDialog({ open, onOpenChange, defaults, ite
           </label>
           <div className="-mt-2 flex flex-wrap gap-1.5">
             {REASON_HINTS.map((h) => (
-              <button key={h} type="button" className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 hover:border-sky-400 hover:bg-sky-50"
+              <button key={h} type="button" className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 hover:border-[var(--role-400)] hover:bg-[var(--role-50)]"
                 onClick={() => setReason((r) => (r.trim() ? `${r.trim()}; ${h}` : h))}>
                 + {h}
               </button>
@@ -233,7 +233,7 @@ export default function MonitoringFormDialog({ open, onOpenChange, defaults, ite
           </div>
 
           {followUp && (
-            <div className="grid gap-1 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+            <div className="grid gap-1 rounded-xl border border-[var(--role-200)] bg-[var(--role-50)] px-4 py-3 text-sm text-[var(--role-950)]">
               <div>Қайта кўрик санаси: <b>{dateUz(followUp)}</b> ({weekday(followUp)})</div>
               <div>Эслатма: <b>{dateUz(reminder)}</b>, соат 09:00 — масъул шифокор ва регистратурага{reminderPast ? ' (вақти ўтган — дарҳол чиқади)' : ''}</div>
             </div>
@@ -249,7 +249,7 @@ export default function MonitoringFormDialog({ open, onOpenChange, defaults, ite
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Бекор қилиш</Button>
-          <Button onClick={() => void submit()} disabled={busy} className="bg-sky-700 text-white hover:bg-sky-800">
+          <Button onClick={() => void submit()} disabled={busy} className="bg-[var(--role-700)] text-white hover:bg-[var(--role-800)]">
             {busy ? 'Сақланмоқда…' : editing ? 'Ўзгаришни сақлаш' : 'Назоратга олиш'}
           </Button>
         </DialogFooter>

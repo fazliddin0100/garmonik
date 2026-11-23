@@ -9,11 +9,17 @@ let entering: Promise<string> | null = null;
 
 async function enter(): Promise<string> {
   const r = await fetch('/api/chief/targets', { credentials: 'include', cache: 'no-store' });
-  const j = (await r.json().catch(() => ({}))) as { targets?: { key: string }[]; error?: string };
+  const j = (await r.json().catch(() => ({}))) as { targets?: { key: string; kind: string }[]; error?: string };
   if (!r.ok || !j.targets?.length) throw new Error(j.error || 'Ochiladigan bo‘lim yo‘q');
+  // «Bosh shifokor paneli» tugmasi (?tab=kassa) — filial buxgalteriyasi ochiladi;
+  // aks holda (masalan, kassa sessiyasi tugab qaytganda) — oxirgi ochilgan bo'lim.
+  const wantKassa = new URLSearchParams(window.location.search).get('tab') === 'kassa';
   let saved = '';
   try { saved = sessionStorage.getItem('gp_chief_tab') || ''; } catch { /* ignore */ }
-  const first = j.targets.find((t) => t.key === saved) ?? j.targets[0];
+  const kassa = j.targets.filter((t) => t.kind === 'kassa');
+  const first =
+    wantKassa ? (kassa.find((t) => t.key === saved) ?? kassa[0] ?? j.targets[0])
+    : (j.targets.find((t) => t.key === saved) ?? j.targets[0]);
   return chiefSwitch(first.key);
 }
 

@@ -95,7 +95,7 @@ export default function MonitoringActionDialog({
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Алоқа натижаси">
                   {CONTACT_RESULTS.map((c) => (
                     <button key={c} type="button" role="radio" aria-checked={contact === c} onClick={() => setContact(c)}
-                      className={`rounded-lg border px-3 py-2 text-sm font-semibold ${contact === c ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                      className={`rounded-lg border px-3 py-2 text-sm font-semibold ${contact === c ? 'border-[var(--role)] bg-[var(--role)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                       {CONTACT_LABEL[c]}
                     </button>
                   ))}
@@ -107,7 +107,7 @@ export default function MonitoringActionDialog({
                   <div className="flex flex-wrap items-center gap-2">
                     {quick.map((q) => (
                       <button key={q.label} type="button" onClick={() => setDate(q.d)}
-                        className={`rounded-lg border px-3 py-1.5 text-sm ${date === q.d ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-200 hover:bg-slate-50'}`}>
+                        className={`rounded-lg border px-3 py-1.5 text-sm ${date === q.d ? 'border-[var(--role)] bg-[var(--role)] text-white' : 'border-slate-200 hover:bg-slate-50'}`}>
                         {q.label}
                       </button>
                     ))}
@@ -117,7 +117,7 @@ export default function MonitoringActionDialog({
                     Эслатма:
                     {REMIND_OPTIONS.map((o) => (
                       <button key={o.days} type="button" onClick={() => setRemind(o.days)}
-                        className={`rounded-lg border px-2.5 py-1 ${remind === o.days ? 'border-sky-600 bg-sky-50 font-semibold text-sky-800' : 'border-slate-200'}`}>
+                        className={`rounded-lg border px-2.5 py-1 ${remind === o.days ? 'border-[var(--role)] bg-[var(--role-50)] font-semibold text-[var(--role-800)]' : 'border-slate-200'}`}>
                         {o.label}
                       </button>
                     ))}
@@ -146,7 +146,7 @@ export default function MonitoringActionDialog({
             <DialogFooter>
               <Button variant="outline" onClick={onClose} disabled={busy}>Ёпиш</Button>
               <Button onClick={() => void submit()} disabled={busy}
-                className={mode === 'cancel' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-sky-700 text-white hover:bg-sky-800'}>
+                className={mode === 'cancel' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-[var(--role-700)] text-white hover:bg-[var(--role-800)]'}>
                 {busy ? 'Сақланмоқда…' : mode === 'cancel' ? 'Бекор қилиш' : 'Сақлаш'}
               </Button>
             </DialogFooter>

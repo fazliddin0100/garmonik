@@ -112,7 +112,7 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
 
   const stat = (key: 'active' | 'overdue' | 'today' | 'approaching' | 'high', label: string, icon: ReactNode, tone: string, onClick: () => void, on: boolean) => (
     <button type="button" onClick={onClick}
-      className={`flex min-w-[150px] flex-1 items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left shadow-sm transition hover:shadow ${on ? 'ring-2 ring-sky-500' : ''}`}>
+      className={`flex min-w-[150px] flex-1 items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left shadow-sm transition hover:shadow ${on ? 'ring-2 ring-[var(--role)]' : ''}`}>
       <span className={`grid size-10 place-items-center rounded-xl ${tone}`}>{icon}</span>
       <span>
         <span className="block text-2xl font-bold leading-none text-slate-900">{counts?.[key] ?? '—'}</span>
@@ -170,7 +170,7 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
       )}
 
       <div className="flex flex-wrap gap-3">
-        {stat('active', 'Фаол назоратда', <ShieldAlert className="size-5" />, 'bg-sky-100 text-sky-700', () => setStatus('active'), status === 'active' && !risk)}
+        {stat('active', 'Фаол назоратда', <ShieldAlert className="size-5" />, 'bg-[var(--role-100)] text-[var(--role-700)]', () => setStatus('active'), status === 'active' && !risk)}
         {stat('overdue', 'Кечиккан', <AlertTriangle className="size-5" />, 'bg-red-100 text-red-700', () => setStatus('overdue'), status === 'overdue')}
         {stat('today', 'Бугун қабул', <CalendarDays className="size-5" />, 'bg-amber-100 text-amber-700', () => setStatus('today'), status === 'today')}
         {stat('approaching', 'Яқинлашмоқда', <BellRing className="size-5" />, 'bg-amber-100 text-amber-700', () => setStatus('approaching'), status === 'approaching')}
@@ -245,12 +245,12 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
                 <tr key={m.id} className={`border-t border-l-4 border-slate-100 align-top hover:bg-slate-50/70 ${ROW_ACCENT[tone]}`}>
                   <td className="px-3 py-2.5">
                     {onOpenPatient ?
-                      <button type="button" className="text-left font-semibold text-slate-900 hover:text-sky-700 hover:underline" onClick={() => onOpenPatient(m.patientId)}>{m.patientName}</button>
+                      <button type="button" className="text-left font-semibold text-slate-900 hover:text-[var(--role-700)] hover:underline" onClick={() => onOpenPatient(m.patientId)}>{m.patientName}</button>
                     : <span className="font-semibold text-slate-900">{m.patientName}</span>}
                     <div className="text-xs text-slate-500">{m.cardNo}{m.byear ? ` · ${m.byear}` : ''}{m.branchId ? ` · ${BRANCH_LABEL[m.branchId] ?? m.branchId}` : ''}</div>
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    {m.phone ? <a className="text-sky-700 hover:underline" href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>{m.phone}</a> : <span className="text-slate-400">—</span>}
+                    {m.phone ? <a className="text-[var(--role-700)] hover:underline" href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>{m.phone}</a> : <span className="text-slate-400">—</span>}
                     {m.contactResult && <div className="text-xs text-slate-500">{CONTACT_LABEL[m.contactResult]} · {dateUz(m.contactedAt)}</div>}
                   </td>
                   <td className="max-w-[320px] px-3 py-2.5">

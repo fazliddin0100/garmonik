@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { destroySession, getSession, logAudit } from "@/lib/kassa/auth";
+import { clearChiefCookies } from "@/lib/chief/access";
 
 export async function POST() {
   const session = await getSession();
@@ -7,5 +8,8 @@ export async function POST() {
     await logAudit(session.id, "LOGOUT", "user", session.id);
   }
   await destroySession();
-  return NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true });
+  // Bosh shifokor buxgalteriyadan chiqsa — rejim cookie lari ham tozalanadi.
+  clearChiefCookies(res);
+  return res;
 }

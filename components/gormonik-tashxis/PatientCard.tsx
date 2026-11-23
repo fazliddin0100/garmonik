@@ -19,6 +19,7 @@ import {
 } from '@/lib/gormonik-tashxis/episode-types';
 import { buildHist, buildHistoryText, buildVisits, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
+import { FolderClock, ShieldPlus, UserRoundPlus } from 'lucide-react';
 import MonitoringFormDialog, { type MonitoringFormDefaults } from '@/components/strict-monitoring/MonitoringFormDialog';
 import MonitoringActionDialog from '@/components/strict-monitoring/MonitoringActionDialog';
 import { RiskBadge, StatusBadge } from '@/components/strict-monitoring/badges';
@@ -677,8 +678,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
           )}
         </div>
         <div className="flex flex-wrap items-end gap-2 self-end">
-          <button type="button" onClick={() => void newPatient()}>＋ Янги бемор</button>
-          <button type="button" onClick={() => { setShowOpen((v) => !v); void refreshOpen(); }} aria-expanded={showOpen}>
+          <button type="button" className="gt-ico-btn gt-new-patient" onClick={() => void newPatient()}><UserRoundPlus aria-hidden />Янги бемор</button>
+          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); void refreshOpen(); }} aria-expanded={showOpen}>
+            <FolderClock aria-hidden />
             Тугалланмаган қабуллар{open?.length ? ` (${open.length})` : ''}
           </button>
         </div>
@@ -761,7 +763,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
             <button type="button" aria-pressed={panel === 'docs'} onClick={() => setPanel(panel === 'docs' ? null : 'docs')}>Ҳужжатлар ({documents.length})</button>
             <button type="button" aria-pressed={panel === 'epicrisis'} onClick={() => setPanel(panel === 'epicrisis' ? null : 'epicrisis')}>Тўлиқ эпикриз тайёрлаш</button>
             {!monitoring && (
-              <button type="button" className="gt-strict-btn" onClick={() => openMonitoringForm()}>🛡 Қатъий назоратга олиш</button>
+              <button type="button" className="gt-strict-btn gt-ico-btn" onClick={() => openMonitoringForm()}><ShieldPlus aria-hidden />Қатъий назоратга олиш</button>
             )}
           </div>
           {monitoring && (

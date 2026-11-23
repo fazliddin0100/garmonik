@@ -17,8 +17,24 @@ import { TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { createTashxisClaude, fetchTashxisMe, type TashxisSample } from '@/lib/gormonik-tashxis/client-adapter';
 import PatientCard from './PatientCard';
 import LabSystemImport from './LabSystemImport';
+import SectionNav from './SectionNav';
+import BirthYearPicker from './BirthYearPicker';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
+import {
+  BedDouble,
+  ChevronDown,
+  ClipboardCheck,
+  MapPin,
+  Pill,
+  RotateCcw,
+  TrendingUp,
+  ScanHeart,
+  SlidersHorizontal,
+  TestTubes,
+  UserRound,
+  Zap,
+} from 'lucide-react';
 
 /** Bir xil buyurtmani (masalan, Word qayta yuklanganda) ikki marta yubormaslik uchun. */
 const sentLabOrders = new Set<string>();
@@ -77,6 +93,18 @@ function TplButtons({ field, label }: { field: string; label: string }) {
 
 function GormonikTashxis() {
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Стационар дорилари: юкланган файл саҳифасини босганда тўлиқ ўлчамда очиш (ўқиш учун).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const onClick = (e: MouseEvent) => {
+      const img = (e.target as HTMLElement | null)?.closest?.('#sd_review img') as HTMLImageElement | null;
+      if (img?.src) window.open(img.src, '_blank', 'noopener');
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  }, []);
   /** Dastur (legacy-app) ↔ bemor kartasi (React) ko‘prigi — komponent umri davomida bitta. */
   const [hub] = useState(() => new TashxisHub());
 
@@ -126,28 +154,37 @@ function GormonikTashxis() {
   return (
     <div ref={rootRef} className="gt-root">
       <header className="gt-hero">
+        {/* Gormon ritmini eslatuvchi nozik chiziq — sarlavhaning yagona bezagi */}
+        <svg className="gt-hero-wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 78 C 60 78, 80 30, 130 30 S 200 96, 250 96 S 320 22, 372 22 S 444 84, 494 84 S 560 50, 600 50" />
+          <path className="gt-hero-wave-soft" d="M0 96 C 70 96, 96 58, 150 58 S 226 108, 282 108 S 350 52, 404 52 S 470 98, 520 98 S 574 76, 600 76" />
+        </svg>
         <div className="gt-hero-top">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <div className="gt-logo">Г+</div>
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="gt-logo" aria-hidden>Г+</div>
             <div className="min-w-0">
-              <span className="gt-hero-chip">Shifokor ish maydoni</span>
               <h1>Ташхис ва даво</h1>
-              <p className="gt-hero-sub">Гормоник Плюс — таҳлилдан тайёр Word бланкагача</p>
+              <p className="gt-hero-sub">Таҳлиллардан тайёр Word бланкагача — бир жойда</p>
             </div>
           </div>
-          <select id="branch" className="gt-branch" defaultValue="tash">
-            <option value="tash">📍 Тошкент филиали</option>
-            <option value="bux">📍 Бухоро филиали</option>
-          </select>
+          <label className="gt-branch-wrap">
+            <MapPin className="gt-branch-pin" aria-hidden />
+            <span className="sr-only">Филиал</span>
+            <select id="branch" className="gt-branch" defaultValue="tash">
+              <option value="tash">Тошкент филиали</option>
+              <option value="bux">Бухоро филиали</option>
+            </select>
+            <ChevronDown className="gt-branch-caret" aria-hidden />
+          </label>
         </div>
         <div className="tabs" role="tablist">
-          <button role="tab" aria-selected="true" data-tab="pat">Бемор</button>
-          <button role="tab" aria-selected="false" data-tab="drugs">Дорилар рўйхати</button>
-          <button role="tab" aria-selected="false" data-tab="sets">Созламалар</button>
-          <button role="tab" aria-selected="false" data-tab="lab">Лаборатория</button>
-          <button role="tab" aria-selected="false" data-tab="exam">Текширувлар</button>
-          <button role="tab" aria-selected="false" data-tab="stat">Стационар</button>
-                    <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden>Назорат</button>
+          <button role="tab" aria-selected="true" data-tab="pat"><UserRound aria-hidden />Бемор</button>
+          <button role="tab" aria-selected="false" data-tab="drugs"><Pill aria-hidden />Дорилар рўйхати</button>
+          <button role="tab" aria-selected="false" data-tab="sets"><SlidersHorizontal aria-hidden />Созламалар</button>
+          <button role="tab" aria-selected="false" data-tab="lab"><TestTubes aria-hidden />Лаборатория</button>
+          <button role="tab" aria-selected="false" data-tab="exam"><ScanHeart aria-hidden />Текширувлар</button>
+          <button role="tab" aria-selected="false" data-tab="stat"><BedDouble aria-hidden />Стационар</button>
+          <button role="tab" aria-selected="false" data-tab="rev" id="revTab" hidden><ClipboardCheck aria-hidden />Назорат</button>
         </div>
       </header>
 
@@ -159,15 +196,22 @@ function GormonikTashxis() {
           <PatientCard hub={hub} />
 
           <form className="card" id="f" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+            <SectionNav itemsSelector=":scope > fieldset" titleSelector=":scope > legend" minItems={4} ariaLabel="Бемор формаси бўлимлари" />
             <fieldset>
-              <legend>1. Бемор маълумотлари</legend>
+              <legend><span className="gt-step" data-step="1" aria-hidden>1</span>Бемор маълумотлари</legend>
               <label className="mb-2.5">
                 Шифокор (Ф.И.Ш.) — бланкада имзо остида чиқади
                 <input name="doctor" id="doctor" placeholder="масалан: Умуров Бобир Умарович" />
               </label>
               <div className="gt-grid">
                 <label>Ф.И.Ш.<input name="name" placeholder="Фамилия Исм Шарифи" /></label>
-                <label>Туғилган йили<input name="byear" type="number" inputMode="numeric" /></label>
+                <label>
+                  Туғилган йили
+                  <span className="gt-date-field">
+                    <input name="byear" type="number" inputMode="numeric" placeholder="масалан: 1985" />
+                    <BirthYearPicker inputName="byear" />
+                  </span>
+                </label>
                 <label>Ёши<input name="age" type="number" inputMode="numeric" /></label>
                 <label>
                   Жинси
@@ -185,7 +229,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset id="revisitBox" hidden>
-              <legend>Қайта кўрикдаги ўзгаришлар <small>бемордан аҳволида нималар ўзгарганини сўранг</small></legend>
+              <legend><span className="gt-step gt-step-icon" aria-hidden><RotateCcw /></span>Қайта кўрикдаги ўзгаришлар <small>бемордан аҳволида нималар ўзгарганини сўранг</small></legend>
               <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 max-[700px]:grid-cols-1">
                 <div className="ctplRow">
                   <label>Яхшиланган белгилар<textarea name="rv_better" placeholder="масалан: ҳолсизлик камайди, шишлар камайди, кечаси яхши ухлаяпман" /></label>
@@ -223,7 +267,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>2. Шикоятлар</legend>
+              <legend><span className="gt-step" data-step="2" aria-hidden>2</span>Шикоятлар</legend>
               <div className="ctplRow">
                 <label>
                   Нима безовта қиляпти? Қандай муаммо билан келди?
@@ -236,7 +280,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>3. Анамнез <small>мавжуд касалликлар, ривожланиши, ҳаёт тарзи</small></legend>
+              <legend><span className="gt-step" data-step="3" aria-hidden>3</span>Анамнез <small>мавжуд касалликлар, ривожланиши, ҳаёт тарзи</small></legend>
               <div className="ctplRow mb-2.5">
                 <label>
                   Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
@@ -313,7 +357,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>4. Объектив кўрик</legend>
+              <legend><span className="gt-step" data-step="4" aria-hidden>4</span>Объектив кўрик</legend>
               <div className="gt-grid">
                 <label>Қон босими<input name="bp" placeholder="130/80" /></label>
                 <label>Пульс, /дақ<input name="pulse" type="number" /></label>
@@ -352,7 +396,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>5. Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
+              <legend><span className="gt-step" data-step="5" aria-hidden>5</span>Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
               <div className="actions mt-0">
                 <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
                 <span className="hint" id="labMsg" />
@@ -375,7 +419,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>6. Таҳлил натижалари <small>қўлда, PDF, расм ёки лаборатория тизимидан</small></legend>
+              <legend><span className="gt-step" data-step="6" aria-hidden>6</span>Таҳлил натижалари <small>қўлда, PDF, расм ёки лаборатория тизимидан</small></legend>
               <div className="drop" id="drop">
                 <div className="dropText">
                   <b>Таҳлил натижасини шу ерга ташланг</b>
@@ -462,7 +506,7 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset>
-              <legend>7. Даволаш мақсади ва этаплари</legend>
+              <legend><span className="gt-step" data-step="7" aria-hidden>7</span>Даволаш мақсади ва этаплари</legend>
               <label className="mb-2.5">
                 Тайёр шаблон (этап ва мақсадни тўлдиради — кейин тузатиш мумкин)
                 <select id="preset" defaultValue="">
@@ -510,17 +554,17 @@ function GormonikTashxis() {
             </fieldset>
 
             <fieldset id="tm_box">
-              <legend>8. Мавзу модуллари <small>керак бўлганини танланг — бир нечтаси бирга бўлиши мумкин</small></legend>
+              <legend><span className="gt-step" data-step="8" aria-hidden>8</span>Мавзу модуллари <small>керак бўлганини танланг — бир нечтаси бирга бўлиши мумкин</small></legend>
               <div className="tmToggles" id="tm_toggles" />
               <div id="tm_mods" />
             </fieldset>
 
             <div className="actions">
               {/* ⚡ Тезкор — клиника протоколи бўйича (сунъий интеллектсиз ҳам ишлайди) */}
-              <button type="button" id="tez" style={{ borderColor: 'var(--brand)', color: 'var(--brand)', fontWeight: 700 }}>⚡ Тезкор</button>
+              <button type="button" id="tez" className="gt-tez"><Zap aria-hidden />Тезкор</button>
               <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>
               <span className="hint" id="tm_warn" />
-              <span className="hint">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
+              <span className="hint" title="Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
           </form>
 
@@ -555,7 +599,7 @@ function GormonikTashxis() {
             </div>
           </div>
 
-          <div>
+          <div className="gt-aside-col">
             <div className="alerts" id="alerts" />
             <div className="sheet">
               <div className="sheet-head">
@@ -684,6 +728,7 @@ function GormonikTashxis() {
         {/* =========================== Стационар =========================== */}
         <section id="stat" hidden>
           <div className="stWrap">
+            <SectionNav itemsSelector=":scope > .card" titleSelector="h3" ariaLabel="Стационар бўлимлари" />
             <div className="card px-[18px] py-4">
               <div className="stHead">
                 <h3 className="m-0">Бемор (вазн мажбурий)</h3>
@@ -814,7 +859,7 @@ function GormonikTashxis() {
             </div>
 
             <div className="card mb-4 px-[18px] py-4" id="kr_box">
-              <h3 className="mt-0 mb-1.5">📈 Курс натижаси (беморга кўрсатилади)</h3>
+              <h3 className="mt-0 mb-1.5 flex items-center gap-2"><TrendingUp className="size-4 text-gt-brand" aria-hidden />Курс натижаси (беморга кўрсатилади)</h3>
               <p className="hint mt-0">1-кунни қабулда, охирги кунни чиқишда тўлдиринг. Ўзгариш ўзи ҳисобланади ва беморга Word варақ чиқарилади.</p>
               <div className="tw"><table className="t" id="kr_tbl" /></div>
               <div className="row mt-2">
@@ -902,7 +947,9 @@ function GormonikTashxis() {
 
         {/* =========================== Созламалар =========================== */}
         <section id="sets" hidden>
+          <SectionNav itemsSelector=":scope > .card" titleSelector="h3" ariaLabel="Созламалар бўлимлари" />
           <div className="card px-[18px] py-4">
+            <h3 className="mt-0 mb-1.5">Видео ҳаволалар (QR-код)</h3>
             <p className="hint mt-0">
               Беморга эслатмада QR-код чиқади: ташхисга қараб тегишли видеога олиб боради. Ҳавола бўш бўлса, умумий канал ҳаволаси ишлатилади; у ҳам бўш бўлса — QR чиқмайди.
             </p>
@@ -1047,7 +1094,7 @@ function GormonikTashxis() {
         {/* ============================= Назорат ============================= */}
         <section id="rev" hidden>
           <div className="card mb-4 px-[18px] py-4" id="tzj_box">
-            <h3 className="mt-0 mb-1.5">⚡ Тезкор журнали</h3>
+            <h3 className="mt-0 mb-1.5 flex items-center gap-2"><Zap className="size-4 text-gt-brand" aria-hidden />Тезкор журнали</h3>
             <p className="hint mt-0">Ҳар бир Word бланка — бир қатор (исмсиз): режим, протоколлар, МКБ, шифокор қўшган ва олиб ташлаган дорилар, огоҳлантиришлар. Ойда бир марта Excel га юкланг.</p>
             <div className="gt-grid">
               <label>Дан<input id="tzj_from" type="date" /></label>
@@ -1078,6 +1125,7 @@ function GormonikTashxis() {
             <div className="tw mt-3"><table className="t"><thead><tr><th>Сана</th><th>Версия</th><th>Нима ўзгарди</th><th>Синов</th><th>Чиқарди</th><th /></tr></thead><tbody id="cl_list" /></table></div>
           </div>
           <div className="card px-[18px] py-4">
+            <h3 className="mt-0 mb-1.5">Бланкалар ва текширувлар</h3>
             <p className="hint mt-0">Шифокорлар юклаб олган бланкалар ва беморлар бўйича текширувлар.</p>
             <div className="row mb-2.5">
               <label>

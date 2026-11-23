@@ -407,7 +407,17 @@
 /* ---------- Rollar: har bir kabinetning urg'u rangi ---------- */
 [data-workspace="office"] { --role: #0b8379; }
 [data-workspace="reception"] { --role: #2563eb; }
-[data-workspace="doctor"] { --role: #0c7ca3; }
+[data-workspace="doctor"] {
+  /* Shifokor kabineti: yashma (jade) + archa-yashil panel + o'rik urg'usi */
+  --role: #0b7f68;
+  --doc-spruce: #0f3d3a;
+  --doc-spruce-deep: #0a2b29;
+  --doc-apricot: #f5a65b;
+  --doc-mist: #f2f7f5;
+  --doc-ink: #13231f;
+  --gold-bright: var(--doc-apricot);
+  --background: var(--doc-mist);
+}
 [data-workspace="laboratory"] { --role: #4f46e5; }
 [data-workspace="nurse"] { --role: #059669; }
 [data-workspace="head_nurse"] { --role: #047857; }
@@ -855,7 +865,9 @@
 
 /* ---------- Harakatlar (yumshoq) ---------- */
 .page-enter {
-  animation: pageEnter 0.5s var(--ease-out-expo) both;
+  /* backwards: animatsiya tugagach transform qolmaydi — aks holda ichidagi position:fixed
+     modallar ekranga emas, shu blokka nisbatan joylashadi (butun sahifani egallaydi). */
+  animation: pageEnter 0.5s var(--ease-out-expo) backwards;
 }
 .stagger-in > * {
   animation: pageEnter 0.55s var(--ease-out-expo) both;
@@ -1319,3 +1331,117 @@ html.chief-mode .min-h-dvh,
 html.chief-mode .min-h-screen { min-height: calc(100dvh - var(--chief-bar-h)) !important; }
 html.chief-mode .fixed.inset-y-0,
 html.chief-mode .fixed.top-0:not([aria-label="Bosh shifokor navbari"]) { top: var(--chief-bar-h) !important; }
+
+/* =====================================================================
+   Shifokor kabineti — o'ziga xos qobiq (faqat [data-workspace="doctor"])
+   Archa-yashil yon panel, yorug' yalpiz fon, o'rik rangidagi faol belgi.
+   ===================================================================== */
+[data-workspace="doctor"].workspace-atmosphere {
+  background-color: var(--doc-mist);
+  background-image:
+    radial-gradient(52rem 26rem at 100% -12%, color-mix(in srgb, var(--role) 9%, transparent), transparent 62%),
+    radial-gradient(36rem 22rem at -8% 108%, color-mix(in srgb, var(--doc-apricot) 9%, transparent), transparent 60%);
+}
+[data-workspace="doctor"] .shell-aside {
+  color: #e8f3ef;
+  background:
+    radial-gradient(20rem 14rem at 0% 0%, color-mix(in srgb, var(--role) 42%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--doc-spruce) 0%, var(--doc-spruce-deep) 100%);
+  border-right: 0;
+  box-shadow: 12px 0 36px -28px rgb(10 43 41 / 0.7);
+}
+[data-workspace="doctor"] .doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+[data-workspace="doctor"] .doc-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 0.875rem;
+  color: var(--doc-spruce-deep);
+  background: var(--doc-apricot);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--doc-apricot) 90%, transparent);
+}
+[data-workspace="doctor"] .doc-brand-name {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+[data-workspace="doctor"] .doc-brand-sub {
+  font-size: 0.75rem;
+  color: rgb(232 243 239 / 0.62);
+}
+[data-workspace="doctor"] .workspace-role-card {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.09);
+}
+[data-workspace="doctor"] .workspace-role-card > span:first-child {
+  background: color-mix(in srgb, var(--role) 70%, #ffffff 0%) !important;
+  box-shadow: none !important;
+}
+[data-workspace="doctor"] .workspace-nav-item.is-active {
+  background: var(--doc-spruce);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px rgb(15 61 58 / 0.7);
+}
+[data-workspace="doctor"] .workspace-nav-item.is-active svg {
+  color: var(--doc-apricot);
+}
+[data-workspace="doctor"] .workspace-nav-item:not(.is-active):hover {
+  background: color-mix(in srgb, var(--role) 8%, #ffffff);
+  color: var(--doc-ink);
+}
+[data-workspace="doctor"] .shell-aside .workspace-nav-item {
+  color: rgb(232 243 239 / 0.74);
+  font-weight: 600;
+}
+[data-workspace="doctor"] .shell-aside .workspace-nav-item:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #ffffff;
+  transform: none;
+}
+[data-workspace="doctor"] .shell-aside .workspace-nav-item.is-active {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+[data-workspace="doctor"] .shell-aside .workspace-nav-item.is-active::before {
+  box-shadow: none;
+}
+[data-workspace="doctor"] .shell-aside .workspace-nav-item .nav-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+[data-workspace="doctor"] .shell-header {
+  background: rgb(242 247 245 / 0.82);
+  border-bottom-color: rgb(19 35 31 / 0.07);
+  box-shadow: none;
+}
+[data-workspace="doctor"] .doc-greet {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--doc-ink);
+}
+[data-workspace="doctor"] .doc-date {
+  font-size: 0.8125rem;
+  color: rgb(19 35 31 / 0.6);
+}
+[data-workspace="doctor"] .doc-date::first-letter {
+  text-transform: uppercase;
+}
+[data-workspace="doctor"] .workspace-focus-ring:focus-visible {
+  outline: 2px solid var(--doc-apricot);
+  outline-offset: 2px;
+}
+
+/* Shifokor kabinetida modal (shablonlar, bланка ko'rinishi) ochiq bo'lsa — yon panel uning ustida qolmasin */
+[data-workspace="doctor"]:has(.gt-modal:not([hidden]), .gt-review-overlay:not([hidden])) .shell-aside {
+  z-index: 0;
+}

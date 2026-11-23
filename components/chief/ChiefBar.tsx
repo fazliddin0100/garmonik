@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Loader2, LogOut } from 'lucide-react';
+import { Activity, Landmark, Loader2, LogOut } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -100,11 +100,18 @@ export default function ChiefBar() {
         <Activity className="size-4" /> Bosh shifokor
       </span>
       <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-        {targets!.map((t) => {
+        {targets!.map((t, i) => {
           const on = active === t.key;
+          // Filiallar — buxgalteriya (kassa boshqaruvi); birinchi filial oldida sarlavha.
+          const firstKassa = t.kind === 'kassa' && targets!.findIndex((x) => x.kind === 'kassa') === i;
           return (
+            <span key={t.key} className="inline-flex shrink-0 items-center gap-1">
+            {firstKassa ? (
+              <span className="ml-1 inline-flex items-center gap-1 border-l border-white/15 pl-2 text-[11px] font-semibold text-white/60">
+                <Landmark className="size-3.5" aria-hidden /> Buxgalteriya:
+              </span>
+            ) : null}
             <button
-              key={t.key}
               type="button"
               onClick={() => void open(t)}
               aria-current={on ? 'page' : undefined}
@@ -114,6 +121,7 @@ export default function ChiefBar() {
               {busy === t.key ? <Loader2 className="size-3.5 animate-spin" /> : null}
               {t.label}
             </button>
+            </span>
           );
         })}
       </div>

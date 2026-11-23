@@ -27,8 +27,17 @@ import {
   readKassaAccessFromRequest,
 } from '@/lib/auth/kassa-proxy';
 import { staffHomePath } from '@/lib/staff-portal/staff-home';
+import { CHIEF_COOKIE_NAME, chiefCookieApplies, isChiefSession } from '@/lib/chief/role';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+
+/** Bosh shifokor rejimi: imzolangan cookie amal qilsa (kassa sessiyasi tugagan bo'lsa ham) — true. */
+async function chiefModeActive(request: NextRequest, current: VerifiedSession | null): Promise<boolean> {
+  const token = request.cookies.get(CHIEF_COOKIE_NAME)?.value?.trim();
+  if (!token) return false;
+  const chief = await verifySessionToken(token);
+  return isChiefSession(chief) && chiefCookieApplies(chief, current);
+}
 
 function pathUnderPrefix(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -135,6 +144,14 @@ async function handleProxy(request: NextRequest) {
   }
 
   if (underAny(pathname, ADMIN_ONLY_PREFIXES)) {
+    // Bosh shifokor buxgalteriyada bo'lsa joriy sessiya — kassa; panelga qaytish login so'ramasin.
+    if (
+      pathUnderPrefix(pathname, '/bosh-shifokor') &&
+      (!session || session.kind !== 'admin') &&
+      (await chiefModeActive(request, session))
+    ) {
+      return sessionResponse;
+    }
     if (!session || session.kind !== 'admin') {
       return redirect(loginUrl(request, pathname));
     }
@@ -219,6 +236,11 @@ async function handleProxy(request: NextRequest) {
     if (!kassaAccess) {
       if (pathname.startsWith('/api/kassa')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      // Bosh shifokor rejimida filial kassasi sessiyasi (30 daqiqa) tugagan — login o'rniga
+      // panel oxirgi ochilgan bo'limni qayta ochadi.
+      if (await chiefModeActive(request, session)) {
+        return redirect(new URL('/bosh-shifokor', request.url));
       }
       return redirect(kassaLoginUrl(request, pathname));
     }
