@@ -78,6 +78,26 @@ const PATIENT_SELECT = `
   from public.gormonik_tashxis_patients p`;
 
 /** Qidiruv: Ф.И.Ш. (bir yoki bir nechta so‘z), telefon, JSHSHIR yoki karta raqami (ГП-000012). */
+/** «Архив»: клиниканинг барча беморлари — охирги ташриф бўйича (янгиси олдин), саҳифалаб. */
+export async function listRecentPatients(
+  clinicId: string,
+  offset = 0,
+  limit = 50,
+): Promise<{ patients: TashxisPatient[]; total: number }> {
+  const lim = Math.min(Math.max(Math.trunc(limit) || 50, 1), 100);
+  const off = Math.max(Math.trunc(offset) || 0, 0);
+  const [rows, total] = await Promise.all([
+    query<PatientDbRow>(
+      `${PATIENT_SELECT} where p.clinic_id = $1 order by coalesce(
+         (select max(e.updated_at) from public.gormonik_tashxis_episodes e where e.patient_id = p.id), p.updated_at
+       ) desc, p.card_no desc limit $2 offset $3`,
+      [clinicId, lim, off],
+    ),
+    queryOne<{ n: string }>(`select count(*) as n from public.gormonik_tashxis_patients where clinic_id = $1`, [clinicId]),
+  ]);
+  return { patients: rows.rows.map(mapPatient), total: Number(total?.n ?? 0) };
+}
+
 export async function searchPatients(clinicId: string, raw: string, limit = 20): Promise<TashxisPatient[]> {
   const q = raw.trim();
   if (q.length < 2) return [];

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import {
-  createPatientWithEpisode, findMatches, listOpenEpisodes, normalizeIdentity, searchPatients,
+  createPatientWithEpisode, findMatches, listOpenEpisodes, listRecentPatients, normalizeIdentity, searchPatients,
 } from '@/lib/gormonik-tashxis/episodes-repository';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
 
@@ -11,6 +11,7 @@ export const runtime = 'nodejs';
 /**
  * GET ?q=…            — qidiruv (Ф.И.Ш., telefon, JSHSHIR, karta raqami)
  * GET ?open=1[&mine=1] — «Тугалланмаган қабуллар»
+ * GET ?recent=1[&offset=] — «Архив»: барча беморлар (охирги ташриф бўйича, 50 тадан)
  * GET ?match=1&fullName=&byear=&phone=&jshshir= — yangi bemor ochishdan oldin mos bemorlar
  */
 export async function GET(request: NextRequest) {
@@ -20,6 +21,9 @@ export async function GET(request: NextRequest) {
     if (sp.get('open') === '1') {
       const open = await listOpenEpisodes(ctx.clinicId, sp.get('mine') === '1' ? ctx.userId : undefined);
       return NextResponse.json({ open });
+    }
+    if (sp.get('recent') === '1') {
+      return NextResponse.json(await listRecentPatients(ctx.clinicId, Number(sp.get('offset') ?? 0)));
     }
     if (sp.get('match') === '1') {
       const identity = normalizeIdentity(Object.fromEntries(sp.entries()));

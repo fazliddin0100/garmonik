@@ -35,6 +35,7 @@ const json = (method: string, data: unknown): RequestInit => ({
 
 export const cardApi = {
   search: (q: string) => call<{ patients: TashxisPatient[] }>(`/patients?q=${encodeURIComponent(q)}`),
+  recent: (offset = 0) => call<{ patients: TashxisPatient[]; total: number }>(`/patients?recent=1&offset=${offset}`),
   open: (mine = false) => call<{ open: OpenEpisodeRow[] }>(`/patients?open=1${mine ? '&mine=1' : ''}`),
   match: (p: PatientIdentity) =>
     call<{ patients: TashxisPatient[] }>(`/patients?match=1&${new URLSearchParams(p as unknown as Record<string, string>)}`),

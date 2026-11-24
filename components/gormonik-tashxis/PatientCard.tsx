@@ -20,7 +20,7 @@ import {
 } from '@/lib/gormonik-tashxis/episode-types';
 import { buildHist, buildHistoryText, buildVisits, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
-import { CircleAlert, CircleCheck, FolderClock, FolderOpen, RotateCw, ShieldPlus, Trash2, TriangleAlert, UserRoundPlus, X } from 'lucide-react';
+import { Archive, CircleAlert, CircleCheck, FolderClock, FolderOpen, RotateCw, ShieldPlus, Trash2, TriangleAlert, UserRoundPlus, X } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -44,6 +44,29 @@ type Panel = 'history' | 'dynamics' | 'docs' | 'epicrisis' | null;
 
 const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu'];
 const digits = (s: string) => s.replace(/\D/g, '');
+/** «Архив» саҳифасидаги беморлар сони (сервердаги чегара билан бир хил). */
+const ARCHIVE_PAGE = 50;
+
+/** Қайта кўрикда «Мавжуд касалликлар ва дорилар» га қўшиладиган аввалги қабул хулосаси белгиси. */
+const PREV_MARK = 'Аввалги қабулда';
+
+/**
+ * Аввалги тасдиқланган қабулнинг ташхислари ва буюрилган дорилари — бир қатор матн.
+ * Тезкор шу матндан ҳозир ичаётган дориларни (↻) ва аввал тасдиқланган ташхисларни танийди,
+ * шунинг учун таҳлил меъёрга келса ҳам (масалан Эутирокс фонида ТТГ) ташхис ва дори йўқолмайди.
+ */
+function prevPlanLine(ep: TashxisEpisode | undefined): string {
+  const r = ep?.payload?.snapshot?.R;
+  if (!ep || !r) return '';
+  const dx = [r.asosiy, ...(r.asorat ?? []), ...(r.yondosh ?? [])]
+    .filter((x): x is { t: string; icd?: string } => !!x?.t)
+    .map((x) => x.t.replace(/\s*\([^)]*\)/g, '').replace(/\s+([,.;])/g, '$1').replace(/\s+/g, ' ').trim());
+  const rx = (r.dori ?? []).filter((d) => d?.inn).map((d) => [d.savdo || d.inn, d.doza].filter(Boolean).join(' '));
+  if (!dx.length && !rx.length) return '';
+  const at = new Date(ep.approvedAt ?? ep.updatedAt).toLocaleDateString('ru-RU');
+  const clean = (s: string) => s.replace(/[[\]]/g, '');
+  return `[${PREV_MARK} (${at}): ${dx.length ? `ташхис — ${clean(dx.join('; '))}` : ''}${dx.length && rx.length ? '. ' : ''}${rx.length ? `Ҳозир ичаётган дорилари: ${clean(rx.join(', '))}` : ''}]`;
+}
 
 /**
  * Қоралама: «Тезкор» ёки «Ташхис…» босилгунга қадар киритилган маълумот бемор карточкасига ёзилмайди,
@@ -177,6 +200,19 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [results, setResults] = useState<TashxisPatient[] | null>(null);
   const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
   const [showOpen, setShowOpen] = useState(false);
+  /** «Архив»: барча беморлар рўйхати (саҳифалаб). */
+  const [showArchive, setShowArchive] = useState(false);
+  const [archive, setArchive] = useState<{ patients: TashxisPatient[]; total: number } | null>(null);
+  const [archiveOffset, setArchiveOffset] = useState(0);
+  const loadArchive = useCallback(async (offset: number) => {
+    setArchiveOffset(offset);
+    try {
+      setArchive(await cardApi.recent(offset));
+    } catch (error) {
+      setArchive({ patients: [], total: 0 });
+      setSaveAlert({ kind: 'error', title: 'Архив юкланмади', text: error instanceof Error ? error.message : 'Сервер хатоси' });
+    }
+  }, []);
   /** «Тугалланмаган қабуллар» дан ўчириладиган қабул (тасдиқлаш ойнаси учун). */
   const [delTarget, setDelTarget] = useState<OpenEpisodeRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -632,6 +668,17 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     for (const k of KEEP_ON_REVISIT) if (lastSnap?.form?.[k] !== undefined) form[k] = lastSnap.form[k];
     if (!form.name) form.name = p.fullName;
     if (!form.byear) form.byear = p.byear;
+    // Аввалги тасдиқланган қабулнинг ташхис ва дорилари анамнезга ёзилади (шифокор таҳрирлай олади)
+    const lastApproved = [...card.episodes].reverse().find((e) => e.status === 'approved' && e.payload?.snapshot?.R);
+    const prevLine = prevPlanLine(lastApproved);
+    if (prevLine) {
+      // майдон бир қаторли — аввалги автоматик «[Аввалги қабулда …]» қатори янгиси билан алмаштирилади
+      const old = String(form.chronic || '')
+        .replace(new RegExp(`\\[${PREV_MARK}[^\\]]*\\]`, 'g'), '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      form.chronic = old ? `${prevLine} ${old}` : prevLine;
+    }
     b.restore({ form, branch: lastSnap?.branch }, ['doctor']);
     const sex = String(form.sex || p.sex || '');
     b.setMode({ mode: 'revisit', history: buildHistoryText(card.episodes, sex), visits: buildVisits(card.episodes), hist: buildHist(card.episodes) });
@@ -958,12 +1005,71 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         </div>
         <div className="flex flex-wrap items-end gap-2 self-end">
           <button type="button" className="gt-ico-btn gt-new-patient" onClick={() => void newPatient()}><UserRoundPlus aria-hidden />Янги бемор</button>
-          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); void refreshOpen(); }} aria-expanded={showOpen}>
+          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); setShowArchive(false); void refreshOpen(); }} aria-expanded={showOpen}>
             <FolderClock aria-hidden />
             Тугалланмаган қабуллар{open?.length ? ` (${open.length})` : ''}
           </button>
+          <button
+            type="button"
+            className="gt-ico-btn"
+            onClick={() => { const v = !showArchive; setShowArchive(v); setShowOpen(false); if (v) void loadArchive(0); }}
+            aria-expanded={showArchive}>
+            <Archive aria-hidden />
+            Архив{archive ? ` (${archive.total})` : ''}
+          </button>
         </div>
       </div>
+
+      {showArchive && (
+        <div className="mt-3 tw">
+          <table className="t">
+            <thead><tr><th>Карта</th><th>Бемор</th><th>Туғилган йили</th><th>Қабуллар</th><th>Охирги ташриф</th><th>Ҳолати</th><th /></tr></thead>
+            <tbody>
+              {!archive ?
+                <tr><td colSpan={7} className="hint">Юкланмоқда…</td></tr>
+              : archive.patients.length === 0 ?
+                <tr><td colSpan={7} className="hint">Ҳали бемор йўқ. Биринчи бемор «Сақлаш», «Тезкор» ёки «Ташхис…» босилганда архивга тушади.</td></tr>
+              : archive.patients.map((p) => (
+                  <tr key={p.id}>
+                    <td className="g">{p.cardNo}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="cursor-pointer border-0 bg-transparent p-0 text-left text-inherit underline-offset-2 hover:underline"
+                        style={{ font: 'inherit', fontWeight: 600 }}
+                        onClick={() => { setShowArchive(false); void openPatient(p.id); }}>
+                        {p.fullName}
+                      </button>
+                      {p.phone ? <span className="hint"> · {p.phone}</span> : null}
+                    </td>
+                    <td>{p.byear || '—'}</td>
+                    <td>{p.episodeCount}</td>
+                    <td className="g">{p.lastVisitAt ? dateRu(p.lastVisitAt) : '—'}</td>
+                    <td>{p.openEpisodeStatus ? <StatusChip status={p.openEpisodeStatus} /> : <span className="hint">якунланган</span>}</td>
+                    <td>
+                      <button type="button" className="gt-ico-btn" onClick={() => { setShowArchive(false); void openPatient(p.id); }}>
+                        <FolderOpen aria-hidden />Очиш
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          {archive && archive.total > ARCHIVE_PAGE && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" className="gt-ico-btn" disabled={archiveOffset === 0} onClick={() => void loadArchive(Math.max(0, archiveOffset - ARCHIVE_PAGE))}>
+                ← Олдинги
+              </button>
+              <span className="hint">
+                {archiveOffset + 1}–{Math.min(archiveOffset + ARCHIVE_PAGE, archive.total)} / {archive.total}
+              </span>
+              <button type="button" className="gt-ico-btn" disabled={archiveOffset + ARCHIVE_PAGE >= archive.total} onClick={() => void loadArchive(archiveOffset + ARCHIVE_PAGE)}>
+                Кейинги →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {showOpen && (
         <div className="mt-3 tw">
