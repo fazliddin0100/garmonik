@@ -61,8 +61,16 @@ export async function withTashxis(
     if (error instanceof HttpError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    console.error('gormonik-tashxis API:', error instanceof Error ? error.message : error);
-    return NextResponse.json({ error: 'Сервер хатоси' }, { status: 500 });
+    // Хатонинг тўлиқ сабаби серверда ёзилади (pm2 logs), шифокорга эса уни топиш учун қисқа код кўрсатилади.
+    const ref = Math.random().toString(36).slice(2, 8);
+    const pg = error as { code?: string; detail?: string; table?: string; column?: string; constraint?: string };
+    console.error(
+      `gormonik-tashxis API [${ref}] ${request.method} ${request.nextUrl.pathname}:`,
+      error instanceof Error ? error.message : error,
+      pg?.code ? `pg=${pg.code} ${pg.table ?? ''} ${pg.column ?? ''} ${pg.constraint ?? ''} ${pg.detail ?? ''}` : '',
+      error instanceof Error ? `\n${error.stack ?? ''}` : '',
+    );
+    return NextResponse.json({ error: `Сервер хатоси (код: ${ref})`, code: 'server_error', ref }, { status: 500 });
   }
 }
 

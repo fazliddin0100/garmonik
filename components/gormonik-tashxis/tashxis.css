@@ -1110,3 +1110,62 @@
     .gt-root .sheet-foot > button { flex: 1 1 auto; }
   }
 }
+
+/* ---------- «Сақлаш» натижаси — shadcn Alert, экраннинг пастки ўнг бурчагида ---------- */
+@layer components {
+  .gt-save-alert {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 10.5rem; /* пастдаги AI ёрдамчи тугмасини тўсмаслиги учун */
+    z-index: 60;
+    width: min(26rem, calc(100vw - 2rem));
+    animation: gt-save-alert-in 180ms ease-out;
+  }
+  .gt-save-alert [data-slot="alert"] {
+    padding: 0.85rem 2.4rem 0.85rem 0.95rem;
+    border-radius: 0.9rem;
+    font-size: 14px;
+    background: #ffffff;
+    color: var(--ink, #14231f);
+    border-color: var(--line, #dfe7e3);
+  }
+  .gt-save-alert [data-slot="alert"] > svg { width: 1.15rem; height: 1.15rem; }
+  .gt-save-alert [data-slot="alert-title"] { font-weight: 700; }
+  .gt-save-alert [data-slot="alert-description"] { color: var(--muted, #56675f); text-wrap: pretty; }
+  .gt-save-alert [data-kind="success"] { border-color: color-mix(in oklab, var(--brand, #0b7f68) 45%, white); background: color-mix(in oklab, var(--brand, #0b7f68) 7%, white); }
+  .gt-save-alert [data-kind="success"] > svg { color: var(--brand, #0b7f68); }
+  .gt-save-alert [data-kind="warn"] { border-color: #f3c98b; background: #fff8ec; }
+  .gt-save-alert [data-kind="warn"] > svg { color: #b45309; }
+  .gt-save-alert [data-kind="error"] { border-color: #f2b8b5; background: #fff5f5; }
+  .gt-save-alert [data-kind="error"] > svg,
+  .gt-save-alert [data-kind="error"] [data-slot="alert-title"] { color: #b42318; }
+  .gt-save-alert [data-kind="error"] [data-slot="alert-description"] { color: #7a271a; }
+  .gt-save-alert .gt-save-alert-x {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted, #56675f);
+  }
+  .gt-save-alert .gt-save-alert-x:hover { background: rgb(0 0 0 / 0.06); }
+  .gt-save-alert .gt-save-alert-x svg { width: 1rem; height: 1rem; }
+  @media (max-width: 640px) {
+    .gt-save-alert { right: 1rem; left: 1rem; bottom: 9.5rem; width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gt-save-alert { animation: none; }
+  }
+}
+@keyframes gt-save-alert-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

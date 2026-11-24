@@ -19,7 +19,14 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new CardApiError('Серверга уланиб бўлмади — интернетни текширинг');
   }
   const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
-  if (!res.ok) throw new CardApiError(body.error || 'Сервер хатоси', res.status, body.code || '');
+  if (!res.ok) {
+    const fallback =
+      res.status === 401 || res.status === 403 ? 'Сессия тугаган ёки рухсат йўқ — саҳифани янгиланг ва қайта киринг'
+      : res.status === 413 ? 'Маълумот ҳажми жуда катта'
+      : res.status === 502 || res.status === 503 || res.status === 504 ? 'Сервер вақтинча жавоб бермаяпти'
+      : 'Сервер хатоси';
+    throw new CardApiError(body.error || `${fallback} (HTTP ${res.status})`, res.status, body.code || '');
+  }
   return body as T;
 }
 const json = (method: string, data: unknown): RequestInit => ({

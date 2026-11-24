@@ -20,7 +20,8 @@ import {
 } from '@/lib/gormonik-tashxis/episode-types';
 import { buildHist, buildHistoryText, buildVisits, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
-import { FolderClock, ShieldPlus, UserRoundPlus } from 'lucide-react';
+import { CircleAlert, CircleCheck, FolderClock, RotateCw, ShieldPlus, TriangleAlert, UserRoundPlus, X } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import MonitoringFormDialog, { type MonitoringFormDefaults } from '@/components/strict-monitoring/MonitoringFormDialog';
 import MonitoringActionDialog from '@/components/strict-monitoring/MonitoringActionDialog';
 import { RiskBadge, StatusBadge } from '@/components/strict-monitoring/badges';
@@ -176,6 +177,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [editor, setEditor] = useState<{ approve: boolean } | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+  /** Сақлаш натижаси (shadcn Alert): муваффақият, огоҳлантириш ёки хато. */
+  const [saveAlert, setSaveAlert] = useState<{ kind: 'success' | 'warn' | 'error'; title: string; text?: string } | null>(null);
+  const retryRef = useRef(0);
   /** «Тузатиш киритиш» босилганда ҳолат ёзуви янгиланиши учун. */
   const [corrTick, setCorrTick] = useState(0);
   /* «Қатъий назорат»: беморнинг фаол назорати, шифокорлар рўйхати ва ойналар */
@@ -346,17 +350,30 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         try {
           await doSave();
           setSaveMsg('');
+          if (retryRef.current > 0) {
+            // аввалги хатодан кейин сақланди — хато ойнаси ёпилади
+            retryRef.current = 0;
+            setSaveAlert((a) => (a?.kind === 'error' ? null : a));
+          }
           // Базага ёзилди — қоралама ўчирилади; ёзилмаган бўлса (Ф.И.Ш. етарли эмас ва ҳ.к.) қоралама сифатида қолади
           if (modeRef.current === 'saved' || modeRef.current === 'locked') clearDraft();
           else stashNow();
         } catch (error) {
+          const msg = error instanceof CardApiError ? error.message : 'Сақланмади';
           setMode('error');
-          setSaveMsg(error instanceof CardApiError ? error.message : 'Сақланмади');
+          setSaveMsg(msg);
           if (error instanceof CardApiError && (error.code === 'approved' || error.code === 'permission_denied')) {
             // қайта уриниш фойдасиз: қабул ёпиқ ёки бошқа шифокорники — кўриш режимига ўтилади
             correctionEpisodeId = null;
             setMode('locked');
-            setNotice(error.message);
+            setSaveAlert({ kind: 'warn', title: 'Бу қабулга ўзгартириш сақланмайди', text: msg });
+          } else {
+            retryRef.current += 1;
+            setSaveAlert({
+              kind: 'error',
+              title: 'Маълумот базага сақланмади',
+              text: `${msg}. Киритилган маълумот йўқолмайди — қоралама сифатида турибди${retryRef.current <= 3 ? ', дастур ўзи қайта уринади' : ''}.`,
+            });
           }
           stashNow();
           break;
@@ -424,15 +441,21 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       if (e.why === 'save') {
         // «Сақлаш» тугмаси: формадаги барча маълумот (1–4-бўлимлар ва бошқалар) дарҳол базага ёзилади
         eagerRef.current = true;
+        retryRef.current = 0;
         void flush().then(() => {
           const m = modeRef.current;
+          const p = patientRef.current;
           if (m === 'saved' || (m === 'locked' && canEditApproved(currentRef.current))) {
-            setNotice(`✓ Барча маълумотлар базага сақланди (${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}).`);
+            setSaveAlert({
+              kind: 'success',
+              title: 'Маълумотлар сақланди',
+              text: `${p?.fullName ? `${p.fullName} — ` : ''}барча киритилган маълумотлар базага ёзилди (${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}).`,
+            });
           } else if (m === 'need-identity') {
-            setNotice('Сақлаш учун бемор Ф.И.Ш. ни киритинг (камида 3 ҳарф).');
+            setSaveAlert({ kind: 'warn', title: 'Сақланмади', text: 'Бемор Ф.И.Ш. ни киритинг (камида 3 ҳарф), кейин яна «Сақлаш» ни босинг.' });
             (document.querySelector('.gt-root input[name="name"]') as HTMLInputElement | null)?.focus();
           } else if (m === 'match') {
-            setNotice('Мос бемор топилди — юқоридаги рўйхатдан танланг ёки «Бу бошқа бемор» ни босинг, кейин яна «Сақлаш» ни босинг.');
+            setSaveAlert({ kind: 'warn', title: 'Мос бемор топилди', text: 'Юқоридаги рўйхатдан беморни танланг ёки «Бу бошқа бемор — янги карточка очиш» ни босинг, кейин яна «Сақлаш» ни босинг.' });
           }
         });
         return;
@@ -835,7 +858,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       case 'saved': return `✓ Базага ёзилди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
       case 'need-identity': return 'Базага ёзиш учун бемор Ф.И.Ш. ни киритинг';
       case 'match': return 'Мос бемор топилди — танланг';
-      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — қайта уриниш…`;
+      case 'error': return 'Сақланмади — қоралама сифатида турибди';
       case 'locked': return canEditApproved(current)
         ? `✓ Якунланган қабул — тузатишлар сақланади${savedAt ? ` (${new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })})` : ''}`
         : '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
@@ -844,11 +867,19 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     }
   }, [save, savedAt, saveMsg, current, corrTick]);
 
+  // Хатодан кейин 3 марта ўзи қайта уринади (8, 20, 40 сония); кейин — «Қайта уриниш» тугмаси орқали.
   useEffect(() => {
-    if (save !== 'error') return;
-    const t = setTimeout(() => void flush(), 8000);
+    if (save !== 'error' || retryRef.current > 3) return;
+    const t = setTimeout(() => void flush(), [8000, 20000, 40000][retryRef.current - 1] ?? 40000);
     return () => clearTimeout(t);
-  }, [save, flush]);
+  }, [save, flush, saveMsg]);
+
+  // Муваффақият хабари 5 сониядан кейин ўзи ёпилади.
+  useEffect(() => {
+    if (saveAlert?.kind !== 'success') return;
+    const t = setTimeout(() => setSaveAlert(null), 5000);
+    return () => clearTimeout(t);
+  }, [saveAlert]);
 
   const history = [...episodes].sort((a, b) => b.seq - a.seq);
   const docsByEpisode = (id: string) => documents.filter((d) => d.episodeId === id);
@@ -993,6 +1024,29 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         {saveText && <span className={`hint ${save === 'error' ? 'text-gt-warn' : ''}`} role="status">{saveText}</span>}
         {notice && <span className="hint text-gt-ink">{notice}</span>}
       </div>
+
+      {saveAlert && (
+        <div className="gt-save-alert" aria-live="polite">
+          <Alert variant={saveAlert.kind === 'error' ? 'destructive' : 'default'} data-kind={saveAlert.kind} className="pr-9 shadow-lg">
+            {saveAlert.kind === 'success' ? <CircleCheck /> : saveAlert.kind === 'warn' ? <TriangleAlert /> : <CircleAlert />}
+            <AlertTitle>{saveAlert.title}</AlertTitle>
+            {saveAlert.text && <AlertDescription>{saveAlert.text}</AlertDescription>}
+            {saveAlert.kind === 'error' && (
+              <div className="col-start-2 mt-2">
+                <button
+                  type="button"
+                  className="gt-ico-btn"
+                  onClick={() => { retryRef.current = 0; setSaveAlert(null); eagerRef.current = true; void flush(); }}>
+                  <RotateCw aria-hidden />Қайта уриниш
+                </button>
+              </div>
+            )}
+            <button type="button" className="gt-save-alert-x" aria-label="Ёпиш" onClick={() => setSaveAlert(null)}>
+              <X aria-hidden />
+            </button>
+          </Alert>
+        </div>
+      )}
 
       {patient && panel === 'history' && (
         <div className="mt-3 space-y-2">
