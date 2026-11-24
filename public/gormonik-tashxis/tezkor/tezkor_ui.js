@@ -23,6 +23,9 @@ const OZ={turmush:{t:'🍽 Фақат турмуш тарзи',d:[]},tabletka:{t
 const PREG_NO=['lt4_lt3','empagliflozin','berberine','perindopril','losartan','amlessa','noliprel','vamloset','lortenza','ekvator','co_amlessa','co_vamloset','ekvapress','torasemide','sglt2','semaglutide','tirzepatide','statin','acei_arb','spironolactone','allopurinol','febuxostat','alendronate','minoxidil','nebido','testosterone','dpp4','gliclazide','insulin_glp1','amlodipine','bisoprolol','carvedilol','levofloxacin','cabergoline','coc','estradiol_mht','dapoxetine','tadalafil'];
 const OMIL=['chekadi','alkogol','xurrak'];
 let TZ;const reset=()=>{TZ={sel:[],belgi:{},qolda:{},off:{},on:{},extra:[],tomchi:[],ack:{},lab:{},edit:{},dx:[],plan:null,htn:null,doza:{},oz:null,alt:{},brand:{},glpYomon:0}};reset();
+/* Бемор карточкаси: «Тезкор» ойнасидаги танловлар ҳам базага сақланади ва қабул қайта очилганда тикланади */
+window.tezkorState={get:()=>{try{if(!TZ||!TZ.open)return null;return JSON.parse(JSON.stringify(Object.assign({},TZ,{plan:null})))}catch(e){return null}},
+  set:s=>{try{reset();if(s&&typeof s==='object'&&init()){Object.assign(TZ,JSON.parse(JSON.stringify(s)),{plan:null});draw()}}catch(e){}}};
 const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const f=x=>String(x).replace('.',',');
 

@@ -90,6 +90,8 @@ export default function RoleAwareUserMenu() {
   }, [refresh]);
 
   async function logout() {
+    // чиқишда браузердаги бемор қораламаси қолмасин (умумий компьютерда бошқа ходим кўрмаслиги учун)
+    try { window.localStorage.removeItem('gt-visit-draft-v1'); } catch { /* ignore */ }
     try {
       await fetch('/api/auth/logout', {
         method: 'POST',

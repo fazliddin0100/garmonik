@@ -34,11 +34,59 @@ import {
 import EpicrisisPanel from './EpicrisisPanel';
 import PlanEditor from './PlanEditor';
 
-type SaveState = 'idle' | 'need-identity' | 'match' | 'saving' | 'saved' | 'error' | 'locked' | 'view';
+type SaveState = 'idle' | 'draft' | 'need-identity' | 'match' | 'saving' | 'saved' | 'error' | 'locked' | 'view';
 type Panel = 'history' | 'dynamics' | 'docs' | 'epicrisis' | null;
 
 const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu'];
 const digits = (s: string) => s.replace(/\D/g, '');
+
+/**
+ * Қоралама: «Тезкор» ёки «Ташхис…» босилгунга қадар киритилган маълумот фақат шу браузерда туради.
+ * Тугма босилганда ҳаммаси базага ёзилади ва браузердаги нусха ўчирилади. 12 соатдан эски қоралама ўзи ўчади.
+ */
+const DRAFT_KEY = 'gt-visit-draft-v1';
+const DRAFT_TTL_MS = 12 * 60 * 60 * 1000;
+/** Базага ёзишни талаб қиладиган воқеалар: режа тайёр бўлди / таҳрирланди, таҳлил буюртмаси берилди. */
+const DB_WHYS = new Set(['plan', 'plan-edit', 'order']);
+type VisitDraft = { v: 1; at: string; patientId: string | null; episodeId: string | null; snapshot: LegacySnapshot };
+
+function readDraft(): VisitDraft | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as VisitDraft;
+    if (!d || d.v !== 1 || !d.snapshot?.form || Date.now() - Date.parse(d.at) > DRAFT_TTL_MS) {
+      window.localStorage.removeItem(DRAFT_KEY);
+      return null;
+    }
+    return d;
+  } catch {
+    return null;
+  }
+}
+function writeDraft(d: VisitDraft) {
+  try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* браузер хотираси тўла ёки ёпиқ */ }
+}
+function clearDraft() {
+  try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+}
+/** Шифокор Ф.И.Ш. майдони ўзи тўлдирилади — у «ўзгариш» ҳисобланмайди. */
+function sameSnapshot(baseJson: string, snap: LegacySnapshot): boolean {
+  if (!baseJson) return false;
+  try {
+    const base = JSON.parse(baseJson) as LegacySnapshot | null;
+    if (!base?.form) return false;
+    const strip = (s: LegacySnapshot) => JSON.stringify({ ...s, form: { ...s.form, doctor: '' } });
+    return strip(base) === strip(snap);
+  } catch {
+    return false;
+  }
+}
+
+const APPROVED_EDIT_MS = 24 * 60 * 60 * 1000;
+/** Якунланган қабулга 24 соат ичида киритилган тузатишлар ҳам сақланади; кейин — «Қабулни қайта очиш» ёки «Қайта кўрик». */
+const canEditApproved = (ep: TashxisEpisode | null): boolean =>
+  !!ep && ep.status === 'approved' && !!ep.approvedAt && Date.now() - Date.parse(ep.approvedAt) < APPROVED_EDIT_MS;
 
 function identityOf(s: LegacySnapshot): PatientIdentity {
   return {
@@ -117,9 +165,12 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const savingRef = useRef<Promise<void> | null>(null);
   const againRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modeRef = useRef<SaveState>('idle');
   /** «Тезкор», «Ташхис…» ёки Word босилган — бемор Ф.И.Ш. нинг ўзи билан ҳам сақланади. */
   const eagerRef = useRef(false);
+  /** Охирги сақланган (ёки юкланган) ҳолат — ўзгариш бўлмаса базага қайта ёзилмайди. */
+  const lastSnapRef = useRef('');
 
   useEffect(() => {
     patientRef.current = patient;
@@ -149,8 +200,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     const b = hub.bridge;
     if (!b) return;
     const mode = modeRef.current;
-    if (mode === 'locked' || mode === 'view' || mode === 'match') return;
+    if (mode === 'view' || mode === 'match') return;
+    if (mode === 'locked' && !canEditApproved(currentRef.current)) return;
     const snap = b.snapshot();
+    const snapJson = JSON.stringify(snap);
     const at = new Date().toISOString();
     const ep = currentRef.current;
     const identity = identityOf(snap);
@@ -172,6 +225,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       }
       const out = await cardApi.createPatient(identity, { snapshot: snap, savedAt: at });
       identityRef.current = JSON.stringify(identity);
+      lastSnapRef.current = snapJson;
       setPatient(out.patient);
       patientRef.current = out.patient;
       let episode = out.episode;
@@ -187,6 +241,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       return;
     }
 
+    if (snapJson === lastSnapRef.current) {
+      setMode(ep.status === 'approved' ? 'locked' : 'saved');
+      return;
+    }
     setMode('saving');
     const p = patientRef.current;
     const idJson = JSON.stringify(identity);
@@ -195,15 +253,54 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       identityRef.current = idJson;
       setPatient({ ...p, ...identity });
     }
-    const st = autoStatus(snap);
-    const payload: EpisodePayload = { ...ep.payload, snapshot: snap, savedAt: at };
-    const { episode } = await cardApi.saveEpisode(ep.id, { payload, status: st !== ep.status ? st : undefined });
+    // Якунланган қабул (24 соат ичида): ҳолати ўзгармайди, тузатиш ва янгиланган режа сақланади
+    const approved = ep.status === 'approved';
+    const st: EpisodeStatus = approved ? 'approved' : autoStatus(snap);
+    const payload: EpisodePayload = {
+      ...ep.payload, snapshot: snap, savedAt: at, ...(approved && snap.R?.asosiy?.t ? { approvedPlan: snap.R } : {}),
+    };
+    const { episode } = await cardApi.saveEpisode(ep.id, { payload, status: approved || st !== ep.status ? st : undefined });
+    lastSnapRef.current = snapJson;
     setCurrent(episode);
     currentRef.current = episode;
     setEpisodes((list) => list.map((x) => (x.id === episode.id ? episode : x)));
     setSavedAt(episode.updatedAt);
-    setMode('saved');
+    setMode(approved ? 'locked' : 'saved');
   }, [hub, refreshOpen]);
+
+  /* ---------------------------- браузердаги қоралама ---------------------------- */
+  /** Ҳозирги ҳолатни браузерга ёзади (базага эмас). Ўзгариш бўлмаса — қораламани ўчиради. */
+  const stashNow = useCallback(() => {
+    if (draftTimerRef.current) {
+      clearTimeout(draftTimerRef.current);
+      draftTimerRef.current = null;
+    }
+    const b = hub.bridge;
+    if (!b) return;
+    const m = modeRef.current;
+    const ep = currentRef.current;
+    if (m === 'view' || (m === 'locked' && !canEditApproved(ep))) return;
+    let snap: LegacySnapshot;
+    try {
+      snap = b.snapshot();
+    } catch {
+      return;
+    }
+    if (sameSnapshot(lastSnapRef.current, snap)) {
+      clearDraft();
+      if (m === 'draft') setMode(ep ? (ep.status === 'approved' ? 'locked' : 'saved') : 'idle');
+      return;
+    }
+    writeDraft({ v: 1, at: new Date().toISOString(), patientId: patientRef.current?.id ?? null, episodeId: ep?.id ?? null, snapshot: snap });
+    if (m === 'idle' || m === 'saved' || m === 'locked' || m === 'need-identity') setMode('draft');
+  }, [hub]);
+  const stashNowRef = useRef(stashNow);
+  useEffect(() => { stashNowRef.current = stashNow; }, [stashNow]);
+
+  const stash = useCallback((delay = 300) => {
+    if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    draftTimerRef.current = setTimeout(() => stashNow(), delay);
+  }, [stashNow]);
 
   const flush = useCallback(async (): Promise<void> => {
     if (timerRef.current) {
@@ -221,10 +318,14 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         try {
           await doSave();
           setSaveMsg('');
+          // Базага ёзилди — браузердаги нусха ўчирилади; ёзилмаган бўлса (Ф.И.Ш. етарли эмас ва ҳ.к.) браузерда қолади
+          if (modeRef.current === 'saved' || modeRef.current === 'locked') clearDraft();
+          else stashNow();
         } catch (error) {
           setMode('error');
           setSaveMsg(error instanceof CardApiError ? error.message : 'Сақланмади');
           if (error instanceof CardApiError && error.code === 'approved') setMode('locked');
+          stashNow();
           break;
         }
       } while (againRef.current);
@@ -235,12 +336,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     } finally {
       savingRef.current = null;
     }
-  }, [doSave]);
-
-  const schedule = useCallback((delay = 1200) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => void flush(), delay);
-  }, [flush]);
+  }, [doSave, stashNow]);
 
   /* ---------------------------- дастур воқеалари ---------------------------- */
   const uploadQueue = useRef<{ blob: Blob; fileName: string; kind: DocumentKind }[]>([]);
@@ -272,8 +368,11 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
 
   useEffect(() => hub.on((e) => {
     if (e.type === 'change') {
-      if (modeRef.current === 'locked' || modeRef.current === 'view') {
-        setNotice(modeRef.current === 'locked'
+      const lockedNow = modeRef.current === 'locked' && !canEditApproved(currentRef.current);
+      if (lockedNow || modeRef.current === 'view') {
+        // тугма босилган, лекин маълумот ўзгармаган бўлса — огоҳлантириш шарт эмас
+        if (JSON.stringify(hub.bridge?.snapshot() ?? null) === lastSnapRef.current) return;
+        setNotice(lockedNow
           ? 'Бу қабул тасдиқланган — ўзгартириш сақланмайди. «Қабулни қайта очиш» ни босинг ёки «Қайта кўрик» бошланг.'
           : 'Карточка кўриш режимида — ўзгартиришни сақлаш учун «Қайта кўрик» ни бошланг.');
         return;
@@ -284,11 +383,17 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         return;
       }
       if (e.why === 'tez' || e.why === 'go') {
+        // «Тезкор» / «Ташхис…»: браузердаги барча маълумот базага ёзилади, браузердаги нусха ўчирилади
         eagerRef.current = true;
         void flush();
         return;
       }
-      schedule(e.why === 'form' ? 1200 : 200);
+      if (DB_WHYS.has(e.why)) {
+        void flush();
+        return;
+      }
+      // қолган ҳар қандай ўзгариш (ёзиш, танлов, тугма) — фақат браузерга
+      stash(e.why === 'form' ? 300 : 50);
     } else if (e.type === 'approve') {
       if (hub.bridge?.getR()?.asosiy?.t) setEditor({ approve: true });
       else setNotice('Аввал «Ташхис ва даволаш режасини тузиш» ни босинг.');
@@ -297,24 +402,29 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     } else if (e.type === 'files') {
       e.files.filter((f) => !f.name.startsWith('laboratoriya-natijalari')).forEach((f) => void uploadDoc(f, f.name, 'lab_result'));
     }
-  }), [hub, schedule, flush, uploadDoc]);
+  }), [hub, stash, flush, uploadDoc]);
 
   useEffect(() => {
     void refreshOpen();
     clearStaleDraft();
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      // саҳифадан чиқилганда кутиб турган ўзгариш йўқолмасин — дарҳол браузерга ёзилади
+      stashNowRef.current();
     };
   }, [refreshOpen]);
 
   useEffect(() => {
     const onUnload = (ev: BeforeUnloadEvent) => {
-      if (timerRef.current || savingRef.current) {
-        ev.preventDefault();
-      }
+      stashNowRef.current();
+      if (savingRef.current) ev.preventDefault();
     };
+    const onHide = () => stashNowRef.current();
     window.addEventListener('beforeunload', onUnload);
-    return () => window.removeEventListener('beforeunload', onUnload);
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onHide);
+    };
   }, []);
 
   /* ---------------------------- қатъий назорат ---------------------------- */
@@ -380,12 +490,14 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     setCurrent(ep);
     currentRef.current = ep;
     identityRef.current = JSON.stringify(identityOf(b.snapshot()));
+    lastSnapRef.current = JSON.stringify(b.snapshot());
     setSavedAt(ep.updatedAt);
     setMode(ep.status === 'approved' ? 'locked' : 'saved');
   }, [hub]);
 
   const openPatient = useCallback(async (patientId: string, episodeId?: string) => {
     await flush();
+    clearDraft();
     setNotice('');
     setResults(null);
     setShowOpen(false);
@@ -397,6 +509,11 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       const target = card.episodes.find((e) => e.id === (episodeId ?? card.patient.openEpisodeId));
       if (target) {
         loadEpisodeIntoForm(target, card.episodes);
+      } else if (card.episodes.length) {
+        // Очиқ қабул йўқ — охирги (якунланган) қабул тўлиқ очилади: базадаги барча маълумот формада кўринади
+        const last = card.episodes[card.episodes.length - 1];
+        loadEpisodeIntoForm(last, card.episodes);
+        setNotice(`${last.seq}-қабул (якунланган) очилди — сақланган барча маълумот формада. Янги ташриф учун «Қайта кўрик» ни босинг.`);
       } else {
         const last = card.episodes[card.episodes.length - 1];
         const b = hub.bridge;
@@ -409,6 +526,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         setCurrent(null);
         currentRef.current = null;
         identityRef.current = JSON.stringify({ fullName: card.patient.fullName, byear: card.patient.byear, sex: card.patient.sex, phone: card.patient.phone, jshshir: card.patient.jshshir, address: card.patient.address });
+        lastSnapRef.current = JSON.stringify(hub.bridge?.snapshot() ?? null);
         setMode('view');
         setPanel('history');
       }
@@ -444,6 +562,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       setCurrent(episode);
       currentRef.current = episode;
       identityRef.current = JSON.stringify(identityOf(b.snapshot()));
+      lastSnapRef.current = JSON.stringify(b.snapshot());
       setSavedAt(episode.updatedAt);
       setMode('saved');
       setPanel(null);
@@ -458,6 +577,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
 
   const newPatient = useCallback(async () => {
     await flush();
+    clearDraft();
     hub.bridge?.restore(null, ['doctor']);
     hub.bridge?.setMode({ mode: 'first', history: '' });
     setPatient(null);
@@ -473,6 +593,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     forceNewRef.current = false;
     eagerRef.current = false;
     identityRef.current = '';
+    lastSnapRef.current = JSON.stringify(hub.bridge?.snapshot() ?? null);
     setMode('idle');
     void refreshOpen();
     (document.querySelector('.gt-root input[name="name"]') as HTMLInputElement | null)?.focus();
@@ -527,6 +648,8 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         setCurrent(episode);
         currentRef.current = episode;
         setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
+        lastSnapRef.current = JSON.stringify(b.snapshot());
+        clearDraft();
         setMode('locked');
         setNotice(`Режа тасдиқланди (${timeRu(episode.approvedAt)}). ${opts.word ? 'Word бланка тайёрланмоқда ва карточкага сақланади.' : ''}${monitoringCompleted ? ' «Қатъий назорат» вазифаси якунланди — кейинги назорат муддатини белгиланг.' : ''}`);
         void refreshOpen();
@@ -563,6 +686,8 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       currentRef.current = episode;
       setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
       setSavedAt(episode.updatedAt);
+      lastSnapRef.current = JSON.stringify(b.snapshot());
+      clearDraft();
       setMode('locked');
       setNotice(`Word бланка юклаб олинди — ${episode.seq}-қабул якунланди ва базада сақланди.${monitoringCompleted ? ' «Қатъий назорат» вазифаси якунланди — кейинги назорат муддатини белгиланг.' : ''}`);
       void refreshOpen();
@@ -605,15 +730,40 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   useEffect(() => { openReqRef.current = { openPatient, startRevisit }; }, [openPatient, startRevisit]);
   useEffect(() => {
     let alive = true;
-    const handle = async () => {
+    /** Саҳифа очилганда: базага ёзилмай қолган қоралама бўлса — формага қайтарилади. */
+    const restoreDraft = async () => {
+      for (let i = 0; i < 75 && alive && !hub.bridge; i++) await new Promise((r) => setTimeout(r, 200));
+      const b = hub.bridge;
+      if (!alive || !b) return;
+      if (!lastSnapRef.current) lastSnapRef.current = JSON.stringify(b.snapshot());
+      const d = readDraft();
+      if (!d || patientRef.current || currentRef.current) return;
+      try {
+        if (d.patientId) {
+          await openReqRef.current.openPatient(d.patientId, d.episodeId ?? undefined);
+          const ep = currentRef.current as TashxisEpisode | null;
+          if (!alive || !ep || ep.id !== d.episodeId) return;
+          if (ep.status === 'approved' && !canEditApproved(ep)) return;
+        }
+        b.restore(d.snapshot, ['doctor']);
+        stashNowRef.current();
+        setNotice('Базага ёзилмай қолган маълумот браузердан тикланди. Базага ёзиш учун «Тезкор» ёки «Ташхис ва даволаш режасини тузиш» ни босинг.');
+      } catch {
+        /* қоралама тикланмади — форма бўш қолади */
+      }
+    };
+    const handle = async (first = false) => {
       const req = consumeOpenPatient();
-      if (!req) return;
+      if (!req) {
+        if (first) await restoreDraft();
+        return;
+      }
       for (let i = 0; i < 75 && alive && !hub.bridge; i++) await new Promise((r) => setTimeout(r, 200));
       if (!alive || !hub.bridge) return;
       await openReqRef.current.openPatient(req.patientId);
       if (req.revisit && alive) await openReqRef.current.startRevisit();
     };
-    void handle();
+    void handle(true);
     const onEvent = () => void handle();
     window.addEventListener(OPEN_PATIENT_EVENT, onEvent);
     return () => {
@@ -625,16 +775,19 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   /* ---------------------------- кўриниш ---------------------------- */
   const saveText = useMemo(() => {
     switch (save) {
-      case 'saving': return 'Сақланмоқда…';
-      case 'saved': return `✓ Автоматик сақланди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
-      case 'need-identity': return 'Сақлаш учун Ф.И.Ш. ва туғилган йил (ёки телефон / ЖШШИР) ни киритинг';
+      case 'saving': return 'Базага ёзилмоқда…';
+      case 'draft': return '✎ Браузерда сақланди — «Тезкор» ёки «Ташхис…» босилганда базага ёзилади';
+      case 'saved': return `✓ Базага ёзилди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
+      case 'need-identity': return 'Базага ёзиш учун бемор Ф.И.Ш. ни киритинг';
       case 'match': return 'Мос бемор топилди — танланг';
       case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — қайта уриниш…`;
-      case 'locked': return '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
+      case 'locked': return canEditApproved(current)
+        ? `✓ Якунланган қабул — тузатишлар сақланади${savedAt ? ` (${new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })})` : ''}`
+        : '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
       case 'view': return 'Кўриш режими';
       default: return '';
     }
-  }, [save, savedAt, saveMsg]);
+  }, [save, savedAt, saveMsg, current]);
 
   useEffect(() => {
     if (save !== 'error') return;
@@ -646,7 +799,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const docsByEpisode = (id: string) => documents.filter((d) => d.episodeId === id);
 
   return (
-    <div className="gt-card col-span-full">
+    <div className="gt-card col-span-full" data-gt-card="">
       <div className="flex flex-wrap items-start gap-3">
         <div className="relative min-w-[260px] flex-[1_1_360px]">
           <label>

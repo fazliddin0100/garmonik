@@ -110,6 +110,12 @@ const val=n=>{const e=F.elements[n];return e?String(e.value).trim():''};
 const num=n=>{const v=val(n).replace(',','.');return v===''?null:parseFloat(v)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 F.addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('ff');renderCalc();renderAlerts();changed('form')});
+/* Бемор саҳифасидаги ҳар қандай ўзгариш — танлов, белги, тугма босилиши — ҳам базага сақлашни ишга туширади
+   (бемор карточкаси панелининг ўз тугмалари бундан мустасно: улар ўзи сақлайди). */
+{const PAT=$('#pat');if(PAT){
+  PAT.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&!t.closest('[data-gt-card]'))changed('ui')});
+  PAT.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest('[data-gt-card]'))return;
+    if(t.closest('button,summary,select,a,[role="button"],input[type="checkbox"],input[type="radio"]'))setTimeout(()=>changed('ui'),0)})}}
 
 function ageNow(){const a=num('age');if(a)return a;const y=num('byear');return y?new Date().getFullYear()-y:null}
 function egfr(){const cr=num('cr'),age=ageNow(),sex=val('sex');if(!(cr&&age&&sex))return null;const s=cr/88.4,f=sex==='аёл',k=f?0.7:0.9,a=f?-0.241:-0.302;
@@ -2320,7 +2326,7 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{R.tezkor_meta={protokollar:[],qoshilgan:[],olingan:[],qizil:0,sariq:(R.ogoh||[]).length,versiya:(TEZ_P&&TEZ_P.versiya)||''}}catch(e){}changed('plan')};
-      TEZ_READY=true;return true}
+      TEZ_READY=true;if(X_LAST){const _rs=RESTORING;RESTORING=true;try{xApply()}catch(e){}finally{RESTORING=_rs}}return true}
     catch(e){TEZ_ERR=(e&&e.message)||'юкланмади';return false}
     finally{TEZ_LOADING=null}})();
   return TEZ_LOADING}
@@ -2381,9 +2387,21 @@ async function tezJournal(){try{const r=R;if(!r||!r.asosiy?.t)return;const m=r.t
 const BKEYS=()=>[...F.elements].filter(el=>(el.name||el.id)&&!['file','button','submit','reset'].includes(el.type)&&el.tagName!=='FIELDSET');
 const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[k]=el.type==='checkbox'?el.checked:el.value}
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+/* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
+let X_LAST=null;
+const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,tug:[]});
+function xGet(){const x={usi:null,tz:null};
+  try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
+  try{x.tz=window.tezkorState?window.tezkorState.get():((X_LAST&&X_LAST.tz)||null)}catch(e){}
+  return x}
+function xApply(){const x=X_LAST||{};
+  try{const U=window.TiroidUSI;if(U&&U.state){const s=x.usi&&typeof x.usi==='object'?clone(x.usi):USI_DEF();
+      for(const k of Object.keys(USI_DEF()))if(k in s)U.state[k]=s[k];
+      if(U.draw)U.draw();if(x.usi&&x.usi.on&&U.sync)U.sync();else window.TIROID_USI=null}}catch(e){}
+  try{if(window.tezkorState)window.tezkorState.set(x.tz&&!R?x.tz:null)}catch(e){}}
 function snapshot(){const form={};for(const el of BKEYS()){const k=el.name||el.id;form[k]=el.type==='checkbox'?el.checked:el.value}
-  return {form,R:clone(R),ORDER:clone(ORDER),LABSEL:{items:clone([...LABSEL]),tayyorlov:LABSEL.tayyorlov||'',yonalish:LABSEL.yonalish||''},EXAMS:clone(EXAMS),branch:BR}}
-function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;
+  return {form,R:clone(R),ORDER:clone(ORDER),LABSEL:{items:clone([...LABSEL]),tayyorlov:LABSEL.tayyorlov||'',yonalish:LABSEL.yonalish||''},EXAMS:clone(EXAMS),branch:BR,X:xGet()}}
+function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X&&typeof s.X==='object'?clone(s.X):{usi:null,tz:null};
   try{for(const el of BKEYS()){const k=el.name||el.id;if(keep&&keep.includes(k)&&!(k in form))continue;const v=k in form?form[k]:DEF[k];
       if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';el.classList.remove('ff')}
     if(s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
@@ -2392,7 +2410,7 @@ function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;
     EXAMS=clone(s.EXAMS)||[];renderExams();try{tmRender()}catch(e){}
     $('#fileList').innerHTML='';$('#extractOut').innerHTML='';$('#labMsg').textContent='';$('#status').textContent='';$('#addtxt').value='';
     if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true;['#nurse','#copy'].forEach(q=>$(q).disabled=true)}
-    renderOrder(LABSEL.length>0);$('#who').textContent=val('name');renderCalc();renderAlerts();
+    renderOrder(LABSEL.length>0);$('#who').textContent=val('name');renderCalc();renderAlerts();xApply();
   }finally{RESTORING=false}}
 function setMode(m){CTX={mode:m&&m.mode==='revisit'?'revisit':'first',history:(m&&m.history)||''};VISITS=Array.isArray(m&&m.visits)?m.visits.filter(v=>v&&v.at):[];HIST=Array.isArray(m&&m.hist)?m.hist.filter(v=>v&&v.at&&v.f):[];renderAlerts();const rv=CTX.mode==='revisit';
   $('#go').textContent=rv?'Кейинги даволаш босқичини тузиш':'Ташхис ва даволаш режасини тузиш';

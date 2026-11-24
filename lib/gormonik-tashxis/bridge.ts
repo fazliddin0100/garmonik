@@ -55,6 +55,8 @@ export type LegacySnapshot = {
   LABSEL: { items: OrderItem[]; tayyorlov: string; yonalish: string };
   EXAMS: unknown[];
   branch: string;
+  /** Forma maydonlaridan tashqaridagi holat: qalqonsimon bez UZI va «Тезкор» oynasidagi tanlovlar. */
+  X?: { usi?: unknown; tz?: unknown } | null;
 };
 export type LegacyBridge = {
   snapshot(): LegacySnapshot;

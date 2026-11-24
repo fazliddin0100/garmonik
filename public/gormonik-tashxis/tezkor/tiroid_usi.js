@@ -76,7 +76,7 @@ function mount(){if(document.getElementById('usiBtn'))return;
   w.innerHTML=`<button type="button" id="usiBtn" style="margin-top:8px;border-color:var(--brand,#0B6B4A);color:var(--brand,#0B6B4A);font-weight:700">🦋 Қалқонсимон без — УЗИ кўрик</button><div id="usiBox"></div>`;
   host.parentNode.insertBefore(w,host);
   document.getElementById('usiBtn').onclick=()=>{S.on=!S.on;draw();sync()}}
-window.TiroidUSI={mount,calc,state:S,reset(){S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.tug=[];draw();sync()}};
+window.TiroidUSI={mount,calc,draw,sync,state:S,reset(){S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.tug=[];draw();sync()}};
 window.usiWord=function(run,P,HD){const r=window.TIROID_USI;if(!r)return [];return [P([run('Қалқонсимон без (УЗИ кўрик): ',{b:true}),run(r.qisqa)],{before:2,after:4})]};
 if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,arguments);try{const r=window.TIROID_USI;const o=document.getElementById('out');
   if(r&&o){const h=`<div style="margin:6px 0"><b>Қалқонсимон без (УЗИ кўрик):</b> ${A(r.qisqa)}</div>`;
