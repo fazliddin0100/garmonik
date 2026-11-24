@@ -566,6 +566,8 @@ async function generate(addition){
   finally{setBusy(false);renderAlerts()}
 }
 $('#go').onclick=()=>generate();
+/* «Ташхис…» ва «Тезкор» босилганда бемор карточкаси дарҳол базага сақланади */
+$('#go').addEventListener('click',()=>changed('go'));
 $('#redo').onclick=()=>{const t=$('#addtxt').value.trim();if(t)generate(t)};
 $('#stop').onclick=()=>ctl&&ctl.abort();
 
@@ -778,7 +780,7 @@ $('#word').onclick=async()=>{
   try{
     const blob=await Packer.toBlob(doc);const fn=`${(val('name')||'bemor').replace(/[\\/:*?"<>|]/g,'').trim()}_${today.replace(/\./g,'-')}.docx`;
     if(!dl)throw {code:'unavailable'};
-    await dl.save({filename:fn,data:blob});btn.textContent='Юклаб олинди';recordBlank();tezJournal();
+    await dl.save({filename:fn,data:blob});btn.textContent='Юклаб олинди';recordBlank();tezJournal();changed('word');
   }catch(err){btn.textContent=err&&err.code==='declined'?'Бекор қилинди':'Юклаб бўлмади';}
   setTimeout(()=>{btn.textContent='Word бланкани юклаб олиш';delete btn.dataset.busy},2200);
 };
@@ -2342,6 +2344,7 @@ F.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.c
 F.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('gt-miss')&&String(t.value).trim())t.classList.remove('gt-miss')},{signal});
 $('#tez').onclick=async()=>{const miss=tezMissing();if(miss.length){tezShowMissing(miss);return}
   if(!(await tezLoad())){$('#out').innerHTML=`<div class="err">Тезкор файллари юкланмади: ${esc(TEZ_ERR||'номаълум сабаб')}. Бир неча сониядан кейин қайта босинг.</div>`;return}window.tezkorOpen()};
+$('#tez').addEventListener('click',()=>changed('tez'));
 tezLoad();
 
 /* ---------- Тезкор журнали (7-бўлим): бланка тузилганда бир қатор, исмсиз ---------- */

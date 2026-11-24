@@ -4,14 +4,15 @@
  * «Ташхис ва даво» → Бемор карточкаси:
  *  - бемор қидириш (Ф.И.Ш., телефон, ЖШШИР, карта рақами) ва «Тугалланмаган қабуллар»;
  *  - ҳар бир қабул алоҳида эпизод (1-, 2-, … қабул) — янгиси эскисини ўчирмайди;
- *  - ҳар бир ўзгариш автоматик сақланади («Сақлаш» тугмаси шарт эмас) + браузерда заҳира нусха;
+ *  - ҳар бир ўзгариш автоматик базага сақланади («Сақлаш» тугмаси шарт эмас), браузерда ҳеч нарса сақланмайди;
+ *  - «Тезкор» / «Ташхис…» босилганда бемор дарҳол сақланади; Word бланка юклаб олинганда қабул якунланади;
  *  - «Қайта кўрик», қабуллар тарихи, таҳлиллар динамикаси, ҳужжатлар, тўлиқ эпикриз, режа муҳаррири.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fv, type LegacySnapshot, type PlanResult, type TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { cardApi, CardApiError } from '@/lib/gormonik-tashxis/card-api';
-import { fetchUserStore, saveUserStore } from '@/lib/user-store/client';
+import { saveUserStore } from '@/lib/user-store/client';
 import {
   DOC_LABEL, KIND_LABEL, STATUS_LABEL,
   type DocumentKind, type EpisodePayload, type EpisodeStatus, type OpenEpisodeRow, type PatientIdentity,
@@ -67,41 +68,12 @@ function docKindFor(filename: string): DocumentKind {
 const timeRu = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
-type CardDraft = { episodeId: string | null; patientId: string | null; snap: LegacySnapshot; at: string };
-
-/*
- * Сақланмаган карта қораламаси — браузерда эмас, серверда (ҳар бир шифокорга алоҳида).
- * Ҳар сақлашдан олдин хотирада тутилади; сервер сақлашни рад этса — қоралама серверга ёзилади
- * ва кейинги очилишда «Сақланмаган маълумот топилди» деб таклиф қилинади.
- */
-let pendingDraft: CardDraft | null = null;
-let draftOnServer = false;
-
-async function readBackup(): Promise<CardDraft | null> {
-  try {
-    const d = await fetchUserStore<CardDraft>('tashxis-card-draft');
-    draftOnServer = Boolean(d);
-    return d;
-  } catch {
-    return null;
-  }
-}
-function writeBackup(v: CardDraft | null) {
-  pendingDraft = v;
-  if (!v && draftOnServer) {
-    draftOnServer = false;
-    void saveUserStore('tashxis-card-draft', null).catch(() => {});
-  }
-}
-/** Асосий сақлаш муваффақиятсиз бўлганда — қораламани серверга алоҳида ёзиб қўяди. */
-async function persistPendingDraft() {
-  if (!pendingDraft) return;
-  try {
-    await saveUserStore('tashxis-card-draft', pendingDraft);
-    draftOnServer = true;
-  } catch {
-    /* сервер бутунлай жавоб бермаяпти */
-  }
+/** Эски версиядаги «Сақланмаган маълумот» қораламаси — энди ишлатилмайди, серверда қолган бўлса тозаланади. */
+let staleDraftCleared = false;
+function clearStaleDraft() {
+  if (staleDraftCleared) return;
+  staleDraftCleared = true;
+  void saveUserStore('tashxis-card-draft', null).catch(() => {});
 }
 
 const STATUS_TONE: Record<EpisodeStatus, string> = {
@@ -131,7 +103,6 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [editor, setEditor] = useState<{ approve: boolean } | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [backup, setBackup] = useState<CardDraft | null>(null);
   const [notice, setNotice] = useState('');
   /* «Қатъий назорат»: беморнинг фаол назорати, шифокорлар рўйхати ва ойналар */
   const [monitoring, setMonitoring] = useState<MonitoringItem | null>(null);
@@ -147,6 +118,8 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const againRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modeRef = useRef<SaveState>('idle');
+  /** «Тезкор», «Ташхис…» ёки Word босилган — бемор Ф.И.Ш. нинг ўзи билан ҳам сақланади. */
+  const eagerRef = useRef(false);
 
   useEffect(() => {
     patientRef.current = patient;
@@ -180,11 +153,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     const snap = b.snapshot();
     const at = new Date().toISOString();
     const ep = currentRef.current;
-    writeBackup({ episodeId: ep?.id ?? null, patientId: patientRef.current?.id ?? null, snap, at });
     const identity = identityOf(snap);
 
     if (!ep) {
-      const enough = identity.fullName.length >= 3 && (identity.byear.length === 4 || digits(identity.phone).length >= 7 || identity.jshshir.length === 14);
+      const enough = identity.fullName.length >= 3 && (eagerRef.current || identity.byear.length === 4 || digits(identity.phone).length >= 7 || identity.jshshir.length === 14);
       if (!enough) {
         setMode('need-identity');
         return;
@@ -210,7 +182,6 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       setEpisodes([episode]);
       setDocuments([]);
       setSavedAt(episode.updatedAt);
-      writeBackup(null);
       setMode('saved');
       void refreshOpen();
       return;
@@ -231,7 +202,6 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     currentRef.current = episode;
     setEpisodes((list) => list.map((x) => (x.id === episode.id ? episode : x)));
     setSavedAt(episode.updatedAt);
-    writeBackup(null);
     setMode('saved');
   }, [hub, refreshOpen]);
 
@@ -253,7 +223,6 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
           setSaveMsg('');
         } catch (error) {
           setMode('error');
-          void persistPendingDraft();
           setSaveMsg(error instanceof CardApiError ? error.message : 'Сақланмади');
           if (error instanceof CardApiError && error.code === 'approved') setMode('locked');
           break;
@@ -288,7 +257,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         patientId: p.id, episodeId: episodeId === undefined ? currentRef.current?.id ?? null : episodeId, kind, file: blob, fileName,
       });
       setDocuments((d) => [document, ...d]);
-      setNotice(`${DOC_LABEL[kind]} карточкага сақланди.`);
+      setNotice((prev) => (prev.startsWith('Word бланка юклаб олинди') ? prev : `${DOC_LABEL[kind]} карточкага сақланди.`));
     } catch (error) {
       setNotice(`Ҳужжат сақланмади: ${error instanceof Error ? error.message : ''}`);
     }
@@ -310,6 +279,15 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         return;
       }
       if (modeRef.current === 'match') return;
+      if (e.why === 'word') {
+        void finishOnWordRef.current();
+        return;
+      }
+      if (e.why === 'tez' || e.why === 'go') {
+        eagerRef.current = true;
+        void flush();
+        return;
+      }
       schedule(e.why === 'form' ? 1200 : 200);
     } else if (e.type === 'approve') {
       if (hub.bridge?.getR()?.asosiy?.t) setEditor({ approve: true });
@@ -319,13 +297,11 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     } else if (e.type === 'files') {
       e.files.filter((f) => !f.name.startsWith('laboratoriya-natijalari')).forEach((f) => void uploadDoc(f, f.name, 'lab_result'));
     }
-  }), [hub, schedule, uploadDoc]);
+  }), [hub, schedule, flush, uploadDoc]);
 
   useEffect(() => {
     void refreshOpen();
-    void readBackup().then((b) => {
-      if (b?.snap && (b.snap.form?.name || b.snap.R)) setBackup(b);
-    });
+    clearStaleDraft();
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
@@ -495,6 +471,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     setNotice('');
     setSavedAt(null);
     forceNewRef.current = false;
+    eagerRef.current = false;
     identityRef.current = '';
     setMode('idle');
     void refreshOpen();
@@ -568,20 +545,38 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     if (opts.word) setTimeout(() => b.word(), 50);
   }, [hub, flush, reopenApproved, refreshOpen, loadMonitoring, openMonitoringForm]);
 
-  const restoreBackup = useCallback(async () => {
-    const b = backup;
-    setBackup(null);
+  /** Word бланка юклаб олинди → қабул якунланади (тасдиқланади) ва «Тугалланмаган қабуллар» дан чиқади. */
+  const finishOnWord = useCallback(async () => {
+    const b = hub.bridge;
     if (!b) return;
-    if (b.patientId) {
-      await openPatient(b.patientId, b.episodeId ?? undefined);
+    eagerRef.current = true;
+    await flush();
+    const ep = currentRef.current;
+    if (!ep || ep.status === 'approved' || modeRef.current === 'view') return;
+    const r = b.getR();
+    try {
+      const { episode, monitoringCompleted } = await cardApi.saveEpisode(ep.id, {
+        status: 'approved',
+        payload: { ...ep.payload, snapshot: b.snapshot(), ...(r ? { approvedPlan: r } : {}), savedAt: new Date().toISOString() },
+      });
+      setCurrent(episode);
+      currentRef.current = episode;
+      setEpisodes((l) => l.map((x) => (x.id === episode.id ? episode : x)));
+      setSavedAt(episode.updatedAt);
+      setMode('locked');
+      setNotice(`Word бланка юклаб олинди — ${episode.seq}-қабул якунланди ва базада сақланди.${monitoringCompleted ? ' «Қатъий назорат» вазифаси якунланди — кейинги назорат муддатини белгиланг.' : ''}`);
+      void refreshOpen();
+      void loadMonitoring(episode.patientId);
+      void refreshMonitoringNotifications();
+      if (monitoringCompleted) {
+        setTimeout(() => openMonitoringForm({ reason: monitoringCompleted.reason, riskLevel: monitoringCompleted.riskLevel }), 300);
+      }
+    } catch (error) {
+      setNotice(`Қабул якунланмади: ${error instanceof Error ? error.message : ''}`);
     }
-    hub.bridge?.restore(b.snap, ['doctor']);
-    setNotice('Сақланмаган маълумот тикланди — автоматик сақланмоқда.');
-    if (modeRef.current !== 'locked' && modeRef.current !== 'view') {
-      setMode('idle');
-      schedule(100);
-    }
-  }, [backup, openPatient, hub, schedule]);
+  }, [hub, flush, refreshOpen, loadMonitoring, openMonitoringForm]);
+  const finishOnWordRef = useRef(finishOnWord);
+  useEffect(() => { finishOnWordRef.current = finishOnWord; }, [finishOnWord]);
 
   const runSearch = useCallback(async (text: string) => {
     if (text.trim().length < 2) {
@@ -634,10 +629,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       case 'saved': return `✓ Автоматик сақланди ${savedAt ? new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : ''}`;
       case 'need-identity': return 'Сақлаш учун Ф.И.Ш. ва туғилган йил (ёки телефон / ЖШШИР) ни киритинг';
       case 'match': return 'Мос бемор топилди — танланг';
-      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — қоралама серверда сақланган, қайта уриниш…`;
+      case 'error': return `⚠ ${saveMsg || 'Сақланмади'} — қайта уриниш…`;
       case 'locked': return '🔒 Тасдиқланган қабул (ўзгартирилмайди)';
       case 'view': return 'Кўриш режими';
-      default: return 'Янги бемор — маълумот киритилиши билан сақлана бошлайди';
+      default: return '';
     }
   }, [save, savedAt, saveMsg]);
 
@@ -709,16 +704,6 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         </div>
       )}
 
-      {backup && !patient && (
-        <div className="al amber mt-3">
-          <span>
-            Сақланмаган маълумот топилди: <b>{fv(backup.snap, 'name') || 'исмсиз'}</b> ({timeRu(backup.at)}).{' '}
-            <button type="button" onClick={() => void restoreBackup()}>Тиклаш</button>{' '}
-            <button type="button" onClick={() => { writeBackup(null); setBackup(null); }}>Ўчириш</button>
-          </span>
-        </div>
-      )}
-
       {save === 'match' && matches.length > 0 && (
         <div className="al amber mt-3 flex-col items-start">
           <b>Бу маълумотларга мос бемор аввал рўйхатга олинган:</b>
@@ -785,7 +770,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <span className={`hint ${save === 'error' ? 'text-gt-warn' : ''}`} role="status">{saveText}</span>
+        {saveText && <span className={`hint ${save === 'error' ? 'text-gt-warn' : ''}`} role="status">{saveText}</span>}
         {notice && <span className="hint text-gt-ink">{notice}</span>}
       </div>
 
