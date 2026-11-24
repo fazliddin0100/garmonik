@@ -2319,7 +2319,7 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       if(!window.Tezkor)throw new Error('ҳисоблаш модули юкланмади — интернетни текширинг');
       if(!p||!p.protokollar||!d||!d.dorilar)throw new Error('протокол файллари бўш');
       TEZ_P=p;TEZ_D=d;window.TEZ_P=p;window.TEZ_D=d;
-      window.USI_MOUNT='[name="objective"]';window.USI_TARGET='textarea[name="complaint"]';window.ANAM_TARGET='textarea[name="complaint"]';
+      window.USI_MOUNT='[name="objective"]';window.USI_TARGET='input[name="objective"]';window.ANAM_TARGET='textarea[name="complaint"]';
       window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
       // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
       window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';

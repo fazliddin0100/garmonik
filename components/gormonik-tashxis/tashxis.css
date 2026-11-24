@@ -1169,3 +1169,11 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ---------- «Тугалланмаган қабуллар»: Ўчириш + Очиш (бир қаторда) ---------- */
+@layer components {
+  .gt-root .gt-open-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 0.4rem; }
+  .gt-root .gt-open-actions > button { min-height: 2.1rem; padding: 0.3rem 0.7rem; font-size: 13px; white-space: nowrap; }
+  .gt-root .gt-open-actions .gt-del-btn { color: #b42318; border-color: #f2b8b5; background: #ffffff; }
+  .gt-root .gt-open-actions .gt-del-btn:hover:not(:disabled) { background: #fff5f5; border-color: #b42318; }
+}

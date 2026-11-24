@@ -20,7 +20,11 @@ import {
 } from '@/lib/gormonik-tashxis/episode-types';
 import { buildHist, buildHistoryText, buildVisits, dateRu, episodePlan, summarizeEpisode, treatmentDates } from '@/lib/gormonik-tashxis/history-text';
 import LabDynamics from './LabDynamics';
-import { CircleAlert, CircleCheck, FolderClock, RotateCw, ShieldPlus, TriangleAlert, UserRoundPlus, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, FolderClock, FolderOpen, RotateCw, ShieldPlus, Trash2, TriangleAlert, UserRoundPlus, X } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import MonitoringFormDialog, { type MonitoringFormDefaults } from '@/components/strict-monitoring/MonitoringFormDialog';
 import MonitoringActionDialog from '@/components/strict-monitoring/MonitoringActionDialog';
@@ -173,6 +177,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [results, setResults] = useState<TashxisPatient[] | null>(null);
   const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
   const [showOpen, setShowOpen] = useState(false);
+  /** «Тугалланмаган қабуллар» дан ўчириладиган қабул (тасдиқлаш ойнаси учун). */
+  const [delTarget, setDelTarget] = useState<OpenEpisodeRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [editor, setEditor] = useState<{ approve: boolean } | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -648,8 +655,16 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     }
   }, [hub, flush, reloadCard, loadEpisodeIntoForm, refreshOpen, loadMonitoring]);
 
-  const newPatient = useCallback(async () => {
-    await flush();
+  const newPatient = useCallback(async (opts?: { skipFlush?: boolean }) => {
+    if (opts?.skipFlush) {
+      // ўчирилган қабул қайта сақланмаслиги учун кутиб турган сақлашлар бекор қилинади
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+      timerRef.current = null;
+      draftTimerRef.current = null;
+    } else {
+      await flush();
+    }
     clearDraft();
     hub.bridge?.restore(null, ['doctor']);
     hub.bridge?.setMode({ mode: 'first', history: '' });
@@ -671,6 +686,36 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     void refreshOpen();
     (document.querySelector('.gt-root input[name="name"]') as HTMLInputElement | null)?.focus();
   }, [flush, hub, refreshOpen]);
+
+  /** «Тугалланмаган қабуллар»: танланган қабулни базадан ўчириш (тасдиқлаш ойнасидан кейин). */
+  const confirmDelete = useCallback(async () => {
+    const t = delTarget;
+    if (!t) return;
+    setDeleting(true);
+    try {
+      const out = await cardApi.deleteEpisode(t.episodeId);
+      const wasCurrent = currentRef.current?.id === t.episodeId;
+      const samePatient = patientRef.current?.id === t.patientId;
+      if (wasCurrent || (samePatient && out.patientDeleted)) {
+        await newPatient({ skipFlush: true });
+      } else if (samePatient) {
+        await reloadCard(t.patientId).catch(() => null);
+      }
+      setOpen((list) => (list ?? []).filter((x) => x.episodeId !== t.episodeId));
+      void refreshOpen();
+      setSaveAlert({
+        kind: 'success',
+        title: 'Қабул ўчирилди',
+        text: `${t.fullName} — ${t.seq}-қабул «Тугалланмаган қабуллар» дан ва базадан ўчирилди${out.patientDeleted ? ' (бўш карточка ҳам)' : ''}.`,
+      });
+      setDelTarget(null);
+    } catch (error) {
+      setSaveAlert({ kind: 'warn', title: 'Қабул ўчирилмади', text: error instanceof Error ? error.message : 'Сервер хатоси' });
+      setDelTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  }, [delTarget, newPatient, reloadCard, refreshOpen]);
 
   const reopenApproved = useCallback(async () => {
     const ep = currentRef.current;
@@ -935,7 +980,16 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
                     <td>{o.paymentStatus === 'paid' ? 'тўланди' : 'тўланмаган'}</td>
                     <td className="g">{o.doctorName || '—'}</td>
                     <td className="g">{timeRu(o.updatedAt)}</td>
-                    <td><button type="button" onClick={() => void openPatient(o.patientId, o.episodeId)}>Очиш</button></td>
+                    <td>
+                      <div className="gt-open-actions">
+                        <button type="button" className="gt-ico-btn gt-del-btn" onClick={() => setDelTarget(o)} aria-label={`${o.fullName} — ${o.seq}-қабулни ўчириш`}>
+                          <Trash2 aria-hidden />Ўчириш
+                        </button>
+                        <button type="button" className="gt-ico-btn" onClick={() => void openPatient(o.patientId, o.episodeId)}>
+                          <FolderOpen aria-hidden />Очиш
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
             </tbody>
@@ -1024,6 +1078,32 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         {saveText && <span className={`hint ${save === 'error' ? 'text-gt-warn' : ''}`} role="status">{saveText}</span>}
         {notice && <span className="hint text-gt-ink">{notice}</span>}
       </div>
+
+      <AlertDialog open={!!delTarget} onOpenChange={(v) => { if (!v && !deleting) setDelTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Қабулни ўчирасизми?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {delTarget && (
+                <>
+                  <b>{delTarget.fullName}</b> — {delTarget.seq}-қабул ({KIND_LABEL[delTarget.kind]}, {timeRu(delTarget.updatedAt)}) базадан бутунлай ўчирилади.
+                  Қабулга юкланган ҳужжатлар бемор карточкасида қолади. Беморда бошқа қабул ва ҳужжат бўлмаса, бўш карточка ҳам ўчирилади.
+                  Бу амални қайтариб бўлмайди.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Бекор қилиш</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={deleting}
+              onClick={(e) => { e.preventDefault(); void confirmDelete(); }}>
+              {deleting ? 'Ўчирилмоқда…' : 'Ўчириш'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {saveAlert && (
         <div className="gt-save-alert" aria-live="polite">

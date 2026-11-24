@@ -10,7 +10,9 @@ const AIT=[['exo','эхогенлик пасайган'],['soxta','сохта т
 const f=x=>String(Math.round(x*10)/10).replace('.',',');
 const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num=s=>{const v=+String(s||'').replace(',','.');return v>0?v:null};
-const dims=s=>{const n=String(s||'').replace(/,/g,'.').match(/\d+(\.\d+)?/g);if(!n)return null;let v=n.slice(0,3).map(Number);if(v.every(x=>x<=8))v=v.map(x=>x*10);return v};
+// тугун ўлчами: «см»/«мм» ёзилса — шу; ўнлик сон бор (1,3) — см; бутун сонлар 1–3 — см; бошқа бутун сонлар (7, 10, 13) — мм
+const dims=s=>{const t=String(s||'').toLowerCase().replace(/,/g,'.');const n=t.match(/\d+(\.\d+)?/g);if(!n)return null;let v=n.slice(0,3).map(Number);
+  const cm=/см|cm/.test(t)?true:/мм|mm/.test(t)?false:(v.some(x=>!Number.isInteger(x))||Math.max(...v)<=3);if(cm)v=v.map(x=>Math.round(x*100)/10);return v};
 const jins=()=>{try{return (typeof val==='function'?val('sex'):'')==='эркак'?'erkak':'ayol'}catch(e){return 'ayol'}};
 // ACR TI-RADS — қисқартирилган: таркиб + эхогенлик + шубҳали белгилар
 const TAR=[['кистоз',0],['аралаш',1],['солид',2]],EXO=[['изо/гипер',1],['гипо',2],['кескин гипо',3]],SH=[['баланд>кенг',3],['нотекис чегара',2],['микрокальцинат',3],['макрокальцинат',1]];
@@ -38,7 +40,10 @@ function calc(){
 const MK='[УЗИ]';
 function sync(){const has=S.on&&(S.o.some(Boolean)||S.c.some(Boolean)||S.tug.some(t=>dims(t.o))||Object.values(S.ait).some(Boolean)||S.otkir);const r=calc();window.TIROID_USI=has?r:null;
   const ta=document.querySelector(window.USI_TARGET||'textarea[name="other"]');
-  if(ta){const rest=ta.value.split('\n').filter(l=>!l.startsWith(MK)).join('\n').trim();ta.value=(has?`${MK} Қалқонсимон без: ${r.qisqa}\n`:'')+rest;ta.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(ta){const line=`${MK} Қалқонсимон без: ${r.qisqa}`;
+    if(ta.tagName==='INPUT'){const base=ta.value.replace(/\s*\|?\s*\[УЗИ\].*$/,'').trim();ta.value=has?(base?base+' | ':'')+line:base}   // бир қаторли майдон (масалан «Объектив»)
+    else{const rest=ta.value.split('\n').filter(l=>!l.startsWith(MK)).join('\n').trim();ta.value=(has?line+'\n':'')+rest}
+    ta.dispatchEvent(new Event('input',{bubbles:true}))}
   const pv=document.getElementById('usiPrev');if(pv)pv.innerHTML=has?`<b>Бланкага:</b> ${A(r.qisqa)}`:'<span style="color:#888">Ўлчамларни ёзинг — бланка қатори ўзи тузилади</span>';
   try{document.dispatchEvent(new CustomEvent('tiroid-usi',{detail:r}))}catch(e){}}
 const chip=(on,label,attr)=>`<button type="button" ${attr} style="padding:3px 9px;border-radius:14px;font-size:13px;margin:2px;${on?'background:var(--brand,#0B6B4A);color:#fff;border-color:var(--brand,#0B6B4A)':''}">${A(label)}</button>`;
@@ -76,9 +81,17 @@ function mount(){if(document.getElementById('usiBtn'))return;
   w.innerHTML=`<button type="button" id="usiBtn" style="margin-top:8px;border-color:var(--brand,#0B6B4A);color:var(--brand,#0B6B4A);font-weight:700">🦋 Қалқонсимон без — УЗИ кўрик</button><div id="usiBox"></div>`;
   host.parentNode.insertBefore(w,host);
   document.getElementById('usiBtn').onclick=()=>{S.on=!S.on;draw();sync()}}
-window.TiroidUSI={mount,calc,draw,sync,state:S,reset(){S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.tug=[];draw();sync()}};
-window.usiWord=function(run,P,HD){const r=window.TIROID_USI;if(!r)return [];return [P([run('Қалқонсимон без (УЗИ кўрик): ',{b:true}),run(r.qisqa)],{before:2,after:4})]};
-if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,arguments);try{const r=window.TIROID_USI;const o=document.getElementById('out');
+// 4.3: «[УЗИ] Қалқонсимон без: …» қаторидан маълумотни қайта тиклаш (саҳифа қайта очилганда, қабул сақланганда, қўлда ёзилганда)
+function fromText(t){t=String(t||'');const i=t.search(/\[УЗИ\]|Қалқонсимон без \(УЗИ|УЗИ[^:\n]{0,20}қалқонсимон/i);if(i<0)return null;const line=t.slice(i).split('\n')[0];
+  const nm=x=>+String(x).replace(',','.');const h=line.match(/ҳажм[иа]?\s*(\d+(?:[.,]\d+)?)\s*мл/i);
+  const T=[...line.matchAll(/тугун[иа]?\s*(\d+(?:[.,]\d+)?(?:\s*[×xх*]\s*\d+(?:[.,]\d+)?){0,2})\s*(см|мм)/gi)].map(m=>{const v=m[1].split(/\s*[×xх*]\s*/).map(nm);return Math.max(...v)*(m[2].toLowerCase()==='см'?10:1)});
+  const TR=[...line.matchAll(/TI-?RADS\s*(\d)/gi)].map(m=>+m[1]);const tug=/тугун йўқ/i.test(line)?[]:T;
+  return {qisqa:line.replace(/^.*?Қалқонсимон без[^:]*:\s*/i,'').trim(),hajm:h?nm(h[1]):null,tirads:TR.length?Math.max(...TR):null,tugun_mm:tug.length?Math.round(Math.max(...tug)):null,
+    kop_tugun:tug.length>1,ait:/АИТ га хос|аутоиммун тиреоидит/i.test(line),tab:/ТАБ тавсия/i.test(line),otkir:/ярим ўткир тиреоидит шубҳаси/i.test(line),matndan:true}}
+window.TiroidUSI={fromText,mount,calc,draw,sync,state:S,reset(){S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.tug=[];draw();sync()}};
+function usiNow(){if(window.TIROID_USI)return window.TIROID_USI;try{const t=[...document.querySelectorAll('textarea,input[type=text],input:not([type])')].filter(e=>!e.closest('#out,#usiBox')).map(e=>e.value).join('\n');return fromText(t)}catch(e){return null}}
+window.usiWord=function(run,P,HD){const r=usiNow();if(!r)return [];return [P([run('Қалқонсимон без (УЗИ кўрик): ',{b:true}),run(r.qisqa)],{before:2,after:4})]};
+if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,arguments);try{const r=usiNow();const o=document.getElementById('out');
   if(r&&o){const h=`<div style="margin:6px 0"><b>Қалқонсимон без (УЗИ кўрик):</b> ${A(r.qisqa)}</div>`;
     const dx=[...o.querySelectorAll('.sec')].find(x=>/Ташхис|ТАШХИС/.test((x.querySelector('h3')||{}).textContent||''))||o.querySelector('.main-dx');if(dx)dx.insertAdjacentHTML('beforebegin',h);else o.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();

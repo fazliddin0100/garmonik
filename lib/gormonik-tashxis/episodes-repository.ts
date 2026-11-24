@@ -280,6 +280,43 @@ export async function updateEpisode(
   return mapEpisode(r);
 }
 
+/**
+ * «Тугалланмаган қабуллар» дан кераксиз қабулни ўчириш (фақат тасдиқланмаган).
+ *  - Қабулга бириктирилган ҳужжатлар ўчирилмайди — бемор карточкасида қолади (қабулсиз).
+ *  - «Қатъий назорат» даги ҳавола ўзи бўшатилади (on delete set null).
+ *  - Беморда бошқа қабул ҳам, ҳужжат ҳам қолмаса — бўш карточка ҳам ўчирилади.
+ */
+export async function deleteOpenEpisode(
+  clinicId: string,
+  id: string,
+): Promise<{ deleted: boolean; patientDeleted: boolean; patientId: string | null }> {
+  return withTransaction(async (client) => {
+    const ep = await client.query<{ patient_id: string; status: string }>(
+      `select patient_id, status from public.gormonik_tashxis_episodes where clinic_id = $1 and id = $2 for update`,
+      [clinicId, id],
+    );
+    const row = ep.rows[0];
+    if (!row) return { deleted: false, patientDeleted: false, patientId: null };
+    if (row.status === 'approved') throw new HttpError(409, 'Тасдиқланган қабулни ўчириб бўлмайди');
+    await client.query(
+      `update public.gormonik_tashxis_documents set episode_id = null where clinic_id = $1 and episode_id = $2`,
+      [clinicId, id],
+    );
+    await client.query(`delete from public.gormonik_tashxis_episodes where clinic_id = $1 and id = $2`, [clinicId, id]);
+    const left = await client.query<{ n: number }>(
+      `select (select count(*) from public.gormonik_tashxis_episodes where clinic_id = $1 and patient_id = $2)
+            + (select count(*) from public.gormonik_tashxis_documents where clinic_id = $1 and patient_id = $2) as n`,
+      [clinicId, row.patient_id],
+    );
+    let patientDeleted = false;
+    if (Number(left.rows[0]?.n ?? 0) === 0) {
+      await client.query(`delete from public.gormonik_tashxis_patients where clinic_id = $1 and id = $2`, [clinicId, row.patient_id]);
+      patientDeleted = true;
+    }
+    return { deleted: true, patientDeleted, patientId: row.patient_id };
+  });
+}
+
 /** «Тугалланмаган қабуллар»: тасдиқланмаган барча қабуллар (энг янгиси биринчи). */
 export async function listOpenEpisodes(clinicId: string, doctorUserId?: string): Promise<OpenEpisodeRow[]> {
   const params: unknown[] = [clinicId];

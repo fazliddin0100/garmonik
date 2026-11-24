@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
-import { getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
+import { deleteOpenEpisode, getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
 import { ensureMonitoringSchema } from '@/lib/strict-monitoring/schema';
 import { completeByApprovedVisit } from '@/lib/strict-monitoring/repository';
@@ -68,5 +68,31 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       }
     }
     return NextResponse.json({ episode, monitoringCompleted });
+  });
+}
+
+/**
+ * DELETE — «Тугалланмаган қабуллар» дан кераксиз қабулни ўчириш.
+ * Фақат тасдиқланмаган қабул; фақат муаллиф шифокор ёки муҳаррир (бош шифокор).
+ */
+export async function DELETE(request: NextRequest, { params }: Ctx) {
+  const { id } = await params;
+  return withTashxis(request, async (ctx) => {
+    await ensureEpisodesSchema();
+    const current = await getEpisode(ctx.clinicId, id);
+    if (!current) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    if (current.status === 'approved') {
+      return NextResponse.json({ error: 'Тасдиқланган қабулни ўчириб бўлмайди', code: 'approved' }, { status: 409 });
+    }
+    if (current.doctorUserId !== ctx.userId && !ctx.canEdit) {
+      return NextResponse.json(
+        { error: 'Бошқа шифокор қабули — фақат муаллиф ёки бош шифокор ўчиради', code: 'permission_denied' },
+        { status: 403 },
+      );
+    }
+    const out = await deleteOpenEpisode(ctx.clinicId, id);
+    if (!out.deleted) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    console.info(`gormonik-tashxis: қабул ўчирилди ${id} (бемор ${out.patientId}${out.patientDeleted ? ', бўш карточка ҳам' : ''}) — ${ctx.userId}`);
+    return NextResponse.json({ ok: true, patientDeleted: out.patientDeleted });
   });
 }

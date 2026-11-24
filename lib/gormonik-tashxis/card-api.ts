@@ -51,6 +51,8 @@ export const cardApi = {
       /** Қайта кўрик тасдиқланганда автоматик якунланган «Қатъий назорат» вазифаси. */
       monitoringCompleted?: { id: string; diagnosis: string; riskLevel: 'high' | 'medium' | 'planned'; reason: string; responsibleDoctorId: string } | null;
     }>(`/episodes/${id}`, json('PATCH', patch)),
+  /** «Тугалланмаган қабуллар» дан кераксиз (тасдиқланмаган) қабулни ўчириш. */
+  deleteEpisode: (id: string) => call<{ ok: true; patientDeleted: boolean }>(`/episodes/${id}`, { method: 'DELETE' }),
   uploadDocument: (input: { patientId: string; episodeId: string | null; kind: DocumentKind; file: Blob; fileName: string }) => {
     const form = new FormData();
     form.set('patientId', input.patientId);
