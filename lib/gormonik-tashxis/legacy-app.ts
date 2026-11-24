@@ -574,6 +574,8 @@ async function generate(addition){
 $('#go').onclick=()=>generate();
 /* «Ташхис…» ва «Тезкор» босилганда бемор карточкаси дарҳол базага сақланади */
 $('#go').addEventListener('click',()=>changed('go'));
+/* «Сақлаш» (5-бўлим олдида): формадаги барча маълумот базага ёзилади */
+$('#gtSave').addEventListener('click',()=>changed('save'));
 $('#redo').onclick=()=>{const t=$('#addtxt').value.trim();if(t)generate(t)};
 $('#stop').onclick=()=>ctl&&ctl.abort();
 

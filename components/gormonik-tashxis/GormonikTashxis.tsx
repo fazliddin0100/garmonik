@@ -28,6 +28,7 @@ import {
   MapPin,
   Pill,
   RotateCcw,
+  Save,
   TrendingUp,
   ScanHeart,
   SlidersHorizontal,
@@ -398,6 +399,8 @@ function GormonikTashxis() {
             <fieldset>
               <legend><span className="gt-step" data-step="5" aria-hidden>5</span>Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
               <div className="actions mt-0">
+                {/* 1–4-бўлимлардаги (ва формадаги бошқа) барча маълумотни бемор карточкасига — базага ёзади */}
+                <button type="button" className="gt-ico-btn" id="gtSave"><Save aria-hidden />Сақлаш</button>
                 <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
                 <span className="hint" id="labMsg" />
               </div>
