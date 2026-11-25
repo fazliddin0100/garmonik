@@ -42,7 +42,8 @@ import PlanEditor from './PlanEditor';
 type SaveState = 'idle' | 'draft' | 'need-identity' | 'match' | 'saving' | 'saved' | 'error' | 'locked' | 'view';
 type Panel = 'history' | 'dynamics' | 'docs' | 'epicrisis' | null;
 
-const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu'];
+// Операциялар, ирсият ва оғир ҳолатлар умрбод ўзгармайди: Тезкор 5.x жарроҳлик менопаузаси каби ҳолатларни шу матндан топади.
+const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 'height', 'allergy', 'chronic', 'dmtype', 'preg', 'script', 'period', 'titr', 'goal', 'cpepu', 'an_surg', 'an_fam', 'an_events'];
 const digits = (s: string) => s.replace(/\D/g, '');
 /** «Архив» саҳифасидаги беморлар сони (сервердаги чегара билан бир хил). */
 const ARCHIVE_PAGE = 50;

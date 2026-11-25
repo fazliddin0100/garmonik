@@ -97,9 +97,13 @@
       let ok = p.tashxislar.filter(t => evalCond(t.shart, ctx) === true);
       const okLab = ok.filter(t => !t.shifokor_asosi); if (okLab.length) ok = okLab;   // таҳлил асосидаги ташхис устун
       if (ok.length) {
-        const t = ok[ok.length - 1]; let mkb = t.mkb;
-        if (p.id === 'diabetes_t2') mkb = diabetText(ctx);
-        res.tashxislar.push({ protokol: p.id, matn: fill(t.matn, ctx), mkb });
+        // 4.6: «guruh» майдони бўлса — ҳар гуруҳдан энг охиргиси (бир протоколда бир неча мустақил ташхис: гипогонадизм + ЭД + ...)
+        const last = {}; ok.forEach(t => { last[t.guruh || '_'] = t; });
+        Object.values(last).forEach(t => {
+          let mkb = t.mkb;
+          if (p.id === 'diabetes_t2') mkb = diabetText(ctx);
+          res.tashxislar.push({ protokol: p.id, matn: fill(t.matn, ctx), mkb });
+        });
       }
       else {
         const miss = missingLabs(p.tashxislar.map(t => t.shart), ctx).map(k => (base.laboratoriya || {})[k] || k);

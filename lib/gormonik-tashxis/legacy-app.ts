@@ -69,6 +69,9 @@ const $=s=>document.querySelector(s);
 function armed(btn,label){if(!btn)return true;if(btn.dataset.armed==='1'){clearTimeout(btn._armT);btn.dataset.armed='';if(btn._armTxt!=null)btn.textContent=btn._armTxt;return true}
   btn.dataset.armed='1';btn._armTxt=btn.textContent;btn.textContent=label||'Ростдан?';btn._armT=setTimeout(()=>{btn.dataset.armed='';btn.textContent=btn._armTxt},3000);return false}
 const F=$('#f');
+/* Тезкор (symText, УЗИ) қўшимча матнни «input[type=text]» дан йиғади: type ёзилмаган майдонлар (мавжуд касалликлар, операциялар,
+   аллергия …) ҳам ўқилиши учун атрибут аниқ қўйилади. Кўриниши ва сақланиши ўзгармайди. */
+F.querySelectorAll('input:not([type])').forEach(e=>e.setAttribute('type','text'));
 /* Next.js qobig'i: bemor kartasi (qabullar), avtomatik saqlash, Word nusxalari */
 const ENV=(typeof env!=='undefined'&&env)||{};
 let CTX={mode:'first',history:''},RESTORING=false;
@@ -334,7 +337,7 @@ const tmFilled=f=>f.multi?tmMulti(f.n).length>0:!!val(f.n);
       if(f.multi)return `<div class="tmMulti"><span class="hint">${lab}</span><div class="gt-signs">${f.multi.map((o,i)=>`<label><input type="checkbox" name="${f.n}__${i}" data-tmm="${f.n}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
       if(f.t==='chk')return `<label class="flex-row items-center gap-2 text-gt-ink"><input type="checkbox" name="${f.n}" class="w-auto"> ${lab}</label>`;
       if(f.o)return `<label>${lab}<select name="${f.n}">${f.o.map(o=>`<option value="${esc(o)}">${o===''?'—':esc(o)}</option>`).join('')}</select></label>`;
-      return `<label>${lab}<input name="${f.n}"${f.t==='num'?' type="number" step="any" inputmode="decimal"':f.t==='date'?' type="date"':''}></label>`}).join('')}</div>
+      return `<label>${lab}<input name="${f.n}"${f.t==='num'?' type="number" step="any" inputmode="decimal"':f.t==='date'?' type="date"':' type="text"'}></label>`}).join('')}</div>
     <div class="tmCalc" id="tm_calc_${k}"></div></div>`).join('')})();
 /* ---------- ҳисоблар ---------- */
 const tmNum=n=>{const v=val(n).replace(',','.');return v===''?null:parseFloat(v)};
@@ -672,7 +675,7 @@ async function processFiles(list){
     }
     imgs=imgs.slice(0,maxImgs);
     const prompt=`Бу — бемор таҳлил натижалари${imgs.length?' (расмларда)':''}. Уларни ўқи.
-1) "fields": фақат топилган қийматлар, керак бўлса шу бирликка ўгир: ${JSON.stringify(FIELDS)}. Гемоглобин г/дл бўлса ×10; С-пептид нмоль/л бўлса ÷0,331; глюкоза мг/дл бўлса ÷18; креатинин мг/дл бўлса ×88,4. Ионлашган кальцийни "ca" га ёзма — "other" га ёз. Топилмаганини ёзма.
+1) "fields": фақат топилган қийматлар, керак бўлса шу бирликка ўгир: ${JSON.stringify(FIELDS)}. Гемоглобин г/дл бўлса ×10; С-пептид нмоль/л бўлса ÷0,331; глюкоза мг/дл бўлса ÷18; креатинин мг/дл бўлса ×88,4. Ионлашган кальцийни "ca" га ёзма — "other" га ёз. Топилмаганини ёзма. КЩС (қон газлари), НМГ/Либре (AGP) ҳисоботи, InBody, паратгормон, қўл кучи бўлса — ҳар бирини "other" га алоҳида қатор «Номи: қиймат бирлик» қилиб ёз, номлар: pH, pCO2, pO2, HCO3, BE, Лактат, Хлор, sO2, Ионлашган кальций, Глюкоза (газ), Намуна тури: веноз ёки артериал; TIR мақсадли диапазонда, 3,9 дан паст, 3,0 дан паст, 10 дан юқори, 13,9 дан юқори, GMI, CV вариабеллик, Ўртача глюкоза, Сенсор фаол вақти; Паратгормон, Альбумин, Магний, Фосфор, КФК, ASM (InBody), Қўл кучи (динамометр). УЗИ (УТТ) хулосаси бўлса — ҳар бир аъзо алоҳида қатор: «Қалқонсимон без (УЗИ): ҳажми … мл, тугун …×… мм, TI-RADS …» (тугун бўлмаса «тугун йўқ», АИТ белгилари бўлса «АИТ га хос»); «УЗИ жигар: ёғланиш (стеатоз) бор/йўқ»; «УЗИ простата: ҳажми … мл»; «УЗИ тухумдон: киста … мм» ёки «мультифолликуляр»; «УЗИ буйрак: тош бор/йўқ»; «УЗИ ўт пуфаги: тош/лойқа бор/йўқ». InBody бўлса: pbf, smm, vfl, waist майдонларга; қолганлари "other" га: «SMI: … кг/м²», «ASM (InBody): … кг», «WHR: …», «BMR: … ккал».
 2) "other": рўйхатга кирмаган барча бошқа натижалар (УТТ, бошқа таҳлиллар) — қиймат ва бирлиги билан, қисқа.
 3) "xulosa": нормадан четга чиққанлар — 1–2 жумла, ўзбек кириллида.
 Ҳеч нарсани ўйлаб топма. Фақат JSON: {"fields":{},"other":"","xulosa":""}${texts.length?`\n\nТаҳлил матни:\n${texts.join('\n---\n').slice(0,40000)}`:''}`;
