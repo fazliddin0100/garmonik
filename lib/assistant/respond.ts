@@ -24,12 +24,13 @@ import {
 } from '@/lib/assistant/user-context';
 import type { VerifiedSession } from '@/lib/auth/session-jwt';
 import type { AssistantAction, AssistantPatientHit, AssistantReply } from '@/lib/assistant/types';
+import { runAssistantAgent, type ChatTurn } from '@/lib/assistant/agent';
 
 function normalize(text: string): string {
   return text.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-function roleBasedSuggestions(ctx: AssistantUserContext): string[] {
+export function roleBasedSuggestions(ctx: AssistantUserContext): string[] {
   if (isAssistantFullAccess(ctx)) {
     return [
       'Hozir nechta bemor davolanmoqda?',
@@ -71,8 +72,17 @@ function navRequiredCapability(target: NavTarget): AssistantCapability | null {
   return null;
 }
 
-function canAccessNavTarget(ctx: AssistantUserContext, target: NavTarget): boolean {
+export function canAccessNavTarget(ctx: AssistantUserContext, target: NavTarget): boolean {
+  // Xavfsizlik markazi — faqat superadmin (sahifaning o'zi ham shuni talab qiladi)
+  if (target.kind === 'href' && target.href.startsWith('/security-center')) {
+    return ctx.routeGroup === 'superadmin';
+  }
   if (isAssistantFullAccess(ctx)) return true;
+  // Xodim va kassir: admin portali sahifalari (/patients, /appointments, dashboard, kadrlar…) ularga
+  // proksida yopiq — faqat o'z kabineti ichidagi sahifalar taklif qilinadi.
+  if (ctx.sessionKind !== 'admin') {
+    return target.kind === 'href' && (target.href === ctx.homePath || target.href.startsWith(`${ctx.homePath}/`));
+  }
   const required = navRequiredCapability(target);
   if (!required) return true;
   if (hasCapability(ctx, required)) return true;
@@ -112,6 +122,8 @@ function extractPatientQuery(text: string): string | null {
     if (q && q.length >= 2) {
       return q
         .replace(/\b(?:och|kir|sahifa|qayerda|qayer|ber|menga|iltimos)\b/gi, '')
+        // «bemor qidir X» → «X» (buyruq so'zlari qidiruv matniga tushmasin)
+        .replace(/^(?:(?:bemor|bemorni|qidir|qidiring|top|toping|kartochka|patient)[\s:,-]+)+/i, '')
         .trim();
     }
   }
@@ -239,10 +251,35 @@ export async function assistantRespond(input: {
   message: string;
   clinicId: string;
   session: VerifiedSession;
-}): Promise<AssistantReply> {
+  history?: ChatTurn[];
+  pathname?: string;
+  /** false — AI so'rovlar chegarasi tugagan: faqat qoidali javob */
+  allowAi?: boolean;
+}): Promise<AssistantReply & { mode?: 'ai' | 'basic' }> {
   const ctx = buildAssistantUserContext(input.session, input.clinicId);
   const text = normalize(input.message);
   const suggestions = roleBasedSuggestions(ctx);
+
+  // Haqiqiy suhbat: AI (Claude) huquq bo'yicha cheklangan vositalar bilan javob beradi.
+  // Sozlanmagan, chegaradan oshgan yoki xato bo'lsa — pastdagi qoidali javobga o'tiladi.
+  if (text && input.allowAi !== false) {
+    const ai = await runAssistantAgent({
+      ctx,
+      message: input.message,
+      history: input.history ?? [],
+      pathname: input.pathname ?? '',
+    });
+    if (ai) return { ...ai, suggestions: ai.suggestions ?? (ai.actions?.length ? undefined : suggestions), mode: 'ai' };
+  }
+  return { ...(await basicRespond(ctx, input, text, suggestions)), mode: 'basic' };
+}
+
+async function basicRespond(
+  ctx: AssistantUserContext,
+  input: { message: string; clinicId: string },
+  text: string,
+  suggestions: string[],
+): Promise<AssistantReply> {
 
   if (!text) {
     return {

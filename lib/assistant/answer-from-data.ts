@@ -175,7 +175,9 @@ function detectIntent(text: string): QueryIntent | null {
 
       intent: 'patients_total',
 
-      score: scoreIntent(text, [
+      // «Navbatda nechta bemor bor?» — bu navbat savoli, kartoteka emas
+
+      score: /navbat|statsionar|davolan|palata/i.test(text) ? 0 : scoreIntent(text, [
 
         /jami.*bemor|kartoteka|nechta bemor|bemorlar soni|ro'yxat/i,
 
@@ -624,6 +626,27 @@ async function buildReply(
 }
 
 
+
+/**
+ * AI yordamchi vositasi uchun: bitta mavzu bo'yicha javob — huquq shu yerda ham tekshiriladi
+ * (model so'ragan mavzu foydalanuvchiga ruxsat etilmagan bo'lsa, rad javobi qaytadi).
+ */
+export async function answerIntentForUser(
+  intent: QueryIntent,
+  ctx: AssistantUserContext,
+): Promise<AssistantReply> {
+  if (!canAccessDataIntent(ctx, intent)) {
+    const denied = deniedDataReply(ctx);
+    return { message: denied.message };
+  }
+  if (intent === 'my_permissions') return permissionsReply(ctx);
+  if (intent === 'own_activity') {
+    const activity = await loadUserActivitySummary(ctx);
+    return { message: formatUserActivityReply(ctx, activity) };
+  }
+  const snapshot = await loadClinicSnapshot(ctx.clinicId);
+  return buildReply(intent, snapshot, ctx);
+}
 
 export async function answerFromClinicData(input: {
 

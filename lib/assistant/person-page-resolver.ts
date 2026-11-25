@@ -1,12 +1,19 @@
 import type { AssistantAction, AssistantReply } from '@/lib/assistant/types';
 import { listDoctorStaffAccounts } from '@/lib/doctors/db-doctors';
 import type { DoctorRow } from '@/lib/doctors/types';
-import { searchPatientsForKassa } from '@/lib/db/patients';
+import { listPatientsByClinicAndCreator, searchPatientsForKassa } from '@/lib/db/patients';
 import {
+  deniedDataReply,
+  hasCapability,
   isAssistantFullAccess,
   type AssistantUserContext,
 } from '@/lib/assistant/user-context';
 import type { PersonPageIntent } from '@/lib/assistant/person-intent';
+
+function deniedPersonReply(ctx: AssistantUserContext): AssistantReply {
+  const d = deniedDataReply(ctx);
+  return { message: d.message, suggestions: d.suggestions };
+}
 
 function matchesNameQuery(value: string, query: string): boolean {
   const v = value.trim().toLowerCase();
@@ -31,6 +38,27 @@ export async function resolvePersonPageReply(
 ): Promise<AssistantReply | null> {
   const openInNewTab = isAssistantFullAccess(ctx);
   const q = intent.nameQuery;
+
+  // Xavfsizlik: bu yo'l ham boshqa javoblar kabi huquq bo'yicha cheklanadi (oldin istalgan xodim
+  // bemorlarni ism bo'yicha qidira olardi).
+  if (intent.role === 'patient' && !hasCapability(ctx, 'patients_all')) {
+    if (!hasCapability(ctx, 'patients_own')) return deniedPersonReply(ctx);
+    const own = (await listPatientsByClinicAndCreator(ctx.clinicId, ctx.userId)).filter(
+      (r) => matchesNameQuery(String(r.full_name ?? ''), q) || String(r.card_number ?? '').toLowerCase().includes(q),
+    );
+    if (!own.length) return { message: `«${q}» ismli bemor sizning ro'yxatingizda topilmadi.` };
+    return {
+      message: `«${q}» bo'yicha ${own.length} ta bemor topildi:`,
+      actions: own.slice(0, 6).map((p) => ({
+        type: 'navigate' as const,
+        href: `/patients?patient=${encodeURIComponent(String(p.id))}`,
+        label: `${p.full_name} (${p.card_number})`,
+      })),
+    };
+  }
+  if (intent.role !== 'patient' && !hasCapability(ctx, 'staff_directory')) {
+    return deniedPersonReply(ctx);
+  }
 
   if (intent.role === 'doctor' || intent.role === 'staff' || intent.role === 'user') {
     const doctors = await listDoctorStaffAccounts();

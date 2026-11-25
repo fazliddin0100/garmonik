@@ -168,7 +168,7 @@ export const ASSISTANT_FAQ: { patterns: RegExp[]; answer: string }[] = [
   {
     patterns: [/parol|login|kirish/i],
     answer:
-      'Kirish: /auth/login sahifasi. Admin: login `admin`, parol o\'rnatish vaqtida berilgan. Kassa: /kassa/login. Parolni admin «Kadrlar» yoki «Xodimlar» bo\'limidan o\'zgartiradi.',
+      'Kirish: /auth/login sahifasi. Kassa: /kassa/login. Parolni unutgan bo\'lsangiz — administrator «Kadrlar» yoki «Xodimlar» bo\'limidan yangisini o\'rnatadi. Parolingizni hech kimga, jumladan yordamchiga ham yozmang.',
   },
   {
     patterns: [/export|import|yuklab|zaxira|backup/i],
