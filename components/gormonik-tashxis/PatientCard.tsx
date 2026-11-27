@@ -673,12 +673,15 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     const lastApproved = [...card.episodes].reverse().find((e) => e.status === 'approved' && e.payload?.snapshot?.R);
     const prevLine = prevPlanLine(lastApproved);
     if (prevLine) {
-      // майдон бир қаторли — аввалги автоматик «[Аввалги қабулда …]» қатори янгиси билан алмаштирилади
+      // аввалги автоматик «[Аввалги қабулда …]» қатори янгиси билан алмаштирилади;
+      // қаторлар сақланади — Tezkor «Тасдиқланган ташхис: …» ни алоҳида қатордан ўқийди
       const old = String(form.chronic || '')
         .replace(new RegExp(`\\[${PREV_MARK}[^\\]]*\\]`, 'g'), '')
-        .replace(/\s+/g, ' ')
-        .trim();
-      form.chronic = old ? `${prevLine} ${old}` : prevLine;
+        .split('\n')
+        .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n');
+      form.chronic = old ? `${prevLine}\n${old}` : prevLine;
     }
     b.restore({ form, branch: lastSnap?.branch }, ['doctor']);
     const sex = String(form.sex || p.sex || '');

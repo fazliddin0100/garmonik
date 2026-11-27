@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
+import { EPISODE_MAX_BYTES, readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import { deleteOpenEpisode, getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
@@ -26,17 +26,13 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const { id } = await params;
   return withTashxis(request, async (ctx) => {
     await ensureEpisodesSchema();
-    const body = await readJson(request);
+    const body = await readJson(request, EPISODE_MAX_BYTES);
     const current = await getEpisode(ctx.clinicId, id);
     if (!current) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
     const status = typeof body.status === 'string' ? body.status : undefined;
-    // Boshqa shifokorning qabulini tasdiqlash/qayta ochish va tasdiqlangan qabulni o'zgartirish —
-    // faqat muallif yoki muharrir (bosh shifokor).
-    if (
-      current.doctorUserId !== ctx.userId &&
-      !ctx.canEdit &&
-      (status !== undefined || current.status === 'approved')
-    ) {
+    // Boshqa shifokorning qabulini o'zgartirish (ma'lumot, holat, to'lov) — faqat muallif yoki
+    // muharrir (bosh shifokor). Aks holda istalgan shifokor birovning ochiq qabulini qayta yozib yuborardi.
+    if (current.doctorUserId !== ctx.userId && !ctx.canEdit) {
       return NextResponse.json(
         { error: 'Бошқа шифокор қабули — фақат муаллиф ёки бош шифокор ўзгартиради', code: 'permission_denied' },
         { status: 403 },

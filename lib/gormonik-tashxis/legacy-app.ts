@@ -2410,6 +2410,8 @@ function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
   try{x.tz=window.tezkorState?window.tezkorState.get():((X_LAST&&X_LAST.tz)||null)}catch(e){}
   /* Тезкор 5.8 эслатма назоратчиси: беморга чиқарилмаган жумлалар ва сабаби — қабул билан бирга базада қолади (кейин текшириш учун) */
+  /* Tezkor 5.9: «Тасдиқланган ташхис: …» қаторлари — қабулда аввалдан даволанаётган касалликлар рўйхати (базада алоҳида) */
+  try{const v=String((F.elements.chronic&&F.elements.chronic.value)||'');x.tasdiq=v.split(/\r?\n/).map(l=>l.trim()).filter(l=>/^Тасдиқланган ташхис:/i.test(l)).slice(0,20).map(l=>l.replace(/^Тасдиқланган ташхис:\s*/i,'').slice(0,200));if(!x.tasdiq.length)x.tasdiq=null}catch(e){}
   try{const g=window.__memoGuard;x.memoGuard=R&&Array.isArray(g)&&g.length?clone(g).slice(0,50).map(i=>({sec:String(i.sec||'').slice(0,20),t:String(i.t||'').slice(0,300),s:String(i.s||'').slice(0,200)})):null}catch(e){}
   return x}
 function xApply(){const x=X_LAST||{};

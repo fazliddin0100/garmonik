@@ -19,6 +19,7 @@ import PatientCard from './PatientCard';
 import LabSystemImport from './LabSystemImport';
 import SectionNav from './SectionNav';
 import BirthYearPicker from './BirthYearPicker';
+import TasdiqChips from './TasdiqChips';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
 import {
@@ -285,10 +286,11 @@ function GormonikTashxis() {
               <div className="ctplRow mb-2.5">
                 <label>
                   Мавжуд касалликлар ва ҳозир қабул қилаётган дорилари
-                  <input name="chronic" placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
+                  <textarea name="chronic" rows={2} placeholder="масалан: АГ 5 йил, амлодипин 5 мг; гастрит" />
                 </label>
                 <TplButtons field="chronic" label="Мавжуд касалликлар ва дорилар" />
               </div>
+              <TasdiqChips />
               <div className="gt-grid">
                 <label>Касаллик қачондан (йил/ой)<input name="an_dur" placeholder="масалан: 5 йил" /></label>
                 <label>

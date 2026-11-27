@@ -74,12 +74,30 @@ export async function withTashxis(
   }
 }
 
-export async function readJson(request: NextRequest): Promise<Record<string, unknown>> {
+/**
+ * JSON tanani o'qiydi. `maxBytes` berilsa — undan katta so'rov 413 bilan rad etiladi
+ * (xotira va bazani to'ldirib yuborishdan himoya).
+ */
+export async function readJson(request: NextRequest, maxBytes?: number): Promise<Record<string, unknown>> {
+  if (maxBytes) {
+    const declared = Number(request.headers.get('content-length') || 0);
+    if (declared > maxBytes) throw new HttpError(413, 'Маълумот ҳажми жуда катта');
+  }
+  let text: string;
   try {
-    const body = await request.json();
+    text = await request.text();
+  } catch {
+    throw new HttpError(400, 'So‘rov formati noto‘g‘ri');
+  }
+  if (maxBytes && Buffer.byteLength(text, 'utf8') > maxBytes) throw new HttpError(413, 'Маълумот ҳажми жуда катта');
+  try {
+    const body = JSON.parse(text);
     if (body && typeof body === 'object' && !Array.isArray(body)) return body as Record<string, unknown>;
   } catch {
     /* pastda */
   }
   throw new HttpError(400, 'So‘rov formati noto‘g‘ri');
 }
+
+/** Bitta qabul (epizod) ma'lumotining yuqori chegarasi: odatda 10–40 KB, rasmlar alohida saqlanadi. */
+export const EPISODE_MAX_BYTES = 2 * 1024 * 1024;

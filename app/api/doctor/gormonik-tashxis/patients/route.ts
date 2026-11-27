@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
+import { readJson, withTashxis, EPISODE_MAX_BYTES } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import {
   createPatientWithEpisode, findMatches, listOpenEpisodes, listRecentPatients, normalizeIdentity, searchPatients,
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   return withTashxis(request, async (ctx) => {
     await ensureEpisodesSchema();
-    const body = await readJson(request);
+    const body = await readJson(request, EPISODE_MAX_BYTES);
     const identity = normalizeIdentity((body.identity as Record<string, unknown>) ?? {});
     const payload = (body.payload && typeof body.payload === 'object' ? body.payload : { snapshot: null }) as EpisodePayload;
     const out = await createPatientWithEpisode(ctx.clinicId, { userId: ctx.userId, name: ctx.name }, identity, payload);

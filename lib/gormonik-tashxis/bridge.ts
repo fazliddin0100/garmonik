@@ -56,7 +56,7 @@ export type LegacySnapshot = {
   EXAMS: unknown[];
   branch: string;
   /** Forma maydonlaridan tashqaridagi holat: qalqonsimon bez UZI va «Тезкор» oynasidagi tanlovlar. */
-  X?: { usi?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null } | null;
+  X?: { usi?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null; tasdiq?: string[] | null } | null;
 };
 export type LegacyBridge = {
   snapshot(): LegacySnapshot;
