@@ -72,6 +72,17 @@ const F=$('#f');
 /* Тезкор (symText, УЗИ) қўшимча матнни «input[type=text]» дан йиғади: type ёзилмаган майдонлар (мавжуд касалликлар, операциялар,
    аллергия …) ҳам ўқилиши учун атрибут аниқ қўйилади. Кўриниши ва сақланиши ўзгармайди. */
 F.querySelectorAll('input:not([type])').forEach(e=>e.setAttribute('type','text'));
+/* Тезкор 5.8 (06-текширув, 3.3): анамнездаги танлов майдонлари (Чекиш, Алкоголь, Гипогликемия, Фарзанд режаси) Тезкорга
+   уланади. Тезкор фақат матнни ўқийди — шунинг учун танловлар номсиз, кўринмас матн майдонига Тезкор танийдиган жумла
+   бўлиб ёзилади. Майдоннинг номи йўқ: базага алоҳида сақланмайди (танловларнинг ўзи сақланади), Тезкор файллари ўзгармайди. */
+const TZ_SEL=(()=>{const el=document.createElement('input');el.type='text';el.hidden=true;el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.dataset.garmonik='tz-selects';F.appendChild(el);return el})();
+function tzSelSync(){const v=n=>String((F.elements[n]&&F.elements[n].value)||'');const out=[];
+  if(v('an_smoke')==='чекади')out.push('Чекади (сигарет).');
+  if(v('an_alc')==='мунтазам')out.push('Мунтазам алкоголь ичади.');
+  if(/ҳафтада|оғир/.test(v('an_hypo')))out.push('Гипогликемия хуружлари тез-тез ёки оғир бўлган.');else if(/енгил/.test(v('an_hypo')))out.push('Гипогликемия енгил, кам бўлган.');
+  if(v('an_fert')==='бор')out.push('Фарзанд режаси бор.');else if(v('an_fert')==='ҳомиладор'||v('preg')==='ҳа')out.push('Ҳомиладор.');else if(v('an_fert')==='эмизяпти')out.push('Эмизяпти.');
+  TZ_SEL.value=out.join(' ')}
+F.addEventListener('change',e=>{if(/^(an_smoke|an_alc|an_hypo|an_fert|preg)$/.test((e.target&&e.target.name)||''))tzSelSync()});
 /* Next.js qobig'i: bemor kartasi (qabullar), avtomatik saqlash, Word nusxalari */
 const ENV=(typeof env!=='undefined'&&env)||{};
 let CTX={mode:'first',history:''},RESTORING=false;
@@ -2398,6 +2409,8 @@ const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,q
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
   try{x.tz=window.tezkorState?window.tezkorState.get():((X_LAST&&X_LAST.tz)||null)}catch(e){}
+  /* Тезкор 5.8 эслатма назоратчиси: беморга чиқарилмаган жумлалар ва сабаби — қабул билан бирга базада қолади (кейин текшириш учун) */
+  try{const g=window.__memoGuard;x.memoGuard=R&&Array.isArray(g)&&g.length?clone(g).slice(0,50).map(i=>({sec:String(i.sec||'').slice(0,20),t:String(i.t||'').slice(0,300),s:String(i.s||'').slice(0,200)})):null}catch(e){}
   return x}
 function xApply(){const x=X_LAST||{};
   try{const U=window.TiroidUSI;if(U&&U.state){const s=x.usi&&typeof x.usi==='object'?clone(x.usi):USI_DEF();
@@ -2414,6 +2427,7 @@ function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X
     LABSEL=Object.assign(clone(s.LABSEL?.items)||[],{tayyorlov:s.LABSEL?.tayyorlov||'',yonalish:s.LABSEL?.yonalish||''});
     EXAMS=clone(s.EXAMS)||[];renderExams();try{tmRender()}catch(e){}
     $('#fileList').innerHTML='';$('#extractOut').innerHTML='';$('#labMsg').textContent='';$('#status').textContent='';$('#addtxt').value='';
+    tzSelSync();window.__memoGuard=null;
     if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true;['#nurse','#copy'].forEach(q=>$(q).disabled=true)}
     renderOrder(LABSEL.length>0);$('#who').textContent=val('name');renderCalc();renderAlerts();xApply();
   }finally{RESTORING=false}}

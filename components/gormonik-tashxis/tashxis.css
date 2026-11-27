@@ -1105,6 +1105,22 @@
     border-color: var(--brand);
     background-color: var(--brand-soft);
   }
+  /* Тезкор 5.8: «🛡 Назорат: беморга чиқмайди» — эслатма остидаги огоҳлантириш (shadcn Alert кўриниши, тунги режимда ҳам) */
+  .gt-root #out div[style*="border:1px dashed #b54708"] {
+    margin-top: 0.75rem !important;
+    padding: 0.7rem 0.9rem !important;
+    border: 1px solid color-mix(in oklab, var(--amber) 35%, var(--line)) !important;
+    border-left: 4px solid var(--amber) !important;
+    border-radius: 0.75rem !important;
+    background: var(--amber-soft) !important;
+    color: var(--ink) !important;
+    font-size: 13px !important;
+    line-height: 1.5;
+  }
+  .gt-root #out div[style*="border:1px dashed #b54708"] > b { color: var(--amber); }
+  .gt-root #out div[style*="border:1px dashed #b54708"] ul { margin: 0.35rem 0 0 1.1rem !important; }
+  .gt-root #out div[style*="border:1px dashed #b54708"] li { margin: 0.15rem 0; }
+  .gt-root #out div[style*="border:1px dashed #b54708"] i { color: var(--muted); }
   @media (max-width: 640px) {
     .gt-root #lpWrap .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gt-root .sheet-foot > button { flex: 1 1 auto; }

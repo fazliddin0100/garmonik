@@ -4136,6 +4136,31 @@
       "qiymat": 30
      },
      "sabab": "СБК G4–5"
+    },
+    {
+     "dori": "finerenone",
+     "sxema": "eGFR 25–59: 10 мг; ≥60: 20 мг",
+     "asosiy": true,
+     "shart": {
+      "all": [
+       {
+        "lab": "acr",
+        "op": ">=",
+        "qiymat": 3
+       },
+       {
+        "lab": "egfr",
+        "op": ">=",
+        "qiymat": 25
+       },
+       {
+        "lab": "k",
+        "op": "<=",
+        "qiymat": 5.0
+       }
+      ]
+     },
+     "sabab": "нсАМКР: буйрак ва юрак ҳимояси (иАПФ/АРБ фонида)"
     }
    ],
    "tekshiruv": [
@@ -4147,7 +4172,28 @@
    "jins": null,
    "tahlillar": [],
    "nazorat": "",
-   "yozilmaydi": []
+   "yozilmaydi": [
+    {
+     "dori": "finerenone",
+     "shart": {
+      "lab": "k",
+      "op": ">",
+      "qiymat": 5.0
+     },
+     "sabab": "Калий >5,0 — финеренон бошланмайди",
+     "daraja": "red"
+    },
+    {
+     "dori": "finerenone",
+     "shart": {
+      "lab": "egfr",
+      "op": "<",
+      "qiymat": 25
+     },
+     "sabab": "eGFR <25 — финеренон бошланмайди",
+     "daraja": "red"
+    }
+   ]
   },
   {
    "id": "dm_neuropathy",
@@ -4595,6 +4641,57 @@
     },
     {
      "shart": {
+      "all": [
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "lab": "prl_ng",
+            "op": ">",
+            "qiymat": 25
+           },
+           {
+            "jins": "ayol"
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "lab": "prl_ng",
+            "op": ">",
+            "qiymat": 20
+           },
+           {
+            "jins": "erkak"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "lab": "tsh",
+          "op": ">",
+          "qiymat": 4.5
+         },
+         {
+          "lab": "prl_ng",
+          "op": "<",
+          "qiymat": 100
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Гиперпролактинемия (пролактин {prl_ng} нг/мл), гипотиреоз фонида (иккиламчи эҳтимоли)",
+     "mkb": "E22.1",
+     "_v7": 1
+    },
+    {
+     "shart": {
       "qolda": "МРТ: гипофиз микроаденомаси (<10 мм)"
      },
      "matn": "Пролактинома (гипофиз микроаденомаси), пролактин {prl_ng} нг/мл",
@@ -4616,29 +4713,49 @@
      "shart": {
       "all": [
        {
-        "any": [
+        "all": [
          {
-          "lab": "prl_ng",
-          "op": ">",
-          "qiymat": 50
+          "any": [
+           {
+            "lab": "prl_ng",
+            "op": ">",
+            "qiymat": 50
+           },
+           {
+            "belgi": "galaktoreya"
+           },
+           {
+            "belgi": "sikl_buzilgan"
+           },
+           {
+            "qolda": "МРТ: гипофиз микроаденомаси (<10 мм)"
+           },
+           {
+            "qolda": "МРТ: гипофиз макроаденомаси (≥10 мм)"
+           }
+          ]
          },
          {
-          "belgi": "galaktoreya"
-         },
-         {
-          "belgi": "sikl_buzilgan"
-         },
-         {
-          "qolda": "МРТ: гипофиз микроаденомаси (<10 мм)"
-         },
-         {
-          "qolda": "МРТ: гипофиз макроаденомаси (≥10 мм)"
+          "emas": {
+           "belgi": "homilador"
+          }
          }
         ]
        },
        {
         "emas": {
-         "belgi": "homilador"
+         "all": [
+          {
+           "lab": "tsh",
+           "op": ">",
+           "qiymat": 4.5
+          },
+          {
+           "lab": "prl_ng",
+           "op": "<",
+           "qiymat": 100
+          }
+         ]
         }
        }
       ]
@@ -4655,7 +4772,27 @@
    "jins": null,
    "tahlillar": [],
    "nazorat": "",
-   "yozilmaydi": []
+   "yozilmaydi": [],
+   "majburiy_ogohlantirish": [
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "tsh",
+        "op": ">",
+        "qiymat": 4.5
+       },
+       {
+        "lab": "prl_ng",
+        "op": "<",
+        "qiymat": 100
+       }
+      ]
+     },
+     "matn": "Каберголин ёзилмайди: ТТГ юқори — пролактин гипотиреоз ҳисобига ошган бўлиши мумкин: аввал ТТГ меъёрга, 6–8 ҳафтадан кейин пролактин ва макропролактин қайта",
+     "daraja": "amber"
+    }
+   ]
   },
   {
    "id": "hair_loss",
