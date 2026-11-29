@@ -34,7 +34,9 @@ let last=null;
 function toText(n,u,v){const o=OT();if(!o)return;const rest=o.value.split('\n').filter(l=>!lineRe(n).test(l)&&!new RegExp('^\\s*'+RX(n)+'\\s*[:：]\\s*$','i').test(l));
   v=String(v||'').trim();if(v)rest.push(`${n}: ${v.replace('.',',')} ${u}`.trim());o.value=rest.filter((l,i,a)=>l.trim()||i<a.length-1).join('\n').replace(/^\n+/,'');last=o.value;
   o.dispatchEvent(new Event('input',{bubbles:true}))}
-function fromText(){const o=OT();if(!o||o.value===last)return;last=o.value;
+function normU(o){const B=window.BIRLIK;if(!B)return;let ch=false;const L=o.value.split('\n').map(l=>{const m=l.match(/^\s*([^:\n]{2,40}?)\s*[:：]\s*([<>]?\s*\d+(?:[.,]\d+)?)\s*([^\s(][^(\n]*?)?\s*$/);if(!m||!m[3])return l;const n=m[1].trim(),v=+m[2].replace(/[<>\s]/g,'').replace(',','.');const c=B.label(n,v,m[3]);if(!c)return l;ch=true;return `${n}: ${String(c.v).replace('.',',')} ${c.to} (${m[2].trim()} ${m[3].trim()})`});
+  if(ch){o.value=L.join('\n');o.dispatchEvent(new Event('input',{bubbles:true}))}}
+function fromText(){const o=OT();if(!o)return;normU(o);if(o.value===last)return;last=o.value;
   let skip=false;document.querySelectorAll('[data-lx]').forEach(e=>{if(document.activeElement===e){skip=true;return}const re=lineRe(e.dataset.lx),ms=o.value.split('\n').map(l=>l.match(re)).filter(Boolean),m=ms[ms.length-1];const v=m?m[1].replace(/\s/g,'').replace('.',','):'';if(e.value!==v){e.value=v;e.classList.toggle('ff',!!v)}});if(skip)last=null}
 function mount(){const more=document.querySelector(window.LABP_MORE||'#more');if(!more||more.dataset.lp)return;more.dataset.lp='1';
   const F=more.closest('form')||document;const grid=more.querySelector('.grid')||more;const used=new Set();

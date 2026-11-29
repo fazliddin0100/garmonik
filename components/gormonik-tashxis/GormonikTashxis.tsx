@@ -401,8 +401,6 @@ function GormonikTashxis() {
             <fieldset>
               <legend><span className="gt-step" data-step="5" aria-hidden>5</span>Керакли таҳлиллар <small>шикоят ва объектив кўрикдан кейин — нархи билан</small></legend>
               <div className="actions mt-0">
-                {/* 1–4-бўлимлардаги (ва формадаги бошқа) барча маълумотни бемор карточкасига — базага ёзади */}
-                <button type="button" className="gt-ico-btn" id="gtSave"><Save aria-hidden />Сақлаш</button>
                 <button type="button" className="primary" id="labPick">Керакли таҳлилларни танлаш</button>
                 <span className="hint" id="labMsg" />
               </div>
@@ -565,6 +563,9 @@ function GormonikTashxis() {
             </fieldset>
 
             <div className="actions">
+              {/* «Сақлаш»: формадаги барча маълумот (1–8-бўлимлар, танланган таҳлиллар, шаблон тугмалари,
+                  мавзу модуллари, УЗИ, Тезкор ойнасидаги танловлар, режа) бемор карточкасига — базага ёзилади */}
+              <button type="button" className="gt-ico-btn" id="gtSave"><Save aria-hidden />Сақлаш</button>
               {/* ⚡ Тезкор — клиника протоколи бўйича (сунъий интеллектсиз ҳам ишлайди) */}
               <button type="button" id="tez" className="gt-tez"><Zap aria-hidden />Тезкор</button>
               <button type="button" className="primary" id="go">Ташхис ва даволаш режасини тузиш</button>

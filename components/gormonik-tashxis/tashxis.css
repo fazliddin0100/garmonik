@@ -1121,6 +1121,83 @@
   .gt-root #out div[style*="border:1px dashed #b54708"] ul { margin: 0.35rem 0 0 1.1rem !important; }
   .gt-root #out div[style*="border:1px dashed #b54708"] li { margin: 0.15rem 0; }
   .gt-root #out div[style*="border:1px dashed #b54708"] i { color: var(--muted); }
+
+  /* ---------- Тезкор 5.9.1–5.11.2: янги блоклар — shadcn токенлари (кундузги ва тунги режим) ---------- */
+  /* «ℹ» маълумот огоҳлантиришлари («Кўрдим» сўралмайди) — shadcn Alert (info) */
+  .gt-root #out .al[style*="background:#eef4fb"] {
+    border-color: color-mix(in oklab, var(--brand) 28%, var(--line)) !important;
+    background: var(--brand-soft) !important;
+    color: var(--ink) !important;
+    font-weight: 400;
+  }
+  /* «🔎 Янги шикоятлар — дифференциал»: йиғма блок — shadcn Collapsible + Card */
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] {
+    margin: 0.5rem 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 0.9rem !important;
+    background: var(--panel) !important;
+    box-shadow: var(--gt-shadow);
+    overflow: hidden;
+  }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    padding: 0.7rem 0.95rem;
+    color: var(--brand) !important;
+    font-size: 14px;
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"]:not([open]) > summary { border-bottom: 0; }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > summary::-webkit-details-marker { display: none; }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > summary::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    align-self: center;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+  }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"][open] > summary::before { transform: rotate(45deg); }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > summary > span { color: var(--muted) !important; }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > div {
+    padding: 0.55rem 0.95rem !important;
+    border-top: 1px solid var(--line) !important;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .gt-root #out details[style*="border:1px solid #b6d4c4"] > summary + div { border-top: 0 !important; }
+  /* «≈ Ўхшаш ном бўйича танилди (имлони текширинг)» — сариқ изоҳ */
+  .gt-root #out div[style*="color:#93370d"] {
+    margin-top: 0.35rem !important;
+    padding: 0.4rem 0.65rem;
+    border-left: 3px solid var(--amber);
+    border-radius: 0.5rem;
+    background: var(--amber-soft);
+    color: var(--amber) !important;
+  }
+  /* Даво йўли танловлари (data-tzopt): «Вазиятли», «💰 Арзон йўл», «Фақат дорисиз», «Укол хоҳламайди» … — shadcn Toggle */
+  .gt-root #out [data-tzopt] {
+    min-height: 1.9rem;
+    margin: 0.15rem 0.1rem;
+    padding: 0.2rem 0.7rem !important;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12.5px !important;
+    font-weight: 500;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .gt-root #out [data-tzopt]:hover:not([style*="background:var(--brand)"]) { background: var(--brand-soft); border-color: var(--brand); }
+  .gt-root #out [data-tzopt][style*="background:var(--brand)"] { color: var(--brand-ink) !important; }
+  .gt-root #out [data-tzopt]:focus-visible { outline: none; box-shadow: var(--gt-ring); }
   @media (max-width: 640px) {
     .gt-root #lpWrap .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gt-root .sheet-foot > button { flex: 1 1 auto; }

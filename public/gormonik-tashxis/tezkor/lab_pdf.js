@@ -25,7 +25,7 @@ const OTH=[[/^Лейкоцит/i,'Сийдикда лейкоцит','siydik'],[
  [/NT-proBNP/i,'NT-proBNP'],[/^Метанефрин қон/i,'Метанефрин (плазма)'],[/Глюкоза\s*2\s*соат/i,'ОГТТ 2 соат'],[/^1\.Глюкоза/i,'ОГТТ 0 соат'],[/^Липаза/i,'Липаза'],[/^α-амилаза|^Амилаза/i,'Амилаза'],
  [/^CK\s+Креатининкиназа/i,'КФК'],[/^ОЖСС/i,'ОЖСС'],[/^Трансферрин/i,'Трансферрин'],[/Фоли кислотаси\)/i,'Фолий кислотаси'],[/^ГОМОЦИСТЕИН/i,'Гомоцистеин'],[/^Умумий ПСА/i,'ПСА умумий'],[/^Эркин ПСА \(/i,'ПСА эркин'],
  [/^Цистатин/i,'Цистатин С'],[/^Альбумин(?!.*креатинин)/i,'Альбумин (қон)'],[/^Ревматоид/i,'Ревматоид омили'],[/^Фибриноген/i,'Фибриноген'],[/^МНО/i,'МНО'],[/^D-\s*димер/i,'D-димер']];
-const UNIT=/(мМЕ\/мл|мМЕ\/л|мкМЕ\/мл|ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
+const UNIT=/(мг\/дл|нг\/дл|г\/дл|мкг\/дл|мкг\/л|ммоль\/моль|мг\/г|pg\/ml|ng\/ml|nmol\/l|pmol\/l|mg\/dl|мМЕ\/мл|мМЕ\/л|мкМЕ\/мл|ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
 async function lines(file){
   const L=window.pdfjsLib;if(!L)throw new Error('pdf');
   L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'/gormonik-tashxis/pdfjs/pdf.worker.min.js';
@@ -49,8 +49,8 @@ function parse(rows){
     const nm=c.slice(0,vi).join(' '),v=N(raw);if(v==null)continue;
     const u=(line.match(UNIT)||[])[1]||'';
     const m=MAP.find(([k,re,s])=>re.test(nm)&&(!s||s===sec));
-    if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){let vv=v;if(m[0]==='ft4'&&/пг\/мл|pg\/ml/i.test(line))vv=Math.round(v*1.287*10)/10;f[m[0]]=m[0]==='vitd'?Math.round(vv*10)/10:vv;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
-    const o=OTH.find(([re,,s])=>re.test(nm)&&(!s||s===sec));if(o&&!oth.some(x=>x.startsWith(o[1]+':')))oth.push(`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}
+    if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){let vv=v;const B=window.BIRLIK;const fk={ferritin:'ferr',testosterone:'testo'}[m[0]]||m[0];const cvt=B&&B.form(fk,v,u);if(cvt){vv=cvt.v;if(cvt.v!==v)oth.push(`(бирлик айлантирилди: ${fk} ${raw} ${u} → ${String(cvt.v).replace('.',',')} ${cvt.to})`)}else if(m[0]==='ft4'&&/пг\/мл|pg\/ml/i.test(line))vv=Math.round(v*1.287*10)/10;f[m[0]]=m[0]==='vitd'?Math.round(vv*10)/10:vv;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
+    const o=OTH.find(([re,,s])=>re.test(nm)&&(!s||s===sec));if(o&&!oth.some(x=>x.startsWith(o[1]+':'))){const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
   if(/^(.+?)(ов|ев|ёв)\s/i.test((f.name||'')+' '))f.sex='эркак';else if(/^(.+?)(ова|ева|ёва)\s/i.test((f.name||'')+' '))f.sex='аёл';
   return {f,oth}}
 async function tryLocal(list){
