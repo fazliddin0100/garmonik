@@ -24,6 +24,10 @@ const OTH=[[/^Лейкоцит/i,'Сийдикда лейкоцит','siydik'],[
  [/^ГСПГ|SHBG/i,'ГСПГ'],[/^17-OH/i,'17-OH прогестерон'],[/^Соматотропин/i,'Соматотропин'],[/^АКТГ/i,'АКТГ'],[/^Андростендион/i,'Андростендион'],[/^Дигидротестостерон/i,'Дигидротестостерон'],[/^Anti-GAD/i,'Anti-GAD'],
  [/NT-proBNP/i,'NT-proBNP'],[/^Метанефрин қон/i,'Метанефрин (плазма)'],[/Глюкоза\s*2\s*соат/i,'ОГТТ 2 соат'],[/^1\.Глюкоза/i,'ОГТТ 0 соат'],[/^Липаза/i,'Липаза'],[/^α-амилаза|^Амилаза/i,'Амилаза'],
  [/^CK\s+Креатининкиназа/i,'КФК'],[/^ОЖСС/i,'ОЖСС'],[/^Трансферрин/i,'Трансферрин'],[/Фоли кислотаси\)/i,'Фолий кислотаси'],[/^ГОМОЦИСТЕИН/i,'Гомоцистеин'],[/^Умумий ПСА/i,'ПСА умумий'],[/^Эркин ПСА \(/i,'ПСА эркин'],
+ /* 5.12.2: умумий қон, коагулограмма, биохимия — олдин тушиб қоларди */
+ [/^Эритроцитлар\s*\(RBC\)/i,'Эритроцитлар (RBC)'],[/\(MCH\)|^Эритроцитларда ўртача гемоглобин$/,'MCH'],[/\(MCHC\)|^Эритроцитларда ўртача гемоглобин$/,'MCHC'],[/RDW-CV|^Эритроцитларнинг анизацитоз$/i,'RDW-CV'],[/\(Neu#\)/,'Нейтрофиллар'],[/\(Lym#\)/,'Лимфоцитлар'],[/\(Mon#\)/,'Моноцитлар'],[/\(Eos#\)/,'Эозинофиллар'],[/\(Bas#\)/,'Базофиллар'],
+ [/^Протромбин вақти/i,'Протромбин вақти'],[/^Протромбин индекси/i,'Протромбин индекси'],[/ҚФТВ|АЧТВ|АПТВ/i,'АЧТВ'],[/^Бевосита\s*билирубин/i,'Бевосита билирубин'],[/^Умумий оқсил/i,'Умумий оқсил'],
+ [/^Оқсил/i,'Сийдикда оқсил','siydik'],[/^Глюкоза/i,'Сийдикда глюкоза','siydik'],[/^Кетон/i,'Сийдикда кетон','siydik'],[/^Солиштирма оғирлиги/i,'Сийдик солиштирма оғирлиги','siydik'],
  [/^Цистатин/i,'Цистатин С'],[/^Альбумин(?!.*креатинин)/i,'Альбумин (қон)'],[/^Ревматоид/i,'Ревматоид омили'],[/^Фибриноген/i,'Фибриноген'],[/^МНО/i,'МНО'],[/^D-\s*димер/i,'D-димер']];
 const UNIT=/(мг\/дл|нг\/дл|г\/дл|мкг\/дл|мкг\/л|ммоль\/моль|мг\/г|pg\/ml|ng\/ml|nmol\/l|pmol\/l|mg\/dl|мМЕ\/мл|мМЕ\/л|мкМЕ\/мл|ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
 async function lines(file){
@@ -50,7 +54,7 @@ function parse(rows){
     const u=(line.match(UNIT)||[])[1]||'';
     const m=MAP.find(([k,re,s])=>re.test(nm)&&(!s||s===sec));
     if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){let vv=v;const B=window.BIRLIK;const fk={ferritin:'ferr',testosterone:'testo'}[m[0]]||m[0];const cvt=B&&B.form(fk,v,u);if(cvt){vv=cvt.v;if(cvt.v!==v)oth.push(`(бирлик айлантирилди: ${fk} ${raw} ${u} → ${String(cvt.v).replace('.',',')} ${cvt.to})`)}else if(m[0]==='ft4'&&/пг\/мл|pg\/ml/i.test(line))vv=Math.round(v*1.287*10)/10;f[m[0]]=m[0]==='vitd'?Math.round(vv*10)/10:vv;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
-    const o=OTH.find(([re,,s])=>re.test(nm)&&(!s||s===sec));if(o&&!oth.some(x=>x.startsWith(o[1]+':'))){const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
+    const o=OTH.find(([re,lb,s])=>re.test(nm)&&(!s||s===sec)&&!oth.some(x=>x.startsWith(lb+':')));if(o){/* 5.12.2: бир хил номли қаторлар (MCH/MCHC, RDW-CV/SD) — навбатдагисига */const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
   if(/^(.+?)(ов|ев|ёв)\s/i.test((f.name||'')+' '))f.sex='эркак';else if(/^(.+?)(ова|ева|ёва)\s/i.test((f.name||'')+' '))f.sex='аёл';
   return {f,oth}}
 async function tryLocal(list){
@@ -88,8 +92,9 @@ window.processFiles=processFiles=async function(list){
       if(r.oth.length&&E.other){const o=E.other;const old=o.value.split('\n').filter(l=>!r.oth.some(x=>l.startsWith(x.split(':')[0]+':')));o.value=[...old.filter(Boolean),...r.oth].join('\n');o.classList.add('ff')}
       try{renderCalc();renderAlerts()}catch(e){}
       const sx=r.f.sex?' Жинс фамилиядан аниқланди — текширинг.':' <b>Жинсни танланг.</b>';
-      box.innerHTML=`<div class="note"><b>${n} та кўрсаткич киритилди</b> — клиника лабораторияси бланкаси, сунъий интеллектсиз ўқилди (интернет шарт эмас).${sx} Сариқ майдонларни текширинг.${r.oth.length?`<br><span class="hint">«Бошқа натижалар»га: ${esc(r.oth.join('; '))}</span>`:''}</div>`;
+      const no=r.oth.filter(x=>!/^\(/.test(x)).length;/* 5.12.2: «Бошқа таҳлиллар»га тушганлари ҳам саналади */
+      box.innerHTML=`<div class="note"><b>${n+no} та кўрсаткич киритилди</b> (${n} — асосий майдонларга, ${no} — «Бошқа таҳлиллар»га) — клиника лабораторияси бланкаси, сунъий интеллектсиз ўқилди (интернет шарт эмас).${sx} Сариқ майдонларни текширинг.${r.oth.length?`<br><span class="hint">«Бошқа натижалар»га: ${esc(r.oth.join('; '))}</span>`:''}</div>`;
       window.LAB_PDF_LAST=r;return}}
   const res=await orig(list);try{await missedAfterAI(list)}catch(e){}return res};
-window.LabPDF={parse,lines,tryLocal};
+window.LabPDF={parse,lines,tryLocal,ver:'5.12.3'};
 })();

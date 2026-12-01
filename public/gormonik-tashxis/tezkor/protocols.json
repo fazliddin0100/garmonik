@@ -3214,12 +3214,12 @@
          {
           "lab": "lh",
           "op": ">",
-          "qiymat": 9
+          "qiymat": 12.4
          },
          {
           "lab": "fsh",
           "op": ">",
-          "qiymat": 12
+          "qiymat": 11.8
          }
         ]
        }

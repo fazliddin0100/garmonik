@@ -10,7 +10,8 @@ export default function NursesLayout({ children }: { children: ReactNode }) {
       allowAdminRouteGroup="nursing"
       title="Hamshiralar kabineti"
       shellBasePath="/hamshiralar"
-      patientsMode="nurse">
+      patientsMode="nurse"
+      showNurseAnamnesisNav>
       {children}
     </StaffPortalLayout>
   );

@@ -1,0 +1,129 @@
+/* =====================================================================
+ *  «Ҳамшира — анамнез» — сайт (shadcn/ui) токенларидаги кўриниш.
+ *  Асл дастур (hamshira_anamnez.html) ўзгармайди: бу файл унинг стилидан КЕЙИН юкланади ва фақат
+ *  ранг, бурчак, чегара, соя ва фокусни сайтдагидек қилади. Планшет учун катта ўлчамлар сақланади.
+ * ===================================================================== */
+:root {
+  --brand: #059669;            /* ҳамшира кабинети ранги (globals.css: [data-workspace="nurse"]) */
+  --brand2: #ecfdf5;
+  --line: #e4e4e7;             /* shadcn: border / input */
+  --ink: #09090b;              /* shadcn: foreground */
+  --muted: #71717a;            /* shadcn: muted-foreground */
+  --red: #dc2626;              /* shadcn: destructive */
+  --amber: #b45309;
+  --bg: #fafafa;
+  --ring: color-mix(in srgb, var(--brand) 22%, transparent);
+  --radius: 0.75rem;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+html, body {
+  font-family: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body { background: var(--bg); }
+
+/* Сарлавҳа: дастур номи кабинетдаги картада ёзилган — бу ерда фақат режим тугмалари */
+header {
+  padding: 10px 16px;
+  background: color-mix(in srgb, #fff 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+header h1 { display: none; }
+header .tabs { padding: 3px; border-radius: calc(var(--radius) + 2px); background: #f4f4f5; gap: 2px; }
+header .tabs button {
+  border: 0; border-radius: var(--radius); background: transparent; color: var(--muted);
+  font-weight: 600; font-size: 15px; padding: 8px 16px; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+header .tabs button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+nav.steps a { border-radius: 9999px; font-weight: 600; }
+
+/* Карталар — shadcn Card */
+.card {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+}
+.card h2 { font-weight: 650; letter-spacing: -0.01em; }
+.card h2 .n { background: var(--brand); box-shadow: 0 0 0 4px var(--brand2); }
+
+/* Қадамлар */
+.steps .st {
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  font-weight: 600; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.steps .st.on { border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); }
+.steps .st span { background: #f4f4f5; }
+.tabs2 { border-bottom: 1px solid var(--line); }
+
+/* Кириш майдонлари — shadcn Input */
+.inp {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.inp:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); }
+label { color: var(--muted); font-weight: 500; }
+
+/* Танлов тугмалари — shadcn Toggle (pill) */
+.ch {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  font-weight: 500;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ch:hover:not(.on) { background: #f4f4f5; }
+.ch:focus-visible, .act button:focus-visible, header .tabs button:focus-visible, .li:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px var(--ring);
+}
+.ch.on { box-shadow: none; }
+.ch.ghost { border-style: dashed; box-shadow: none; }
+.sel { border-width: 1px; background: var(--brand2); }
+
+/* Амал тугмалари — shadcn Button (outline / default) */
+.act button {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: background-color .15s ease, opacity .15s ease;
+}
+.act button:hover:not([disabled]) { background: #f4f4f5; }
+.act button.pr { background: var(--brand); border-color: var(--brand); color: #fff; }
+.act button.pr:hover:not([disabled]) { background: color-mix(in srgb, var(--brand) 88%, #000); }
+.act button[disabled] { opacity: .5; }
+
+/* Огоҳлантиришлар — shadcn Alert */
+#red {
+  border: 1px solid color-mix(in srgb, var(--red) 35%, #fff);
+  border-left: 4px solid var(--red);
+  border-radius: var(--radius);
+  background: #fef2f2;
+  box-shadow: 0 10px 24px -16px rgb(220 38 38 / .55);
+}
+.miss {
+  border: 1px solid #fcd9a8; border-left: 4px solid var(--amber); border-radius: var(--radius); background: #fffbeb; color: #78350f;
+}
+.msg { border: 1px solid color-mix(in srgb, var(--brand) 25%, #fff); border-radius: var(--radius); background: var(--brand2); color: #065f46; font-weight: 600; }
+.eh { border-radius: var(--radius); }
+.ok { color: var(--brand); }
+
+/* Жадваллар ва рўйхатлар */
+.axt { border-radius: var(--radius); overflow: hidden; }
+.axt th, .axt td { border-color: var(--line); }
+.axt th { background: #f4f4f5; font-weight: 600; }
+.dori, .asb { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.li { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.li:hover { border-color: var(--brand); background: var(--brand2); }
+.det, .mini { border-left-color: var(--brand); background: #fafafa; border-radius: calc(var(--radius) - 4px); }
+.grp { border-top-color: var(--line); }
+.xl { border-radius: 9999px; background: #f4f4f5; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

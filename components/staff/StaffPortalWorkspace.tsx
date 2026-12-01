@@ -12,6 +12,7 @@ import SpecialistPatientsPanel from '@/components/patients/SpecialistPatientsPan
 import StaffRoleDashboard from '@/components/staff/StaffRoleDashboard';
 import GormonikTashxis from '@/components/gormonik-tashxis/GormonikTashxis';
 import StrictMonitoringPanel from '@/components/strict-monitoring/StrictMonitoringPanel';
+import HamshiraAnamnezPanel from '@/components/hamshira/HamshiraAnamnezPanel';
 import { requestOpenPatient } from '@/lib/strict-monitoring/api-client';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
@@ -184,6 +185,8 @@ export default function StaffPortalWorkspace() {
           }
         />
       );
+    case 'anamnez':
+      return <HamshiraAnamnezPanel />;
     case 'hisobotlar':
       return (
         <div className="space-y-4">

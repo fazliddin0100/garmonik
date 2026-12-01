@@ -28,6 +28,7 @@ import {
   UserRound,
   PhoneCall,
   ShieldAlert,
+  NotebookPen,
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -147,6 +148,8 @@ type StaffPortalLayoutProps = {
   showGormonikPlusNav?: boolean;
   /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
   showStrictMonitoringNav?: boolean;
+  /** «Ҳамшира анамнези» бўлими (ҳамшира кабинети, Tezkor 5.12) */
+  showNurseAnamnesisNav?: boolean;
   /** Hisobotlar bo‘limi (Call-markazda o‘chirilishi mumkin) */
   showReportsNav?: boolean;
   showLabOrderNav?: boolean;
@@ -198,6 +201,7 @@ function StaffPortalNavItems({
   showCardsNav = false,
   showGormonikPlusNav = false,
   showStrictMonitoringNav = false,
+  showNurseAnamnesisNav = false,
   showReportsNav = true,
 }: {
   base: string;
@@ -211,6 +215,8 @@ function StaffPortalNavItems({
   showGormonikPlusNav?: boolean;
   /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
   showStrictMonitoringNav?: boolean;
+  /** «Ҳамшира анамнези» бўлими (ҳамшира кабинети, Tezkor 5.12) */
+  showNurseAnamnesisNav?: boolean;
   showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
@@ -239,6 +245,9 @@ function StaffPortalNavItems({
     : []),
     ...(showStrictMonitoringNav ?
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
+    ...(showNurseAnamnesisNav ?
+      [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
     ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
@@ -295,6 +304,7 @@ function StaffPortalMobileNav({
   showCardsNav = false,
   showGormonikPlusNav = false,
   showStrictMonitoringNav = false,
+  showNurseAnamnesisNav = false,
   showReportsNav = true,
 }: {
   base: string;
@@ -308,6 +318,8 @@ function StaffPortalMobileNav({
   showGormonikPlusNav?: boolean;
   /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
   showStrictMonitoringNav?: boolean;
+  /** «Ҳамшира анамнези» бўлими (ҳамшира кабинети, Tezkor 5.12) */
+  showNurseAnamnesisNav?: boolean;
   showReportsNav?: boolean;
 }) {
   const pathname = usePathname();
@@ -336,6 +348,9 @@ function StaffPortalMobileNav({
     : []),
     ...(showStrictMonitoringNav ?
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
+    ...(showNurseAnamnesisNav ?
+      [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
     ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
@@ -394,6 +409,7 @@ function StaffPortalShell({
   showCardsNav,
   showGormonikPlusNav = false,
   showStrictMonitoringNav = false,
+  showNurseAnamnesisNav = false,
   showReportsNav = true,
   children,
 }: {
@@ -408,6 +424,8 @@ function StaffPortalShell({
   showGormonikPlusNav?: boolean;
   /** «Қатъий назорат» бўлими (шифокор ва регистратура) */
   showStrictMonitoringNav?: boolean;
+  /** «Ҳамшира анамнези» бўлими (ҳамшира кабинети, Tezkor 5.12) */
+  showNurseAnamnesisNav?: boolean;
   showReportsNav?: boolean;
   children: ReactNode;
 }) {
@@ -503,6 +521,7 @@ function StaffPortalShell({
             showCardsNav={showCardsNav}
             showGormonikPlusNav={showGormonikPlusNav}
             showStrictMonitoringNav={showStrictMonitoringNav}
+            showNurseAnamnesisNav={showNurseAnamnesisNav}
             showReportsNav={showReportsNav}
           />
         </nav>
@@ -555,6 +574,7 @@ function StaffPortalShell({
               showCardsNav={showCardsNav}
               showGormonikPlusNav={showGormonikPlusNav}
               showStrictMonitoringNav={showStrictMonitoringNav}
+              showNurseAnamnesisNav={showNurseAnamnesisNav}
               showReportsNav={showReportsNav}
             />
           </nav>
@@ -584,6 +604,7 @@ export default function StaffPortalLayout({
   showCardsNav = false,
   showGormonikPlusNav = false,
   showStrictMonitoringNav = false,
+  showNurseAnamnesisNav = false,
   showReportsNav = true,
   children,
 }: StaffPortalLayoutProps) {
@@ -681,6 +702,7 @@ export default function StaffPortalLayout({
       showCardsNav={showCardsNav}
       showGormonikPlusNav={showGormonikPlusNav}
       showStrictMonitoringNav={showStrictMonitoringNav}
+      showNurseAnamnesisNav={showNurseAnamnesisNav}
       showReportsNav={showReportsNav}>
       {children}
     </StaffPortalShell>

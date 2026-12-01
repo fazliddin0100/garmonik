@@ -20,6 +20,7 @@ import LabSystemImport from './LabSystemImport';
 import SectionNav from './SectionNav';
 import BirthYearPicker from './BirthYearPicker';
 import TasdiqChips from './TasdiqChips';
+import HamshiraAnamnezCard from './HamshiraAnamnezCard';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
 import {
@@ -199,6 +200,8 @@ function GormonikTashxis() {
 
           <form className="card" id="f" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <SectionNav itemsSelector=":scope > fieldset" titleSelector=":scope > legend" minItems={4} ariaLabel="Бемор формаси бўлимлари" />
+            {/* Tezkor 5.12: ҳамшира тўлдирган анамнез (ҳамшира кабинетидан) — кўриш ва формага қўшиш */}
+            <HamshiraAnamnezCard hub={hub} />
             <fieldset>
               <legend><span className="gt-step" data-step="1" aria-hidden>1</span>Бемор маълумотлари</legend>
               <label className="mb-2.5">

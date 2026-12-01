@@ -249,6 +249,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   useEffect(() => {
     patientRef.current = patient;
     hub.patient = patient ? { id: patient.id, name: patient.fullName } : null;
+    hub.emit({ type: 'patient' });
   }, [patient, hub]);
   useEffect(() => { currentRef.current = current; }, [current]);
   const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };

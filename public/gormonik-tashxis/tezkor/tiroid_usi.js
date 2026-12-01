@@ -10,9 +10,9 @@ const AIT=[['exo','эхогенлик пасайган'],['soxta','сохта т
 const f=x=>String(Math.round(x*10)/10).replace('.',',');
 const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num=s=>{const v=+String(s||'').replace(',','.');return v>0?v:null};
-// тугун ўлчами: «см»/«мм» ёзилса — шу; ўнлик сон бор (1,3) — см; бутун сонлар 1–3 — см; бошқа бутун сонлар (7, 10, 13) — мм
+// тугун ўлчами: «см»/«мм» ёзилса — шу; 6 дан катта сон бор (13,8) — мм; ўнлик сон бор (1,3) — см; бутун сонлар 1–3 — см; бошқа бутун сонлар (7, 10, 13) — мм
 const dims=s=>{const t=String(s||'').toLowerCase().replace(/,/g,'.');const n=t.match(/\d+(\.\d+)?/g);if(!n)return null;let v=n.slice(0,3).map(Number);
-  const cm=/см|cm/.test(t)?true:/мм|mm/.test(t)?false:(v.some(x=>!Number.isInteger(x))||Math.max(...v)<=3);if(cm)v=v.map(x=>Math.round(x*100)/10);return v};
+  const cm=/см|cm/.test(t)?true:/мм|mm/.test(t)?false:(Math.max(...v)<=6&&(v.some(x=>!Number.isInteger(x))||Math.max(...v)<=3))/* 5.12.2: 13,8×16,1 — 6 дан катта бўлса мм */;if(cm)v=v.map(x=>Math.round(x*100)/10);return v};
 const jins=()=>{try{return (typeof val==='function'?val('sex'):'')==='эркак'?'erkak':'ayol'}catch(e){return 'ayol'}};
 // ACR TI-RADS — қисқартирилган: таркиб + эхогенлик + шубҳали белгилар
 const TAR=[['кистоз',0],['аралаш',1],['солид',2]],EXO=[['изо/гипер',1],['гипо',2],['кескин гипо',3]],SH=[['баланд>кенг',3],['нотекис чегара',2],['микрокальцинат',3],['макрокальцинат',1]];

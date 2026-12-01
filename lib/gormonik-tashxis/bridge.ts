@@ -81,6 +81,8 @@ export type HubEvent =
   | { type: 'change'; why: string }
   | { type: 'approve' }
   | { type: 'files'; files: File[] }
+  /** Бемор картасидаги бемор ўзгарди (hub.patient) — масалан, ҳамшира анамнезини кўрсатиш учун. */
+  | { type: 'patient' }
   | { type: 'download'; filename: string; blob: Blob };
 
 /** Statik (bir marta chiziladigan) dastur va React komponentlari o‘rtasida voqealar. */
