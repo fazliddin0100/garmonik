@@ -41,6 +41,8 @@ export const SETTING_KEYS = [
   'fizio_band',
   /** Стационар базасида йўқ, таклиф қилинган дорилар статистикаси (ТЗ 2А.7) — ҳар бир шифокор ёзади */
   'st_taklif',
+  /** Тезкор 5.15: клиника лабораторияси нормалари {alp:[пастки,юқори], …} — фақат муҳаррир */
+  'lab_norms',
 ] as const;
 /** Муҳаррир бўлмаган шифокорлар ҳам ёза оладиган созламалар (умумий ҳисоб/жадвал). */
 export const SHARED_WRITE_KEYS: readonly TashxisSettingKey[] = ['fizio_band', 'st_taklif'];

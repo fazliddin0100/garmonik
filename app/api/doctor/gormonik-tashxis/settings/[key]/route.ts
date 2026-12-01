@@ -20,7 +20,28 @@ const MAX_BYTES: Record<TashxisSettingKey, number> = {
   fizio_apparat: 100_000, // физиотерапия аппаратлари: {items:[…]}
   fizio_band: 300_000, // аппарат банд вақтлари: {items:[{sana,vaqt,apparat,bemor_id}]}
   st_taklif: 100_000, // таклиф қилинган дорилар: {items:[{dori,n,last}]}
+  lab_norms: 4_000, // Тезкор 5.15: лаборатория нормалари {alp:[null,'306'], ft4:['10','22'], …}
 };
+
+/** Тезкор нормалари: фақат маълум калитлар, ҳар бири [пастки, юқори] — манфий бўлмаган сон ёки null; пастки ≤ юқори. */
+const NORM_KEYS = ['alp', 'lh', 'fsh', 'ft4', 'ft3', 'calc_f', 'calc_m', 'tsh', 'testo', 'prl_f', 'prl_m'];
+function cleanNorms(body: Record<string, unknown>): Record<string, [string | null, string | null]> | string {
+  const out: Record<string, [string | null, string | null]> = {};
+  for (const [k, v] of Object.entries(body)) {
+    if (!NORM_KEYS.includes(k)) return `Номаълум норма: ${k}`;
+    if (!Array.isArray(v) || v.length !== 2) return `Норма нотўғри: ${k}`;
+    const pair = v.map((x) => {
+      if (x == null || x === '') return null;
+      const s = String(x).replace(',', '.').trim();
+      return /^\d{1,6}(\.\d{1,4})?$/.test(s) ? s : undefined;
+    });
+    if (pair.some((x) => x === undefined)) return `Норма рақам эмас: ${k}`;
+    const [lo, hi] = pair as (string | null)[];
+    if (lo != null && hi != null && Number(lo) > Number(hi)) return `Пастки чегара юқорисидан катта: ${k}`;
+    if (lo != null || hi != null) out[k] = [lo, hi];
+  }
+  return out;
+}
 
 export async function GET(request: NextRequest, { params }: Ctx) {
   const { key } = await params;
@@ -40,7 +61,13 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     if (JSON.stringify(body).length > MAX_BYTES[key]) {
       return NextResponse.json({ error: 'Ҳажм жуда катта' }, { status: 413 });
     }
-    await setSetting(ctx.clinicId, ctx.userId, key, body);
+    let data: Record<string, unknown> = body;
+    if (key === 'lab_norms') {
+      const n = cleanNorms(body);
+      if (typeof n === 'string') return NextResponse.json({ error: n }, { status: 400 });
+      data = n;
+    }
+    await setSetting(ctx.clinicId, ctx.userId, key, data);
     return NextResponse.json({ ok: true });
   }, { editorOnly: !SHARED_WRITE_KEYS.includes(key) });
 }

@@ -1270,3 +1270,26 @@
   .gt-root .gt-open-actions .gt-del-btn { color: #b42318; border-color: #f2b8b5; background: #ffffff; }
   .gt-root .gt-open-actions .gt-del-btn:hover:not(:disabled) { background: #fff5f5; border-color: #b42318; }
 }
+
+/* =====================================================================
+   Тезкор 5.15: «Объектив кўрик» тез тугмалари (#objChips, anamnez.js), бирлик танлаш (.unitSel, lab_panel.js)
+   ва «⚙ Лаборатория нормалари» (.tzNormBox, tezkor_ui.js) — shadcn кўриниши. Фақат CSS: вендор JS ўзгармайди.
+   ===================================================================== */
+@layer components {
+  .gt-root #objChips { @apply mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-gt-line px-3 py-2.5; line-height: 1.4 !important; }
+  .gt-root #objChips .hint { @apply ml-1 mr-0.5 text-[12px] font-semibold first:ml-0; }
+  .gt-root #objChips button[data-obj] {
+    @apply m-0 rounded-full border border-gt-line bg-white px-2.5 py-1 text-[12.5px] font-medium shadow-none;
+    min-height: 0;
+  }
+  .gt-root #objChips button[data-obj][style*="background"] { @apply border-gt-brand bg-gt-brand text-white; }
+  .gt-root select.unitSel {
+    @apply mt-1 w-auto rounded-lg py-0.5 pl-2 text-[12px];
+    min-height: 1.9rem;
+    padding-right: 1.8rem;
+    background-position: right 0.45rem center;
+    background-size: 0.8rem;
+  }
+  .gt-root .tzNormBox { border-radius: 0.75rem !important; border-color: var(--line) !important; background: #fff; }
+  .gt-root .tzNormBox input { min-height: 2rem; padding: 0.25rem 0.5rem; }
+}

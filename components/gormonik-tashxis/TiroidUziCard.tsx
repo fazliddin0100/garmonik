@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { cn } from '@/lib/utils';
@@ -38,10 +39,12 @@ type State = {
   otkir: number;
   limfa: Limfa;
   tug: Node[];
+  /** 5.15: Word бланкада УЗИ блоки рус тилида (қабул билан базага сақланади) */
+  ru: boolean;
 };
 type CalcNode = Node & { tr: number; tv: string; m: number };
 type Calc = {
-  xulosa: string; xulosa_ru: string; tavsiya: string; tavsiya_ru: string; qisqa: string;
+  xulosa: string; xulosa_ru: string; tavsiya: string; tavsiya_ru: string; qisqa: string; qisqa_ru: string;
   hajm: number | null; tirads: number | null; tugun_mm: number | null; ait: boolean; tab: boolean; otkir: boolean;
   T: CalcNode[];
 };
@@ -432,6 +435,7 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
             );
           })}
 
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             type="button"
             variant="outline"
@@ -440,6 +444,11 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
             <Plus aria-hidden />
             Тугун
           </Button>
+            <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground/80">
+              <Switch data-usr="ru" checked={!!S.ru} onCheckedChange={(v) => edit((s) => { s.ru = v; })} />
+              УЗИ заключение — русча (Word бланкада)
+            </label>
+          </div>
 
           <div role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
             {r ?
@@ -461,6 +470,7 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
                     </button>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="mt-1 space-y-1">
+                    {r.qisqa_ru && <div className="text-[13px] text-emerald-900/80"><b>Щитовидная железа (УЗИ):</b> {r.qisqa_ru}</div>}
                     <div><b>ЗАКЛЮЧЕНИЕ:</b> {r.xulosa_ru}</div>
                     {r.tavsiya_ru && <div><b>Рекомендовано:</b> {r.tavsiya_ru}.</div>}
                   </CollapsibleContent>

@@ -1,3 +1,5 @@
+/* 5.15.1: React/Next.js бошқарадиган майдонларга ёзиш — оддий .value= React ҳолатини янгиламайди */
+window.tzSetVal=window.tzSetVal||function(el,v){if(!el)return;const pr=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;const d=Object.getOwnPropertyDescriptor(pr,'value');if(d&&d.set)d.set.call(el,v);else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
 /* ===== ТАЙЁР АНАМНЕЗ ЖУМЛАЛАРИ — асосий ташхислар бўйича =====
    Шифокор ташхис гуруҳини танлайди ва жумлани босади — майдонга қўшилади («[нечта]», «[доза]» каби жойларни тўлдиради).
    Сервер: window.ANAMNEZ (маълумот) ни мавжуд «≡» рўйхатларига улаш мумкин;
@@ -59,3 +61,35 @@ function mount(){const ta=document.querySelector(window.ANAM_TARGET||'textarea[n
   const goal=document.querySelector('[name="goal"]');if(goal){goal.addEventListener('input',sync);goal.addEventListener('change',sync)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
+/* ===== 5.15: ОБЪЕКТИВ КЎРИК — ТЕЗ ТУГМАЛАР =====
+   «Объектив кўрик» майдони остида гуруҳланган тугмалар: босилса — жумла майдонга қўшилади, яна босилса — олинади.
+   Жумлалар Тезкор ўқийдиган сўзлар билан (акантоз, стриялар, шиш, тремор, экзофтальм …). window.OBJ_CHIPS билан ўзгартириш мумкин. */
+(function(){
+ /* garmonik: бўлакларга ажратиш — вергул ва нуқтали вергулда, лекин ўнли каср (36,6) бўлинмайди */
+ const SEG=v=>String(v||'').toLowerCase().split(/\s*(?:;|,(?!\d)|\n)\s*/).map(x=>x.trim()).filter(Boolean);
+ const ESC=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const DEL=(v,t)=>String(v).replace(new RegExp('(^|[,;]\\s*)'+ESC(t)+'(?=\\s*(?:[,;]|$))','i'),'$1').replace(/^\s*[,;]\s*/,'').replace(/[,;]\s*(?=[,;])/g,'').replace(/[\s,;]+$/,'');
+ const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+ /* garmonik: бир-бирини инкор қиладиган тугмалар — бири танланса, иккинчиси олинади */
+ const XG=[['аҳволи қониқарли','аҳволи ўрта оғирликда'],['тери намли','тери қуруқ'],['шиш йўқ','оёқларда шиш'],['шиш йўқ','юз ва кўз остида шиш'],
+  ['қалқонсимон без пайпасланмайди','қалқонсимон без I даража'],['қалқонсимон без пайпасланмайди','қалқонсимон без II даража'],['қалқонсимон без I даража','қалқонсимон без II даража'],
+  ['кўз белгилари йўқ','экзофтальм'],['юрак тонлари ритмик','аритмия (нотекис пульс)'],['оёқ пульси сақланган','оёқ пульси сусайган']];
+ const EXCL=t=>XG.filter(p=>p.includes(t)).map(p=>p[0]===t?p[1]:p[0]);
+ const G=window.OBJ_CHIPS||[
+ ['Умумий',['аҳволи қониқарли','аҳволи ўрта оғирликда']],
+ ['Тери',['тери намли','тери қуруқ','тери оқарган','акантоз (бўйин/қўлтиқда)','қизил-бинафша стриялар','гирсутизм','ҳуснбузар (акне)','гиперпигментация']],
+ ['Шиш',['шиш йўқ','оёқларда шиш','юз ва кўз остида шиш']],
+ ['Қалқонсимон без',['қалқонсимон без пайпасланмайди','қалқонсимон без I даража','қалқонсимон без II даража','тугун пайпасланади','без оғриқли']],
+ ['Кўз ва қўл',['экзофтальм','қўл қалтираши (тремор)','кўз белгилари йўқ']],
+ ['Юрак',['юрак тонлари ритмик','аритмия (нотекис пульс)']],
+ ['Оёқ',['оёқ пульси сақланган','оёқ пульси сусайган','оёқда ёриқ/мозоль','оёқда яра']],
+ ['Эркак',['гинекомастия','мояклар кичрайган','тана туклари камайган'],'erkak']];
+ const sx=()=>{const e=document.querySelector('[name="sex"]');return e&&/эркак/i.test(e.value||'')?'erkak':'ayol'};
+ function draw(){const inp=document.querySelector('input[name="objective"],textarea[name="objective"]');if(!inp)return;let box=document.getElementById('objChips');
+   if(!box){box=document.createElement('div');box.id='objChips';box.style.cssText='margin-top:4px;font-size:12.5px;line-height:1.9';(inp.closest('.ctplRow')||inp.closest('label')||inp).insertAdjacentElement('afterend',box)}
+   const segs=SEG(inp.value);box.innerHTML=G.filter(g=>!g[2]||g[2]===sx()).map(([n,a])=>`<span class="hint" style="margin-right:4px">${n}:</span>`+a.map(t=>{const on=segs.includes(t.toLowerCase());return `<button type="button" data-obj="${A(t)}" style="padding:1px 8px;font-size:12px;border-radius:12px;margin:1px;${on?'background:var(--brand,#0B6B4A);color:#fff;border-color:var(--brand,#0B6B4A)':''}">${A(t)}</button>`}).join('')).join('<br>')}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-obj]');if(!b)return;const inp=document.querySelector('input[name="objective"],textarea[name="objective"]');if(!inp)return;
+   /* garmonik: шифокор матни бўлиб қайта йиғилмайди (36,6 → «36, 6» бўлмасин); қарама-қарши тугма олиб ташланади */const t=b.dataset.obj;let val=inp.value;if(SEG(val).includes(t.toLowerCase()))val=DEL(val,t);else{EXCL(t).forEach(x=>{val=DEL(val,x)});val=val.replace(/[\s,;]+$/,'');val=val?val+', '+t:t}
+   tzSetVal(inp,val);draw()});
+ document.addEventListener('input',e=>{if(e.target&&e.target.name==='objective')draw()});document.addEventListener('change',e=>{if(e.target&&e.target.name==='sex')draw()});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',draw);else draw();setTimeout(draw,1500);window.ObjChips={draw,G}})();

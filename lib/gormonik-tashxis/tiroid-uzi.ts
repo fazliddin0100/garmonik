@@ -96,10 +96,12 @@ export type UziState = {
   otkir: number;
   limfa: '' | 'norma' | 'katta' | 'shubha';
   tug: UziNode[];
+  /** 5.15: Word бланкада УЗИ блоки рус тилида */
+  ru: boolean;
 };
 /** TiroidUSI.calc() натижаси (сақланадиган қисми). */
 export type UziResult = {
-  xulosa: string; xulosa_ru: string; tavsiya: string; tavsiya_ru: string; qisqa: string;
+  xulosa: string; xulosa_ru: string; tavsiya: string; tavsiya_ru: string; qisqa: string; qisqa_ru: string;
   hajm: number | null; tirads: number | null; tugun_mm: number | null;
   kop_tugun: boolean; ait: boolean; tab: boolean; otkir: boolean;
 };
@@ -144,6 +146,7 @@ export function cleanState(v: unknown): UziState | null {
     ait: { exo: a.exo ? 1 : 0, soxta: a.soxta ? 1 : 0, qon: a.qon ? 1 : 0 },
     otkir: s.otkir ? 1 : 0,
     limfa: (LIMFA.has(limfa) ? limfa : '') as UziState['limfa'],
+    ru: !!s.ru,
     tug: (Array.isArray(s.tug) ? s.tug : []).slice(0, 20).map((t) => {
       const n = obj(t);
       const bolak = str(n.bolak, 10);
@@ -172,6 +175,7 @@ export function cleanResult(v: unknown): UziResult | null {
     tavsiya: str(r.tavsiya, 1500),
     tavsiya_ru: str(r.tavsiya_ru, 1500),
     qisqa,
+    qisqa_ru: str(r.qisqa_ru, 3000),
     hajm: numOrNull(r.hajm, 9999),
     tirads: tir || null,
     tugun_mm: numOrNull(r.tugun_mm, 999) == null ? null : Math.round(Number(r.tugun_mm)),

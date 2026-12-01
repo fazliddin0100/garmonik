@@ -1,11 +1,13 @@
-/* ===== ҚАЛҚОНСИМОН БЕЗ — УЗИ КЎРИК (v3 / 5.14: қисқа хулоса ва тавсия, 01.12.2026) =====
+/* 5.15.1: React/Next.js бошқарадиган майдонларга ёзиш — оддий .value= React ҳолатини янгиламайди */
+window.tzSetVal=window.tzSetVal||function(el,v){if(!el)return;const pr=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;const d=Object.getOwnPropertyDescriptor(pr,'value');if(d&&d.set)d.set.call(el,v);else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+/* ===== ҚАЛҚОНСИМОН БЕЗ — УЗИ КЎРИК (v3.1 / 5.14.1: тасвирий қисқа хулоса ва тавсия, 01.12.2026) =====
    Шифокор: 6–7 та ўлчам + тугун ўлчами + бир неча белги. Қолганини дастур ўзи ёзади.
    Бу УЗИ хулосаси эмас — даво бланкасида битта қатор.
    Созлаш (tezkor_adapter.js): window.USI_MOUNT — тугма қаерда; window.USI_TARGET — қатор ёзиладиган textarea.
    Натижа: window.TIROID_USI = {qisqa, tirads, tugun_mm, kop_tugun, hajm, ait, tab, otkir}
    Word: window.usiWord(run,P,HD) — битта қатор. */
 (function(){
-const S={on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[]};
+/* garmonik: «русча» танлови браузерда эмас — қабул билан базада (X.usi.ru) */const S={ru:false,on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[]};
 const AIT=[['exo','эхогенлик пасайган'],['soxta','сохта тугунлар (псевдотугун)'],['qon','қон оқими кучайган']];
 const f=x=>String(Math.round(x*10)/10).replace('.',',');
 const A=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -36,18 +38,17 @@ function xulosa(D){D=D||{};const fr=x=>String(Math.round(x*10)/10).replace('.','
   const real=T.filter(t=>!t.kista),cyst=T.filter(t=>t.kista);
   // 1) номи
   let nU,nR;
-  if(katta&&real.length){nU='Диффуз-тугунли буқоқ';nR='Диффузно-узловой зоб'}
-  else if(katta){nU='Диффуз буқоқ';nR='Диффузный зоб'}
-  else if(real.length){nU=real.length>1?'Кўп тугунли буқоқ':'Бир тугунли буқоқ';nR=real.length>1?'Многоузловой зоб':'Узловой зоб'}
-  else if(cyst.length){nU='Қалқонсимон без кистаси';nR='Киста щитовидной железы'}
+  /* 5.14.1: УЗИ хулосаси — тасвирий (касаллик номи ва «буқоқ» йўқ); клиник ташхисни шифокор/Тезкор қўяди */
+  if(katta){nU='Қалқонсимон без диффуз катталашган';nR='Диффузное увеличение щитовидной железы'}
   else if(kichik){nU='Қалқонсимон без ҳажми кичрайган';nR='Уменьшение объёма щитовидной железы'}
-  else if(!an.length&&!D.otkir){nU='Қалқонсимон без эхографик ўзгаришсиз';nR='Щитовидная железа без эхографических изменений'}
+  else if(h!=null&&!an.length&&!D.otkir&&!T.length&&D.limfa!=='shubha'&&D.limfa!=='katta'){nU='Қалқонсимон без эхографик ўзгаришсиз';nR='Щитовидная железа без эхографических изменений'}
   else if(h!=null){nU='Қалқонсимон без ўлчами нормада';nR='Размеры щитовидной железы в норме'}
-  else{nU='Қалқонсимон без';nR='Щитовидная железа'}
+  /* garmonik: ўлчам тўлиқ эмас — хулоса буни очиқ айтади */
+  else if(vo!=null||vc!=null){nU='Қалқонсимон без (бир бўлак ўлчанган — ҳажм ҳисобланмади)';nR='Щитовидная железа (измерена одна доля — объём не рассчитан)'}
+  else{nU='Қалқонсимон без (ўлчамлар киритилмаган)';nR='Щитовидная железа (размеры не указаны)'}
   const vol=h!=null?{u:` (ҳажм ${fr(h)} мл${katta?`; норма ≤${nr}`:kichik?'':''})`,r:` (объём ${fr(h)} мл${katta?`; норма ≤${nr}`:''})`}:{u:'',r:''};
-  const pu=[nU+(nU.startsWith('Қалқонсимон без эхографик')?'':vol.u)],pr=[nR+(nR.startsWith('Щитовидная железа без')?'':vol.r)];
-  if(an.length>=2){pu.push(`аутоиммун тиреоидит эхобелгилари (${an.map(k=>aU[k]).join(', ')})`);pr.push(`эхопризнаки аутоиммунного тиреоидита (${an.map(k=>aR[k]).join(', ')})`)}
-  else if(an.length===1){pu.push(`диффуз ўзгаришлар (${aU[an[0]]})`);pr.push(`диффузные изменения (${aR[an[0]]})`)}
+  const pu=[nU+(nU.startsWith('Қалқонсимон без эхографик')?'':vol.u)],pr=[nR+(nR.startsWith('Щитовидная железа без')?'':vol.r)];/* nom_uz — фақат тасвир */
+  if(an.length){pu.push(`паренхимада диффуз ўзгаришлар (${an.map(k=>aU[k]).join(', ')})`);pr.push(`диффузные изменения паренхимы (${an.map(k=>aR[k]).join(', ')})`)}
   const sU=[],sR=[];
   T.slice(0,3).forEach(t=>{const lab=t.kista?['кистаси','киста']:['тугуни','узел'];const dd=t.d.join('×')+' мм';
     sU.push(`${BU[t.bolak]||t.bolak} ${lab[0]} ${dd} — TI-RADS ${t.tr} (${TRN[t.tr][0]})${t.yangi?', янги':''}`);
@@ -64,15 +65,21 @@ function xulosa(D){D=D||{};const fr=x=>String(Math.round(x*10)/10).replace('.','
   if(nazT.length&&!tabT.length){const mx=Math.max(...nazT.map(t=>t.tr));tu.push(`УЗИ назорати 12 ойда${mx===3?' (кейин 3 ва 5 йилда)':mx===5?' (5 йил ҳар йили)':' (кейин 2, 3, 5 йилда)'}`);tr.push(`УЗИ-контроль через 12 мес${mx===3?' (далее через 3 и 5 лет)':mx===5?' (ежегодно 5 лет)':' (далее через 2, 3, 5 лет)'}`)}
   if(real.length&&!tabT.length&&!nazT.length){tu.push('ТАБ ва махсус УЗИ назорати шарт эмас');tr.push('ТАБ и специального УЗ-контроля не требуется')}
   if(cyst.length&&!real.length){tu.push('киста — ТАБ шарт эмас (катта бўлиб босса — пункция)');tr.push('киста — ТАБ не показана (при компрессии — пункция)')}
-  if(D.otkir){tu.push('ЭЧТ, СРБ, ТТГ, эркин Т4');tr.push('СОЭ, СРБ, ТТГ, св. Т4')}
-  else if(an.length||katta||kichik){const g=an.includes('qon')&&katta;tu.push('ТТГ, эркин Т4, анти-ТПО'+(g?', рТТГ га антитело (қон оқими кучайган)':''));tr.push('ТТГ, св. Т4, АТ-ТПО'+(g?', АТ к рТТГ (усиление кровотока)':''))}
-  if(real.length&&!D.otkir&&!an.length&&!katta){tu.push('ТТГ');tr.push('ТТГ')}
-  return {uz,ru,tavsiya_uz:[...new Set(tu)].join('; '),tavsiya_ru:[...new Set(tr)].join('; '),nom_uz:nU,nom_ru:nR,hajm:h!=null?Math.round(h*10)/10:null,katta,tirads:T.length?T[0].tr:null,tab:tabT.length>0}}
+  /* 5.14: таҳлил аллақачон топширилган бўлса (D.lab) — тавсияда сўралмайди */
+  const LB=D.lab||{},need=(arr)=>arr.filter(([,,k])=>LB[k]==null||LB[k]==='');const put=(arr,suf)=>{const a=need(arr);if(a.length){tu.push(a.map(x=>x[0]).join(', ')+(suf?suf[0]:''));tr.push(a.map(x=>x[1]).join(', ')+(suf?suf[1]:''))}};
+  const TSH=['ТТГ','ТТГ','tsh'],FT4=['эркин Т4','св. Т4','ft4'],TPO=['анти-ТПО','АТ-ТПО','tpo'],TRAB=['рТТГ га антитело','АТ к рТТГ','trab'],ESR=['ЭЧТ','СОЭ','esr'],CRP=['СРБ','СРБ','crp'];
+  if(D.otkir)put([ESR,CRP,TSH,FT4]);
+  else if(an.length||katta||kichik){const g=an.includes('qon')&&katta;put(g?[TSH,FT4,TPO,TRAB]:[TSH,FT4,TPO],g&&(LB.trab==null||LB.trab==='')?[' (қон оқими кучайган)',' (усиление кровотока)']:null)}
+  if(real.length&&!D.otkir&&!an.length&&!katta)put([TSH]);
+  const gU=katta&&real.length?'Диффуз-тугунли буқоқ':katta?'Диффуз буқоқ':real.length?(real.length>1?'Кўп тугунли буқоқ':'Бир тугунли буқоқ'):cyst.length?'Қалқонсимон без кистаси':null;
+  return {buqoq_uz:gU,uz,ru,tavsiya_uz:[...new Set(tu)].join('; '),tavsiya_ru:[...new Set(tr)].join('; '),nom_uz:nU,nom_ru:nR,hajm:h!=null?Math.round(h*10)/10:null,katta,tirads:T.length?T[0].tr:null,tab:tabT.length>0}}
 /* hisob(D): DOM сиз тўлиқ натижа (calc билан бир хил объект) — Next.js/React компонентидан: window.TIROID_USI = TiroidUSI.hisob(D) */
-function hisob(D){D=D||{};const bak=JSON.stringify(S);try{JOVR=D.jins||null;S.o=(D.ong||['','','']).map(x=>String(x??''));S.c=(D.chap||['','','']).map(x=>String(x??''));S.b=String(D.boyincha??'');S.ait={exo:+!!(D.ait||{}).exo,soxta:+!!(D.ait||{}).soxta,qon:+!!(D.ait||{}).qon};S.otkir=D.otkir?1:0;S.limfa=D.limfa||'';
+/* garmonik: hisob(D) да D.lab ҳам ҳисобга олинади (олдин фақат формадан ўқиларди — 11-файлдаги қабул шарти ўтмасди) */let LABOVR=null;
+function hisob(D){D=D||{};const bak=JSON.stringify(S);try{JOVR=D.jins||null;LABOVR=D.lab&&typeof D.lab==='object'?D.lab:null;S.o=(D.ong||['','','']).map(x=>String(x??''));S.c=(D.chap||['','','']).map(x=>String(x??''));S.b=String(D.boyincha??'');S.ait={exo:+!!(D.ait||{}).exo,soxta:+!!(D.ait||{}).soxta,qon:+!!(D.ait||{}).qon};S.otkir=D.otkir?1:0;S.limfa=D.limfa||'';S.ru=!!D.ru;
   S.tug=(D.tugunlar||[]).map(t=>({o:String(t.olcham||''),bolak:t.bolak||'ўнг',tar:t.tarkib??2,exo:t.exo??0,sh:t.belgi||[],avval:t.avval||''}));const r=calc();r.qator=`[УЗИ] Қалқонсимон без: ${r.qisqa} Хулоса: ${r.xulosa}${r.tavsiya?' Тавсия: '+r.tavsiya+'.':''}`;return r}
-  finally{const b=JSON.parse(bak);Object.assign(S,b);JOVR=null}}
-function dataFromState(){return {jins:jins(),ong:S.o,chap:S.c,boyincha:S.b,ait:S.ait,otkir:S.otkir,limfa:S.limfa,tugunlar:S.tug.map(t=>({olcham:t.o,bolak:t.bolak,tarkib:t.tar,exo:t.exo,belgi:t.sh,avval:t.avval}))}}
+  finally{const b=JSON.parse(bak);Object.assign(S,b);JOVR=null;LABOVR=null}}
+function labFromForm(){const L={};try{const g=n=>{const all=[...document.querySelectorAll(`[name="${n}"]`)];const e=all.find(x=>String(x.value||'').trim()!=='');return e?String(e.value).trim():''};{['tsh','ft4','tpo'].forEach(k=>{const v=g(k);if(v!=='')L[k]=v});const o=g('other');const m=o.match(/(?:рттг|trab|ттг\s*рецептор)[^:\d\n]{0,25}:?\s*(\d+[.,]?\d*)/i);if(m)L.trab=m[1];if(/(?:^|\n)\s*(ЭЧТ|СОЭ)\s*:/i.test(o))L.esr=1;if(/(?:^|\n)\s*СРБ\s*:/i.test(o))L.crp=1}}catch(e){}return L}
+function dataFromState(){return {lab:LABOVR||labFromForm(),jins:jins(),ong:S.o,chap:S.c,boyincha:S.b,ait:S.ait,otkir:S.otkir,limfa:S.limfa,tugunlar:S.tug.map(t=>({olcham:t.o,bolak:t.bolak,tarkib:t.tar,exo:t.exo,belgi:t.sh,avval:t.avval}))}}
 function calc(){
   const lob=a=>{let d=a.map(num);if(!d.every(Boolean))return null;if(Math.max(...d)<=8)d=d.map(x=>x*10);return {d,v:d[0]*d[1]*d[2]*0.479/1000}};          // бўлак: учаласи ≤8 бўлса — см
   const o=lob(S.o),c=lob(S.c),h=(o?o.v:0)+(c?c.v:0),nr=jins()==='erkak'?25:18,big=o&&c&&h>nr;
@@ -83,22 +90,32 @@ function calc(){
   const lb=[L('ўнг',o),L('чап',c),num(S.b)?`бўйинча ${f(num(S.b)<1?num(S.b)*10:num(S.b))} мм`:''].filter(Boolean);
   if(lb.length)Q.push(lb.join(', ')+(o&&c?`, ҳажм ${f(h)} мл${big?' (катталашган)':''}`:''));
   const ap=AIT.filter(([k])=>S.ait[k]).map(([,t])=>t);
-  if(ap.length)Q.push(ap.join(', ')+(ait>=2?' — АИТ га хос':''));
+  if(ap.length)Q.push('паренхимада диффуз ўзгаришлар: '+ap.join(', '));/* 5.14.1: УЗИ касаллик номини қўймайди */
   else Q.push('тузилиши бир хил');
   Q.push(S.otkir?'⚠ оғриқли ноаниқ гипоэхоген ўчоқлар — ярим ўткир тиреоидит шубҳаси':'ўткир тиреоидит белгилари йўқ');
   T.forEach(t=>Q.push(`${t.bolak} бўлакда тугун ${t.d.map(v=>f(v/10)).join('×')} см${t.avval==='ha'?' (олдин ҳам бор)':t.avval==='yoq'?' (янги)':''}, ${TAR[t.tar][0]}${t.tar?', '+EXO[t.exo][0]+'эхоген':''}${t.sh.length?', '+t.sh.map(i=>SH[i][0]).join(', '):''} — TI-RADS ${t.tr}${t.tv?', '+t.tv:''}`));
   if(!T.length)Q.push('тугун йўқ');
+  /* 5.14.3: ўлчамлар қатори рус тилида */
+  const QR=[],LR=(n,x)=>x?`${n} ${x.d.map(v=>Math.round(v)).join('×')} мм`:'';const lr=[LR('правая доля',o),LR('левая доля',c),num(S.b)?`перешеек ${f(num(S.b)<1?num(S.b)*10:num(S.b))} мм`:''].filter(Boolean);
+  if(lr.length)QR.push(lr.join(', ')+(o&&c?`, объём ${f(h)} мл${big?' (увеличен)':''}`:''));
+  const apR={exo:'снижение эхогенности',soxta:'псевдоузлы',qon:'усиление кровотока'};const aR2=AIT.filter(([k])=>S.ait[k]).map(([k])=>apR[k]);
+  QR.push(aR2.length?'диффузные изменения паренхимы: '+aR2.join(', '):'структура однородная');
+  QR.push(S.otkir?'болезненные нечёткие гипоэхогенные участки':'признаков острого тиреоидита нет');
+  const TRR=['кистозный','смешанный','солидный'],EXR=['изо/гиперэхогенный','гипоэхогенный','выраженно гипоэхогенный'],SHR=['выше чем шире','неровный контур','микрокальцинаты','макрокальцинаты'],BLR={'ўнг':'правой доле','чап':'левой доле','бўйинча':'перешейке'};
+  T.forEach(t=>QR.push(`в ${BLR[t.bolak]||t.bolak} узел ${t.d.map(v=>f(v/10)).join('×')} см${t.avval==='ha'?' (ранее определялся)':t.avval==='yoq'?' (впервые)':''}, ${TRR[t.tar]}${t.tar?', '+EXR[t.exo]:''}${t.sh.length?', '+t.sh.map(i=>SHR[i]).join(', '):''} — TI-RADS ${t.tr}`));
+  if(!T.length)QR.push('узлов нет');
+  if(S.limfa==='norma')QR.push('шейные лимфоузлы не изменены');
   const mx=T.reduce((a,t)=>!a||t.tr>a.tr||(t.tr===a.tr&&t.m>a.m)?t:a,null);
   const X=xulosa(dataFromState());
-  return {xulosa:X.uz,xulosa_ru:X.ru,tavsiya:X.tavsiya_uz,tavsiya_ru:X.tavsiya_ru,qisqa:Q.join('; ').replace(/^./,x=>x.toUpperCase())+'.',hajm:o&&c?Math.round(h*10)/10:null,tirads:mx?mx.tr:null,tugun_mm:mx?Math.round(mx.m):null,
+  return {ru:!!S.ru,qisqa_ru:QR.join('; ').replace(/^./,x=>x.toUpperCase())+'.',xulosa:X.uz,xulosa_ru:X.ru,tavsiya:X.tavsiya_uz,tavsiya_ru:X.tavsiya_ru,qisqa:Q.join('; ').replace(/^./,x=>x.toUpperCase())+'.',hajm:o&&c?Math.round(h*10)/10:null,tirads:mx?mx.tr:null,tugun_mm:mx?Math.round(mx.m):null,
     kop_tugun:T.length>1,ait:ait>=2,tab:T.some(t=>t.tv==='ТАБ тавсия'),otkir:!!S.otkir,T}}
 const MK='[УЗИ]';
 function sync(){const has=S.on&&(S.o.some(Boolean)||S.c.some(Boolean)||S.tug.some(t=>dims(t.o))||Object.values(S.ait).some(Boolean)||S.otkir||S.limfa);const r=calc();window.TIROID_USI=has?r:null;
   const ta=document.querySelector(window.USI_TARGET||'textarea[name="other"]');
   if(ta){const line=`${MK} Қалқонсимон без: ${r.qisqa} Хулоса: ${r.xulosa}${r.tavsiya?' Тавсия: '+r.tavsiya+'.':''}`;
-    if(ta.tagName==='INPUT'){const base=ta.value.replace(/\s*\|?\s*\[УЗИ\].*$/,'').trim();ta.value=has?(base?base+' | ':'')+line:base}   // бир қаторли майдон (масалан «Объектив»)
-    else{const rest=ta.value.split('\n').filter(l=>!l.startsWith(MK)).join('\n').trim();ta.value=(has?line+'\n':'')+rest}
-    ta.dispatchEvent(new Event('input',{bubbles:true}))}
+    let nv;if(ta.tagName==='INPUT'){const base=ta.value.replace(/\s*\|?\s*\[УЗИ\].*$/,'').trim();nv=has?(base?base+' | ':'')+line:base}   // бир қаторли майдон (масалан «Объектив»)
+    else{const rest=ta.value.split('\n').filter(l=>!l.startsWith(MK)).join('\n').trim();nv=(has?line+'\n':'')+rest}
+    if(nv!==ta.value)tzSetVal(ta,nv)}
   const pv=document.getElementById('usiPrev');if(pv)pv.innerHTML=has?`<div><b>Ўлчамлар:</b> ${A(r.qisqa)}</div><div style="margin-top:6px;font-size:14px"><b>ХУЛОСА:</b> ${A(r.xulosa)}</div>${r.tavsiya?`<div style="margin-top:3px"><b>Тавсия:</b> ${A(r.tavsiya)}.</div>`:''}<details style="margin-top:6px"><summary class="hint">Заключение (рус)</summary><div><b>ЗАКЛЮЧЕНИЕ:</b> ${A(r.xulosa_ru)}</div>${r.tavsiya_ru?`<div><b>Рекомендовано:</b> ${A(r.tavsiya_ru)}.</div>`:''}</details><div style="margin-top:6px"><button type="button" id="usiCpU">📋 Хулосадан нусха</button> <button type="button" id="usiCpR">📋 Копия (рус)</button></div>`:'<span style="color:#888">Ўлчамларни ёзинг — бланка қатори ўзи тузилади</span>';
   const cp=(id,t)=>{const b=document.getElementById(id);if(b)b.onclick=()=>{try{navigator.clipboard.writeText(t);b.textContent='✓ нусха олинди'}catch(e){}}};
   if(has){cp('usiCpU',`ХУЛОСА: ${r.xulosa}${r.tavsiya?'\nТавсия: '+r.tavsiya+'.':''}`);cp('usiCpR',`ЗАКЛЮЧЕНИЕ: ${r.xulosa_ru}${r.tavsiya_ru?'\nРекомендовано: '+r.tavsiya_ru+'.':''}`)}
@@ -119,7 +136,7 @@ function draw(){const box=document.getElementById('usiBox');if(!box)return;
       ${d?`<b style="color:${r.tr>=4?'#b42318':'inherit'}">TI-RADS ${r.tr}</b> ${A(tav(r.tr,Math.max(...d)))}`:''}<button type="button" data-usd="${k}" style="margin-left:auto">✕</button></div>
      <div>${TAR.map((x,i)=>chip(t.tar===i,x[0],`data-usn="${k}" data-f="tar" data-v="${i}"`)).join('')} · ${EXO.map((x,i)=>chip(t.exo===i,x[0],`data-usn="${k}" data-f="exo" data-v="${i}"`)).join('')}</div>
      <div><span class="hint">Шубҳали:</span> ${SH.map((x,i)=>chip(t.sh.includes(i),x[0],`data-usn="${k}" data-f="sh" data-v="${i}"`)).join('')} · <span class="hint">Олдин бормиди:</span> ${chip(t.avval==='ha','ҳа',`data-usn="${k}" data-f="avval" data-v="ha"`)}${chip(t.avval==='yoq','йўқ (янги)',`data-usn="${k}" data-f="avval" data-v="yoq"`)}</div></div>`}).join('')}
-   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="usiAdd">+ Тугун</button><button type="button" id="usiOff">Олиб ташлаш</button></div>
+   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="usiAdd">+ Тугун</button><button type="button" id="usiOff">Олиб ташлаш</button><label style="margin-left:auto;font-size:13px;cursor:pointer" title="Word бланкада УЗИ блоки рус тилида чиқади (ташхис ва даво ўзбекча қолади)"><input type="checkbox" id="usiRu" style="width:auto;margin-right:4px" ${S.ru?'checked':''}>УЗИ заключение — русча (Word)</label></div>
    <div id="usiPrev" style="margin-top:8px;padding:8px;background:#F3FAF6;border-radius:8px;font-size:13px"></div></div>`;
   bind();sync()}
 function bind(){const box=document.getElementById('usiBox');const later=()=>setTimeout(()=>{const a=document.activeElement;if(a&&box.contains(a)&&a.tagName==='INPUT')sync();else draw()},0);/* 5.14: кейинги майдонга ўтганда фокус йўқолмайди */
@@ -133,6 +150,7 @@ function bind(){const box=document.getElementById('usiBox');const later=()=>setT
     if(fld==='sh'){const i=+v;t.sh=t.sh.includes(i)?t.sh.filter(x=>x!==i):[...t.sh,i]}else if(fld==='avval')t.avval=t.avval===v?'':v;else t[fld]=fld==='bolak'?v:+v;draw()});
   box.querySelectorAll('[data-usd]').forEach(e=>e.onclick=()=>{S.tug.splice(+e.dataset.usd,1);draw()});
   const a=document.getElementById('usiAdd');if(a)a.onclick=()=>{S.tug.push(newT());draw()};
+  const ru=document.getElementById('usiRu');if(ru)ru.onchange=()=>{S.ru=ru.checked;sync()};
   const o=document.getElementById('usiOff');if(o)o.onclick=()=>{S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.limfa='';S.tug=[];draw();sync()}}
 function mount(){if(document.getElementById('usiBtn'))return;
   const anchor=document.querySelector(window.USI_MOUNT||'textarea[name="other"]');if(!anchor)return;
@@ -147,12 +165,12 @@ function fromText(t){t=String(t||'');const i=t.search(/\[УЗИ\]|Қалқонс
   const TR=[...line.matchAll(/TI-?RADS\s*(\d)/gi)].map(m=>+m[1]);const tug=/тугун йўқ/i.test(line)?[]:T;
   const xm=line.match(/Хулоса:\s*(.*?)(?:\s*Тавсия:\s*(.*?)\.?)?$/);
   return {xulosa:xm?xm[1].trim():'',tavsiya:xm&&xm[2]?xm[2].trim():'',qisqa:line.replace(/^.*?Қалқонсимон без[^:]*:\s*/i,'').replace(/\s*Хулоса:.*$/,'').trim(),hajm:h?nm(h[1]):null,tirads:TR.length?Math.max(...TR):null,tugun_mm:tug.length?Math.round(Math.max(...tug)):null,
-    kop_tugun:tug.length>1,ait:/АИТ га хос|аутоиммун тиреоидит/i.test(line),tab:/ТАБ тавсия/i.test(line),otkir:/ярим ўткир тиреоидит шубҳаси/i.test(line),matndan:true}}
+    kop_tugun:tug.length>1,ait:/АИТ га хос|аутоиммун тиреоидит/i.test(line)||['эхогенлик пасайган','сохта тугунлар','қон оқими кучайган'].filter(w=>line.includes(w)).length>=2,tab:/ТАБ тавсия/i.test(line),otkir:/ярим ўткир тиреоидит шубҳаси/i.test(line),matndan:true}}
 window.TiroidUSI={fromText,mount,calc,xulosa,hisob,dataFromState,draw,sync,state:S,reset(){S.on=false;S.o=['','',''];S.c=['','',''];S.b='';S.ait={exo:0,soxta:0,qon:0};S.otkir=0;S.limfa='';S.tug=[];draw();sync()}};
 function usiNow(){if(window.TIROID_USI)return window.TIROID_USI;try{const t=[...document.querySelectorAll('textarea,input[type=text],input:not([type])')].filter(e=>!e.closest('#out,#usiBox')).map(e=>e.value).join('\n');return fromText(t)}catch(e){return null}}
-window.usiWord=function(run,P,HD){const r=usiNow();if(!r)return [];const o=[P([run('Қалқонсимон без (УЗИ кўрик): ',{b:true}),run(r.qisqa)],{before:2,after:2})];if(r.xulosa)o.push(P([run('Хулоса: ',{b:true}),run(r.xulosa+(r.tavsiya?' Тавсия: '+r.tavsiya+'.':''))],{before:0,after:4}));return o};
+window.usiWord=function(run,P,HD){const r=usiNow();if(!r)return [];if(r.ru&&r.xulosa_ru)return [P([run('Щитовидная железа (УЗИ): ',{b:true}),run(r.qisqa_ru)],{before:2,after:2}),P([run('ЗАКЛЮЧЕНИЕ: ',{b:true}),run(r.xulosa_ru+(r.tavsiya_ru?' Рекомендовано: '+r.tavsiya_ru+'.':''))],{before:0,after:4})];const o=[P([run('Қалқонсимон без (УЗИ кўрик): ',{b:true}),run(r.qisqa)],{before:2,after:2})];if(r.xulosa)o.push(P([run('Хулоса: ',{b:true}),run(r.xulosa+(r.tavsiya?' Тавсия: '+r.tavsiya+'.':''))],{before:0,after:4}));return o};
 if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,arguments);try{const r=usiNow();const o=document.getElementById('out');
-  if(r&&o){const h=`<div style="margin:6px 0"><b>Қалқонсимон без (УЗИ кўрик):</b> ${A(r.qisqa)}${r.xulosa?`<br><b>Хулоса:</b> ${A(r.xulosa)}${r.tavsiya?` <b>Тавсия:</b> ${A(r.tavsiya)}.`:''}`:''}</div>`;
+  if(r&&o){const h=r.ru&&r.xulosa_ru?`<div style="margin:6px 0"><b>Щитовидная железа (УЗИ):</b> ${A(r.qisqa_ru)}<br><b>ЗАКЛЮЧЕНИЕ:</b> ${A(r.xulosa_ru)}${r.tavsiya_ru?` <b>Рекомендовано:</b> ${A(r.tavsiya_ru)}.`:''}</div>`:`<div style="margin:6px 0"><b>Қалқонсимон без (УЗИ кўрик):</b> ${A(r.qisqa)}${r.xulosa?`<br><b>Хулоса:</b> ${A(r.xulosa)}${r.tavsiya?` <b>Тавсия:</b> ${A(r.tavsiya)}.`:''}`:''}</div>`;
     const dx=[...o.querySelectorAll('.sec')].find(x=>/Ташхис|ТАШХИС/.test((x.querySelector('h3')||{}).textContent||''))||o.querySelector('.main-dx');if(dx)dx.insertAdjacentHTML('beforebegin',h);else o.insertAdjacentHTML('afterbegin',h)}}catch(e){}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
