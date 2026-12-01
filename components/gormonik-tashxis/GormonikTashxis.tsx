@@ -21,6 +21,7 @@ import SectionNav from './SectionNav';
 import BirthYearPicker from './BirthYearPicker';
 import TasdiqChips from './TasdiqChips';
 import TiroidUziCard from './TiroidUziCard';
+import TezkorDrugSearch from './TezkorDrugSearch';
 import HamshiraAnamnezCard from './HamshiraAnamnezCard';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
@@ -395,6 +396,8 @@ function GormonikTashxis() {
               {/* Тезкор 5.14: қалқонсимон без УЗИ — shadcn карта (мантиқ tiroid_usi.js да); [УЗИ] қатори қуйидаги майдонга ёзилади */}
               <div className="mt-2.5">
                 <TiroidUziCard hub={hub} />
+                {/* Тезкор бланкасидаги «+ Томчи / укол», «+ БАД», «+ Базадан дори» рўйхатларига қидирув */}
+                <TezkorDrugSearch />
               </div>
               <div className="ctplRow">
                 <label>
