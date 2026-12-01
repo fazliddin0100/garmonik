@@ -2414,7 +2414,7 @@ const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 /* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
 let X_LAST=null;
-const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[],ru:false});
+const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[],ru:true});/* 5.15.5: УЗИ хулосаси Word да одатий — русча (танлов қабул билан базада) */
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
   /* 5.14: УЗИ натижаси (ХУЛОСА, Тавсия, рус нусхаси, ҳажм, TI-RADS) — қабул сақланганда алоҳида жадвалга ҳам ёзилади (tiroid-uzi) */
