@@ -251,7 +251,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
     hub.patient = patient ? { id: patient.id, name: patient.fullName } : null;
     hub.emit({ type: 'patient' });
   }, [patient, hub]);
-  useEffect(() => { currentRef.current = current; }, [current]);
+  useEffect(() => {
+    currentRef.current = current;
+    hub.episodeId = current?.id ?? null;
+  }, [current, hub]);
   const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };
 
   const refreshOpen = useCallback(async () => {
@@ -401,8 +404,11 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
             setSaveAlert((a) => (a?.kind === 'error' ? null : a));
           }
           // Базага ёзилди — қоралама ўчирилади; ёзилмаган бўлса (Ф.И.Ш. етарли эмас ва ҳ.к.) қоралама сифатида қолади
-          if (modeRef.current === 'saved' || modeRef.current === 'locked') clearDraft();
-          else stashNow();
+          if (modeRef.current === 'saved' || modeRef.current === 'locked') {
+            clearDraft();
+            // базага ёзилди — масалан, УЗИ картаси олдинги кўриклар рўйхатини янгилайди
+            if (modeRef.current === 'saved') hub.emit({ type: 'saved' });
+          } else stashNow();
         } catch (error) {
           const msg = error instanceof CardApiError ? error.message : 'Сақланмади';
           setMode('error');

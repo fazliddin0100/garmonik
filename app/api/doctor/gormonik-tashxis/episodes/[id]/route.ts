@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { EPISODE_MAX_BYTES, readJson, withTashxis } from '@/lib/gormonik-tashxis/access';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import { deleteOpenEpisode, getEpisode, updateEpisode } from '@/lib/gormonik-tashxis/episodes-repository';
+import { syncTiroidUzi } from '@/lib/gormonik-tashxis/tiroid-uzi';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
 import { ensureMonitoringSchema } from '@/lib/strict-monitoring/schema';
 import { completeByApprovedVisit } from '@/lib/strict-monitoring/repository';
@@ -47,6 +48,8 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       paymentStatus: typeof body.paymentStatus === 'string' ? body.paymentStatus : undefined,
     });
     if (!episode) return NextResponse.json({ error: 'Қабул топилмади' }, { status: 404 });
+    // Қалқонсимон без УЗИ (Тезкор 5.14) — алоҳида жадвалга (беморнинг УЗИ тарихи ва ҳажм динамикаси)
+    if (body.payload && typeof body.payload === 'object') await syncTiroidUzi(ctx.clinicId, ctx.userId, episode);
     // Қайта кўрик тасдиқланди → «Қатъий назорат» вазифаси автоматик якунланади
     let monitoringCompleted = null;
     if (status === 'approved' && current.status !== 'approved') {

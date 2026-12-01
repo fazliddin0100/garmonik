@@ -4,6 +4,7 @@ import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 import {
   createPatientWithEpisode, findMatches, listOpenEpisodes, listRecentPatients, normalizeIdentity, searchPatients,
 } from '@/lib/gormonik-tashxis/episodes-repository';
+import { syncTiroidUzi } from '@/lib/gormonik-tashxis/tiroid-uzi';
 import type { EpisodePayload } from '@/lib/gormonik-tashxis/episode-types';
 
 export const runtime = 'nodejs';
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
     const identity = normalizeIdentity((body.identity as Record<string, unknown>) ?? {});
     const payload = (body.payload && typeof body.payload === 'object' ? body.payload : { snapshot: null }) as EpisodePayload;
     const out = await createPatientWithEpisode(ctx.clinicId, { userId: ctx.userId, name: ctx.name }, identity, payload);
+    await syncTiroidUzi(ctx.clinicId, ctx.userId, out.episode);
     return NextResponse.json(out, { status: 201 });
   });
 }

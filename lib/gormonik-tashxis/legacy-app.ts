@@ -1139,6 +1139,10 @@ const EXP={
  report:`Бу — инструментал текширув хулосаси (УТТ, рентген, МРТ, КТ ва б.), уни радиолог ёки УТТ шифокори ёзган. Хулосани ўқи ва эндокринолог учун ўзбек тилида, кирилл ёзувида қисқа шарҳ туз.
 Қоидалар: фақат хулосада ёзилганга таян, ҳеч нарсани ўйлаб топма. Ўлчамларни ўзгартирма.
 Таснифлар: қалқонсимон без тугунига ACR TI-RADS (ва ТИАБ кераклиги ўлчам бўйича), буйрак усти бези тасодифий ҳосиласига (HU <10 — хавфсиз эҳтимоли; >4 см ёки HU >20 — қўшимча текширув ва гормонал скрининг), гипофиз аденомасига (микро <10 мм / макро ≥10 мм, кўриш нерви кесишмаси), остеопорозга (T-баҳо ≤ −2,5), жигар стеатозига даража — маълумот бор бўлса қўлла.
+Брахиоцефал/каротид допплер: ҳар томондаги стеноз фоизини (ўнг/чап, ОСА/ВСА), бляшка (АСБ) ва интима-медиа қалинлигини айнан рақам билан ёз; ≥50% — гемодинамик аҳамиятли.
+ЭНМГ: зарарланиш тури (аксонал / демиелинизация), қайси нервлар, бир ёки икки томонлама, оғирлиги; сезги толалари текширилганми; ўтказиш тезлиги 100 м/с дан катта ёзилган бўлса — «тезлик физиологик эмас, хулоса ишончсиз» деб ёз.
+Умуртқа МРТ: диск чурраси сатҳи (масалан L4–L5), ўлчами мм, илдиз/дурал қопни босиши, листез, суяк кўмиги шиши. Бош мия МРТ: Fazekas даражаси, гипофиз баландлиги мм ва «ясси/бўш турк эгари», қоринчалар кенглиги.
+Эхо‑ЭГ ёки бўйин вена допплери бўйича «мия ичи босими ошган» хулосаси МРТ билан тасдиқланмаса — «ишончсиз» деб белгила.
 JSON: {"tur":"текширув ва соҳа","sana":"хулосадаги сана ёки бўш","topilmalar":[{"t":"топилма — қисқа","holat":"норма|ўзгариш"}],"tasnif":["масалан: Чап бўлак тугуни 14 мм, TI-RADS 4 — ТИАБ кўрсатилган"],"xulosa":"1–3 жумла","icd":[{"t":"","icd":""}],"tavsiya":["кейинги қадам"]}`,
  inbody:`Бу — InBody (биоимпеданс) таҳлили натижаси. Кўрсаткичларни ўқи ва эндокринолог учун ўзбек тилида, кирилл ёзувида шарҳ туз.
 Ўқилади (бор бўлса): вазн, скелет мушаги массаси (SMM), ёғ массаси (BFM), ёғ фоизи (PBF), ТМИ, висцерал ёғ даражаси (VFL), асосий алмашинув (BMR), ECW/TBW, фаза бурчаги, бел-сон нисбати (WHR), InBody балли.
@@ -2321,7 +2325,9 @@ const TZ_SCOPE={get R(){return R},set R(v){R=v},get render(){return render},set 
   get $(){return $},get F(){return F},get MORE(){return MORE},get maxImgs(){return maxImgs},get HIST(){return HIST},
   get renderCalc(){return renderCalc},get renderAlerts(){return renderAlerts},get document(){return TZ_DOC},
   // 4.2: ru_word — сунъий интеллект (таржима), epikriz — dl.save (юклаб олиш + бемор карточкасига, базага)
-  get sample(){return sample},get dl(){return dl}};
+  get sample(){return sample},get dl(){return dl},
+  // 5.13: Тезкор «Текширувлар» бўлимидаги хулосаларни (EXAMS) ўқийди — допплер, ЭНМГ, МРТ
+  get EXAMS(){return EXAMS}};
 function tezRun(name,code){try{new Function('__tz','with(__tz){'+code+'\n}')(TZ_SCOPE);return true}catch(e){console.error('Тезкор: '+name,e);TEZ_ERR=name+' — '+((e&&e.message)||'хато');return false}}
 function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)return TEZ_LOADING;
   TEZ_LOADING=(async()=>{try{
@@ -2405,9 +2411,12 @@ const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 /* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
 let X_LAST=null;
-const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,tug:[]});
+const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[]});
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
+  /* 5.14: УЗИ натижаси (ХУЛОСА, Тавсия, рус нусхаси, ҳажм, TI-RADS) — қабул сақланганда алоҳида жадвалга ҳам ёзилади (tiroid-uzi) */
+  try{const U=window.TiroidUSI;const st=U&&U.state;const r=st&&st.on?window.TIROID_USI:null;
+    x.usiR=r&&!r.matndan?{xulosa:r.xulosa||'',xulosa_ru:r.xulosa_ru||'',tavsiya:r.tavsiya||'',tavsiya_ru:r.tavsiya_ru||'',qisqa:r.qisqa||'',hajm:r.hajm??null,tirads:r.tirads??null,tugun_mm:r.tugun_mm??null,kop_tugun:!!r.kop_tugun,ait:!!r.ait,tab:!!r.tab,otkir:!!r.otkir}:(st?null:((X_LAST&&X_LAST.usiR)||null))}catch(e){}
   try{x.tz=window.tezkorState?window.tezkorState.get():((X_LAST&&X_LAST.tz)||null)}catch(e){}
   /* Тезкор 5.8 эслатма назоратчиси: беморга чиқарилмаган жумлалар ва сабаби — қабул билан бирга базада қолади (кейин текшириш учун) */
   /* Tezkor 5.9: «Тасдиқланган ташхис: …» қаторлари — қабулда аввалдан даволанаётган касалликлар рўйхати (базада алоҳида) */
@@ -2415,9 +2424,11 @@ function xGet(){const x={usi:null,tz:null};
   try{const g=window.__memoGuard;x.memoGuard=R&&Array.isArray(g)&&g.length?clone(g).slice(0,50).map(i=>({sec:String(i.sec||'').slice(0,20),t:String(i.t||'').slice(0,300),s:String(i.s||'').slice(0,200)})):null}catch(e){}
   return x}
 function xApply(){const x=X_LAST||{};
-  try{const U=window.TiroidUSI;if(U&&U.state){const s=x.usi&&typeof x.usi==='object'?clone(x.usi):USI_DEF();
+  try{const U=window.TiroidUSI;if(U&&U.state){const s=Object.assign(USI_DEF(),x.usi&&typeof x.usi==='object'?clone(x.usi):{});
       for(const k of Object.keys(USI_DEF()))if(k in s)U.state[k]=s[k];
       if(U.draw)U.draw();if(x.usi&&x.usi.on&&U.sync)U.sync();else window.TIROID_USI=null}}catch(e){}
+  /* React «Қалқонсимон без — УЗИ кўрик» картаси (TiroidUziCard) ҳолатни қайта ўқисин */
+  try{window.dispatchEvent(new Event('gt-usi-restore'))}catch(e){}
   try{if(window.tezkorState)window.tezkorState.set(x.tz&&!R?x.tz:null)}catch(e){}}
 function snapshot(){const form={};for(const el of BKEYS()){const k=el.name||el.id;form[k]=el.type==='checkbox'?el.checked:el.value}
   return {form,R:clone(R),ORDER:clone(ORDER),LABSEL:{items:clone([...LABSEL]),tayyorlov:LABSEL.tayyorlov||'',yonalish:LABSEL.yonalish||''},EXAMS:clone(EXAMS),branch:BR,X:xGet()}}

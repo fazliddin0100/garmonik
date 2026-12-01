@@ -38,7 +38,7 @@ const TUSH=[
  {re:/буйрак усти етишмовчилигига шубҳа/i,t:'Ҳолсизлик, тери қорайиши ва паст босим буйрак усти бези гормони (кортизол) етишмаслигидан бўлиши мумкин. Буни аниқлаш учун эрталаб соат 8 да кортизол ва АКТГ топширинг — натижа келгунча ўзингизча гормон ёки босим дориси ичманг.'},
  {re:/^(?![\s\S]*шубҳа)[\s\S]*(E27|Аддисон|буйрак усти етишм)/i,t:'Буйрак усти бези кортизол гормонини ишлаб чиқармаяпти. Таблетка шу гормонни ўрнини босади — у ҳаётий зарур, бир кун ҳам қолдириб бўлмайди.'},
  {re:/E05|тиреотокс|Грейвс/i,t:'Қалқонсимон без гормони ортиқча — шунинг учун юрак тез уради, вазн тушади, асабийлик бўлади. Дори гормонни нормага туширади; давони ўзингизча тўхтатманг.'},
- {re:/E06|E03|E89\.0|гипотиреоз|АИТ|тиреоидит/i,f:()=>{const t=N('tsh');return !(t!=null&&t>=0.4&&t<=4.5&&/ҳолсиз|холсиз|чарча|уйқучан|вазн|хотира|соч/i.test(String(V('complaint')||'')))},t:'Қалқонсимон без етарли гормон ишлаб чиқармаяпти (кўпинча иммунитет таъсирида). Етишмаган гормон таблетка билан тўлдирилади ва ҳолсизлик, семириш, шиш аста ўтади.'},
+ {re:/E06|E03|E89\.0|гипотиреоз|АИТ|тиреоидит/i,f:()=>{const t=N('tsh');/* 5.13.2: ТТГ паст (тиреотоксикоз, Грейвс) — «гормон етишмайди» матни чиқмайди */if(t!=null&&t<0.4)return false;return !(t!=null&&t>=0.4&&t<=4.5&&/ҳолсиз|холсиз|чарча|уйқучан|вазн|хотира|соч/i.test(String(V('complaint')||'')))},t:'Қалқонсимон без етарли гормон ишлаб чиқармаяпти (кўпинча иммунитет таъсирида). Етишмаган гормон таблетка билан тўлдирилади ва ҳолсизлик, семириш, шиш аста ўтади.'},
  {re:/E28\.2|ПКОС|поликистоз/i,t:'ПКОС — тухумдон ва гормонлар мувозанати бузилган ҳолат. Вазн ва инсулинни назорат қилиш ҳайзни ва тухум ҳужайра етилишини тиклайди.'},
  {re:/K70|MetALD/i,t:'Жигарда ёғ йиғилган ва алкоголь уни қўшимча шикастлаяпти. Алкоголни тўлиқ тўхтатиш ва вазн ташлаш жигарни тиклайди.'},
  {re:/I1[0-5]|гипертен/i,t:'Қон босими юқори — юрак, мия ва буйракка ортиқча юк. Босим дорисини ҳар куни ичинг, босим нормал бўлган кунлари ҳам.'},
@@ -386,7 +386,7 @@ function dates(c){const t0=new Date(),o=[];const add=(days,t)=>{const d=new Date
   if(c.tek.length)add(7,'шу ҳафта ичида: '+c.tek.join('; '));
   if(c.dori.some(d=>/инсулин|туджео|лантус|тресиба|базаглар/i.test((d.inn||'')+' '+(d.savdo||''))&&/4 бирлик қўшинг|2 бирлик қўшинг/.test(d.qanday||''))&&N('hba1c')>=9)add(14,'қанд дафтари билан кўрик ёки қўнғироқ — инсулин дозасини текшириш');
   if(c.tab)add(14,'қалқонсимон без тугунидан биопсия (ТАБ)');
-  nazItems(c).filter(q=>q.p>0&&q.p<m-0.5).forEach(q=>add(Math.round(q.p*30),q.t+(/кўрсатиш|кўриги|УЗИ|МРТ|окулист/.test(q.t)?'':' таҳлили')));
+  nazItems(c).filter(q=>q.p>0&&q.p<m-0.5).forEach(q=>add(Math.round(q.p*30),q.t+(/кўрсатиш|кўриги|УЗИ|МРТ|окулист|таҳлили$|таҳлил$/.test(q.t)?'':' таҳлили')));
   const vd=new Date(t0);vd.setMonth(vd.getMonth()+m);
   return o.filter(x=>x.d<vd).sort((a,b)=>a.d-b.d).map(x=>x.d.toLocaleDateString('ru-RU')+' — '+x.t)}
 function nazItems(c){const o=[];for(const q of NAZ)if(test(q,c)&&!o.some(x=>x.t===q.t))o.push(q);if(c.uzi)o.push({t:'қалқонсимон без УЗИ',p:c.uzi});return o}
@@ -434,7 +434,7 @@ window.buildMemo=function(r){const c=ctx(r||{});if(!c.all.length)return null;
   const DN=(r&&Array.isArray(r.dinamika)?r.dinamika:[]).filter(x=>x&&x.oldin&&x.hozir);
   const natija=DN.slice(0,6).map(x=>{const nm=String(x.k).split(',')[0].replace(/^([А-ЯЁЎҚҒҲ])(?=[а-яёўқғҳ])/,ch=>ch.toLowerCase());const u=x._u||((String(x.k).split(', ')[1])||'');const o=String(x.oldin).replace(/\s*\(.*\)$/,'');
     const b=/✓/.test(x.baho)?' — мақсадда':/яхшилан/.test(x.baho)?' — яхшиланди':/ёмонлаш/.test(x.baho)?' — ёмонлашди':'';return `${nm} ${o} → ${x.hozir}${u?' '+u:''}${b}`});
-  const m0={natija,haqida:about(c),maqsad:goals(c),olchov:selfcheck(c),qoida:rules(c),ovqat:food(c),harakat:move(c),xavf:danger(c),sanalar:dates(c),korik:visit(c)};
+  const m0={natija,haqida:about(c),maqsad:goals(c),olchov:selfcheck(c),qoida:rules(c),ovqat:food(c),harakat:move(c),xavf:(()=>{const seen=new Set();return danger(c).map(x=>String(x).split(/,\s+/).filter(q=>{const k=q.trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).join(', ')).filter(Boolean)})()/* 5.13.2: такрор ибораларсиз */,sanalar:dates(c),korik:visit(c)};
   try{return guardMemo(m0,c)}catch(e){m0.guard=[{sec:'-',t:'назоратчи хатоси: '+e.message,s:''}];return m0}};
 window.memoHtml=function(m){if(!m)return '';const e=esc,o=m.ovqat;
   return `<div class="sec" style="border:1.5px solid var(--brand);border-radius:10px;padding:10px 12px;background:var(--brand-soft)"><h3>ЭСЛАТМА — бемор учун (бланкада имзодан кейин)</h3>
@@ -475,4 +475,4 @@ window.memoWord=function(m,run,P,W){if(!m)return [];const {Table,TableRow,TableC
 const _r=render;render=function(){_r.apply(this,arguments);try{const m=buildMemo(R);if(m)$('#out').insertAdjacentHTML('beforeend',memoHtml(m))}catch(e){}};
 })();
 
-/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.12.4';
+/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.13.2';

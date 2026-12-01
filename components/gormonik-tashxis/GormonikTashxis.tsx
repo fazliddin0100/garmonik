@@ -20,6 +20,7 @@ import LabSystemImport from './LabSystemImport';
 import SectionNav from './SectionNav';
 import BirthYearPicker from './BirthYearPicker';
 import TasdiqChips from './TasdiqChips';
+import TiroidUziCard from './TiroidUziCard';
 import HamshiraAnamnezCard from './HamshiraAnamnezCard';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
@@ -391,7 +392,11 @@ function GormonikTashxis() {
                 <label><input type="checkbox" name="sg_skin" /> теридаги ўзгаришлар</label>
                 <label><input type="checkbox" name="sg_thyroid" /> қалқонсимон бездаги ўзгаришлар</label>
               </div>
-              <div className="ctplRow mt-2.5">
+              {/* Тезкор 5.14: қалқонсимон без УЗИ — shadcn карта (мантиқ tiroid_usi.js да); [УЗИ] қатори қуйидаги майдонга ёзилади */}
+              <div className="mt-2.5">
+                <TiroidUziCard hub={hub} />
+              </div>
+              <div className="ctplRow">
                 <label>
                   Бошқа клиник белгилар ва изоҳ
                   <input name="objective" placeholder="масалан: тери қуруқ, стриялар; қалқонсимон без II даража, тугунсиз" />

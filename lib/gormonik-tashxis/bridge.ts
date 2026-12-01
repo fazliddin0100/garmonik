@@ -56,7 +56,7 @@ export type LegacySnapshot = {
   EXAMS: unknown[];
   branch: string;
   /** Forma maydonlaridan tashqaridagi holat: qalqonsimon bez UZI va «Тезкор» oynasidagi tanlovlar. */
-  X?: { usi?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null; tasdiq?: string[] | null } | null;
+  X?: { usi?: unknown; /** 5.14: TiroidUSI натижаси (хулоса, тавсия, ҳажм, TI-RADS) — tiroid-uzi жадвалига. */ usiR?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null; tasdiq?: string[] | null } | null;
 };
 export type LegacyBridge = {
   snapshot(): LegacySnapshot;
@@ -83,6 +83,8 @@ export type HubEvent =
   | { type: 'files'; files: File[] }
   /** Бемор картасидаги бемор ўзгарди (hub.patient) — масалан, ҳамшира анамнезини кўрсатиш учун. */
   | { type: 'patient' }
+  /** Бемор картаси қабулни базага ёзди (автоматик ёки «Сақлаш»). */
+  | { type: 'saved' }
   | { type: 'download'; filename: string; blob: Blob };
 
 /** Statik (bir marta chiziladigan) dastur va React komponentlari o‘rtasida voqealar. */
@@ -90,6 +92,8 @@ export class TashxisHub {
   bridge: LegacyBridge | null = null;
   /** Bemor kartasida ochiq bemor — «Стационар» varaqalarini unga bog‘lash uchun. */
   patient: { id: string; name: string } | null = null;
+  /** Бемор картасида очиқ қабул (масалан, УЗИ тарихида жорий қабулни «олдинги» деб кўрсатмаслик учун). */
+  episodeId: string | null = null;
   /** Blanka shapkasi (data URL) — эпикриз Word uchun. */
   HDR = '';
   /** AI (server orqali) — эпикриз uchun; dastur yuklangach o‘rnatiladi. */
