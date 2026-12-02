@@ -76,7 +76,7 @@ const SH = ['баланд>кенг', 'нотекис чегара', 'микро�
 const P0 = (): Par => ({ str: '', exo: '', kont: '', qon: '', soxta: 0 });
 /** Паренхима қаторлари: [калит, сарлавҳа, [қиймат, ёзув][]] */
 const PAR_ROWS: [Exclude<keyof Par, 'soxta'>, string, [string, string][]][] = [
-  ['str', 'Тузилиши:', [['bir', 'бир хил'], ['notekis', 'диффуз нотекис']]],
+  ['str', 'Паренхима тузилиши:', [['bir', 'бир хил'], ['notekis', 'диффуз нотекис']]],
   ['exo', 'Эхогенлик:', [['norma', 'одатий (изоэхоген)'], ['past', 'пасайган'], ['yuqori', 'ошган']]],
   ['kont', 'Контур:', [['tekis', 'текис'], ['notekis', 'нотекис']]],
   ['qon', 'ЦДК қон оқими:', [['norma', 'одатий'], ['kuchli', 'кучайган']]],
@@ -325,7 +325,6 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
           </div>
 
           {/* 5.16.0: «АИТ белгилари» ўрнига «Паренхима» — касаллик номисиз тасвирий белгилар (эски AIT тугмалари шу ердан тўлдирилади) */}
-          <div className="text-[13px] font-semibold">Паренхима</div>
           {PAR_ROWS.map(([k, label, opts]) => (
             <Row key={k} label={label}>
               <ToggleGroup

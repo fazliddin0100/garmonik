@@ -6,8 +6,6 @@
  * Вендор буни браузерда (localStorage) сақлайди — garmonik да клиника созламасида, фақат бош шифокор ўзгартиради.
  */
 import { useEffect, useId, useState } from 'react';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 
 const API = '/api/doctor/gormonik-tashxis';
 
@@ -72,15 +70,22 @@ export default function TezkorOptions() {
     }
   };
 
+  // Кўриниш — саҳифадаги мавжуд белгилаш катакчаси («Инсулин титрлаш жадвалини қўшиш») билан бир хил; янги ранг/стил йўқ.
+  // name/id берилмайди — катакча бемор формаси маълумотига (снапшот) қўшилмайди.
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-gt-tezopts>
-      <Switch id={id} checked={on} disabled={busy} onCheckedChange={change} />
-      <Label htmlFor={id} className="cursor-pointer font-normal">
-        Тезкор: ташхисда таҳлил рақамларини ёзиш (HbA1c, Hb, ТТГ …)
-      </Label>
-      <span className="text-xs text-muted-foreground" role="status">
+    <label className="flex-row items-center gap-2 text-gt-ink" data-gt-tezopts>
+      <input
+        type="checkbox"
+        className="w-auto"
+        aria-describedby={id}
+        checked={on}
+        disabled={busy}
+        onChange={(e) => void change(e.target.checked)}
+      />{' '}
+      Тезкор: ташхисда таҳлил рақамларини ёзиш (HbA1c, Hb, ТТГ …)
+      <span className="hint" id={id} role="status">
         {msg || 'клиника учун умумий, фақат бош шифокор ўзгартиради'}
       </span>
-    </div>
+    </label>
   );
 }
