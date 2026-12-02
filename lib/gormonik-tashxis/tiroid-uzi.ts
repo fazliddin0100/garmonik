@@ -87,12 +87,15 @@ export async function ensureTiroidUziSchema(): Promise<void> {
 
 /** TiroidUSI.state — шифокор киритган ҳолат (tiroid_usi.js даги S). */
 export type UziNode = { o: string; bolak: 'ўнг' | 'чап' | 'бўйинча'; tar: number; exo: number; sh: number[]; avval: '' | 'ha' | 'yoq' };
+export type UziPar = { str: '' | 'bir' | 'notekis'; exo: '' | 'norma' | 'past' | 'yuqori'; kont: '' | 'tekis' | 'notekis'; qon: '' | 'norma' | 'kuchli'; soxta: number };
 export type UziState = {
   on: boolean;
   o: [string, string, string];
   c: [string, string, string];
   b: string;
   ait: { exo: number; soxta: number; qon: number };
+  /** Тезкор 5.16.0: паренхима — тузилиш, эхогенлик, контур, ЦДК, сохта тугунлар */
+  par?: UziPar;
   otkir: number;
   limfa: '' | 'norma' | 'katta' | 'shubha';
   tug: UziNode[];
@@ -104,6 +107,9 @@ export type UziResult = {
   xulosa: string; xulosa_ru: string; tavsiya: string; tavsiya_ru: string; qisqa: string; qisqa_ru: string;
   hajm: number | null; tirads: number | null; tugun_mm: number | null;
   kop_tugun: boolean; ait: boolean; tab: boolean; otkir: boolean;
+  /** 5.16.0: паренхимада диффуз ўзгариш бор */
+  diffuz?: boolean;
+  par?: UziPar | null;
 };
 
 export type UziRecord = UziResult & {
@@ -131,6 +137,19 @@ const three = (v: unknown): [string, string, string] => {
 };
 const BOLAK = new Set(['ўнг', 'чап', 'бўйинча']);
 const LIMFA = new Set(['', 'norma', 'katta', 'shubha']);
+const pick = <T extends string>(v: unknown, ok: readonly T[]): T | '' => (ok as readonly string[]).includes(String(v ?? '')) ? (String(v) as T) : '';
+/** 5.16.0: паренхима (D.par) — фақат маълум қийматлар. */
+function cleanPar(v: unknown): UziPar | null {
+  if (!v || typeof v !== 'object') return null;
+  const p = obj(v);
+  return {
+    str: pick(p.str, ['bir', 'notekis'] as const),
+    exo: pick(p.exo, ['norma', 'past', 'yuqori'] as const),
+    kont: pick(p.kont, ['tekis', 'notekis'] as const),
+    qon: pick(p.qon, ['norma', 'kuchli'] as const),
+    soxta: p.soxta ? 1 : 0,
+  };
+}
 
 /** Клиентдан келган ҳолатни текширади (ортиқча майдон ва узун матн базага тушмайди). */
 export function cleanState(v: unknown): UziState | null {
@@ -144,6 +163,7 @@ export function cleanState(v: unknown): UziState | null {
     c: three(s.c),
     b: str(s.b, 20),
     ait: { exo: a.exo ? 1 : 0, soxta: a.soxta ? 1 : 0, qon: a.qon ? 1 : 0 },
+    ...(cleanPar(s.par) ? { par: cleanPar(s.par)! } : {}),
     otkir: s.otkir ? 1 : 0,
     limfa: (LIMFA.has(limfa) ? limfa : '') as UziState['limfa'],
     ru: !!s.ru,
@@ -154,9 +174,9 @@ export function cleanState(v: unknown): UziState | null {
       return {
         o: str(n.o, 40),
         bolak: (BOLAK.has(bolak) ? bolak : 'ўнг') as UziNode['bolak'],
-        tar: int(n.tar, 0, 2, 2),
+        tar: int(n.tar, 0, 3, 2), // 5.17.0: 3 — губкасимон
         exo: int(n.exo, 0, 2, 0),
-        sh: [...new Set((Array.isArray(n.sh) ? n.sh : []).map((x) => int(x, 0, 3, -1)).filter((x) => x >= 0))],
+        sh: [...new Set((Array.isArray(n.sh) ? n.sh : []).map((x) => int(x, 0, 5, -1)) /* 5.17.0: 4 — периферик кальцинат, 5 — без ташқарисига чиқади */.filter((x) => x >= 0))],
         avval: (avval === 'ha' || avval === 'yoq' ? avval : '') as UziNode['avval'],
       };
     }),
@@ -181,6 +201,8 @@ export function cleanResult(v: unknown): UziResult | null {
     tugun_mm: numOrNull(r.tugun_mm, 999) == null ? null : Math.round(Number(r.tugun_mm)),
     kop_tugun: !!r.kop_tugun,
     ait: !!r.ait,
+    diffuz: !!r.diffuz,
+    par: cleanPar(r.par),
     tab: !!r.tab,
     otkir: !!r.otkir,
   };

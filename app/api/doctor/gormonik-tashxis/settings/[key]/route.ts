@@ -21,7 +21,20 @@ const MAX_BYTES: Record<TashxisSettingKey, number> = {
   fizio_band: 300_000, // аппарат банд вақтлари: {items:[{sana,vaqt,apparat,bemor_id}]}
   st_taklif: 100_000, // таклиф қилинган дорилар: {items:[{dori,n,last}]}
   lab_norms: 4_000, // Тезкор 5.15: лаборатория нормалари {alp:[null,'306'], ft4:['10','22'], …}
+  tezkor_opts: 500, // Тезкор 5.16: {dx_raqam: boolean}
 };
+
+/** Тезкор умумий танловлари: фақат маълум калитлар, қиймати boolean. */
+const OPT_KEYS = ['dx_raqam'];
+function cleanOpts(body: Record<string, unknown>): Record<string, boolean> | string {
+  const out: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(body)) {
+    if (!OPT_KEYS.includes(k)) return `Номаълум танлов: ${k}`;
+    if (typeof v !== 'boolean') return `Танлов true/false бўлиши керак: ${k}`;
+    out[k] = v;
+  }
+  return out;
+}
 
 /** Тезкор нормалари: фақат маълум калитлар, ҳар бири [пастки, юқори] — манфий бўлмаган сон ёки null; пастки ≤ юқори. */
 const NORM_KEYS = ['alp', 'lh', 'fsh', 'ft4', 'ft3', 'calc_f', 'calc_m', 'tsh', 'testo', 'prl_f', 'prl_m'];
@@ -66,6 +79,11 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
       const n = cleanNorms(body);
       if (typeof n === 'string') return NextResponse.json({ error: n }, { status: 400 });
       data = n;
+    }
+    if (key === 'tezkor_opts') {
+      const o = cleanOpts(body);
+      if (typeof o === 'string') return NextResponse.json({ error: o }, { status: 400 });
+      data = o;
     }
     await setSetting(ctx.clinicId, ctx.userId, key, data);
     return NextResponse.json({ ok: true });

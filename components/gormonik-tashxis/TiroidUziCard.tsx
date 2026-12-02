@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils';
 
 type Bolak = 'ўнг' | 'чап' | 'бўйинча';
 type Limfa = '' | 'norma' | 'katta' | 'shubha';
+/** 5.16.0: паренхима белгилари (tiroid_usi.js D.par) */
+type Par = { str: '' | 'bir' | 'notekis'; exo: '' | 'norma' | 'past' | 'yuqori'; kont: '' | 'tekis' | 'notekis'; qon: '' | 'norma' | 'kuchli'; soxta: number };
 type Node = { o: string; bolak: Bolak; tar: number; exo: number; sh: number[]; avval: '' | 'ha' | 'yoq' };
 type State = {
   on: boolean;
@@ -36,6 +38,8 @@ type State = {
   c: string[];
   b: string;
   ait: { exo: number; soxta: number; qon: number };
+  /** 5.16.0: паренхима (касаллик номисиз) — ait шундан ҳисобланади */
+  par: Par;
   otkir: number;
   limfa: Limfa;
   tug: Node[];
@@ -61,18 +65,32 @@ type Rec = {
 };
 
 const API = '/api/doctor/gormonik-tashxis/tiroid-uzi';
+/** 5.16.0 гача ишлатилган «АИТ белгилари» тугмалари (энди «Паренхима» дан aitOf билан тўлдирилади) */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const AIT: [keyof State['ait'], string][] = [['exo', 'эхогенлик пасайган'], ['soxta', 'сохта тугунлар (псевдотугун)'], ['qon', 'қон оқими кучайган']];
 const LIMFA: [Exclude<Limfa, ''>, string][] = [['norma', 'ўзгармаган'], ['katta', 'катталашган'], ['shubha', 'шубҳали (юмалоқ, микрокальцинат, кистоз)']];
-const TAR = ['кистоз', 'аралаш', 'солид'];
+/* 5.17.0: ACR TI-RADS тўлиқ — «губкасимон» таркиб, «периферик кальцинат», «без ташқарисига чиқади» */
+const TAR = ['кистоз', 'аралаш', 'солид', 'губкасимон'];
 const EXO = ['изо/гипер', 'гипо', 'кескин гипо'];
-const SH = ['баланд>кенг', 'нотекис чегара', 'микрокальцинат', 'макрокальцинат'];
+const SH = ['баланд>кенг', 'нотекис чегара', 'микрокальцинат', 'макрокальцинат', 'периферик кальцинат', 'без ташқарисига чиқади'];
+const P0 = (): Par => ({ str: '', exo: '', kont: '', qon: '', soxta: 0 });
+/** Паренхима қаторлари: [калит, сарлавҳа, [қиймат, ёзув][]] */
+const PAR_ROWS: [Exclude<keyof Par, 'soxta'>, string, [string, string][]][] = [
+  ['str', 'Тузилиши:', [['bir', 'бир хил'], ['notekis', 'диффуз нотекис']]],
+  ['exo', 'Эхогенлик:', [['norma', 'одатий (изоэхоген)'], ['past', 'пасайган'], ['yuqori', 'ошган']]],
+  ['kont', 'Контур:', [['tekis', 'текис'], ['notekis', 'нотекис']]],
+  ['qon', 'ЦДК қон оқими:', [['norma', 'одатий'], ['kuchli', 'кучайган']]],
+];
+/** tiroid_usi.js aitOf — эски «АИТ белгилари» майдони паренхимадан тўлдирилади (Тезкор ва база учун) */
+const aitOf = (p: Par) => ({ exo: p.exo === 'past' ? 1 : 0, soxta: p.soxta ? 1 : 0, qon: p.qon === 'kuchli' ? 1 : 0 });
+const parOf = (s: State): Par => s.par ?? P0();
 const BOLAK: Bolak[] = ['ўнг', 'чап', 'бўйинча'];
 const DIMS = ['эни', 'қалинлиги', 'узунлиги'];
 const fmt = (n: number) => String(n).replace('.', ',');
 const when = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 const hasData = (s: State) =>
-  s.on && (s.o.some(Boolean) || s.c.some(Boolean) || s.tug.some((t) => /\d/.test(t.o)) || Object.values(s.ait).some(Boolean) || !!s.otkir || !!s.limfa);
+  s.on && (s.o.some(Boolean) || s.c.some(Boolean) || s.tug.some((t) => /\d/.test(t.o)) || Object.values(s.ait).some(Boolean) || Object.values(parOf(s)).some(Boolean) || !!s.otkir || !!s.limfa);
 
 /** Танланган тугма — бренд ранги (асосий форма чиплари каби). */
 const ON = 'data-[state=on]:border-emerald-600 data-[state=on]:bg-emerald-600 data-[state=on]:text-white';
@@ -306,29 +324,48 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
             </div>
           </div>
 
-          <Row label="АИТ белгилари:">
-            <ToggleGroup
-              type="multiple"
-              spacing={1}
-              className="flex-wrap"
-              value={AIT.filter(([k]) => S.ait[k]).map(([k]) => k)}
-              onValueChange={(v: string[]) => edit((s) => {
-                for (const [k] of AIT) s.ait[k] = v.includes(k) ? 1 : 0;
-              })}>
-              {AIT.map(([k, t]) => (
-                <ToggleGroupItem key={k} value={k} className={chip}>{t}</ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </Row>
-          <Row label="Ўткир тиреоидит:">
+          {/* 5.16.0: «АИТ белгилари» ўрнига «Паренхима» — касаллик номисиз тасвирий белгилар (эски AIT тугмалари шу ердан тўлдирилади) */}
+          <div className="text-[13px] font-semibold">Паренхима</div>
+          {PAR_ROWS.map(([k, label, opts]) => (
+            <Row key={k} label={label}>
+              <ToggleGroup
+                type="single"
+                spacing={1}
+                className="flex-wrap"
+                value={parOf(S)[k]}
+                onValueChange={(v: string) => edit((s) => {
+                  const p = { ...parOf(s), [k]: v || '' } as Par;
+                  s.par = p;
+                  s.ait = aitOf(p);
+                })}>
+                {opts.map(([v, t]) => (
+                  <ToggleGroupItem key={v} value={v} className={chip}>{t}</ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              {k === 'str' && (
+                <ToggleGroup
+                  type="multiple"
+                  spacing={1}
+                  value={parOf(S).soxta ? ['soxta'] : []}
+                  onValueChange={(v: string[]) => edit((s) => {
+                    const p = { ...parOf(s), soxta: v.includes('soxta') ? 1 : 0 };
+                    s.par = p;
+                    s.ait = aitOf(p);
+                  })}>
+                  <ToggleGroupItem value="soxta" className={chip}>сохта тугунлар</ToggleGroupItem>
+                </ToggleGroup>
+              )}
+            </Row>
+          ))}
+          <Row label="Оғриқли ўчоқ:">
             <ToggleGroup
               type="single"
               spacing={1}
               className="flex-wrap"
               value={S.otkir ? '1' : '0'}
               onValueChange={(v: string) => v && edit((s) => { s.otkir = v === '1' ? 1 : 0; })}>
-              <ToggleGroupItem value="0" className={chip}>белгилари йўқ</ToggleGroupItem>
-              <ToggleGroupItem value="1" className={chip}>оғриқли ноаниқ ўчоқлар бор</ToggleGroupItem>
+              <ToggleGroupItem value="0" className={chip}>йўқ</ToggleGroupItem>
+              <ToggleGroupItem value="1" className={chip}>бор (оғриқли, чегараси ноаниқ)</ToggleGroupItem>
             </ToggleGroup>
           </Row>
           <Row label="Бўйин лимфа тугунлари:">
@@ -397,7 +434,7 @@ export default function TiroidUziCard({ hub }: { hub: TashxisHub }) {
                       <ToggleGroupItem key={x} value={String(k)} className={chip}>{x}</ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  {t.tar > 0 && (
+                  {(t.tar === 1 || t.tar === 2) && (
                     <ToggleGroup
                       type="single"
                       spacing={1}

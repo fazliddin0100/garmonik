@@ -2327,7 +2327,9 @@ const TZ_SCOPE={get R(){return R},set R(v){R=v},get render(){return render},set 
   // 4.2: ru_word — сунъий интеллект (таржима), epikriz — dl.save (юклаб олиш + бемор карточкасига, базага)
   get sample(){return sample},get dl(){return dl},
   // 5.13: Тезкор «Текширувлар» бўлимидаги хулосаларни (EXAMS) ўқийди — допплер, ЭНМГ, МРТ
-  get EXAMS(){return EXAMS}};
+  get EXAMS(){return EXAMS},
+  // 5.15.9: клиника дори рўйхати (Дорилар бўлими, базада) — «Даво этаплари»даги дорининг шакли/дозаси
+  get DRUGS(){return DRUGS}};
 function tezRun(name,code){try{new Function('__tz','with(__tz){'+code+'\n}')(TZ_SCOPE);return true}catch(e){console.error('Тезкор: '+name,e);TEZ_ERR=name+' — '+((e&&e.message)||'хато');return false}}
 function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)return TEZ_LOADING;
   TEZ_LOADING=(async()=>{try{
@@ -2342,7 +2344,9 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       window.USI_MOUNT='[name="objective"]';/* 5.15: УЗИ қатори «Бошқа натижалар» га (11-файл). «Объектив» да энди тез тугмалар бор — қатор у ерда бўлса бузиларди */window.USI_TARGET='textarea[name="other"]';
       /* 5.15: лаборатория нормалари — клиника базасида (settings/lab_norms); ёзиш фақат муҳаррирга (сервер текширади) */
       window.TEZ_NORMS_SAVE=async u=>{if(!db)throw new Error('Серверга уланмаган');await db.doc('settings/lab_norms').set(u||{})};
-      if(!window.TEZ_NORMS)window.TEZ_NORMS={};(async()=>{for(let i=0;i<60&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;try{const ns=await db.doc('settings/lab_norms').get();window.TEZ_NORMS=(ns.exists&&ns.data())||{}}catch(e){}})();window.ANAM_TARGET='textarea[name="complaint"]';
+      if(!window.TEZ_NORMS)window.TEZ_NORMS={};(async()=>{for(let i=0;i<60&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;try{const ns=await db.doc('settings/lab_norms').get();window.TEZ_NORMS=(ns.exists&&ns.data())||{}}catch(e){}})();/* 5.16.0: ташхисда таҳлил рақамлари — клиника созламаси (settings/tezkor_opts), браузерда эмас */
+      if(window.TEZ_DX_RAQAM==null)window.TEZ_DX_RAQAM=false;(async()=>{for(let i=0;i<60&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db)return;try{const o=await db.doc('settings/tezkor_opts').get();window.TEZ_DX_RAQAM=!!(o.exists&&o.data()&&o.data().dx_raqam)}catch(e){}})();
+      window.TEZ_OPTS_SAVE=async o=>{if(!db)throw new Error('Серверга уланмаган');await db.doc('settings/tezkor_opts').set(o||{});window.TEZ_DX_RAQAM=!!(o&&o.dx_raqam)};window.ANAM_TARGET='textarea[name="complaint"]';
       window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
       // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
       window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';
@@ -2414,12 +2418,12 @@ const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 /* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
 let X_LAST=null;
-const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},otkir:0,limfa:'',tug:[],ru:true});/* 5.15.5: УЗИ хулосаси Word да одатий — русча (танлов қабул билан базада) */
+const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},par:{str:'',exo:'',kont:'',qon:'',soxta:0},otkir:0,limfa:'',tug:[],ru:true});/* 5.16.0: par — паренхима (тузилиш, эхогенлик, контур, ЦДК, сохта тугунлар) *//* 5.15.5: УЗИ хулосаси Word да одатий — русча (танлов қабул билан базада) */
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
   /* 5.14: УЗИ натижаси (ХУЛОСА, Тавсия, рус нусхаси, ҳажм, TI-RADS) — қабул сақланганда алоҳида жадвалга ҳам ёзилади (tiroid-uzi) */
   try{const U=window.TiroidUSI;const st=U&&U.state;const r=st&&st.on?window.TIROID_USI:null;
-    x.usiR=r&&!r.matndan?{xulosa:r.xulosa||'',xulosa_ru:r.xulosa_ru||'',tavsiya:r.tavsiya||'',tavsiya_ru:r.tavsiya_ru||'',qisqa:r.qisqa||'',qisqa_ru:r.qisqa_ru||'',ru:!!r.ru,hajm:r.hajm??null,tirads:r.tirads??null,tugun_mm:r.tugun_mm??null,kop_tugun:!!r.kop_tugun,ait:!!r.ait,tab:!!r.tab,otkir:!!r.otkir}:(st?null:((X_LAST&&X_LAST.usiR)||null))}catch(e){}
+    x.usiR=r&&!r.matndan?{xulosa:r.xulosa||'',xulosa_ru:r.xulosa_ru||'',tavsiya:r.tavsiya||'',tavsiya_ru:r.tavsiya_ru||'',qisqa:r.qisqa||'',qisqa_ru:r.qisqa_ru||'',ru:!!r.ru,hajm:r.hajm??null,tirads:r.tirads??null,tugun_mm:r.tugun_mm??null,kop_tugun:!!r.kop_tugun,ait:!!r.ait,diffuz:!!r.diffuz,par:r.par||null,tab:!!r.tab,otkir:!!r.otkir}:(st?null:((X_LAST&&X_LAST.usiR)||null))}catch(e){}
   try{x.tz=window.tezkorState?window.tezkorState.get():((X_LAST&&X_LAST.tz)||null)}catch(e){}
   /* Тезкор 5.8 эслатма назоратчиси: беморга чиқарилмаган жумлалар ва сабаби — қабул билан бирга базада қолади (кейин текшириш учун) */
   /* Tezkor 5.9: «Тасдиқланган ташхис: …» қаторлари — қабулда аввалдан даволанаётган касалликлар рўйхати (базада алоҳида) */
@@ -2428,6 +2432,7 @@ function xGet(){const x={usi:null,tz:null};
   return x}
 function xApply(){const x=X_LAST||{};
   try{const U=window.TiroidUSI;if(U&&U.state){const s=Object.assign(USI_DEF(),x.usi&&typeof x.usi==='object'?clone(x.usi):{});
+      /* 5.16.0 гача сақланган қабул: «АИТ белгилари» (ait) → «Паренхима» (par) */if(x.usi&&typeof x.usi==='object'&&!x.usi.par){const a=x.usi.ait||{};s.par={str:a.exo||a.soxta||a.qon?'notekis':'',exo:a.exo?'past':'',kont:'',qon:a.qon?'kuchli':'',soxta:a.soxta?1:0}}
       for(const k of Object.keys(USI_DEF()))if(k in s)U.state[k]=s[k];
       if(U.draw)U.draw();if(x.usi&&x.usi.on&&U.sync)U.sync();else window.TIROID_USI=null;
       /* 5.15 гача [УЗИ] қатори «Объектив» майдонида эди — энди «Бошқа натижалар» да; эски қабулдаги нусха олиб ташланади */

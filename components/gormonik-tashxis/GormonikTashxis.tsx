@@ -22,6 +22,7 @@ import BirthYearPicker from './BirthYearPicker';
 import TasdiqChips from './TasdiqChips';
 import TiroidUziCard from './TiroidUziCard';
 import TezkorDrugSearch from './TezkorDrugSearch';
+import TezkorOptions from './TezkorOptions';
 import HamshiraAnamnezCard from './HamshiraAnamnezCard';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
@@ -583,6 +584,8 @@ function GormonikTashxis() {
               <span className="hint" id="tm_warn" />
               <span className="hint" title="Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.">Режа: ташхис, босқич, асоратлар, хавф омиллари, дорилар, овқатланиш, ҳаракат, уйқу, назорат ва қайта кўрик санаси.</span>
             </div>
+            {/* Тезкор 5.16: клиника танловлари (базада) — фақат бош шифокорга кўринади */}
+            <TezkorOptions />
           </form>
 
           {/* Шикоят шаблонлари — модаллар формадан ташқарида (майдонлари бемор маълумотига қўшилмасин) */}
