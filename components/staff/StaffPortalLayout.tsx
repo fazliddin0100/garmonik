@@ -44,6 +44,7 @@ import {
 import OnlineNavbatCountBadge from '@/components/appointment-requests/OnlineNavbatCountBadge';
 import { MonitoringNavBadge, MonitoringReminderToast } from '@/components/strict-monitoring/MonitoringNotices';
 import { useNewOnlineQueueCount } from '@/hooks/useNewOnlineQueueCount';
+import { useTashxisEditor } from '@/hooks/useTashxisEditor';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -222,6 +223,8 @@ function StaffPortalNavItems({
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
   const newOnlineCount = useNewOnlineQueueCount(showOnlineNavbatBadge);
+  // «Шифокорлар фаолияти» — фақат бош шифокор (муҳаррир) учун, «Қатъий назорат» дан кейин
+  const showDoctorActivityNav = useTashxisEditor(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
 
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [
     { view: 'home', label: 'Bosh sahifa', icon: Home },
@@ -245,6 +248,9 @@ function StaffPortalNavItems({
     : []),
     ...(showStrictMonitoringNav ?
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
+    ...(showDoctorActivityNav ?
+      [{ view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 }]
     : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
@@ -325,6 +331,8 @@ function StaffPortalMobileNav({
   const pathname = usePathname();
   const portalNav = useStaffPortalViewOptional();
   const newOnlineCount = useNewOnlineQueueCount(showOnlineNavbatBadge);
+  // «Шифокорлар фаолияти» — фақат бош шифокор (муҳаррир) учун, «Қатъий назорат» дан кейин
+  const showDoctorActivityNav = useTashxisEditor(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
 
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [
     { view: 'home', label: 'Bosh', icon: Home },
@@ -348,6 +356,9 @@ function StaffPortalMobileNav({
     : []),
     ...(showStrictMonitoringNav ?
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
+    : []),
+    ...(showDoctorActivityNav ?
+      [{ view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 }]
     : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
@@ -433,7 +444,7 @@ function StaffPortalShell({
   // Шифокор кабинети: «Ташхис ва даво» ва «Қатъий назорат» экраннинг бутун энини эгаллайди
   const wideView =
     portalNav?.patientsMode === 'doctor' &&
-    ['home', 'tahlil-buyurtmasi', 'nazorat'].includes(portalNav.view);
+    ['home', 'tahlil-buyurtmasi', 'nazorat', 'faoliyat'].includes(portalNav.view);
   const base =
     session.kind === 'staff' ? staffHomePath(session.role) : session.basePath;
   const NavIcon =

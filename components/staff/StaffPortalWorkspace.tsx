@@ -13,6 +13,7 @@ import StaffRoleDashboard from '@/components/staff/StaffRoleDashboard';
 import GormonikTashxis from '@/components/gormonik-tashxis/GormonikTashxis';
 import StrictMonitoringPanel from '@/components/strict-monitoring/StrictMonitoringPanel';
 import HamshiraAnamnezPanel from '@/components/hamshira/HamshiraAnamnezPanel';
+import DoctorActivityReport from '@/components/gormonik-tashxis/DoctorActivityReport';
 import { requestOpenPatient } from '@/lib/strict-monitoring/api-client';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
@@ -184,6 +185,21 @@ export default function StaffPortalWorkspace() {
             : undefined
           }
         />
+      );
+    case 'faoliyat':
+      // Бош шифокор ҳисоботи — «Ташхис ва даво» нинг мавжуд кўриниши (gt-root) ичида; рухсатни API текширади
+      if (patientsMode !== 'doctor') return null;
+      return (
+        <div className="gt-root">
+          <main className="gt-main">
+            <DoctorActivityReport
+              onOpenPatient={(patientId) => {
+                requestOpenPatient(patientId);
+                openView('home');
+              }}
+            />
+          </main>
+        </div>
       );
     case 'anamnez':
       return <HamshiraAnamnezPanel />;

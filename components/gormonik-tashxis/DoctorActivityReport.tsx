@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * «Шифокорлар фаолияти» — бош шифокор ҳисоботи («Назорат» бўлимида, фақат муҳаррирга).
+ * «Шифокорлар фаолияти» — бош шифокор ҳисоботи (чап менюда «Қатъий назорат» дан кейин, фақат муҳаррирга).
  * Ҳар бир шифокор ва филиал бўйича: нечта бемор/қабул, қандай ташхис қўйилган, камчиликлар ва ютуқлар.
  * Маълумот базадан (/api/doctor/gormonik-tashxis/activity) ўқилади; кўриниш — бўлимдаги мавжуд карта ва жадвал стили, янги ранг/стил йўқ.
  */
@@ -24,7 +24,7 @@ const iso = (d: Date) =>
 const fmt = (s: string) =>
   new Date(s).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
 
-export default function DoctorActivityReport() {
+export default function DoctorActivityReport({ onOpenPatient }: { onOpenPatient?: (patientId: string) => void } = {}) {
   const [canEdit, setCanEdit] = useState(false);
   const [from, setFrom] = useState(() => { const d = new Date(); d.setDate(1); return iso(d); });
   const [to, setTo] = useState(() => iso(new Date()));
@@ -69,6 +69,7 @@ export default function DoctorActivityReport() {
   if (!canEdit) return null;
 
   const openPatient = (patientId: string) => {
+    if (onOpenPatient) return onOpenPatient(patientId);
     requestOpenPatient(patientId);
     document.querySelector<HTMLButtonElement>('.gt-root [data-tab="pat"]')?.click();
   };

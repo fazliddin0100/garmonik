@@ -8,6 +8,7 @@ export type StaffPortalViewId =
   | 'joylar'
   | 'tahlil-buyurtmasi'
   | 'nazorat'
+  | 'faoliyat'
   | 'anamnez';
 
 export const STAFF_PORTAL_INITIAL_VIEW_KEY = 'garmonik-staff-portal-initial-view';
@@ -30,6 +31,7 @@ export const STAFF_PORTAL_VIEW_META: Record<StaffPortalViewId, StaffPortalViewMe
     joylar: { title: 'Gormonik Plus', segment: 'joylar' },
     'tahlil-buyurtmasi': { title: 'Gormonik Plus', segment: 'tahlil-buyurtmasi' },
     nazorat: { title: 'Қатъий назорат', segment: 'nazorat' },
+    faoliyat: { title: 'Шифокорлар фаолияти', segment: 'faoliyat' },
     anamnez: { title: 'Ҳамшира анамнези', segment: 'anamnez' },
   };
 
