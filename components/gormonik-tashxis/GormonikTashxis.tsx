@@ -23,6 +23,7 @@ import TasdiqChips from './TasdiqChips';
 import TiroidUziCard from './TiroidUziCard';
 import TezkorDrugSearch from './TezkorDrugSearch';
 import TezkorOptions from './TezkorOptions';
+import DoctorActivityReport from './DoctorActivityReport';
 import HamshiraAnamnezCard from './HamshiraAnamnezCard';
 import { loadImageDataUrl, loadTashxisLibs } from '@/lib/gormonik-tashxis/load-libs';
 import type { LabOrderPayload } from '@/lib/gormonik-tashxis/legacy-app';
@@ -1113,6 +1114,8 @@ function GormonikTashxis() {
 
         {/* ============================= Назорат ============================= */}
         <section id="rev" hidden>
+          {/* Бош шифокор ҳисоботи: шифокорлар ва филиаллар бўйича фаолият (базадан) */}
+          <DoctorActivityReport />
           <div className="card mb-4 px-[18px] py-4" id="tzj_box">
             <h3 className="mt-0 mb-1.5 flex items-center gap-2"><Zap className="size-4 text-gt-brand" aria-hidden />Тезкор журнали</h3>
             <p className="hint mt-0">Ҳар бир Word бланка — бир қатор (исмсиз): режим, протоколлар, МКБ, шифокор қўшган ва олиб ташлаган дорилар, огоҳлантиришлар. Ойда бир марта Excel га юкланг.</p>
