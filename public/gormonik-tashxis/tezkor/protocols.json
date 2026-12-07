@@ -194,7 +194,7 @@
        {
         "lab": "tsh",
         "op": "<=",
-        "qiymat": 4.0
+        "qiymat": 4.5
        },
        {
         "lab": "anti_tpo",
@@ -212,12 +212,77 @@
        {
         "lab": "tsh",
         "op": ">",
-        "qiymat": 4.0
+        "qiymat": 4.5
        },
        {
         "lab": "tsh",
         "op": "<=",
         "qiymat": 10
+       },
+       {
+        "any": [
+         {
+          "lab_yoq": "anti_tpo"
+         },
+         {
+          "lab": "anti_tpo",
+          "op": "<=",
+          "qiymat": 34
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "yosh": [
+           0,
+           64
+          ]
+         },
+         {
+          "lab": "tsh",
+          "op": ">",
+          "qiymat": 7
+         }
+        ]
+       }
+      ]
+     },
+     "matn": "Дастлабки: субклиник гипотиреоз (ТТГ {tsh}) — 6–12 ҳафтада ТТГ, эркин Т4 ва АТ-ТПО қайта",
+     "mkb": "E03.8"
+    },
+    {
+     "shart": {
+      "all": [
+       {
+        "lab": "tsh",
+        "op": ">",
+        "qiymat": 4.5
+       },
+       {
+        "lab": "tsh",
+        "op": "<=",
+        "qiymat": 10
+       },
+       {
+        "lab": "anti_tpo",
+        "op": ">",
+        "qiymat": 34
+       },
+       {
+        "any": [
+         {
+          "yosh": [
+           0,
+           64
+          ]
+         },
+         {
+          "lab": "tsh",
+          "op": ">",
+          "qiymat": 7
+         }
+        ]
        }
       ]
      },
