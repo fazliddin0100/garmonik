@@ -1,6 +1,7 @@
 'use client';
 
 import RoleAwareUserMenu from '@/components/auth/RoleAwareUserMenu';
+import DailyReportButton from '@/components/daily-reports/DailyReportButton';
 import { useHeadNurseView, type HeadNurseViewId } from '@/components/head-nurse/HeadNurseViewContext';
 import { staffHomePath } from '@/lib/staff-portal/staff-home';
 import { isStaffRole, STAFF_ROLE_LABELS, type StaffRole } from '@/lib/staff-portal/types';
@@ -123,6 +124,8 @@ export default function HeadNursePortalLayout({ children }: { children: ReactNod
                 {view === 'home' ? 'Bosh hamshira kabineti' : title}
               </h1>
             </div>
+            {/* Kunlik ish hisoboti — bosh shifokorga */}
+            <DailyReportButton className="mr-2 shrink-0" />
             <RoleAwareUserMenu />
           </div>
           <nav aria-label="Kabinet navigatsiyasi" className="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-[var(--workspace-soft)] px-3 py-2 md:hidden">

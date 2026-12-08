@@ -30,6 +30,7 @@ import {
   ShieldAlert,
   NotebookPen,
   ShieldCheck,
+  ClipboardCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -250,8 +251,14 @@ function StaffPortalNavItems({
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
     : []),
     ...(showDoctorActivityNav ?
-      [{ view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 }]
+      [
+        { view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 },
+        // Bosh shifokor: barcha rollarning kunlik hisobotlari tizim bilan solishtirilgan
+        { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
+      ]
     : []),
+    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi
+    ...(portalNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
@@ -358,8 +365,14 @@ function StaffPortalMobileNav({
       [{ view: 'nazorat' as const, label: "Qat'iy nazorat", icon: ShieldAlert }]
     : []),
     ...(showDoctorActivityNav ?
-      [{ view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 }]
+      [
+        { view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 },
+        // Bosh shifokor: barcha rollarning kunlik hisobotlari tizim bilan solishtirilgan
+        { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
+      ]
     : []),
+    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi
+    ...(portalNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
@@ -444,7 +457,7 @@ function StaffPortalShell({
   // Шифокор кабинети: «Ташхис ва даво» ва «Қатъий назорат» экраннинг бутун энини эгаллайди
   const wideView =
     portalNav?.patientsMode === 'doctor' &&
-    ['home', 'tahlil-buyurtmasi', 'nazorat', 'faoliyat'].includes(portalNav.view);
+    ['home', 'tahlil-buyurtmasi', 'nazorat', 'faoliyat', 'kunlik-hisobotlar'].includes(portalNav.view);
   const base =
     session.kind === 'staff' ? staffHomePath(session.role) : session.basePath;
   const NavIcon =

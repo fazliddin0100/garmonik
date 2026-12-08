@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/kassa/ui/page-header";
 import { CashierTopBar } from "@/components/kassa/cashier-top-bar";
 import { PaymentForm } from "@/components/kassa/payment/payment-form";
 import { CashierReportView } from "@/components/kassa/views/cashier-report-view";
+import DailyReportForm from "@/components/daily-reports/DailyReportForm";
 import { ReceiptsView } from "@/components/kassa/views/receipts-view";
 import { DebtsView } from "@/components/kassa/views/debts-view";
 import { ExpensesView } from "@/components/kassa/views/expenses-view";
@@ -94,6 +95,8 @@ function CashierWorkspaceContent({
             accent="sky"
           />
           <CashierReportView isActive={view === "report"} />
+          {/* Kun oxirida bosh shifokorga hisobot: tushum, rasxod, qoldiq — kassa yozuvlari bilan solishtiriladi */}
+          <DailyReportForm />
         </div>
       )}
       {visited.has("receipts") && (

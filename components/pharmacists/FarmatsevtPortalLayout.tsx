@@ -1,6 +1,7 @@
 'use client';
 
 import RoleAwareUserMenu from '@/components/auth/RoleAwareUserMenu';
+import DailyReportButton from '@/components/daily-reports/DailyReportButton';
 import { staffHomePath } from '@/lib/staff-portal/staff-home';
 import { isStaffRole, STAFF_ROLE_LABELS, type StaffRole } from '@/lib/staff-portal/types';
 import { Pill } from 'lucide-react';
@@ -97,6 +98,8 @@ export default function FarmatsevtPortalLayout({
             </span>
           </div>
         </div>
+        {/* Kunlik ish hisoboti — bosh shifokorga */}
+        <DailyReportButton className="mr-2 shrink-0" />
         <RoleAwareUserMenu />
       </header>
 

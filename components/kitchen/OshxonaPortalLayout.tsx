@@ -1,6 +1,7 @@
 'use client';
 
 import RoleAwareUserMenu from '@/components/auth/RoleAwareUserMenu';
+import DailyReportButton from '@/components/daily-reports/DailyReportButton';
 import { adminHomePathForRouteGroup } from '@/lib/admins/portal-routes';
 import { staffHomePath } from '@/lib/staff-portal/staff-home';
 import { isStaffRole, STAFF_ROLE_LABELS, type StaffRole } from '@/lib/staff-portal/types';
@@ -120,6 +121,8 @@ export default function OshxonaPortalLayout({
               </p>
             </div>
           </div>
+          {/* Kunlik ish hisoboti — bosh shifokorga */}
+          <DailyReportButton className="mr-2 shrink-0" />
           <RoleAwareUserMenu />
         </div>
       </header>
