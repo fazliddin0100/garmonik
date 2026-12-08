@@ -257,8 +257,8 @@ function StaffPortalNavItems({
         { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
       ]
     : []),
-    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi
-    ...(portalNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
+    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi (bosh shifokor topshirmaydi — qabul qiladi)
+    ...(portalNav && !showDoctorActivityNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
@@ -371,8 +371,8 @@ function StaffPortalMobileNav({
         { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
       ]
     : []),
-    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi
-    ...(portalNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
+    // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi (bosh shifokor topshirmaydi — qabul qiladi)
+    ...(portalNav && !showDoctorActivityNav ? [{ view: 'kunlik-hisobot' as const, label: 'Kunlik hisobot', icon: NotebookPen }] : []),
     ...(showNurseAnamnesisNav ?
       [{ view: 'anamnez' as const, label: 'Ҳамшира анамнези', icon: NotebookPen }]
     : []),
