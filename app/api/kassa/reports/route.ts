@@ -5,6 +5,7 @@ import { getDebtorsGrouped, getDebtStats } from "@/lib/kassa/debts";
 import { getExpenseDebtsGrouped, getExpenseDebtStats } from "@/lib/kassa/expense-debts";
 import {
   getRevenueReport,
+  getInvoiceLedger,
   getDailySeries,
   getHourlyBusyStats,
   getCashierComparison,
@@ -65,6 +66,7 @@ export async function GET(request: NextRequest) {
     debtors,
     expenseDebtStats,
     expenseDebts,
+    invoiceLedger,
   ] = await Promise.all([
     getRevenueReport({ start, end, cashierId }),
     getDailySeries(start, end, cashierId),
@@ -99,6 +101,7 @@ export async function GET(request: NextRequest) {
     session.role === "ADMIN" ? getDebtorsGrouped() : Promise.resolve([]),
     session.role === "ADMIN" ? getExpenseDebtStats() : Promise.resolve(null),
     session.role === "ADMIN" ? getExpenseDebtsGrouped() : Promise.resolve([]),
+    getInvoiceLedger({ start, end, cashierId }),
   ]);
 
   const financialSeries =
@@ -126,6 +129,7 @@ export async function GET(request: NextRequest) {
     start,
     end,
     revenue,
+    invoiceLedger,
     dailySeries,
     expenseDailySeries,
     financialSeries,

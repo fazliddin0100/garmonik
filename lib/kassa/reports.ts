@@ -6,8 +6,32 @@ import {
   allocatePaymentToServices,
   sumPaymentsByPlatform,
 } from "./invoice-payments";
-import { getDayRangeForDate, getDayRangeFromDateString, getLocalDateString } from "./date";
+import {
+  CLINIC_TIMEZONE,
+  getDayRangeForDate,
+  getDayRangeFromDateString,
+  getLocalDateString,
+} from "./date";
 import { toNumber } from "./utils";
+
+/*
+ * Pul hisobi bank tamoyillari bo'yicha:
+ *  - Summalar tiyinda (butun son) qo'shiladi — suzuvchi nuqta xatosi to'planmaydi.
+ *  - Hujjat (chek) va tranzaksiya (to'lov) alohida sanaladi.
+ *  - Kassa bo'yicha sverka: yangi cheklar to'lovi + eski qarz undiruvi − qaytarish = sof kirim.
+ */
+const toTiyin = (value: Parameters<typeof toNumber>[0]) => Math.round(toNumber(value) * 100);
+const fromTiyin = (tiyin: number) => tiyin / 100;
+
+/** Toshkent vaqti bo'yicha soat (0–23) — server qaysi zonada ishlashidan qat'i nazar. */
+const clinicHourFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: CLINIC_TIMEZONE,
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+function getClinicHour(date: Date) {
+  return Number(clinicHourFormatter.format(date)) % 24;
+}
 
 function getServiceReportKey(item: {
   serviceId: string;
@@ -178,19 +202,35 @@ export async function getRevenueReport(params: {
 
   const byPlatform = sumPaymentsByPlatform(payments);
 
-  let grandTotal = 0;
-  let grossTotal = 0;
-  let refundTotal = 0;
+  // Tiyinda yig'iladi; javobda so'mga qaytariladi.
+  let grandTiyin = 0;
+  let grossTiyin = 0;
+  let refundTiyin = 0;
+  // Sverka: kirim manbalari bo'yicha
+  let newInvoiceTiyin = 0;
+  let newInvoiceCount = 0;
+  let debtCollectionTiyin = 0;
+  let debtCollectionCount = 0;
+  let refundCount = 0;
   const incomeServices: Record<string, ServiceRevenueRow> = {};
   const refundServices: Record<string, ServiceRefundRow> = {};
 
   for (const payment of payments) {
     const paymentAmount = toNumber(payment.amount);
-    grandTotal += paymentAmount;
-    if (paymentAmount > 0) {
-      grossTotal += paymentAmount;
-    } else if (paymentAmount < 0) {
-      refundTotal += Math.abs(paymentAmount);
+    const paymentTiyin = toTiyin(payment.amount);
+    grandTiyin += paymentTiyin;
+    if (paymentTiyin > 0) {
+      grossTiyin += paymentTiyin;
+      if (payment.invoice.createdAt < params.start) {
+        debtCollectionTiyin += paymentTiyin;
+        debtCollectionCount += 1;
+      } else {
+        newInvoiceTiyin += paymentTiyin;
+        newInvoiceCount += 1;
+      }
+    } else if (paymentTiyin < 0) {
+      refundTiyin += Math.abs(paymentTiyin);
+      refundCount += 1;
     }
 
     const inv = payment.invoice;
@@ -249,10 +289,32 @@ export async function getRevenueReport(params: {
     params.start,
     params.end
   );
-  if (legacyRefundAdjustment > 0) {
-    grandTotal -= legacyRefundAdjustment;
-    refundTotal += legacyRefundAdjustment;
+  const legacyRefundTiyin = Math.round(legacyRefundAdjustment * 100);
+  if (legacyRefundTiyin > 0) {
+    grandTiyin -= legacyRefundTiyin;
+    refundTiyin += legacyRefundTiyin;
   }
+
+  const grandTotal = fromTiyin(grandTiyin);
+  const grossTotal = fromTiyin(grossTiyin);
+  const refundTotal = fromTiyin(refundTiyin);
+
+  // Kassa sverkasi (bank «oborot vedomosti» kabi): har bir so'm bitta manbaga tushadi.
+  const reconciliationTiyin = newInvoiceTiyin + debtCollectionTiyin - refundTiyin;
+  // Mustaqil nazorat: baza o'zi hisoblagan yig'indi bilan solishtiriladi.
+  const controlSum = await prisma.invoicePayment.aggregate({
+    where: paymentWhere,
+    _sum: { amount: true },
+  });
+  const controlTiyin = toTiyin(controlSum._sum.amount ?? 0) - legacyRefundTiyin;
+  const reconciliation = {
+    newInvoicePayments: { total: fromTiyin(newInvoiceTiyin), count: newInvoiceCount },
+    debtCollections: { total: fromTiyin(debtCollectionTiyin), count: debtCollectionCount },
+    refunds: { total: refundTotal, count: refundCount },
+    net: fromTiyin(reconciliationTiyin),
+    control: fromTiyin(controlTiyin),
+    balanced: reconciliationTiyin === grandTiyin && controlTiyin === grandTiyin,
+  };
 
   const topServices = Object.entries(incomeServices)
     .map(([key, service]) => ({
@@ -323,7 +385,109 @@ export async function getRevenueReport(params: {
     refundedServices,
     customServices,
     incomePayments,
+    /** Davrda to'lov kelib tushgan noyob cheklar soni */
     invoices: invoiceIds.size,
+    refundCount,
+    reconciliation,
+  };
+}
+
+/**
+ * Hujjatlar (cheklar) reyestri — davrda BERILGAN cheklar, to'langan-to'lanmaganidan qat'i nazar
+ * (hisoblash usuli / accrual). Kassa tushumidan (to'lovlardan) alohida yuritiladi.
+ *
+ * Har bir chek summasi to'liq taqsimlanadi:
+ *   Hisoblangan = Shu davrda to'langan + Davrdan keyin to'langan + Ochiq qarz
+ *               + Bekor qilingan qarz + Boshqa yopilgan (qaytarish/tuzatish)
+ */
+export async function getInvoiceLedger(params: {
+  start: Date;
+  end: Date;
+  cashierId?: string;
+}) {
+  const where: Prisma.InvoiceWhereInput = {
+    createdAt: { gte: params.start, lte: params.end },
+  };
+  if (params.cashierId) where.cashierId = params.cashierId;
+
+  const invoices = await prisma.invoice.findMany({
+    where,
+    select: {
+      invoiceNumber: true,
+      total: true,
+      amountPaid: true,
+      balanceDue: true,
+      status: true,
+      payments: { select: { amount: true, createdAt: true } },
+    },
+  });
+
+  let billed = 0;
+  let paidInPeriod = 0;
+  let paidAfter = 0;
+  let openDebt = 0;
+  let cancelledDebt = 0;
+  let otherClosed = 0;
+  /** Chekdagi «to'langan» maydoni to'lovlar yig'indisiga mos kelmaydigan cheklar */
+  const integrityIssues: number[] = [];
+  const byStatus = {
+    paid: 0,
+    partiallyPaid: 0,
+    unpaid: 0,
+    cancelled: 0,
+    refunded: 0,
+  };
+
+  for (const inv of invoices) {
+    const total = toTiyin(inv.total);
+    billed += total;
+
+    let positive = 0;
+    let positiveInPeriod = 0;
+    for (const p of inv.payments) {
+      const t = toTiyin(p.amount);
+      if (t <= 0) continue;
+      positive += t;
+      if (p.createdAt <= params.end) positiveInPeriod += t;
+    }
+    paidInPeriod += positiveInPeriod;
+
+    if (inv.payments.length > 0) {
+      const net = inv.payments.reduce((sum, p) => sum + toTiyin(p.amount), 0);
+      if (net !== toTiyin(inv.amountPaid)) integrityIssues.push(inv.invoiceNumber);
+    }
+    paidAfter += positive - positiveInPeriod;
+
+    const remainder = total - positive;
+    if (inv.status === "PARTIALLY_PAID" || inv.status === "PENDING") {
+      const due = toTiyin(inv.balanceDue);
+      openDebt += due;
+      otherClosed += remainder - due;
+    } else if (inv.status === "CANCELLED") {
+      cancelledDebt += remainder;
+    } else {
+      otherClosed += remainder;
+    }
+
+    if (inv.status === "CANCELLED") byStatus.cancelled += 1;
+    else if (inv.status === "REFUNDED") byStatus.refunded += 1;
+    else if (inv.status === "PAID") byStatus.paid += 1;
+    else if (positive === 0) byStatus.unpaid += 1;
+    else byStatus.partiallyPaid += 1;
+  }
+
+  const count = invoices.length;
+  return {
+    count,
+    byStatus,
+    billed: fromTiyin(billed),
+    paidInPeriod: fromTiyin(paidInPeriod),
+    paidAfter: fromTiyin(paidAfter),
+    openDebt: fromTiyin(openDebt),
+    cancelledDebt: fromTiyin(cancelledDebt),
+    otherClosed: fromTiyin(otherClosed),
+    averageInvoice: count > 0 ? fromTiyin(Math.round(billed / count)) : 0,
+    integrityIssues: integrityIssues.sort((a, b) => a - b),
   };
 }
 
@@ -346,12 +510,12 @@ export async function getDailySeries(
   const map = new Map<string, number>();
   for (const payment of payments) {
     const key = getLocalDateString(payment.createdAt);
-    map.set(key, (map.get(key) ?? 0) + toNumber(payment.amount));
+    map.set(key, (map.get(key) ?? 0) + toTiyin(payment.amount));
   }
 
   return Array.from(map.entries()).map(([date, revenue]) => ({
     date,
-    revenue,
+    revenue: fromTiyin(revenue),
   }));
 }
 
@@ -369,38 +533,65 @@ export async function getHourlyBusyStats(start: Date, end: Date) {
   }));
 
   for (const payment of payments) {
-    const h = payment.createdAt.getHours();
-    hours[h].count += 1;
+    hours[getClinicHour(payment.createdAt)].count += 1;
   }
 
   return hours;
 }
 
 export async function getCashierComparison(start: Date, end: Date) {
-  const grouped = await prisma.invoicePayment.groupBy({
-    by: ["cashierId"],
-    where: {
-      createdAt: { gte: start, lte: end },
-    },
-    _sum: { amount: true },
-    _count: true,
-  });
+  const [payments, issued] = await Promise.all([
+    prisma.invoicePayment.findMany({
+      where: { createdAt: { gte: start, lte: end } },
+      select: { cashierId: true, amount: true },
+    }),
+    prisma.invoice.groupBy({
+      by: ["cashierId"],
+      where: { createdAt: { gte: start, lte: end } },
+      _count: true,
+    }),
+  ]);
+
+  type Row = { net: number; payments: number; refunds: number; issued: number };
+  const rows = new Map<string, Row>();
+  const row = (id: string) => {
+    let r = rows.get(id);
+    if (!r) {
+      r = { net: 0, payments: 0, refunds: 0, issued: 0 };
+      rows.set(id, r);
+    }
+    return r;
+  };
+
+  for (const p of payments) {
+    const t = toTiyin(p.amount);
+    const r = row(p.cashierId);
+    r.net += t;
+    if (t > 0) r.payments += 1;
+    else if (t < 0) r.refunds += 1;
+  }
+  for (const g of issued) {
+    row(g.cashierId).issued = g._count;
+  }
 
   const cashiers = await prisma.user.findMany({
-    where: { id: { in: grouped.map((g) => g.cashierId) } },
+    where: { id: { in: Array.from(rows.keys()) } },
     select: { id: true, fullName: true },
   });
+  const nameMap = Object.fromEntries(cashiers.map((c) => [c.id, c.fullName]));
 
-  const nameMap = Object.fromEntries(
-    cashiers.map((c) => [c.id, c.fullName])
-  );
-
-  return grouped.map((g) => ({
-    cashierId: g.cashierId,
-    cashierName: nameMap[g.cashierId] ?? "Noma'lum",
-    total: toNumber(g._sum.amount ?? 0),
-    count: g._count,
-  }));
+  return Array.from(rows.entries())
+    .map(([cashierId, r]) => ({
+      cashierId,
+      cashierName: nameMap[cashierId] ?? "Noma'lum",
+      total: fromTiyin(r.net),
+      /** Musbat to'lovlar (tranzaksiyalar) soni */
+      count: r.payments,
+      refundCount: r.refunds,
+      /** Shu kassir davrda bergan cheklar soni */
+      invoiceCount: r.issued,
+    }))
+    .sort((a, b) => b.total - a.total);
 }
 
 export async function getExpenseReport(start: Date, end: Date) {
@@ -440,7 +631,7 @@ export async function getExpenseReport(start: Date, end: Date) {
 
   for (const e of expenses) {
     const amt = toNumber(e.amount);
-    totalCommitted += amt;
+    totalCommitted += toTiyin(e.amount);
     const label =
       e.category === "Boshqa" && e.categoryDetail
         ? `Boshqa: ${e.categoryDetail}`
@@ -452,10 +643,11 @@ export async function getExpenseReport(start: Date, end: Date) {
     .map(([name, amount]) => ({ name, amount }))
     .sort((a, b) => b.amount - a.amount);
 
-  let totalPaid = 0;
+  let totalPaidTiyin = 0;
   for (const payment of payments) {
-    totalPaid += toNumber(payment.amount);
+    totalPaidTiyin += toTiyin(payment.amount);
   }
+  const totalPaid = fromTiyin(totalPaidTiyin);
 
   const byPlatform = sumPaymentsByPlatform(payments);
   const transactionCount = payments.length;
@@ -480,7 +672,7 @@ export async function getExpenseReport(start: Date, end: Date) {
     transactionCount,
     averagePayment,
     total: totalPaid,
-    totalCommitted,
+    totalCommitted: fromTiyin(totalCommitted),
     totalPaid,
     paymentHistory,
     openDebt: {
@@ -500,10 +692,10 @@ export async function getExpenseDailySeries(start: Date, end: Date) {
   const map = new Map<string, number>();
   for (const payment of payments) {
     const key = getLocalDateString(payment.createdAt);
-    map.set(key, (map.get(key) ?? 0) + toNumber(payment.amount));
+    map.set(key, (map.get(key) ?? 0) + toTiyin(payment.amount));
   }
 
-  return Array.from(map.entries()).map(([date, expense]) => ({ date, expense }));
+  return Array.from(map.entries()).map(([date, expense]) => ({ date, expense: fromTiyin(expense) }));
 }
 
 export async function getPeriodDebtSummary(start: Date, end: Date) {

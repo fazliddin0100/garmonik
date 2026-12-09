@@ -9,6 +9,7 @@ type ReportPayload = {
   start: string;
   end: string;
   date?: string | { from: string; to: string };
+  invoiceLedger?: { count: number; billed: number; averageInvoice: number };
   revenue: {
     grandTotal: number;
     transactionCount: number;
@@ -68,7 +69,14 @@ export function exportReportExcel(data: ReportPayload, clinicName: string) {
     ["Chiqim (xarajatlar)", expenseTotal],
     ["Bugungi qarzdorlik", debtTotal],
     ["Sof foyda / zarar", profit],
-    ["Tranzaksiyalar soni", data.revenue.transactionCount],
+    ...(data.invoiceLedger
+      ? ([
+          ["Berilgan cheklar soni", data.invoiceLedger.count],
+          ["Cheklar summasi (hisoblangan)", data.invoiceLedger.billed],
+          ["O'rtacha chek summasi", data.invoiceLedger.averageInvoice],
+        ] as Array<[string, number]>)
+      : []),
+    ["To'lovlar (tranzaksiyalar) soni", data.revenue.transactionCount],
     ["O'rtacha to'lov", data.revenue.averagePayment],
   ];
 
@@ -150,7 +158,14 @@ export function exportReportPdf(data: ReportPayload, clinicName: string) {
       ["Chiqim (bugungi xarajatlar)", formatMoney(expenseTotal)],
       ["Bugungi qarzdorlik", formatMoney(debtTotal)],
       ["Sof foyda / zarar", formatMoney(profit)],
-      ["Tranzaksiyalar soni", String(data.revenue.transactionCount)],
+      ...(data.invoiceLedger
+        ? [
+            ["Berilgan cheklar soni", String(data.invoiceLedger.count)],
+            ["Cheklar summasi (hisoblangan)", formatMoney(data.invoiceLedger.billed)],
+            ["O'rtacha chek summasi", formatMoney(data.invoiceLedger.averageInvoice)],
+          ]
+        : []),
+      ["To'lovlar (tranzaksiyalar) soni", String(data.revenue.transactionCount)],
       ["O'rtacha to'lov", formatMoney(data.revenue.averagePayment)],
     ],
     theme: "striped",

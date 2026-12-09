@@ -378,13 +378,18 @@ export function sumPaymentsByPlatform(
     CUSTOM: { total: 0, count: 0 },
   };
 
+  // Tiyinda (butun son) yig'iladi — suzuvchi nuqta xatosi to'planmasin.
+  const tiyin: Partial<Record<PaymentPlatform, number>> = {};
   for (const payment of payments) {
     const platform = payment.paymentType.platform;
-    const amount = toNumber(payment.amount);
-    byPlatform[platform].total += amount;
-    if (amount > 0) {
+    const amountTiyin = Math.round(toNumber(payment.amount) * 100);
+    tiyin[platform] = (tiyin[platform] ?? 0) + amountTiyin;
+    if (amountTiyin > 0) {
       byPlatform[platform].count += 1;
     }
+  }
+  for (const [platform, value] of Object.entries(tiyin) as Array<[PaymentPlatform, number]>) {
+    byPlatform[platform].total = value / 100;
   }
 
   return byPlatform;

@@ -57,6 +57,11 @@ import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
 import { PERIOD_OPTIONS, PLATFORM_LABELS } from "./report-utils";
 import { ReportDayCalendar } from "./report-day-calendar";
 import {
+  ReconciliationPanel,
+  type CashReconciliation,
+  type InvoiceLedger,
+} from "./reconciliation-panel";
+import {
   IncomePaymentsTable,
   PaymentMethodCards,
   ReportCategoryPicker,
@@ -230,6 +235,7 @@ export function ReportsDashboard() {
   }
 
   const revenue = data.revenue as {
+    reconciliation?: CashReconciliation;
     grandTotal: number;
     grossTotal?: number;
     refundTotal?: number;
@@ -315,7 +321,14 @@ export function ReportsDashboard() {
 
   const hourly = (data.hourly as Array<{ hour: string; count: number }>) || [];
   const cashiers =
-    (data.cashiers as Array<{ cashierName: string; total: number; count: number }>) || [];
+    (data.cashiers as Array<{
+      cashierName: string;
+      total: number;
+      count: number;
+      refundCount?: number;
+      invoiceCount?: number;
+    }>) || [];
+  const ledger = data.invoiceLedger as InvoiceLedger | undefined;
 
   const incomePlatforms = Object.entries(revenue.byPlatform).filter(([, v]) => v.count > 0);
 
@@ -511,7 +524,7 @@ export function ReportsDashboard() {
                 Kirim
               </span>
               <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 rounded px-1.5 py-0.2">
-                {revenue.transactionCount} ta
+                {revenue.transactionCount} ta to&apos;lov
               </span>
             </div>
             <p className="text-base font-bold text-slate-900 tabular-nums leading-tight truncate">
@@ -638,7 +651,8 @@ export function ReportsDashboard() {
                     {formatMoney(revenue.grandTotal)}
                   </p>
                   <p className="text-[10px] text-emerald-700/80 font-medium">
-                    {revenue.transactionCount} ta chek
+                    {ledger ? `${ledger.count} ta chek · ` : ""}
+                    {revenue.transactionCount} ta to&apos;lov
                   </p>
                 </div>
 
@@ -714,6 +728,12 @@ export function ReportsDashboard() {
       {/* ─── 5. TAB 1: UMUMIY KO'RINISH (OVERVIEW) ───────────────────────── */}
       {isOverview && (
         <div className="space-y-6">
+          <ReconciliationPanel
+            ledger={ledger}
+            reconciliation={revenue.reconciliation}
+            grandTotal={revenue.grandTotal}
+          />
+
           {/* Kirim va Chiqim Dinamikasi (Katta zamonaviy moliyaviy grafik) */}
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100">
@@ -1075,7 +1095,9 @@ export function ReportsDashboard() {
                           <div>
                             <p className="text-xs font-bold text-slate-900">{c.cashierName}</p>
                             <p className="text-[11px] text-muted-foreground">
-                              {c.count} ta chek rasmiylashtirilgan
+                              {c.invoiceCount != null ? `${c.invoiceCount} ta chek berdi · ` : ""}
+                              {c.count} ta to&apos;lov
+                              {c.refundCount ? ` · ${c.refundCount} ta qaytarish` : ""}
                             </p>
                           </div>
                         </div>
@@ -1152,16 +1174,21 @@ export function ReportsDashboard() {
               </div>
 
               <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Tranzaksiyalar soni</p>
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Cheklar / to&apos;lovlar</p>
                 <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
-                  {revenue.transactionCount} ta chek
+                  {ledger ? `${ledger.count} ta chek` : `${revenue.transactionCount} ta to'lov`}
                 </p>
+                {ledger ? (
+                  <p className="text-[11px] text-muted-foreground tabular-nums">
+                    {revenue.transactionCount} ta to&apos;lov
+                  </p>
+                ) : null}
               </div>
 
               <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">O&apos;rtacha chek summasi</p>
                 <p className="mt-1.5 text-xl font-black text-slate-900 tabular-nums">
-                  {formatMoney(revenue.averagePayment)}
+                  {formatMoney(ledger ? ledger.averageInvoice : revenue.averagePayment)}
                 </p>
               </div>
             </div>
