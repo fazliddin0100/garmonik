@@ -6,7 +6,7 @@
     "dev": "next dev",
     "dev:kill-stale": "powershell -ExecutionPolicy Bypass -File scripts/merge/kill-stale-next-dev.ps1",
     "dev:webpack": "next dev --webpack",
-    "build": "next build && node scripts/build-standalone.mjs",
+    "build": "node scripts/merge/prisma-generate-kassa.mjs && next build && node scripts/build-standalone.mjs",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "tsx scripts/apply-supabase-migrations.ts",
