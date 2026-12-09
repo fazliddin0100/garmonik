@@ -50,6 +50,7 @@ const paymentSchema = z.object({
   type: z.literal("payment"),
   paymentId: z.string(),
   amount: z.number().min(0),
+  reason: z.string().trim().min(3, "Tuzatish sababini yozing").max(500),
 });
 
 const invoiceSchema = z.object({
@@ -79,7 +80,11 @@ export async function PATCH(request: NextRequest) {
       if (!oldPayment) {
         throw new KassaUserError("To'lov topilmadi", 404);
       }
-      const invoice = await correctInvoicePaymentAmount(body.paymentId, body.amount);
+      const { invoice, correction } = await correctInvoicePaymentAmount(
+        body.paymentId,
+        body.amount,
+        { reason: body.reason, adminId: session.id }
+      );
       await logAudit(
         session.id,
         "ADMIN_CORRECT_INCOME_PAYMENT",
@@ -89,17 +94,23 @@ export async function PATCH(request: NextRequest) {
         JSON.stringify({
           invoiceId: oldPayment.invoiceId,
           invoiceNumber: invoice.invoiceNumber,
+          storno: true,
+          reason: body.reason,
+          originalPaymentAmount: toNumber(oldPayment.amount),
+          accountingDate: correction.accountingDate,
+          closedMonth: correction.closedMonth,
           old: {
-            paymentAmount: toNumber(oldPayment.amount),
+            paymentAmount: correction.previousAmount,
             invoice: invoiceAmounts(oldPayment.invoice),
           },
           new: {
-            paymentAmount: body.amount,
+            paymentAmount: correction.newAmount,
+            delta: correction.delta,
             invoice: invoiceAmounts(invoice),
           },
         })
       );
-      return NextResponse.json(invoice);
+      return NextResponse.json({ ...invoice, correction });
     }
 
     const oldInvoice = await prisma.invoice.findUnique({ where: { id: body.invoiceId } });
@@ -132,7 +143,10 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json(invoice);
   } catch (e) {
     if (e instanceof z.ZodError) {
-      return NextResponse.json({ error: "Noto'g'ri ma'lumot" }, { status: 400 });
+      return NextResponse.json(
+        { error: e.issues[0]?.message || "Noto'g'ri ma'lumot" },
+        { status: 400 }
+      );
     }
     return kassaErrorResponse(e, "Saqlashda xatolik", "PATCH /api/kassa/admin/corrections/income failed");
   }

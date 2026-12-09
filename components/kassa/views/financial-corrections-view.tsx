@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "@/components/kassa/ui/select";
 import { ReportDayCalendar } from "@/components/kassa/reports/report-day-calendar";
+import { PeriodClosePanel } from "@/components/kassa/views/period-close-panel";
 import {
   EXPENSE_CATEGORIES,
   OTHER_EXPENSE_CATEGORY,
@@ -40,9 +41,51 @@ import {
 import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
 import { cn, formatDate, formatMoney, parseApiJson, toNumber } from "@/lib/kassa/utils";
 
+type CorrectionEntry = {
+  id: string;
+  delta: number;
+  reason: string | null;
+  accountingDate: string;
+  createdByName?: string | null;
+};
+
+type CorrectionResult = {
+  previousAmount: number;
+  newAmount: number;
+  delta: number;
+  accountingDate: string;
+  closedMonth: boolean;
+};
+
+function correctionMessage(base: string, c?: CorrectionResult | null) {
+  if (!c) return base;
+  const sign = c.delta > 0 ? "+" : "−";
+  const when = c.closedMonth
+    ? `oy yopilgani uchun bugungi sanaga (${formatDate(c.accountingDate)}) yozildi`
+    : `asl to'lov sanasiga (${formatDate(c.accountingDate)}) yozildi`;
+  return `${base}: ${formatMoney(c.previousAmount)} → ${formatMoney(c.newAmount)} (storno ${sign}${formatMoney(Math.abs(c.delta))}, ${when})`;
+}
+
+function CorrectionHistory({ entries }: { entries?: CorrectionEntry[] }) {
+  if (!entries || entries.length === 0) return null;
+  return (
+    <div className="mt-1 space-y-0.5 text-right">
+      {entries.map((c) => (
+        <p key={c.id} className="text-[10px] text-amber-700" title={c.reason ?? undefined}>
+          Tuzatish {c.delta > 0 ? "+" : "−"}
+          {formatMoney(Math.abs(c.delta))} · {formatDate(c.accountingDate)}
+          {c.createdByName ? ` · ${c.createdByName}` : ""}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 type IncomePayment = {
   id: string;
   amount: { toString(): string };
+  originalAmount?: number;
+  corrections?: CorrectionEntry[];
   createdAt: string;
   paymentType: { name: string };
   cashier: { fullName: string };
@@ -82,6 +125,8 @@ type ExpenseRow = {
   payments?: Array<{
     id: string;
     amount: { toString(): string };
+    originalAmount?: number;
+    corrections?: CorrectionEntry[];
     createdBy: { fullName: string };
     paymentType: { name: string };
   }>;
@@ -124,6 +169,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
   const [editDescription, setEditDescription] = useState("");
   const [editPayeeName, setEditPayeeName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [reasonInput, setReasonInput] = useState("");
 
   const branchName = useBranchName();
 
@@ -281,6 +327,7 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
     setEditPayeeName("");
     setError("");
     setSuccess("");
+    setReasonInput("");
   }
 
   function openExpenseEditor(expense: ExpenseRow) {
@@ -306,6 +353,10 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       setError("To'g'ri summa kiriting");
       return;
     }
+    if (reasonInput.trim().length < 3) {
+      setError("Tuzatish sababini yozing (kamida 3 belgi)");
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -317,11 +368,12 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
           type: "payment",
           paymentId: editingIncomePayment.id,
           amount,
+          reason: reasonInput.trim(),
         }),
       });
-      const data = await parseApiJson<{ error?: string }>(res);
+      const data = await parseApiJson<{ error?: string; correction?: CorrectionResult }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Kirim to'lovi muvaffaqiyatli yangilandi");
+      setSuccess(correctionMessage("Kirim to'lovi tuzatildi", data.correction));
       resetEditor();
       await loadIncome();
     } catch (e) {
@@ -395,6 +447,10 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       setError("Qisman to'lov uchun kimga qarz ekanligini kiriting");
       return;
     }
+    if (reasonInput.trim().length < 3) {
+      setError("Tuzatish sababini yozing (kamida 3 belgi)");
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -412,11 +468,12 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
           date: editDate,
           description: editDescription.trim() || null,
           payeeName: editWillHaveDebt ? editPayeeName.trim() : null,
+          reason: reasonInput.trim(),
         }),
       });
-      const data = await parseApiJson<{ error?: string }>(res);
+      const data = await parseApiJson<{ error?: string; correction?: CorrectionResult | null }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Xarajat muvaffaqiyatli yangilandi");
+      setSuccess(correctionMessage("Xarajat yangilandi", data.correction));
       resetEditor();
       await loadExpenses();
     } catch (e) {
@@ -433,6 +490,10 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
       setError("To'g'ri summa kiriting");
       return;
     }
+    if (reasonInput.trim().length < 3) {
+      setError("Tuzatish sababini yozing (kamida 3 belgi)");
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -444,11 +505,12 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
           type: "payment",
           paymentId: editingExpensePaymentId,
           amount,
+          reason: reasonInput.trim(),
         }),
       });
-      const data = await parseApiJson<{ error?: string }>(res);
+      const data = await parseApiJson<{ error?: string; correction?: CorrectionResult }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
-      setSuccess("Xarajat to'lovi muvaffaqiyatli yangilandi");
+      setSuccess(correctionMessage("Xarajat to'lovi tuzatildi", data.correction));
       resetEditor();
       await loadExpenses();
     } catch (e) {
@@ -541,6 +603,8 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
           </button>
         </div>
       )}
+
+      <PeriodClosePanel />
 
       {/* ─── 2. ASOSIY ISH MAYDONI: KALENDAR VA RO'YXAT ──────────────────── */}
       <div className="grid gap-4 lg:grid-cols-[minmax(260px,300px)_1fr]">
@@ -679,8 +743,15 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
 
                           <div className="flex flex-col items-end gap-1.5 shrink-0">
                             <span className="font-black text-emerald-700 tabular-nums text-sm">
+                              {payment.originalAmount != null &&
+                              Math.abs(payment.originalAmount - toNumber(payment.amount)) >= 0.01 ? (
+                                <span className="mr-1.5 text-[11px] font-semibold text-slate-400 line-through">
+                                  {formatMoney(payment.originalAmount)}
+                                </span>
+                              ) : null}
                               {formatMoney(payment.amount)}
                             </span>
+                            <CorrectionHistory entries={payment.corrections} />
                             <Button
                               type="button"
                               size="sm"
@@ -808,6 +879,20 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
                             onChange={(e) => setAmountInput(e.target.value)}
                             placeholder="Summani kiriting..."
                           />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Tuzatish sababi *</Label>
+                          <Input
+                            className="rounded-xl text-xs h-10"
+                            value={reasonInput}
+                            onChange={(e) => setReasonInput(e.target.value)}
+                            placeholder="Masalan: kassir 500 000 o'rniga 50 000 kiritgan"
+                            maxLength={500}
+                          />
+                          <p className="text-[10px] text-muted-foreground">
+                            Asl yozuv o&apos;zgarmaydi — farq alohida tuzatish (storno) bo&apos;lib yoziladi.
+                          </p>
                         </div>
 
                         <div className="flex items-center gap-2 pt-2">
@@ -959,9 +1044,20 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
                                   >
                                     <span className="text-[10px] text-slate-600">
                                       {payment.paymentType.name} · {payment.createdBy.fullName}
+                                      {payment.corrections && payment.corrections.length > 0 ? (
+                                        <span className="ml-1 text-amber-700">
+                                          · {payment.corrections.length} ta tuzatish
+                                        </span>
+                                      ) : null}
                                     </span>
                                     <div className="flex items-center gap-2">
                                       <span className="font-bold text-slate-800 tabular-nums">
+                                        {payment.originalAmount != null &&
+                                        Math.abs(payment.originalAmount - toNumber(payment.amount)) >= 0.01 ? (
+                                          <span className="mr-1 text-[10px] font-semibold text-slate-400 line-through">
+                                            {formatMoney(payment.originalAmount)}
+                                          </span>
+                                        ) : null}
                                         {formatMoney(payment.amount)}
                                       </span>
                                       <Button
@@ -1033,6 +1129,20 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
                             onChange={(e) => setAmountInput(e.target.value)}
                           />
                         </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Tuzatish sababi *</Label>
+                          <Input
+                            className="rounded-xl text-xs h-10"
+                            value={reasonInput}
+                            onChange={(e) => setReasonInput(e.target.value)}
+                            placeholder="Masalan: kassir 500 000 o'rniga 50 000 kiritgan"
+                            maxLength={500}
+                          />
+                          <p className="text-[10px] text-muted-foreground">
+                            Asl yozuv o&apos;zgarmaydi — farq alohida tuzatish (storno) bo&apos;lib yoziladi.
+                          </p>
+                        </div>
+
                         <div className="flex items-center gap-2 pt-2">
                           <Button
                             type="button"
@@ -1148,6 +1258,20 @@ export function FinancialCorrectionsView({ isActive = true }: { isActive?: boole
                             onChange={(e) => setEditDescription(e.target.value)}
                             placeholder="Qo'shimcha izoh..."
                           />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold">Tuzatish sababi *</Label>
+                          <Input
+                            className="rounded-xl text-xs h-10"
+                            value={reasonInput}
+                            onChange={(e) => setReasonInput(e.target.value)}
+                            placeholder="Masalan: kassir 500 000 o'rniga 50 000 kiritgan"
+                            maxLength={500}
+                          />
+                          <p className="text-[10px] text-muted-foreground">
+                            Asl yozuv o&apos;zgarmaydi — farq alohida tuzatish (storno) bo&apos;lib yoziladi.
+                          </p>
                         </div>
 
                         <div className="flex items-center gap-2 pt-2">

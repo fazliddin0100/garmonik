@@ -138,13 +138,34 @@ function buildMessage(
       return `${dateLabel} da ${actor} ${patient} ning qarzini bekor qildi. ${log.details || ""}`.trim();
     }
     case "ADMIN_CORRECT_INCOME_PAYMENT":
-      return `${dateLabel} da ${actor} kirim to'lov summasini tuzatdi. ${log.details || ""}`.trim();
+    case "ADMIN_CORRECT_EXPENSE_PAYMENT": {
+      const what =
+        log.action === "ADMIN_CORRECT_INCOME_PAYMENT" ? "kirim to'lovini" : "xarajat to'lovini";
+      const d = parsed as {
+        storno?: boolean;
+        reason?: string;
+        invoiceNumber?: number;
+        old?: { paymentAmount?: number };
+        new?: { paymentAmount?: number };
+        closedMonth?: boolean;
+      } | null;
+      if (d?.storno && typeof d.old?.paymentAmount === "number" && typeof d.new?.paymentAmount === "number") {
+        const chek = d.invoiceNumber ? ` (chek №${d.invoiceNumber})` : "";
+        const when = d.closedMonth ? " Oy yopilgan — tuzatish bugungi sanaga yozildi." : "";
+        return `${dateLabel} da ${actor} ${what}${chek} storno bilan tuzatdi: ${formatMoney(d.old.paymentAmount)} → ${formatMoney(d.new.paymentAmount)}. Sabab: ${d.reason || "—"}.${when}`;
+      }
+      return `${dateLabel} da ${actor} ${what} tuzatdi. ${log.details || ""}`.trim();
+    }
+    case "ADMIN_CLOSE_PERIOD":
+      return `${dateLabel} da ${actor} ${log.entityId ?? ""} oyini yopdi.`;
+    case "ADMIN_REOPEN_PERIOD": {
+      const reason = (parsed as { reason?: string } | null)?.reason;
+      return `${dateLabel} da ${actor} ${log.entityId ?? ""} oyini qayta ochdi. Sabab: ${reason || "—"}.`;
+    }
     case "ADMIN_CORRECT_INVOICE":
       return `${dateLabel} da ${actor} chek summasini tuzatdi. ${log.details || ""}`.trim();
     case "ADMIN_CORRECT_EXPENSE":
       return `${dateLabel} da ${actor} xarajat summasini tuzatdi. ${log.details || ""}`.trim();
-    case "ADMIN_CORRECT_EXPENSE_PAYMENT":
-      return `${dateLabel} da ${actor} xarajat to'lov summasini tuzatdi. ${log.details || ""}`.trim();
     case "LOGIN_SUCCESS":
       return `${dateLabel} da ${actor} tizimga kirdi.`;
     case "LOGOUT":

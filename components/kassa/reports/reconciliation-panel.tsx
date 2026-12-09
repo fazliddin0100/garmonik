@@ -26,6 +26,7 @@ export type CashReconciliation = {
   newInvoicePayments: { total: number; count: number };
   debtCollections: { total: number; count: number };
   refunds: { total: number; count: number };
+  corrections?: { total: number; count: number };
   net: number;
   control?: number;
   balanced: boolean;
@@ -198,6 +199,17 @@ export function ReconciliationPanel({
             amount={reconciliation.debtCollections.total}
             count={reconciliation.debtCollections.count}
           />
+          {reconciliation.corrections && reconciliation.corrections.count > 0 ? (
+            <Line
+              sign={reconciliation.corrections.total < 0 ? "−" : "+"}
+              label="Buxgalter tuzatishlari (storno)"
+              hint="Xato kiritilgan summalar — asl yozuv o'zgarmagan, farq alohida yozilgan"
+              amount={Math.abs(reconciliation.corrections.total)}
+              count={reconciliation.corrections.count}
+              unit="tuzatish"
+              tone={reconciliation.corrections.total < 0 ? "rose" : undefined}
+            />
+          ) : null}
           <Line
             sign="−"
             label="Bemorlarga qaytarilgan pul"

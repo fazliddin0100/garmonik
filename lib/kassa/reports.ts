@@ -147,7 +147,7 @@ async function getLegacyRefundAdjustment(start: Date, end: Date) {
     const negativePayment = await prisma.invoicePayment.findFirst({
       where: {
         invoiceId: log.entityId,
-        amount: { lt: 0 },
+        kind: "REFUND",
         createdAt: { gte: new Date(log.createdAt.getTime() - 60_000) },
       },
     });
@@ -155,7 +155,7 @@ async function getLegacyRefundAdjustment(start: Date, end: Date) {
 
     const [positiveSum, invoice] = await Promise.all([
       prisma.invoicePayment.aggregate({
-        where: { invoiceId: log.entityId, amount: { gt: 0 } },
+        where: { invoiceId: log.entityId, kind: { not: "REFUND" } },
         _sum: { amount: true },
       }),
       prisma.invoice.findUnique({
@@ -212,6 +212,8 @@ export async function getRevenueReport(params: {
   let debtCollectionTiyin = 0;
   let debtCollectionCount = 0;
   let refundCount = 0;
+  let correctionTiyin = 0;
+  let correctionCount = 0;
   const incomeServices: Record<string, ServiceRevenueRow> = {};
   const refundServices: Record<string, ServiceRefundRow> = {};
 
@@ -219,7 +221,13 @@ export async function getRevenueReport(params: {
     const paymentAmount = toNumber(payment.amount);
     const paymentTiyin = toTiyin(payment.amount);
     grandTiyin += paymentTiyin;
-    if (paymentTiyin > 0) {
+    const isCorrection = payment.kind === "CORRECTION";
+    const isRefundRow = payment.kind === "REFUND";
+    if (isCorrection) {
+      // Storno: tuzatish summasi (±) — alohida sverka qatori
+      correctionTiyin += paymentTiyin;
+      correctionCount += 1;
+    } else if (!isRefundRow && paymentTiyin > 0) {
       grossTiyin += paymentTiyin;
       if (payment.invoice.createdAt < params.start) {
         debtCollectionTiyin += paymentTiyin;
@@ -228,14 +236,14 @@ export async function getRevenueReport(params: {
         newInvoiceTiyin += paymentTiyin;
         newInvoiceCount += 1;
       }
-    } else if (paymentTiyin < 0) {
+    } else if (isRefundRow) {
       refundTiyin += Math.abs(paymentTiyin);
       refundCount += 1;
     }
 
     const inv = payment.invoice;
     const invTotal = toNumber(inv.total);
-    const isRefund = paymentAmount < 0;
+    const isRefund = isRefundRow;
     const allocationBase = isRefund ? Math.abs(paymentAmount) : paymentAmount;
     const allocations = allocatePaymentToServices(inv.items, invTotal, allocationBase);
 
@@ -259,6 +267,20 @@ export async function getRevenueReport(params: {
           refundedAt: payment.createdAt.toISOString(),
           paymentMethod: payment.paymentType.name,
         });
+        return;
+      }
+
+      if (isCorrection) {
+        // Tuzatish xizmat tushumini ± o'zgartiradi, alohida to'lovchi emas
+        if (incomeServices[key]) incomeServices[key].total += allocated;
+        else
+          incomeServices[key] = {
+            name,
+            count: 0,
+            total: allocated,
+            isCustom: Boolean(item.customLabel?.trim()),
+            payers: [],
+          };
         return;
       }
 
@@ -300,7 +322,8 @@ export async function getRevenueReport(params: {
   const refundTotal = fromTiyin(refundTiyin);
 
   // Kassa sverkasi (bank «oborot vedomosti» kabi): har bir so'm bitta manbaga tushadi.
-  const reconciliationTiyin = newInvoiceTiyin + debtCollectionTiyin - refundTiyin;
+  const reconciliationTiyin =
+    newInvoiceTiyin + debtCollectionTiyin + correctionTiyin - refundTiyin;
   // Mustaqil nazorat: baza o'zi hisoblagan yig'indi bilan solishtiriladi.
   const controlSum = await prisma.invoicePayment.aggregate({
     where: paymentWhere,
@@ -311,6 +334,7 @@ export async function getRevenueReport(params: {
     newInvoicePayments: { total: fromTiyin(newInvoiceTiyin), count: newInvoiceCount },
     debtCollections: { total: fromTiyin(debtCollectionTiyin), count: debtCollectionCount },
     refunds: { total: refundTotal, count: refundCount },
+    corrections: { total: fromTiyin(correctionTiyin), count: correctionCount },
     net: fromTiyin(reconciliationTiyin),
     control: fromTiyin(controlTiyin),
     balanced: reconciliationTiyin === grandTiyin && controlTiyin === grandTiyin,
@@ -346,25 +370,27 @@ export async function getRevenueReport(params: {
     }))
     .sort((a, b) => b.total - a.total);
 
-  const transactionCount = payments.filter(
-    (payment) => toNumber(payment.amount) > 0
-  ).length;
+  const isOriginalPayment = (payment: (typeof payments)[number]) =>
+    payment.kind === "PAYMENT" && toNumber(payment.amount) > 0;
+  const transactionCount = payments.filter(isOriginalPayment).length;
   const averagePayment =
     transactionCount > 0 ? grossTotal / transactionCount : 0;
 
   const invoiceIds = new Set(
-    payments
-      .filter((payment) => toNumber(payment.amount) > 0)
-      .map((payment) => payment.invoiceId)
+    payments.filter(isOriginalPayment).map((payment) => payment.invoiceId)
   );
 
+  // Asl to'lovlar + tuzatishlar (±) — ro'yxat yig'indisi kirimga teng (qaytarishlarsiz)
   const incomePayments: IncomePaymentRow[] = payments
-    .filter((payment) => toNumber(payment.amount) > 0)
+    .filter((payment) => isOriginalPayment(payment) || payment.kind === "CORRECTION")
     .map((payment) => ({
       id: payment.id,
       patientName: payment.invoice.patient.fullName,
       amount: toNumber(payment.amount),
-      paymentMethod: payment.paymentType.name,
+      paymentMethod:
+        payment.kind === "CORRECTION"
+          ? `Tuzatish${payment.reason ? `: ${payment.reason}` : ""}`
+          : payment.paymentType.name,
       platform: payment.paymentType.platform,
       paidAt: payment.createdAt.toISOString(),
       invoiceNumber: payment.invoice.invoiceNumber,
@@ -418,7 +444,7 @@ export async function getInvoiceLedger(params: {
       amountPaid: true,
       balanceDue: true,
       status: true,
-      payments: { select: { amount: true, createdAt: true } },
+      payments: { select: { amount: true, createdAt: true, kind: true } },
     },
   });
 
@@ -445,8 +471,9 @@ export async function getInvoiceLedger(params: {
     let positive = 0;
     let positiveInPeriod = 0;
     for (const p of inv.payments) {
+      // To'langan = asl to'lovlar + tuzatishlar (±); qaytarish alohida (yopilgan qism)
+      if (p.kind === "REFUND") continue;
       const t = toTiyin(p.amount);
-      if (t <= 0) continue;
       positive += t;
       if (p.createdAt <= params.end) positiveInPeriod += t;
     }
@@ -543,7 +570,7 @@ export async function getCashierComparison(start: Date, end: Date) {
   const [payments, issued] = await Promise.all([
     prisma.invoicePayment.findMany({
       where: { createdAt: { gte: start, lte: end } },
-      select: { cashierId: true, amount: true },
+      select: { cashierId: true, amount: true, kind: true },
     }),
     prisma.invoice.groupBy({
       by: ["cashierId"],
@@ -552,12 +579,18 @@ export async function getCashierComparison(start: Date, end: Date) {
     }),
   ]);
 
-  type Row = { net: number; payments: number; refunds: number; issued: number };
+  type Row = {
+    net: number;
+    payments: number;
+    refunds: number;
+    corrections: number;
+    issued: number;
+  };
   const rows = new Map<string, Row>();
   const row = (id: string) => {
     let r = rows.get(id);
     if (!r) {
-      r = { net: 0, payments: 0, refunds: 0, issued: 0 };
+      r = { net: 0, payments: 0, refunds: 0, corrections: 0, issued: 0 };
       rows.set(id, r);
     }
     return r;
@@ -567,8 +600,9 @@ export async function getCashierComparison(start: Date, end: Date) {
     const t = toTiyin(p.amount);
     const r = row(p.cashierId);
     r.net += t;
-    if (t > 0) r.payments += 1;
-    else if (t < 0) r.refunds += 1;
+    if (p.kind === "REFUND") r.refunds += 1;
+    else if (p.kind === "CORRECTION") r.corrections += 1;
+    else if (t > 0) r.payments += 1;
   }
   for (const g of issued) {
     row(g.cashierId).issued = g._count;
@@ -588,6 +622,8 @@ export async function getCashierComparison(start: Date, end: Date) {
       /** Musbat to'lovlar (tranzaksiyalar) soni */
       count: r.payments,
       refundCount: r.refunds,
+      /** Buxgalter shu kassir to'lovlariga kiritgan tuzatishlar soni */
+      correctionCount: r.corrections,
       /** Shu kassir davrda bergan cheklar soni */
       invoiceCount: r.issued,
     }))
@@ -650,7 +686,7 @@ export async function getExpenseReport(start: Date, end: Date) {
   const totalPaid = fromTiyin(totalPaidTiyin);
 
   const byPlatform = sumPaymentsByPlatform(payments);
-  const transactionCount = payments.length;
+  const transactionCount = payments.filter((p) => p.kind === "PAYMENT").length;
   const averagePayment = transactionCount > 0 ? totalPaid / transactionCount : 0;
 
   const paymentHistory = payments.map((p) => ({

@@ -69,7 +69,11 @@ export function InvoiceRefundsView({ isActive = true }: { isActive?: boolean }) 
   }, [load]);
 
   function paidPayments(invoice: RefundableInvoice) {
-    return invoice.payments.filter((payment) => toNumber(payment.amount) > 0);
+    return invoice.payments.filter(
+      (payment) =>
+        ((payment as { kind?: string }).kind ?? "PAYMENT") === "PAYMENT" &&
+        toNumber(payment.amount) > 0
+    );
   }
 
   function openRefund(invoice: RefundableInvoice, paymentId = "") {

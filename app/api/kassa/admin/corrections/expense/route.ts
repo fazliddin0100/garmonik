@@ -47,6 +47,7 @@ const expenseSchema = z
     date: z.string().min(1),
     description: z.string().optional().nullable(),
     payeeName: z.string().optional().nullable(),
+    reason: z.string().trim().min(3, "Tuzatish sababini yozing").max(500),
   })
   .superRefine((data, ctx) => {
     if (data.category === OTHER_EXPENSE_CATEGORY && !data.categoryDetail?.trim()) {
@@ -73,6 +74,7 @@ const paymentSchema = z.object({
   type: z.literal("payment"),
   paymentId: z.string(),
   amount: z.number().min(0),
+  reason: z.string().trim().min(3, "Tuzatish sababini yozing").max(500),
 });
 
 const patchSchema = z.union([expenseSchema, paymentSchema]);
@@ -105,7 +107,11 @@ export async function PATCH(request: NextRequest) {
       if (!oldPayment) {
         throw new KassaUserError("To'lov topilmadi", 404);
       }
-      const expense = await correctExpensePaymentAmount(body.paymentId, body.amount);
+      const { expense, correction } = await correctExpensePaymentAmount(
+        body.paymentId,
+        body.amount,
+        { reason: body.reason, adminId: session.id }
+      );
       await logAudit(
         session.id,
         "ADMIN_CORRECT_EXPENSE_PAYMENT",
@@ -114,17 +120,23 @@ export async function PATCH(request: NextRequest) {
         undefined,
         JSON.stringify({
           expenseId: oldPayment.expenseId,
+          storno: true,
+          reason: body.reason,
+          originalPaymentAmount: toNumber(oldPayment.amount),
+          accountingDate: correction.accountingDate,
+          closedMonth: correction.closedMonth,
           old: {
-            paymentAmount: toNumber(oldPayment.amount),
+            paymentAmount: correction.previousAmount,
             expense: expenseSnapshot(oldPayment.expense),
           },
           new: {
-            paymentAmount: body.amount,
+            paymentAmount: correction.newAmount,
+            delta: correction.delta,
             expense: expenseSnapshot(expense),
           },
         })
       );
-      return NextResponse.json(jsonSafe(expense));
+      return NextResponse.json(jsonSafe({ ...expense, correction }));
     }
 
     const oldExpense = await prisma.expense.findUnique({ where: { id: body.expenseId } });
@@ -132,7 +144,7 @@ export async function PATCH(request: NextRequest) {
       throw new KassaUserError("Xarajat topilmadi", 404);
     }
 
-    const expense = await correctExpenseDetails(body.expenseId, {
+    const { expense, correction } = await correctExpenseDetails(body.expenseId, {
       category: body.category,
       categoryDetail: body.categoryDetail,
       amount: body.amount,
@@ -140,7 +152,7 @@ export async function PATCH(request: NextRequest) {
       date: body.date,
       description: body.description,
       payeeName: body.payeeName,
-    });
+    }, { reason: body.reason, adminId: session.id });
 
     await logAudit(
       session.id,
@@ -149,12 +161,15 @@ export async function PATCH(request: NextRequest) {
       body.expenseId,
       undefined,
       JSON.stringify({
+        reason: body.reason,
+        storno: Boolean(correction),
+        correction,
         old: expenseSnapshot(oldExpense),
         new: expenseSnapshot(expense),
       })
     );
 
-    return NextResponse.json(jsonSafe(expense));
+    return NextResponse.json(jsonSafe({ ...expense, correction }));
   } catch (e) {
     if (e instanceof z.ZodError) {
       const msg = e.issues[0]?.message || "Noto'g'ri ma'lumot";

@@ -365,6 +365,7 @@ export function sumPaymentsByPlatform(
   payments: Array<{
     amount: { toString(): string };
     paymentType: { platform: PaymentPlatform };
+    kind?: string;
   }>
 ) {
   const byPlatform: Record<PaymentPlatform, { total: number; count: number }> = {
@@ -384,7 +385,8 @@ export function sumPaymentsByPlatform(
     const platform = payment.paymentType.platform;
     const amountTiyin = Math.round(toNumber(payment.amount) * 100);
     tiyin[platform] = (tiyin[platform] ?? 0) + amountTiyin;
-    if (amountTiyin > 0) {
+    // Son — faqat asl to'lovlar (tuzatish/qaytarish summaga kiradi, songa emas)
+    if (amountTiyin > 0 && (payment.kind ?? "PAYMENT") === "PAYMENT") {
       byPlatform[platform].count += 1;
     }
   }

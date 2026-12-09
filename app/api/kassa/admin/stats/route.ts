@@ -15,7 +15,7 @@ export async function GET() {
     getRevenueReport({ start, end }),
     getExpenseReport(start, end),
     prisma.invoicePayment.count({
-      where: { createdAt: { gte: start, lte: end }, amount: { gt: 0 } },
+      where: { createdAt: { gte: start, lte: end }, kind: "PAYMENT", amount: { gt: 0 } },
     }),
     getDebtStats(),
     getPeriodDebtSummary(start, end),

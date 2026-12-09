@@ -15,6 +15,7 @@ import { createExpenseWithPayment } from "@/lib/kassa/expense-payments";
 import { getExpenseDebtStats } from "@/lib/kassa/expense-debts";
 import type { Prisma } from ".prisma/kassa-client";
 import { prisma } from "@/lib/kassa/prisma";
+import { foldPaymentCorrections } from "@/lib/kassa/admin-corrections";
 import { kassaErrorResponse } from "@/lib/kassa/errors";
 import { z } from "zod";
 
@@ -113,7 +114,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     return NextResponse.json({
-      expenses,
+      expenses: expenses.map((e) => ({ ...e, payments: foldPaymentCorrections(e.payments) })),
       categories: [...EXPENSE_CATEGORIES],
       debtStats,
     });

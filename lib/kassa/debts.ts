@@ -15,7 +15,7 @@ async function repairMisclassifiedRefundedInvoices() {
       amountPaid: { lte: 0 },
       OR: [
         { referralNote: { contains: "Pul qaytarildi" } },
-        { payments: { some: { amount: { lt: 0 } } } },
+        { payments: { some: { kind: "REFUND" } } },
       ],
     },
     data: {

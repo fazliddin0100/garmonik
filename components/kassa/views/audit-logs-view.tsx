@@ -91,7 +91,11 @@ function getLogCategory(action: string): LogCategory {
   if (action === "INVOICE_CREATED" || action === "INVOICE_PAYMENT") return "income";
   if (action === "EXPENSE_CREATED" || action === "EXPENSE_PAYMENT") return "expense";
   if (action === "ADMIN_REFUND_INVOICE") return "refund";
-  if (action.startsWith("ADMIN_CORRECT") || action === "ADMIN_CANCEL_DEBT") {
+  if (
+    action.startsWith("ADMIN_CORRECT") ||
+    action === "ADMIN_CANCEL_DEBT" ||
+    action.endsWith("_PERIOD")
+  ) {
     return "correction";
   }
   if (action.startsWith("LOGIN") || action === "LOGOUT") return "auth";

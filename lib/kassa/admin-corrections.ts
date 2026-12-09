@@ -2,6 +2,7 @@ import { KassaUserError } from "./errors";
 import { computeExpenseStatus } from "./expense-payments";
 import { computeInvoiceStatus, lockInvoiceRow } from "./invoice-payments";
 import { getDateRangeFromStrings, getDayRangeFromDateString, getMonthRangeFromString, parseClinicDateString } from "./date";
+import { accountingDateFor, assertMonthOpen, monthOf } from "./period-close";
 import { OTHER_EXPENSE_CATEGORY } from "./expenses";
 import { prisma } from "./prisma";
 import { toNumber } from "./utils";
@@ -59,7 +60,7 @@ export async function syncInvoiceFinancials(invoiceId: string) {
 
   const hasRefund =
     invoice.status === "REFUNDED" ||
-    invoice.payments.some((p) => toNumber(p.amount) < 0) ||
+    invoice.payments.some((p) => p.kind === "REFUND") ||
     Boolean(invoice.referralNote?.includes("Pul qaytarildi"));
 
   let balanceDue: number;
@@ -111,28 +112,126 @@ export async function syncExpenseFinancials(expenseId: string) {
   });
 }
 
+// ─── Storno (teskari yozuv) tuzatishlari ───────────────────────────────────
+// Asl to'lov yozuvi hech qachon o'zgartirilmaydi. Farq alohida CORRECTION yozuvi bo'lib
+// qo'shiladi: ochiq oyda — asl to'lov sanasiga, yopilgan oyda — bugungi sanaga.
+
+export type CorrectionMeta = { reason?: string | null; adminId: string };
+
+export type CorrectionResult = {
+  previousAmount: number;
+  newAmount: number;
+  delta: number;
+  accountingDate: string;
+  closedMonth: boolean;
+};
+
+const tiyin = (value: { toString(): string } | number) => Math.round(toNumber(value) * 100);
+
+function requireReason(reason?: string | null) {
+  const r = reason?.trim();
+  if (!r || r.length < 3) {
+    throw new KassaUserError("Tuzatish sababini yozing (kamida 3 belgi)");
+  }
+  return r.slice(0, 500);
+}
+
+/**
+ * Ko'rsatish uchun: tuzatish (CORRECTION) yozuvlarini asl to'lovga qo'shib, samarali summani beradi.
+ * Asl yozuvlar bazada o'zgarmaydi — bu faqat ro'yxatdagi ko'rinish.
+ */
+export function foldPaymentCorrections<
+  T extends {
+    id: string;
+    amount: { toString(): string } | number;
+    kind: string;
+    correctsPaymentId: string | null;
+    reason?: string | null;
+    createdAt: Date;
+  },
+>(payments: T[]) {
+  const byOriginal = new Map<string, T[]>();
+  for (const p of payments) {
+    if (p.kind === "CORRECTION" && p.correctsPaymentId) {
+      const list = byOriginal.get(p.correctsPaymentId) ?? [];
+      list.push(p);
+      byOriginal.set(p.correctsPaymentId, list);
+    }
+  }
+  return payments
+    .filter((p) => !(p.kind === "CORRECTION" && p.correctsPaymentId))
+    .map((p) => {
+      const corrections = byOriginal.get(p.id) ?? [];
+      const effective =
+        tiyin(p.amount) + corrections.reduce((sum, c) => sum + tiyin(c.amount), 0);
+      return {
+        ...p,
+        originalAmount: toNumber(p.amount),
+        amount: effective / 100,
+        corrections: corrections.map((c) => ({
+          id: c.id,
+          delta: toNumber(c.amount),
+          reason: c.reason ?? null,
+          accountingDate: c.createdAt,
+        })),
+      };
+    });
+}
+
 export async function correctInvoicePaymentAmount(
   paymentId: string,
-  amount: number
+  amount: number,
+  meta: CorrectionMeta
 ) {
-  if (amount < 0) {
+  if (!(amount >= 0)) {
     throw new KassaUserError("Summa manfiy bo'lishi mumkin emas");
   }
+  const reason = requireReason(meta.reason);
 
-  const payment = await prisma.invoicePayment.findUnique({
-    where: { id: paymentId },
-  });
-
-  if (!payment) {
+  const head = await prisma.invoicePayment.findUnique({ where: { id: paymentId } });
+  if (!head) {
     throw new KassaUserError("To'lov topilmadi");
   }
+  if (head.kind !== "PAYMENT") {
+    throw new KassaUserError("Faqat asl to'lovni tuzatish mumkin (qaytarish yoki tuzatish yozuvi emas)");
+  }
+  const { date, closedMonth } = await accountingDateFor(head.createdAt);
 
-  await prisma.invoicePayment.update({
-    where: { id: paymentId },
-    data: { amount },
+  const result = await prisma.$transaction(async (tx) => {
+    await lockInvoiceRow(tx, head.invoiceId);
+    const corrections = await tx.invoicePayment.findMany({
+      where: { correctsPaymentId: paymentId, kind: "CORRECTION" },
+      select: { amount: true },
+    });
+    const effective = tiyin(head.amount) + corrections.reduce((s, c) => s + tiyin(c.amount), 0);
+    const delta = Math.round(amount * 100) - effective;
+    if (delta === 0) {
+      throw new KassaUserError("Summa o'zgarmadi");
+    }
+    await tx.invoicePayment.create({
+      data: {
+        invoiceId: head.invoiceId,
+        cashierId: head.cashierId,
+        paymentTypeId: head.paymentTypeId,
+        amount: delta / 100,
+        kind: "CORRECTION",
+        correctsPaymentId: head.id,
+        reason,
+        createdById: meta.adminId,
+        createdAt: date,
+      },
+    });
+    return {
+      previousAmount: effective / 100,
+      newAmount: amount,
+      delta: delta / 100,
+      accountingDate: date.toISOString(),
+      closedMonth,
+    } satisfies CorrectionResult;
   });
 
-  return syncInvoiceFinancials(payment.invoiceId);
+  const invoice = await syncInvoiceFinancials(head.invoiceId);
+  return { invoice, correction: result };
 }
 
 export async function correctInvoiceAmounts(
@@ -147,6 +246,9 @@ export async function correctInvoiceAmounts(
   if (!invoice) {
     throw new KassaUserError("Chek topilmadi");
   }
+
+  // Chek hujjati (summa/chegirma) — faqat ochiq oyda o'zgaradi.
+  await assertMonthOpen(invoice.createdAt, "chek summasini");
 
   const update: {
     total?: number;
@@ -200,82 +302,72 @@ export async function correctInvoiceAmounts(
   return syncInvoiceFinancials(invoiceId);
 }
 
-export async function correctExpenseAmount(expenseId: string, amount: number) {
-  if (amount <= 0) {
-    throw new KassaUserError("Xarajat summasi 0 dan katta bo'lishi kerak");
+/** Xarajat to'lovi uchun storno yozuvi (tranzaksiya ichida). */
+async function createExpenseCorrection(
+  tx: Prisma.TransactionClient,
+  paymentId: string,
+  amount: number,
+  meta: { reason: string; adminId: string }
+): Promise<CorrectionResult> {
+  const head = await tx.expensePayment.findUnique({ where: { id: paymentId } });
+  if (!head) {
+    throw new KassaUserError("To'lov topilmadi");
   }
-
-  const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
-  if (!expense) {
-    throw new KassaUserError("Xarajat topilmadi");
+  if (head.kind !== "PAYMENT") {
+    throw new KassaUserError("Faqat asl to'lovni tuzatish mumkin");
   }
-
-  await prisma.expense.update({
-    where: { id: expenseId },
-    data: { amount },
+  const corrections = await tx.expensePayment.findMany({
+    where: { correctsPaymentId: paymentId, kind: "CORRECTION" },
+    select: { amount: true },
   });
-
-  return syncExpenseFinancials(expenseId);
+  const effective = tiyin(head.amount) + corrections.reduce((s, c) => s + tiyin(c.amount), 0);
+  const delta = Math.round(amount * 100) - effective;
+  if (delta === 0) {
+    throw new KassaUserError("Summa o'zgarmadi");
+  }
+  const closed = await tx.periodClose.findUnique({ where: { month: monthOf(head.createdAt) } });
+  const date = closed ? new Date() : head.createdAt;
+  await tx.expensePayment.create({
+    data: {
+      expenseId: head.expenseId,
+      createdById: head.createdById,
+      paymentTypeId: head.paymentTypeId,
+      amount: delta / 100,
+      kind: "CORRECTION",
+      correctsPaymentId: head.id,
+      reason: meta.reason,
+      correctedById: meta.adminId,
+      createdAt: date,
+    },
+  });
+  return {
+    previousAmount: effective / 100,
+    newAmount: amount,
+    delta: delta / 100,
+    accountingDate: date.toISOString(),
+    closedMonth: Boolean(closed),
+  };
 }
 
 export async function correctExpensePaymentAmount(
   paymentId: string,
-  amount: number
+  amount: number,
+  meta: CorrectionMeta
 ) {
-  if (amount < 0) {
+  if (!(amount >= 0)) {
     throw new KassaUserError("Summa manfiy bo'lishi mumkin emas");
   }
-
-  const payment = await prisma.expensePayment.findUnique({
-    where: { id: paymentId },
-  });
-
+  const reason = requireReason(meta.reason);
+  const payment = await prisma.expensePayment.findUnique({ where: { id: paymentId } });
   if (!payment) {
     throw new KassaUserError("To'lov topilmadi");
   }
 
-  await prisma.expensePayment.update({
-    where: { id: paymentId },
-    data: { amount },
-  });
-
-  return syncExpenseFinancials(payment.expenseId);
-}
-
-export async function correctExpensePaidAmount(
-  expenseId: string,
-  amountPaid: number
-) {
-  if (amountPaid < 0) {
-    throw new KassaUserError("To'langan summa manfiy bo'lishi mumkin emas");
-  }
-
-  const expense = await prisma.expense.findUnique({
-    where: { id: expenseId },
-    include: { payments: true },
-  });
-
-  if (!expense) {
-    throw new KassaUserError("Xarajat topilmadi");
-  }
-
-  if (expense.payments.length === 1) {
-    await prisma.expensePayment.update({
-      where: { id: expense.payments[0].id },
-      data: { amount: amountPaid },
-    });
-  } else if (expense.payments.length > 1) {
-    throw new KassaUserError(
-      "Bir nechta to'lov bor. Har bir to'lovni alohida tahrirlang"
-    );
-  } else {
-    await prisma.expense.update({
-      where: { id: expenseId },
-      data: { amountPaid },
-    });
-  }
-
-  return syncExpenseFinancials(expenseId);
+  const correction = await prisma.$transaction((tx) =>
+    createExpenseCorrection(tx, paymentId, amount, { reason, adminId: meta.adminId })
+  );
+  const expense = await syncExpenseFinancials(payment.expenseId);
+  return { expense, correction };
 }
 
 export async function correctExpenseDetails(
@@ -288,7 +380,8 @@ export async function correctExpenseDetails(
     date: string;
     description?: string | null;
     payeeName?: string | null;
-  }
+  },
+  meta: CorrectionMeta
 ) {
   if (data.amount <= 0) {
     throw new KassaUserError("Xarajat summasi 0 dan katta bo'lishi kerak");
@@ -307,6 +400,7 @@ export async function correctExpenseDetails(
   if (hasDebt && !data.payeeName?.trim()) {
     throw new KassaUserError("Qisman to'lov uchun kimga qarz ekanligini kiriting");
   }
+  const reason = requireReason(meta.reason);
 
   const expense = await prisma.expense.findUnique({
     where: { id: expenseId },
@@ -317,45 +411,77 @@ export async function correctExpenseDetails(
     throw new KassaUserError("Xarajat topilmadi");
   }
 
-  await prisma.expense.update({
-    where: { id: expenseId },
-    data: {
-      category: data.category,
-      categoryDetail:
-        data.category === OTHER_EXPENSE_CATEGORY
-          ? data.categoryDetail?.trim() || null
-          : null,
-      amount: data.amount,
-      date: parseClinicDateString(data.date),
-      description: data.description?.trim() || null,
-      payeeName: data.payeeName?.trim() || null,
-    },
-  });
+  const newDate = parseClinicDateString(data.date);
+  const categoryDetail =
+    data.category === OTHER_EXPENSE_CATEGORY ? data.categoryDetail?.trim() || null : null;
+  const docChanged =
+    expense.category !== data.category ||
+    (expense.categoryDetail ?? null) !== categoryDetail ||
+    tiyin(expense.amount) !== Math.round(data.amount * 100) ||
+    expense.date.getTime() !== newDate.getTime() ||
+    (expense.description ?? null) !== (data.description?.trim() || null) ||
+    (expense.payeeName ?? null) !== (data.payeeName?.trim() || null);
 
-  if (expense.payments.length === 1) {
-    await prisma.expensePayment.update({
-      where: { id: expense.payments[0].id },
-      data: { amount: data.amountPaid },
-    });
-  } else if (expense.payments.length > 1) {
-    const currentPaid = expense.payments.reduce(
-      (sum, payment) => sum + toNumber(payment.amount),
-      0
-    );
-    if (Math.abs(currentPaid - data.amountPaid) > 0.01) {
-      throw new KassaUserError(
-        "Bir nechta to'lov bor. To'langan summani alohida to'lovlar orqali tahrirlang"
-      );
-    }
-  } else if (expense.payments.length === 0) {
-    await prisma.expense.update({
-      where: { id: expenseId },
-      data: { amountPaid: data.amountPaid },
-    });
+  // Xarajat hujjati faqat ochiq oyda o'zgaradi (eski va yangi sana ikkalasi ham).
+  if (docChanged) {
+    await assertMonthOpen(expense.date, "xarajat ma'lumotini");
+    await assertMonthOpen(newDate, "xarajatni bu sanaga");
   }
 
-  return syncExpenseFinancials(expenseId);
+  const originals = expense.payments.filter((p) => p.kind !== "CORRECTION");
+  const currentPaid = expense.payments.reduce((sum, p) => sum + tiyin(p.amount), 0);
+  const paidChanged =
+    expense.payments.length > 0
+      ? currentPaid !== Math.round(data.amountPaid * 100)
+      : tiyin(expense.amountPaid) !== Math.round(data.amountPaid * 100);
+
+  if (!docChanged && !paidChanged) {
+    throw new KassaUserError("Hech narsa o'zgarmadi");
+  }
+  if (paidChanged && originals.length > 1) {
+    throw new KassaUserError(
+      "Bir nechta to'lov bor. To'langan summani alohida to'lovlar orqali tahrirlang"
+    );
+  }
+  if (paidChanged && originals.length === 0) {
+    await assertMonthOpen(expense.date, "to'langan summani");
+  }
+
+  let correction: CorrectionResult | null = null;
+  await prisma.$transaction(async (tx) => {
+    if (docChanged) {
+      await tx.expense.update({
+        where: { id: expenseId },
+        data: {
+          category: data.category,
+          categoryDetail,
+          amount: data.amount,
+          date: newDate,
+          description: data.description?.trim() || null,
+          payeeName: data.payeeName?.trim() || null,
+        },
+      });
+    }
+    if (paidChanged) {
+      if (originals.length === 1) {
+        // Bitta asl to'lov: uning samarali summasi = yangi to'langan summa
+        correction = await createExpenseCorrection(tx, originals[0].id, data.amountPaid, {
+          reason,
+          adminId: meta.adminId,
+        });
+      } else {
+        await tx.expense.update({
+          where: { id: expenseId },
+          data: { amountPaid: data.amountPaid },
+        });
+      }
+    }
+  });
+
+  const updated = await syncExpenseFinancials(expenseId);
+  return { expense: updated, correction: correction as CorrectionResult | null };
 }
+
 
 export async function listIncomeCorrections(params: {
   date?: string;
@@ -365,9 +491,10 @@ export async function listIncomeCorrections(params: {
   search?: string;
 }) {
   const where: {
+    kind: "PAYMENT";
     createdAt?: { gte: Date; lte: Date };
     invoice?: { patient: { fullName: { contains: string; mode: "insensitive" } } };
-  } = {};
+  } = { kind: "PAYMENT" };
 
   if (params.from && params.to) {
     const { start, end } = getDateRangeFromStrings(params.from, params.to);
@@ -386,7 +513,7 @@ export async function listIncomeCorrections(params: {
     };
   }
 
-  const payments = await prisma.invoicePayment.findMany({
+  const rawPayments = await prisma.invoicePayment.findMany({
     where,
     include: {
       paymentType: { select: { name: true } },
@@ -396,9 +523,33 @@ export async function listIncomeCorrections(params: {
           patient: { select: { fullName: true } },
         },
       },
+      corrections: {
+        where: { kind: "CORRECTION" },
+        orderBy: { recordedAt: "asc" },
+        include: { createdBy: { select: { fullName: true } } },
+      },
     },
     orderBy: { createdAt: "desc" },
     take: 200,
+  });
+
+  // Ko'rsatiladigan summa — asl to'lov + uning barcha tuzatishlari (samarali summa).
+  const payments = rawPayments.map(({ corrections, ...p }) => {
+    const effective =
+      tiyin(p.amount) + corrections.reduce((sum, c) => sum + tiyin(c.amount), 0);
+    return {
+      ...p,
+      originalAmount: toNumber(p.amount),
+      amount: effective / 100,
+      corrections: corrections.map((c) => ({
+        id: c.id,
+        delta: toNumber(c.amount),
+        reason: c.reason,
+        accountingDate: c.createdAt,
+        recordedAt: c.recordedAt,
+        createdByName: c.createdBy?.fullName ?? null,
+      })),
+    };
   });
 
   const invoiceWhere: {
@@ -590,20 +741,27 @@ export async function refundInvoiceAmount(params: {
       );
     }
 
+    const originalPayments = invoice.payments.filter((item) => item.kind === "PAYMENT");
     const matchedPayment = params.paymentId
-      ? invoice.payments.find((item) => item.id === params.paymentId)
-      : invoice.payments.find((item) => toNumber(item.amount) > 0) ?? invoice.payments[0];
+      ? originalPayments.find((item) => item.id === params.paymentId)
+      : originalPayments.find((item) => toNumber(item.amount) > 0) ?? originalPayments[0];
 
     if (params.paymentId) {
       if (!matchedPayment) {
         throw new KassaUserError("To'lov topilmadi");
       }
-      const paymentAmount = toNumber(matchedPayment.amount);
+      // Shu to'lov bo'yicha qolgan summa: asl + tuzatishlar (storno) − unga bog'langan qaytarishlar
+      const linked = invoice.payments.filter((p) => p.correctsPaymentId === matchedPayment.id);
+      const paymentAmount =
+        toNumber(matchedPayment.amount) +
+        linked.reduce((sum, p) => sum + toNumber(p.amount), 0);
       if (paymentAmount <= 0) {
-        throw new KassaUserError("Bu yozuvdan qaytarib bo'lmaydi");
+        throw new KassaUserError("Bu to'lovdan qaytariladigan summa qolmagan");
       }
       if (refundAmount > paymentAmount + 0.001) {
-        throw new KassaUserError("Bu to'lovdan ko'p qaytarib bo'lmaydi");
+        throw new KassaUserError(
+          `Bu to'lovdan maksimal qaytarish: ${paymentAmount.toLocaleString("uz-UZ")} so'm`
+        );
       }
     }
 
@@ -613,11 +771,12 @@ export async function refundInvoiceAmount(params: {
       const sameType = invoice.payments.filter(
         (p) => p.paymentTypeId === matchedPayment.paymentTypeId
       );
+      // To'lov + uning tuzatishlari (storno) — haqiqiy olingan summa
       const paidByType = sameType
-        .filter((p) => toNumber(p.amount) > 0)
+        .filter((p) => p.kind !== "REFUND")
         .reduce((sum, p) => sum + toNumber(p.amount), 0);
       const refundedByType = sameType
-        .filter((p) => toNumber(p.amount) < 0)
+        .filter((p) => p.kind === "REFUND")
         .reduce((sum, p) => sum - toNumber(p.amount), 0);
       const remainingByType = Math.max(0, paidByType - refundedByType);
 
@@ -663,6 +822,10 @@ export async function refundInvoiceAmount(params: {
         paymentTypeId,
         amount: -refundAmount,
         changeAmount: 0,
+        kind: "REFUND",
+        reason: trimmedNote || null,
+        createdById: params.adminId,
+        correctsPaymentId: matchedPayment?.id ?? null,
       },
     });
 

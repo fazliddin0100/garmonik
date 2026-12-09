@@ -127,7 +127,13 @@ export function ReceiptView({
           <p className="mb-1 font-semibold">To&apos;lovlar tarixi:</p>
           {invoice.payments.map((payment, i) => {
             const amount = toNumber(payment.amount);
-            const label = amount < 0 ? "Qaytarish" : payment.paymentType.name;
+            const kind = (payment as { kind?: string }).kind;
+            const label =
+              kind === "CORRECTION"
+                ? "Tuzatish"
+                : kind === "REFUND" || (!kind && amount < 0)
+                  ? "Qaytarish"
+                  : payment.paymentType.name;
             return (
               <p key={i} className="text-[10px]">
                 {formatDate(payment.createdAt)} — {label}: {formatMoney(amount)}

@@ -5,6 +5,7 @@ import {
   resolvePaymentType,
 } from "./invoice-payments";
 import { prisma } from "./prisma";
+import { assertMonthOpen } from "./period-close";
 import { toNumber } from "./utils";
 
 export type ExpensePaymentInput = {
@@ -58,6 +59,7 @@ export async function createExpenseWithPayment(params: {
   paymentTypeId: string;
   createdById: string;
 }) {
+  await assertMonthOpen(params.date, "shu sanaga xarajat");
   const paymentType = await resolvePaymentType(params.paymentTypeId);
   const total = params.amount;
   const paid = Math.min(params.amountPaid, total);
@@ -140,6 +142,7 @@ export async function createExpenseDebt(params: {
   if (!payeeName) {
     throw new KassaUserError("Kimga qarz ekanligini kiriting");
   }
+  await assertMonthOpen(params.date, "shu sanaga xarajat");
 
   const total = params.amount;
   if (total <= 0) {

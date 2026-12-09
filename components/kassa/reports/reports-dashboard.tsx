@@ -326,6 +326,7 @@ export function ReportsDashboard() {
       total: number;
       count: number;
       refundCount?: number;
+      correctionCount?: number;
       invoiceCount?: number;
     }>) || [];
   const ledger = data.invoiceLedger as InvoiceLedger | undefined;
@@ -1098,6 +1099,7 @@ export function ReportsDashboard() {
                               {c.invoiceCount != null ? `${c.invoiceCount} ta chek berdi · ` : ""}
                               {c.count} ta to&apos;lov
                               {c.refundCount ? ` · ${c.refundCount} ta qaytarish` : ""}
+                              {c.correctionCount ? ` · ${c.correctionCount} ta tuzatish` : ""}
                             </p>
                           </div>
                         </div>
