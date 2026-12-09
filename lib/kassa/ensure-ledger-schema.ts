@@ -3,9 +3,13 @@ import { getSslConfigForDatabaseUrl } from "@/lib/db/connection";
 
 /**
  * Storno va oy yopish ustunlari — har bir (filial) bazada birinchi kassa so'rovidan oldin
- * avtomatik qo'llanadi. Matn supabase/migrations/20261210120000_kassa_storno_period_close.sql bilan bir xil.
+ * avtomatik qo'llanadi. Matn supabase/migrations/20261210120000_kassa_storno_period_close.sql va
+ * 20261211120000_kassa_period_report.sql bilan bir xil.
  */
-const MIGRATION_FILE = "20261210120000_kassa_storno_period_close.sql";
+const MIGRATION_FILES = [
+  "20261210120000_kassa_storno_period_close.sql",
+  "20261211120000_kassa_period_report.sql",
+];
 
 export const KASSA_LEDGER_SQL = `
 -- Kassa: storno (teskari yozuv) tuzatishlari va buxgalteriya oyini yopish.
@@ -87,6 +91,10 @@ create table if not exists kassa.period_closes (
   closed_at timestamptz not null default now(),
   note text
 );
+
+-- 20261211120000_kassa_period_report.sql
+alter table kassa.period_closes
+  add column if not exists report jsonb;
 `;
 
 const ready = new Map<string, Promise<void>>();
@@ -100,7 +108,8 @@ async function apply(url: string) {
         `select
            exists(select 1 from information_schema.columns
                   where table_schema = 'kassa' and table_name = 'invoice_payments' and column_name = 'recorded_at') as cols,
-           to_regclass('kassa.period_closes') is not null as closes`
+           exists(select 1 from information_schema.columns
+                  where table_schema = 'kassa' and table_name = 'period_closes' and column_name = 'report') as closes`
       );
       return Boolean(rows[0]?.cols && rows[0]?.closes);
     };
@@ -122,10 +131,12 @@ async function apply(url: string) {
           applied_at timestamptz not null default now()
         );
       `);
-      await client.query(
-        `insert into public._schema_migrations (filename) values ($1) on conflict (filename) do nothing`,
-        [MIGRATION_FILE]
-      );
+      for (const file of MIGRATION_FILES) {
+        await client.query(
+          `insert into public._schema_migrations (filename) values ($1) on conflict (filename) do nothing`,
+          [file]
+        );
+      }
       await client.query("commit");
     } catch (error) {
       await client.query("rollback");

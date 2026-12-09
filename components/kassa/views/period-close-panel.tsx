@@ -1,10 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Lock, LockOpen, RefreshCw } from "lucide-react";
+import { FileDown, Lock, LockOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/kassa/ui/button";
 import { Input } from "@/components/kassa/ui/input";
 import { cn, formatDate, parseApiJson } from "@/lib/kassa/utils";
+import type { MonthlyReport } from "@/lib/kassa/monthly-report";
+
+async function downloadPdf(report: MonthlyReport) {
+  // jsPDF og'ir — faqat kerak bo'lganda yuklanadi
+  const { downloadMonthlyReportPdf } = await import("@/lib/kassa/export-monthly-report-pdf");
+  downloadMonthlyReportPdf(report);
+}
 
 type Period = {
   month: string;
@@ -27,6 +34,22 @@ export function PeriodClosePanel({ onChanged }: { onChanged?: () => void }) {
   const [reopening, setReopening] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [pdfBusy, setPdfBusy] = useState<string | null>(null);
+
+  async function openReport(month: string) {
+    setPdfBusy(month);
+    setError("");
+    try {
+      const res = await fetch(`/api/kassa/admin/periods/${month}/report`, { cache: "no-store" });
+      const data = await parseApiJson<{ report?: MonthlyReport; error?: string }>(res);
+      if (!res.ok || !data.report) throw new Error(data.error || "Hisobot tuzilmadi");
+      await downloadPdf(data.report);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Hisobot tuzilmadi");
+    } finally {
+      setPdfBusy(null);
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,7 +74,7 @@ export function PeriodClosePanel({ onChanged }: { onChanged?: () => void }) {
       const label = periods.find((p) => p.month === month)?.label ?? month;
       if (
         !window.confirm(
-          `${label} yopilsinmi?\n\nYopilgandan keyin bu oyning kassa hisoboti o'zgarmaydi: tuzatishlar bugungi sanaga yoziladi, chek va xarajatlarni tahrirlab bo'lmaydi.`
+          `${label} yopilsinmi?\n\nYopilgandan keyin bu oyning kassa hisoboti o'zgarmaydi: tuzatishlar bugungi sanaga yoziladi, chek va xarajatlarni tahrirlab bo'lmaydi.\n\nYopilgach, oylik hisobot PDF shaklida avtomatik yuklab olinadi.`
         )
       ) {
         return;
@@ -71,12 +94,19 @@ export function PeriodClosePanel({ onChanged }: { onChanged?: () => void }) {
           action === "close" ? { action, month } : { action, month, note: reason.trim() }
         ),
       });
-      const data = await parseApiJson<{ periods?: Period[]; error?: string }>(res);
+      const data = await parseApiJson<{
+        periods?: Period[];
+        report?: MonthlyReport | null;
+        error?: string;
+      }>(res);
       if (!res.ok) throw new Error(data.error || "Saqlanmadi");
       setPeriods(data.periods ?? []);
       setReopening(null);
       setReason("");
       onChanged?.();
+      if (action === "close" && data.report) {
+        await downloadPdf(data.report);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Saqlanmadi");
     } finally {
@@ -146,9 +176,22 @@ export function PeriodClosePanel({ onChanged }: { onChanged?: () => void }) {
             </div>
 
             {p.closed ? (
-              <p className="mt-1 text-[10px] text-muted-foreground">
-                {p.closedBy} · {p.closedAt ? formatDate(p.closedAt) : ""}
-              </p>
+              <>
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  {p.closedBy} · {p.closedAt ? formatDate(p.closedAt) : ""}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-1.5 h-7 w-full rounded-lg border-violet-200 text-[11px] text-violet-700"
+                  disabled={pdfBusy === p.month}
+                  onClick={() => void openReport(p.month)}
+                >
+                  <FileDown className="mr-1 h-3.5 w-3.5" />
+                  {pdfBusy === p.month ? "Tayyorlanmoqda…" : "Oylik hisobot (PDF)"}
+                </Button>
+              </>
             ) : null}
 
             {!p.isCurrent ? (

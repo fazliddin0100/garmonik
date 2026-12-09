@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSession, logAudit } from "@/lib/kassa/auth";
 import { closeMonth, listPeriods, reopenMonth } from "@/lib/kassa/period-close";
+import { buildMonthlyReport, saveMonthlyReport, type MonthlyReport } from "@/lib/kassa/monthly-report";
 import { kassaErrorResponse } from "@/lib/kassa/errors";
 
 export const dynamic = "force-dynamic";
@@ -38,8 +39,12 @@ export async function POST(request: NextRequest) {
   }
   try {
     const body = schema.parse(await request.json());
+    let report: MonthlyReport | null = null;
     if (body.action === "close") {
       await closeMonth(body.month, session.id, body.note);
+      // Yopilish paytidagi raqamlar muzlatiladi — keyingi PDF lar aynan shu nusxadan chiqadi.
+      report = await buildMonthlyReport(body.month, session.fullName);
+      await saveMonthlyReport(body.month, report);
       await logAudit(
         session.id,
         "ADMIN_CLOSE_PERIOD",
@@ -64,7 +69,7 @@ export async function POST(request: NextRequest) {
         })
       );
     }
-    return NextResponse.json({ periods: await listPeriods() });
+    return NextResponse.json({ periods: await listPeriods(), report });
   } catch (e) {
     if (e instanceof z.ZodError) {
       return NextResponse.json(
