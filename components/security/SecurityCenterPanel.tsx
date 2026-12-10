@@ -1,6 +1,7 @@
 'use client';
 
 import AllUsersSection from '@/components/security/AllUsersSection';
+import TelegramUsersSection from '@/components/security/TelegramUsersSection';
 import FilialSection from '@/components/security/FilialSection';
 import { Button } from '@/components/ui/button';
 import {
@@ -303,6 +304,8 @@ export default function SecurityCenterPanel() {
       <FilialSection />
 
       <AllUsersSection />
+
+      <TelegramUsersSection />
 
       <section className="grid gap-4 md:grid-cols-4">
         <div className="rounded-2xl border bg-white p-4">
