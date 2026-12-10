@@ -40,6 +40,22 @@ create table if not exists public.telegram_reminder_log (
   sent_at timestamptz not null default now(),
   primary key (account_kind, user_id, branch_db, report_date, stage)
 );
+create table if not exists public.telegram_pending_users (
+  chat_id bigint primary key,
+  tg_name text not null default '',
+  tg_username text not null default '',
+  first_seen_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+create table if not exists public.telegram_members (
+  chat_id bigint primary key,
+  full_name text not null,
+  role text not null,
+  tg_name text not null default '',
+  tg_username text not null default '',
+  assigned_by text not null default '',
+  assigned_at timestamptz not null default now()
+);
 `;
 
 let schemaReady = false;
@@ -185,6 +201,100 @@ export async function markReminderSent(link: TelegramLink, date: string, stage: 
       [link.accountKind, link.userId, link.branchDb, date, stage],
     ),
   );
+}
+
+export type PendingTelegramUser = {
+  chatId: number;
+  tgName: string;
+  tgUsername: string;
+  firstSeenAt: string;
+};
+
+export type TelegramMember = {
+  chatId: number;
+  fullName: string;
+  role: string;
+  tgName: string;
+  tgUsername: string;
+  assignedBy: string;
+  assignedAt: string;
+};
+
+/**
+ * Botga oddiy /start yuborgan foydalanuvchini kutish ro'yxatiga qo'shadi.
+ * Allaqachon ulangan yoki tasdiqlangan foydalanuvchilar qayta qo'shilmaydi.
+ */
+export async function touchPendingUser(chatId: number, tgName: string, tgUsername: string): Promise<void> {
+  await onMain(() =>
+    query(
+      `insert into public.telegram_pending_users (chat_id, tg_name, tg_username)
+       select $1::bigint, $2::text, $3::text
+        where not exists (select 1 from public.telegram_members where chat_id = $1)
+          and not exists (select 1 from public.telegram_links where chat_id = $1)
+       on conflict (chat_id) do update
+         set tg_name = excluded.tg_name, tg_username = excluded.tg_username, last_seen_at = now()`,
+      [chatId, tgName, tgUsername],
+    ),
+  );
+}
+
+export async function listPendingAndMembers(): Promise<{ pending: PendingTelegramUser[]; members: TelegramMember[] }> {
+  return onMain(async () => {
+    const pending = (
+      await query<{ chat_id: string; tg_name: string; tg_username: string; first_seen_at: Date }>(
+        `select chat_id::text as chat_id, tg_name, tg_username, first_seen_at
+           from public.telegram_pending_users order by first_seen_at desc`,
+      )
+    ).rows;
+    const members = (
+      await query<{
+        chat_id: string; full_name: string; role: string; tg_name: string;
+        tg_username: string; assigned_by: string; assigned_at: Date;
+      }>(
+        `select chat_id::text as chat_id, full_name, role, tg_name, tg_username, assigned_by, assigned_at
+           from public.telegram_members order by assigned_at desc`,
+      )
+    ).rows;
+    return {
+      pending: pending.map((r) => ({
+        chatId: Number(r.chat_id), tgName: r.tg_name, tgUsername: r.tg_username,
+        firstSeenAt: r.first_seen_at.toISOString(),
+      })),
+      members: members.map((r) => ({
+        chatId: Number(r.chat_id), fullName: r.full_name, role: r.role, tgName: r.tg_name,
+        tgUsername: r.tg_username, assignedBy: r.assigned_by, assignedAt: r.assigned_at.toISOString(),
+      })),
+    };
+  });
+}
+
+/** Kutish ro'yxatidagi foydalanuvchiga to'liq ism va rol belgilaydi. */
+export async function assignMember(params: {
+  chatId: number; fullName: string; role: string; assignedBy: string;
+}): Promise<boolean> {
+  return onMain(async () => {
+    const pending = (
+      await query<{ tg_name: string; tg_username: string }>(
+        `delete from public.telegram_pending_users where chat_id = $1 returning tg_name, tg_username`,
+        [params.chatId],
+      )
+    ).rows[0];
+    // Kutish ro'yxatida bo'lmasa ham (masalan, allaqachon tasdiqlangan) qayta yozish mumkin.
+    await query(
+      `insert into public.telegram_members (chat_id, full_name, role, tg_name, tg_username, assigned_by)
+       values ($1, $2, $3, $4, $5, $6)
+       on conflict (chat_id) do update
+         set full_name = excluded.full_name, role = excluded.role, assigned_by = excluded.assigned_by,
+             assigned_at = now()`,
+      [params.chatId, params.fullName, params.role, pending?.tg_name ?? '', pending?.tg_username ?? '', params.assignedBy],
+    );
+    return true;
+  });
+}
+
+/** Kutish ro'yxatidagi so'rovni rad etadi (o'chiradi). */
+export async function rejectPending(chatId: number): Promise<void> {
+  await onMain(() => query(`delete from public.telegram_pending_users where chat_id = $1`, [chatId]));
 }
 
 export async function markMorningSent(link: TelegramLink, today: string): Promise<void> {

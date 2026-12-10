@@ -35,4 +35,6 @@ export function reminderMessage(name: string, stage: ReminderStage): string {
 export const LINK_OK = '✅ Akkauntingiz ulandi. Endi har kuni ertalab vazifalar shu yerga keladi.';
 export const LINK_HELP =
   'Ulash uchun ilovadagi «Telegram» tugmasidan kodni oling va shu yerga «/start KOD» deb yuboring.';
+export const PENDING_OK =
+  'So‘rovingiz qabul qilindi. Administrator sizni tasdiqlagandan keyin botdan foydalanishingiz mumkin.';
 export const LINK_BAD_CODE = '❌ Kod noto‘g‘ri yoki muddati o‘tgan. Ilovadan yangi kod oling.';

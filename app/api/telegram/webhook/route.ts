@@ -1,13 +1,17 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { sendTelegramMessage } from '@/lib/telegram/bot';
-import { consumeLinkCode } from '@/lib/telegram/store';
-import { LINK_BAD_CODE, LINK_HELP, LINK_OK } from '@/lib/telegram/messages';
+import { consumeLinkCode, touchPendingUser } from '@/lib/telegram/store';
+import { LINK_BAD_CODE, LINK_HELP, LINK_OK, PENDING_OK } from '@/lib/telegram/messages';
 
 export const runtime = 'nodejs';
 
 type TgUpdate = {
-  message?: { chat?: { id?: number; type?: string }; text?: string };
+  message?: {
+    chat?: { id?: number; type?: string };
+    text?: string;
+    from?: { first_name?: string; last_name?: string; username?: string };
+  };
 };
 
 function secretMatches(provided: string, expected: string): boolean {
@@ -45,6 +49,12 @@ export async function POST(request: NextRequest) {
     if (match) {
       const linked = await consumeLinkCode(match[1], chat.id);
       await sendTelegramMessage(chat.id, linked ? LINK_OK : LINK_BAD_CODE);
+    } else if (/^\/start(?:@\w+)?$/.test(text)) {
+      // Kodsiz /start — foydalanuvchi kutish ro'yxatiga tushadi, admin Security Center da tasdiqlaydi.
+      const from = update.message?.from;
+      const tgName = [from?.first_name, from?.last_name].filter(Boolean).join(' ');
+      await touchPendingUser(chat.id, tgName, from?.username ?? '');
+      await sendTelegramMessage(chat.id, PENDING_OK);
     } else {
       await sendTelegramMessage(chat.id, LINK_HELP);
     }
