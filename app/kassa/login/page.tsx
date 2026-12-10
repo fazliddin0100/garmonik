@@ -2,19 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Building2,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-  User,
-  Zap,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, Building2, Check, Lock, User } from "lucide-react";
 import { Button } from "@/components/kassa/ui/button";
 import { Input } from "@/components/kassa/ui/input";
 import { Label } from "@/components/kassa/ui/label";
 import { CLINIC_LOGO_PATH, getBranchName, getClinicName } from "@/lib/kassa/receipt-branding";
+
+const HIGHLIGHTS = [
+  "To‘lovlarni qabul qilish va chek chop etish",
+  "Kunlik moliyaviy hisobotlar",
+  "Har bir kassir o‘z roli bo‘yicha kiradi",
+] as const;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,170 +44,114 @@ export default function LoginPage() {
       router.push(data.role === "ADMIN" ? "/kassa-admin" : "/kassa");
       router.refresh();
     } catch {
-      setError("Server bilan aloqa yo'q");
+      setError("Server bilan aloqa yo‘q");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen" data-workspace="cashier">
-      <div className="mesh-login relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 text-white lg:flex">
-        <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl" />
-
-        <div className="relative animate-fade-in flex items-center gap-3">
+    <div className="grid min-h-screen bg-slate-50 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" data-workspace="cashier">
+      {/* Chap panel — brend */}
+      <aside className="hidden flex-col justify-between bg-slate-900 p-12 text-white lg:flex xl:p-16">
+        <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={CLINIC_LOGO_PATH}
-            alt=""
-            className="h-12 w-12 rounded-2xl object-contain ring-2 ring-white/20"
-          />
+          <img src={CLINIC_LOGO_PATH} alt="" className="h-12 w-12 rounded-xl bg-white object-contain p-1" />
           <div>
-            <div className="flex items-center gap-2">
-              <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
-                Professional POS
-              </p>
-              {branchName && (
-                <span className="inline-flex items-center gap-1 rounded bg-violet-400/20 px-2 py-0.5 text-[10px] font-semibold text-violet-200 border border-violet-400/30">
-                  <Building2 className="h-3 w-3" />
-                  {branchName}
-                </span>
-              )}
-            </div>
             <p className="text-lg font-bold">{clinicName}</p>
+            {branchName && <p className="text-sm text-slate-300">{branchName}</p>}
           </div>
         </div>
 
-        <div className="relative animate-fade-up space-y-8">
-          <div>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
-              Zamonaviy
-              <br />
-              <span className="bg-gradient-to-r from-violet-300 to-emerald-300 bg-clip-text text-transparent">
-                kassa tizimi
-              </span>
-            </h1>
-            <p className="mt-4 max-w-md text-lg text-slate-300">
-              To&apos;lovlar, cheklar, hisobotlar va xarajatlarni bir joyda boshqaring
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              { icon: Zap, text: "Tez to'lov qabul qilish va chek chop etish" },
-              { icon: ShieldCheck, text: "Xavfsiz kirish va rol asosida boshqaruv" },
-              { icon: Sparkles, text: "Kunlik moliyaviy hisobotlar va tahlil" },
-            ].map(({ icon: Icon, text }, i) => (
-              <div
-                key={text}
-                className="animate-slide-right flex items-center gap-3 text-slate-300"
-                style={{ animationDelay: `${200 + i * 100}ms` }}
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
-                  <Icon className="h-4 w-4 text-violet-300" />
-                </div>
-                <span className="text-sm">{text}</span>
-              </div>
+        <div className="max-w-lg">
+          <h2 className="text-4xl font-bold leading-[1.15] xl:text-5xl">Kassa tizimi</h2>
+          <p className="mt-4 text-[15px] leading-7 text-slate-300">
+            To‘lovlar, cheklar va xarajatlar bitta joyda.
+          </p>
+          <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
+            {HIGHLIGHTS.map((text) => (
+              <li key={text} className="flex items-center gap-4 py-4 text-[15px] text-slate-100">
+                <Check className="size-5 shrink-0 text-emerald-300" aria-hidden />
+                {text}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        <p className="relative text-xs text-slate-500">
-          © {new Date().getFullYear()} {clinicName}
-        </p>
-      </div>
+        <p className="text-sm text-slate-400">© {new Date().getFullYear()} {clinicName}</p>
+      </aside>
 
-      <div className="mesh-admin flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="animate-scale-in w-full max-w-md">
-          <div className="mb-8 text-center lg:hidden">
+      {/* O'ng panel — forma */}
+      <main className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10">
+        <div className="w-full max-w-sm">
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={CLINIC_LOGO_PATH}
-              alt=""
-              className="mx-auto mb-4 h-14 w-14 rounded-2xl object-contain shadow-lg"
-            />
-            <h1 className="text-2xl font-bold text-slate-900">{clinicName}</h1>
-            {branchName && (
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                <Building2 className="h-3 w-3" />
-                {branchName}
-              </span>
-            )}
-            <p className="mt-1 text-sm text-muted-foreground">Kassir va to&apos;lov tizimi</p>
+            <img src={CLINIC_LOGO_PATH} alt="" className="h-12 w-12 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200" />
+            <div>
+              <p className="text-lg font-bold text-slate-900">{clinicName}</p>
+              {branchName && <p className="text-sm text-slate-500">{branchName}</p>}
+            </div>
           </div>
 
-          <div className="glass-panel rounded-3xl p-8">
-            <div className="mb-8 hidden lg:block">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-slate-900">Tizimga kirish</h2>
-                {branchName && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                    <Building2 className="h-3 w-3" />
-                    {branchName}
-                  </span>
-                )}
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Tizimga kirish</h1>
+          <p className="mt-2 text-[15px] text-slate-500">Kassir yoki admin login va parolingizni kiriting.</p>
+
+          {branchName && (
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-sm text-slate-700">
+              <Building2 className="size-3.5" aria-hidden />
+              {branchName}
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            {error && (
+              <div role="alert" className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <AlertCircle className="size-4 shrink-0" aria-hidden />
+                <span>{error}</span>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Login va parolingizni kiriting
-              </p>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="login">Login</Label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <Input
+                  id="login"
+                  className="pl-10"
+                  placeholder="Loginingizni kiriting"
+                  value={login}
+                  onChange={(e) => setLogin(e.target.value)}
+                  required
+                  autoComplete="username"
+                />
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="login">Login</Label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="login"
-                    className="pl-10"
-                    placeholder="admin@klinika yoki kassir login"
-                    value={login}
-                    onChange={(e) => setLogin(e.target.value)}
-                    required
-                    autoComplete="username"
-                  />
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Parol</Label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <Input
+                  id="password"
+                  type="password"
+                  className="pl-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Parol</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    className="pl-10"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                  />
-                </div>
-              </div>
+            </div>
 
-              {error && (
-                <p className="animate-fade-in rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                  {error}
-                </p>
-              )}
+            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+              {loading ? "Kirish…" : "Tizimga kirish"}
+              {!loading && <ArrowRight className="h-4 w-4" />}
+            </Button>
+          </form>
 
-              <Button type="submit" className="w-full" size="lg" disabled={loading}>
-                {loading ? "Kirish..." : "Tizimga kirish"}
-                {!loading && <ArrowRight className="h-4 w-4" />}
-              </Button>
-            </form>
-
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              Sessiya 30 daqiqadan keyin tugaydi
-            </p>
-            {process.env.NODE_ENV === "development" && (
-              <p className="mt-3 rounded-xl bg-violet-50 px-4 py-3 text-center text-xs text-violet-900">
-                Garmonik Plus Klinik — Kassa tizimi
-              </p>
-            )}
-          </div>
+          <p className="mt-6 text-center text-sm text-slate-500">Sessiya 30 daqiqadan keyin tugaydi.</p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
