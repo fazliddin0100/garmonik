@@ -346,18 +346,27 @@ export async function applyInvoicePayment(params: {
   }
 }
 
+/**
+ * To'lov summasini xizmatlar bo'yicha taqsimlaydi.
+ * Ulush bazasi — xizmatlar yig'indisi (chegirmadan oldingi). Chegirma bor chekda
+ * chek jami (total) bilan bo'linsa, ulushlar yig'indisi to'lovdan oshib ketardi.
+ * Shu sababli ulushlar yig'indisi doim paymentAmount ga teng bo'ladi.
+ */
 export function allocatePaymentToServices(
   items: Array<{ subtotal: { toString(): string } }>,
-  invoiceTotal: number,
   paymentAmount: number
 ) {
-  if (invoiceTotal <= 0) {
+  const subtotalTiyin = items.reduce(
+    (sum, item) => sum + Math.round(toNumber(item.subtotal) * 100),
+    0
+  );
+  if (subtotalTiyin <= 0) {
     return items.map(() => 0);
   }
 
   return items.map((item) => {
-    const ratio = toNumber(item.subtotal) / invoiceTotal;
-    return paymentAmount * ratio;
+    const itemTiyin = Math.round(toNumber(item.subtotal) * 100);
+    return paymentAmount * (itemTiyin / subtotalTiyin);
   });
 }
 

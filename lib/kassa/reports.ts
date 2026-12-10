@@ -242,10 +242,9 @@ export async function getRevenueReport(params: {
     }
 
     const inv = payment.invoice;
-    const invTotal = toNumber(inv.total);
     const isRefund = isRefundRow;
     const allocationBase = isRefund ? Math.abs(paymentAmount) : paymentAmount;
-    const allocations = allocatePaymentToServices(inv.items, invTotal, allocationBase);
+    const allocations = allocatePaymentToServices(inv.items, allocationBase);
 
     inv.items.forEach((item, index) => {
       const allocated = allocations[index];
