@@ -6,6 +6,7 @@ import { ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import DailyReportForm from './DailyReportForm';
+import TelegramLinkButton from '@/components/telegram/TelegramLinkButton';
 
 export default function DailyReportButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function DailyReportButton({ className }: { className?: string })
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
           <DialogTitle className="sr-only">Kunlik hisobot</DialogTitle>
+          {open && <TelegramLinkButton className="mb-4" />}
           {open && <DailyReportForm />}
         </DialogContent>
       </Dialog>
