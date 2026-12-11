@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import { isChiefSession } from '@/lib/chief/role';
-import { getTashxisContext } from '@/lib/gormonik-tashxis/access';
 import { sendTelegramMessageWithId } from '@/lib/telegram/bot';
 import {
   addBroadcastRecipients, createBroadcast, listBroadcasts, listLinkedRecipients, type BroadcastRecipientResult,
@@ -15,8 +14,7 @@ const MAX_RECIPIENTS = 200;
 /** Bosh shifokor (yoki tahrirlash huquqi bor shifokor) uchun ruxsat. Kunlik hisobotlar bilan bir xil qoida. */
 async function canBroadcast(request: NextRequest) {
   const s = await getVerifiedSessionFromRequest(request);
-  const editor = (await getTashxisContext(request))?.canEdit ?? false;
-  return Boolean(s && (editor || isChiefSession(s)));
+  return isChiefSession(s);
 }
 
 /**

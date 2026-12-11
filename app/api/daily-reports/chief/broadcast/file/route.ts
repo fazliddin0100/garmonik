@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getVerifiedSessionFromRequest } from '@/lib/auth/request-session';
 import { isChiefSession } from '@/lib/chief/role';
-import { getTashxisContext } from '@/lib/gormonik-tashxis/access';
 import { getTelegramFileUrl } from '@/lib/telegram/bot';
 import { getTaskSubmission } from '@/lib/telegram/store';
 
@@ -10,8 +9,7 @@ export const runtime = 'nodejs';
 /** GET ?id=N: xodim yuborgan fayl (Word/PDF/Excel/rasm). Faqat shifokor/bosh shifokor uchun. */
 export async function GET(request: NextRequest) {
   const s = await getVerifiedSessionFromRequest(request);
-  const editor = (await getTashxisContext(request))?.canEdit ?? false;
-  if (!s || !(editor || isChiefSession(s))) {
+  if (!isChiefSession(s)) {
     return NextResponse.json({ error: 'Ruxsat yo‘q' }, { status: 403 });
   }
   const id = Number(request.nextUrl.searchParams.get('id'));
