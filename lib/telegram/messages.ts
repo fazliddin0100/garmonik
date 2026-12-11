@@ -38,3 +38,31 @@ export const LINK_HELP =
 export const PENDING_OK =
   'So‘rovingiz qabul qilindi. Administrator sizni tasdiqlagandan keyin botdan foydalanishingiz mumkin.';
 export const LINK_BAD_CODE = '❌ Kod noto‘g‘ri yoki muddati o‘tgan. Ilovadan yangi kod oling.';
+
+/** Administrator foydalanuvchini Security Center da tasdiqlaganidan keyin yuboriladigan xabar. */
+export function approvedMessage(name: string): string {
+  return `✅ ${name}, administrator sizni tasdiqladi. Endi botdan foydalanishingiz mumkin.`;
+}
+
+/** Administrator foydalanuvchining botdan foydalanishini to‘xtatganda yuboriladigan xabar. */
+export const STOPPED_MESSAGE = 'Sizning faoliyatingiz tizim tomonida to‘xtatilgan. Iltimos, tizim administratoriga murojaat qiling.';
+
+/** Cheklangan yoki to‘xtatilgan foydalanuvchiga qo‘shimcha taklif: xabar qoldirish imkoniyati. */
+export const BLOCKED_HINT = 'Yoki xabarni shu yerda yozing, men uni yetkazaman.';
+/** Bloklangan foydalanuvchi har bir bloklashdan keyin yubora oladigan xabarlar soni (jami). */
+export const BLOCKED_MESSAGE_LIMIT = 5;
+/** Limitdan oshganda foydalanuvchi avtomatik to‘xtatilganda yuboriladigan xabar. */
+export const AUTO_STOPPED_MESSAGE =
+  '⛔ Ruxsat etilgandan ko‘p xabar yuborganingiz uchun botdan to‘xtatildingiz.\n\n' +
+  'Sizning faoliyatingiz tizim tomonida to‘xtatilgan.';
+
+/** Cheklangan yoki to‘xtatilgan foydalanuvchi xabar yozganda javob. */
+export const SUBMISSION_OK = '✅ Hisobotingiz shifokorga yuborildi. Rahmat!';
+export const NO_TASK_MESSAGE =
+  'Hozircha sizga biriktirilgan topshiriq yo‘q. Fayl topshiriq xabariga javob (reply) sifatida yuboring.';
+export const RECEIVED_MESSAGE = '✅ Xabaringiz administratorga yetkazildi.';
+
+/** Foydalanuvchi vaqtincha cheklanganda yuboriladigan xabar. */
+export const SUSPENDED_MESSAGE = '⏸ Hisobingiz vaqtincha cheklangan. Ma’lumot uchun administratorga murojaat qiling.';
+/** Cheklov olib tashlanganda yuboriladigan xabar. */
+export const RESUMED_MESSAGE = '▶️ Hisobingizdagi cheklov olib tashlandi. Xizmatlar yana ishlaydi.';

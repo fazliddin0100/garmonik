@@ -15,6 +15,9 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ChiefDailyReports as Data, ChiefReportRow, DailyReportPayload } from '@/lib/daily-reports/types';
+import ChiefBroadcastCard from '@/components/daily-reports/ChiefBroadcastCard';
+import ChiefBroadcastHistory from '@/components/daily-reports/ChiefBroadcastHistory';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -179,6 +182,15 @@ export default function ChiefDailyReports() {
         </CardContent>
       </Card>
 
+      <Tabs defaultValue="reports" className="grid gap-4">
+        <TabsList className="w-fit">
+          <TabsTrigger value="reports">Topshirilgan ({reports.length})</TabsTrigger>
+          <TabsTrigger value="missing">Topshirmaganlar ({missing.length})</TabsTrigger>
+          <TabsTrigger value="broadcast">Xabar yuborish</TabsTrigger>
+          <TabsTrigger value="history">Yuborilganlar</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="reports" className="grid gap-4">
       {data && (
         <Card>
           <CardHeader>
@@ -242,7 +254,9 @@ export default function ChiefDailyReports() {
           </CardContent>
         </Card>
       )}
+        </TabsContent>
 
+        <TabsContent value="missing" className="grid gap-4">
       {data && (
         <Card>
           <CardHeader>
@@ -267,6 +281,16 @@ export default function ChiefDailyReports() {
           </CardContent>
         </Card>
       )}
+        </TabsContent>
+
+        <TabsContent value="broadcast">
+          <ChiefBroadcastCard />
+        </TabsContent>
+
+        <TabsContent value="history">
+          <ChiefBroadcastHistory />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
