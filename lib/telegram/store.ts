@@ -101,16 +101,6 @@ create table if not exists public.telegram_report_sessions (
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-create table if not exists public.telegram_submission_checks (
-  submission_id bigint primary key references public.telegram_task_submissions(id) on delete cascade,
-  checked_at timestamptz not null default now(),
-  checked_by text not null default '',
-  verdict text not null,
-  summary text not null default '',
-  issues jsonb not null default '[]'::jsonb,
-  facts jsonb not null default '{}'::jsonb,
-  model text not null default ''
-);
 create table if not exists public.telegram_task_submissions (
   id bigserial primary key,
   broadcast_id bigint not null references public.telegram_broadcasts(id) on delete cascade,
@@ -126,6 +116,16 @@ create table if not exists public.telegram_task_submissions (
 );
 create index if not exists telegram_task_submissions_broadcast_idx on public.telegram_task_submissions (broadcast_id);
 alter table public.telegram_task_submissions add column if not exists form jsonb;
+create table if not exists public.telegram_submission_checks (
+  submission_id bigint primary key references public.telegram_task_submissions(id) on delete cascade,
+  checked_at timestamptz not null default now(),
+  checked_by text not null default '',
+  verdict text not null,
+  summary text not null default '',
+  issues jsonb not null default '[]'::jsonb,
+  facts jsonb not null default '{}'::jsonb,
+  model text not null default ''
+);
 `;
 
 let schemaReady = false;
