@@ -93,7 +93,6 @@ alter table public.telegram_broadcast_recipients add column if not exists acked_
 alter table public.telegram_broadcast_recipients add column if not exists message_id bigint;
 alter table public.telegram_links add column if not exists clinic_id text;
 alter table public.telegram_link_codes add column if not exists clinic_id text;
-alter table public.telegram_task_submissions add column if not exists form jsonb;
 create table if not exists public.telegram_report_sessions (
   chat_id bigint primary key,
   broadcast_id bigint not null,
@@ -126,6 +125,7 @@ create table if not exists public.telegram_task_submissions (
   created_at timestamptz not null default now()
 );
 create index if not exists telegram_task_submissions_broadcast_idx on public.telegram_task_submissions (broadcast_id);
+alter table public.telegram_task_submissions add column if not exists form jsonb;
 `;
 
 let schemaReady = false;
