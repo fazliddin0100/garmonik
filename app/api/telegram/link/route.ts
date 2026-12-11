@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
         branchDb: id.branchDb,
         userName: id.userName,
         category: id.category,
+        clinicId: id.clinicId,
       },
       code,
     );

@@ -2,6 +2,8 @@
 
 import AllUsersSection from '@/components/security/AllUsersSection';
 import TelegramUsersSection from '@/components/security/TelegramUsersSection';
+import TelegramInboxSection from '@/components/security/TelegramInboxSection';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FilialSection from '@/components/security/FilialSection';
 import { Button } from '@/components/ui/button';
 import {
@@ -277,17 +279,17 @@ export default function SecurityCenterPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl backdrop-blur">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">
+            <p className="text-xs font-semibold text-teal-700">
               Super Admin
             </p>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
               Security Center
             </h2>
             <p className="text-sm text-slate-500">
-              Login voqealari, ruxsat rad etishlar, IP block va tezkor
+              Login voqealari, ruxsat so‘rovlari, IP blok va tezkor
               credential boshqaruvi.
             </p>
           </div>
@@ -301,39 +303,72 @@ export default function SecurityCenterPanel() {
         </div>
       </section>
 
-      <FilialSection />
+      <Tabs defaultValue="overview" className="flex w-full flex-col gap-6">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm [&>[data-state=active]]:bg-teal-50 [&>[data-state=active]]:text-teal-700 [&>[data-state=active]]:shadow-none">
+          <TabsTrigger value="overview">Umumiy</TabsTrigger>
+          <TabsTrigger value="users">Foydalanuvchilar</TabsTrigger>
+          <TabsTrigger value="accounts">Hisoblar</TabsTrigger>
+          <TabsTrigger value="telegram">Telegram</TabsTrigger>
+          <TabsTrigger value="branches">Filiallar</TabsTrigger>
+          <TabsTrigger value="logs">Loglar</TabsTrigger>
+          <TabsTrigger value="ip">IP va kirish</TabsTrigger>
+        </TabsList>
 
-      <AllUsersSection />
+        <TabsContent value="branches">
+          <FilialSection />
+        </TabsContent>
+        <TabsContent value="telegram">
+          <Tabs defaultValue="inbox" className="flex w-full flex-col gap-5">
+            <TabsList className="flex h-auto w-fit flex-wrap justify-start gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 [&>[data-state=active]]:bg-white [&>[data-state=active]]:text-teal-700 [&>[data-state=active]]:shadow-sm">
+              <TabsTrigger value="inbox">Xabarlar</TabsTrigger>
+              <TabsTrigger value="pending">So‘rovlar</TabsTrigger>
+              <TabsTrigger value="members">A’zolar</TabsTrigger>
+            </TabsList>
+            <TabsContent value="inbox">
+              <TelegramInboxSection />
+            </TabsContent>
+            <TabsContent value="pending">
+              <TelegramUsersSection mode="pending" />
+            </TabsContent>
+            <TabsContent value="members">
+              <TelegramUsersSection mode="members" />
+            </TabsContent>
+          </Tabs>
+        </TabsContent>
+        <TabsContent value="users">
+          <AllUsersSection />
+        </TabsContent>
 
-      <TelegramUsersSection />
-
+        <TabsContent value="overview" className="space-y-6">
       <section className="grid gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs text-slate-500">Denied Attempts</p>
           <p className="mt-2 text-2xl font-bold text-red-600">
             {denied.length}
           </p>
         </div>
-        <div className="rounded-2xl border bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs text-slate-500">Auth Events</p>
           <p className="mt-2 text-2xl font-bold text-indigo-600">
             {events.length}
           </p>
         </div>
-        <div className="rounded-2xl border bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs text-slate-500">Blocked IPs</p>
           <p className="mt-2 text-2xl font-bold text-amber-600">
             {blocked.length}
           </p>
         </div>
-        <div className="rounded-2xl border bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs text-slate-500">Managed Accounts</p>
           <p className="mt-2 text-2xl font-bold text-emerald-600">
             {admins.length + staff.length}
           </p>
         </div>
       </section>
+        </TabsContent>
 
+        <TabsContent value="logs" className="space-y-6">
       <section className="rounded-2xl border bg-white p-5">
         <div className="mb-3 flex items-center gap-2">
           <CalendarRange className="size-4 text-violet-600" />
@@ -445,7 +480,9 @@ export default function SecurityCenterPanel() {
           </div>
         </article>
       </section>
+        </TabsContent>
 
+        <TabsContent value="ip" className="space-y-6">
       <section className="grid gap-4 lg:grid-cols-2">
         <article className="rounded-2xl border bg-white p-5">
           <div className="mb-3 flex items-center gap-2">
@@ -498,7 +535,9 @@ export default function SecurityCenterPanel() {
           </p>
         </article>
       </section>
+        </TabsContent>
 
+        <TabsContent value="accounts" className="space-y-6">
       <section className="rounded-2xl border bg-white p-5">
         <h3 className="mb-3 flex items-center gap-2 font-semibold">
           <UserCog className="size-4 text-violet-600" />
@@ -817,6 +856,8 @@ export default function SecurityCenterPanel() {
           </table>
         </div>
       </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

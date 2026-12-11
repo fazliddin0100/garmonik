@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSuperadminApiSession } from '@/lib/server/require-superadmin-api';
 import { publicErrorMessage } from '@/lib/server/public-error';
 import { isStaffRole } from '@/lib/staff-portal/types';
+import { sendTelegramMessage } from '@/lib/telegram/bot';
+import { approvedMessage } from '@/lib/telegram/messages';
 import { assignMember, listPendingAndMembers, rejectPending } from '@/lib/telegram/store';
 
 export const runtime = 'nodejs';
@@ -38,6 +40,12 @@ export async function POST(request: NextRequest) {
   }
   try {
     await assignMember({ chatId, fullName, role, assignedBy: session.login || 'admin' });
+    // Xabar yuborilmasa ham tasdiqlash saqlangan bo‘ladi — shuning uchun xato javobga ta’sir qilmaydi.
+    try {
+      await sendTelegramMessage(chatId, approvedMessage(fullName));
+    } catch (error) {
+      console.error('telegram approve notify:', error instanceof Error ? error.message : error);
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json({ error: publicErrorMessage(error, 'Saqlanmadi') }, { status: 500 });

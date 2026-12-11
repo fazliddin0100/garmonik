@@ -71,7 +71,7 @@ const onMain = <T,>(fn: () => Promise<T>) => runWithDatabase(getMainDatabaseUrl(
   return fn();
 });
 
-const dbUrlFor = (branchDb: string) => (branchDb ? databaseUrlWithName(getMainDatabaseUrl(), branchDb) : getMainDatabaseUrl());
+export const dbUrlFor = (branchDb: string) => (branchDb ? databaseUrlWithName(getMainDatabaseUrl(), branchDb) : getMainDatabaseUrl());
 
 const txt = (v: unknown, max = 4000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const num = (v: unknown): number | null => {
@@ -132,6 +132,19 @@ export async function saveMyReport(s: VerifiedSession, payloadRaw: unknown): Pro
 }
 
 /* ------------------------------ tizim ma'lumoti ------------------------------ */
+
+/** Kassirning berilgan kundagi haqiqiy tushum va rasxodi (kassa yozuvlari) — AI tekshiruvi uchun. */
+export async function cashierDayFacts(branchDb: string, userId: string, date: string) {
+  return runWithDatabase(dbUrlFor(branchDb), () => cashierSystem(userId, date));
+}
+
+/** Shifokorning berilgan kundagi haqiqiy qabullari (bemor, tashxis, ogohlantirish) — AI tekshiruvi uchun. */
+export async function doctorDayFacts(clinicId: string, doctorId: string, branchDb: string, date: string) {
+  return runWithDatabase(dbUrlFor(branchDb), async () => {
+    const r = await doctorActivity(clinicId, { from: date, to: date });
+    return r.doctors.filter((d) => d.doctorId === doctorId);
+  });
+}
 
 async function doctorSystem(clinicId: string, doctorId: string, date: string): Promise<DoctorSystemDay | null> {
   const r = await doctorActivity(clinicId, { from: date, to: date });

@@ -45,7 +45,7 @@ import {
 import OnlineNavbatCountBadge from '@/components/appointment-requests/OnlineNavbatCountBadge';
 import { MonitoringNavBadge, MonitoringReminderToast } from '@/components/strict-monitoring/MonitoringNotices';
 import { useNewOnlineQueueCount } from '@/hooks/useNewOnlineQueueCount';
-import { useTashxisEditor } from '@/hooks/useTashxisEditor';
+import { useChiefRole } from '@/hooks/useChiefRole';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -225,7 +225,10 @@ function StaffPortalNavItems({
   const portalNav = useStaffPortalViewOptional();
   const newOnlineCount = useNewOnlineQueueCount(showOnlineNavbatBadge);
   // «Шифокорлар фаолияти» — фақат бош шифокор (муҳаррир) учун, «Қатъий назорат» дан кейин
-  const showDoctorActivityNav = useTashxisEditor(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
+  const showDoctorActivityNav = useChiefRole(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
+  // Shifokorga faqat «Bosh sahifa» va «Qat’iy nazorat» qoladi; qolgan bo‘limlar bosh shifokorda.
+  const isChief = useChiefRole(portalNav?.patientsMode === 'doctor');
+  const doctorOnly = portalNav?.patientsMode === 'doctor' && !isChief;
 
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [
     { view: 'home', label: 'Bosh sahifa', icon: Home },
@@ -265,7 +268,9 @@ function StaffPortalNavItems({
     ...staffPortalTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
-  return items.map((item) => {
+  return items
+    .filter((item) => !doctorOnly || item.view === 'home' || item.view === 'nazorat')
+    .map((item) => {
     const legacyHref = `${base}${STAFF_PORTAL_VIEW_META[item.view].segment ? `/${STAFF_PORTAL_VIEW_META[item.view].segment}` : ''}`;
     const active =
       portalNav ?
@@ -339,7 +344,10 @@ function StaffPortalMobileNav({
   const portalNav = useStaffPortalViewOptional();
   const newOnlineCount = useNewOnlineQueueCount(showOnlineNavbatBadge);
   // «Шифокорлар фаолияти» — фақат бош шифокор (муҳаррир) учун, «Қатъий назорат» дан кейин
-  const showDoctorActivityNav = useTashxisEditor(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
+  const showDoctorActivityNav = useChiefRole(showStrictMonitoringNav && portalNav?.patientsMode === 'doctor');
+  // Shifokorga faqat «Bosh sahifa» va «Qat’iy nazorat» qoladi; qolgan bo‘limlar bosh shifokorda.
+  const isChief = useChiefRole(portalNav?.patientsMode === 'doctor');
+  const doctorOnly = portalNav?.patientsMode === 'doctor' && !isChief;
 
   const items: { view: StaffPortalViewId; label: string; icon: LucideIcon }[] = [
     { view: 'home', label: 'Bosh', icon: Home },
@@ -379,7 +387,9 @@ function StaffPortalMobileNav({
     ...staffPortalMobileTrailingNavItems(showCardsNav, showGormonikPlusNav, showReportsNav),
   ];
 
-  return items.map((item) => {
+  return items
+    .filter((item) => !doctorOnly || item.view === 'home' || item.view === 'nazorat')
+    .map((item) => {
     const legacyHref = `${base}${STAFF_PORTAL_VIEW_META[item.view].segment ? `/${STAFF_PORTAL_VIEW_META[item.view].segment}` : ''}`;
     const active =
       portalNav ?
