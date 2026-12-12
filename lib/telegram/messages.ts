@@ -45,22 +45,7 @@ export function approvedMessage(name: string): string {
 }
 
 /** Administrator foydalanuvchining botdan foydalanishini to‘xtatganda yuboriladigan xabar. */
-export const STOPPED_MESSAGE = 'Sizning faoliyatingiz tizim tomonida to‘xtatilgan. Iltimos, tizim administratoriga murojaat qiling.';
-
-/** Cheklangan yoki to‘xtatilgan foydalanuvchiga qo‘shimcha taklif: xabar qoldirish imkoniyati. */
-export const BLOCKED_HINT = 'Yoki xabarni shu yerda yozing, men uni yetkazaman.';
-/** Bloklangan foydalanuvchi har bir bloklashdan keyin yubora oladigan xabarlar soni (jami). */
-export const BLOCKED_MESSAGE_LIMIT = 5;
-/** Limitdan oshganda foydalanuvchi avtomatik to‘xtatilganda yuboriladigan xabar. */
-export const AUTO_STOPPED_MESSAGE =
-  '⛔ Ruxsat etilgandan ko‘p xabar yuborganingiz uchun botdan to‘xtatildingiz.\n\n' +
-  'Sizning faoliyatingiz tizim tomonida to‘xtatilgan.';
-
-/** Cheklangan yoki to‘xtatilgan foydalanuvchi xabar yozganda javob. */
-export const SUBMISSION_OK = '✅ Hisobotingiz shifokorga yuborildi. Rahmat!';
-export const NO_TASK_MESSAGE =
-  'Hozircha sizga biriktirilgan topshiriq yo‘q. Fayl topshiriq xabariga javob (reply) sifatida yuboring.';
-export const RECEIVED_MESSAGE = '✅ Xabaringiz administratorga yetkazildi.';
+export const STOPPED_MESSAGE = 'Sizning faoliyatingiz tizim tomonida to‘xtatilgan. Iltimos, tizim administratoriga murojaat qiling. Yoki xabarni shuyerda yozing, men uni yetqazaman';
 
 /** Foydalanuvchi vaqtincha cheklanganda yuboriladigan xabar. */
 export const SUSPENDED_MESSAGE = '⏸ Hisobingiz vaqtincha cheklangan. Ma’lumot uchun administratorga murojaat qiling.';
