@@ -683,18 +683,21 @@ export type TelegramMember = {
  * Botga oddiy /start yuborgan foydalanuvchini kutish ro'yxatiga qo'shadi.
  * Allaqachon ulangan yoki tasdiqlangan foydalanuvchilar qayta qo'shilmaydi.
  */
-export async function touchPendingUser(chatId: number, tgName: string, tgUsername: string): Promise<void> {
-  await onMain(() =>
-    query(
+/** Kutish ro‘yxatiga qo‘shadi. Qaytaradi: foydalanuvchi shu paytda birinchi marta qo‘shilganmi. */
+export async function touchPendingUser(chatId: number, tgName: string, tgUsername: string): Promise<boolean> {
+  return onMain(async () => {
+    const r = await query<{ inserted: boolean }>(
       `insert into public.telegram_pending_users (chat_id, tg_name, tg_username)
        select $1::bigint, $2::text, $3::text
         where not exists (select 1 from public.telegram_members where chat_id = $1)
           and not exists (select 1 from public.telegram_links where chat_id = $1)
        on conflict (chat_id) do update
-         set tg_name = excluded.tg_name, tg_username = excluded.tg_username, last_seen_at = now()`,
+         set tg_name = excluded.tg_name, tg_username = excluded.tg_username, last_seen_at = now()
+       returning (xmax = 0) as inserted`,
       [chatId, tgName, tgUsername],
-    ),
-  );
+    );
+    return Boolean(r.rows[0]?.inserted);
+  });
 }
 
 export async function listPendingAndMembers(): Promise<{ pending: PendingTelegramUser[]; members: TelegramMember[] }> {
