@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSuperadminApiSession } from '@/lib/server/require-superadmin-api';
 import { publicErrorMessage } from '@/lib/server/public-error';
-import { isStaffRole } from '@/lib/staff-portal/types';
+import { isKadrlarRoleKey, normalizeKadrlarRoleKey } from '@/lib/kadrlar/roles';
 import { sendTelegramMessage } from '@/lib/telegram/bot';
 import { approvedMessage } from '@/lib/telegram/messages';
 import { assignMember, listPendingAndMembers, rejectPending } from '@/lib/telegram/store';
@@ -34,12 +34,12 @@ export async function POST(request: NextRequest) {
   if (fullName.length < 3) {
     return NextResponse.json({ error: 'To‘liq ism kiriting' }, { status: 400 });
   }
-  // Rol faqat tizimdagi ro'yxatdan (STAFF_ROLE_LABELS) olinadi.
-  if (!isStaffRole(role)) {
+  // Rol faqat tizimdagi kadrlar ro‘yxatidan olinadi (kassir, buxgalter va boshqalar).
+  if (!isKadrlarRoleKey(role)) {
     return NextResponse.json({ error: 'Rol tizim ro‘yxatida yo‘q' }, { status: 400 });
   }
   try {
-    await assignMember({ chatId, fullName, role, assignedBy: session.login || 'admin' });
+    await assignMember({ chatId, fullName, role: normalizeKadrlarRoleKey(role), assignedBy: session.login || 'admin' });
     // Xabar yuborilmasa ham tasdiqlash saqlangan bo‘ladi — shuning uchun xato javobga ta’sir qilmaydi.
     try {
       await sendTelegramMessage(chatId, approvedMessage(fullName));

@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { STAFF_ROLE_LABELS, type StaffRole } from '@/lib/staff-portal/types';
+import { KADRLAR_ROLE_OPTIONS, getKadrlarRoleLabel } from '@/lib/kadrlar/roles';
 
 type Pending = { chatId: number; tgName: string; tgUsername: string; firstSeenAt: string };
 type Member = {
@@ -21,7 +21,7 @@ type Member = {
   assignedBy: string; assignedAt: string; status: 'active' | 'suspended' | 'stopped';
 };
 
-const ROLE_OPTIONS = Object.entries(STAFF_ROLE_LABELS) as [StaffRole, string][];
+const ROLE_OPTIONS: [string, string][] = KADRLAR_ROLE_OPTIONS.map((o) => [o.key, o.label]);
 
 export default function TelegramUsersSection({ mode }: { mode: 'pending' | 'members' }) {
   const [pending, setPending] = useState<Pending[]>([]);
@@ -257,7 +257,7 @@ export default function TelegramUsersSection({ mode }: { mode: 'pending' | 'memb
                     {m.status === 'suspended' && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Cheklangan</span>}
                     {m.status === 'stopped' && <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">To‘xtatilgan</span>}
                   </td>
-                  <td className="py-2">{STAFF_ROLE_LABELS[m.role as StaffRole] ?? m.role}</td>
+                  <td className="py-2">{getKadrlarRoleLabel(m.role)}</td>
                   <td className="py-2 text-slate-500">{m.tgUsername ? `@${m.tgUsername}` : m.tgName || '—'}</td>
                   <td className="py-2 text-slate-500">{m.assignedBy}</td>
                   <td className="py-2 text-right">

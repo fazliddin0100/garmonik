@@ -218,8 +218,24 @@ export async function POST(request: NextRequest) {
       // Kodsiz /start — foydalanuvchi kutish ro'yxatiga tushadi, admin Security Center da tasdiqlaydi.
       const from = update.message?.from;
       const tgName = [from?.first_name, from?.last_name].filter(Boolean).join(' ');
-      await touchPendingUser(chat.id, tgName, from?.username ?? '');
+      const isNew = await touchPendingUser(chat.id, tgName, from?.username ?? '');
       await sendTelegramMessage(chat.id, PENDING_OK);
+      // Birinchi marta kirgan foydalanuvchi haqida adminlarga xabar. Takroriy /start spam qilmaydi.
+      if (isNew) {
+        const adminIds = (process.env.TELEGRAM_ADMIN_CHAT_IDS ?? '')
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => /^\d+$/.test(x));
+        const text =
+          `🆕 Yangi foydalanuvchi botga kirdi\n` +
+          `Ism: ${tgName || '—'}\n` +
+          `Username: ${from?.username ? '@' + from.username : '—'}\n` +
+          `Chat ID: ${chat.id}\n\n` +
+          `Security Center → Kutilayotganlar bo‘limida tasdiqlang.`;
+        for (const id of adminIds) {
+          await sendTelegramMessage(Number(id), text);
+        }
+      }
     } else {
       await sendTelegramMessage(chat.id, LINK_HELP);
     }
