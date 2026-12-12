@@ -126,6 +126,11 @@ create table if not exists public.telegram_submission_checks (
   facts jsonb not null default '{}'::jsonb,
   model text not null default ''
 );
+create table if not exists public.telegram_phones (
+  chat_id bigint primary key,
+  phone text not null,
+  shared_at timestamptz not null default now()
+);
 `;
 
 let schemaReady = false;
@@ -664,12 +669,14 @@ export type PendingTelegramUser = {
   tgName: string;
   tgUsername: string;
   firstSeenAt: string;
+  phone: string | null;
 };
 
 export type MemberStatus = 'active' | 'suspended' | 'stopped';
 
 export type TelegramMember = {
   chatId: number;
+  phone: string | null;
   fullName: string;
   role: string;
   tgName: string;
@@ -703,38 +710,52 @@ export async function touchPendingUser(chatId: number, tgName: string, tgUsernam
 export async function listPendingAndMembers(): Promise<{ pending: PendingTelegramUser[]; members: TelegramMember[] }> {
   return onMain(async () => {
     const pending = (
-      await query<{ chat_id: string; tg_name: string; tg_username: string; first_seen_at: Date }>(
-        `select chat_id::text as chat_id, tg_name, tg_username, first_seen_at
-           from public.telegram_pending_users order by first_seen_at desc`,
+      await query<{ chat_id: string; tg_name: string; tg_username: string; first_seen_at: Date; phone: string | null }>(
+        `select u.chat_id::text as chat_id, u.tg_name, u.tg_username, u.first_seen_at, p.phone
+           from public.telegram_pending_users u
+           left join public.telegram_phones p on p.chat_id = u.chat_id
+          order by u.first_seen_at desc`,
       )
     ).rows;
     const members = (
       await query<{
         chat_id: string; full_name: string; role: string; tg_name: string;
-        tg_username: string; assigned_by: string; assigned_at: Date; status: MemberStatus;
+        tg_username: string; assigned_by: string; assigned_at: Date; status: MemberStatus; phone: string | null;
       }>(
         `select m.chat_id::text as chat_id, m.full_name, m.role, m.tg_name, m.tg_username, m.assigned_by, m.assigned_at,
-                coalesce(s.status, 'active') as status
+                coalesce(s.status, 'active') as status, p.phone
            from public.telegram_members m
            left join public.telegram_suspensions s on s.chat_id = m.chat_id
+           left join public.telegram_phones p on p.chat_id = m.chat_id
           order by m.assigned_at desc`,
       )
     ).rows;
     return {
       pending: pending.map((r) => ({
         chatId: Number(r.chat_id), tgName: r.tg_name, tgUsername: r.tg_username,
-        firstSeenAt: r.first_seen_at.toISOString(),
+        firstSeenAt: r.first_seen_at.toISOString(), phone: r.phone,
       })),
       members: members.map((r) => ({
         chatId: Number(r.chat_id), fullName: r.full_name, role: r.role, tgName: r.tg_name,
         tgUsername: r.tg_username, assignedBy: r.assigned_by, assignedAt: r.assigned_at.toISOString(),
-        status: r.status,
+        status: r.status, phone: r.phone,
       })),
     };
   });
 }
 
 /** Kutish ro'yxatidagi foydalanuvchiga to'liq ism va rol belgilaydi. */
+/** Xodim o‘zi yuborgan telefon raqamini saqlaydi (Telegram «request_contact» orqali). */
+export async function savePhone(chatId: number, phone: string): Promise<void> {
+  await onMain(() =>
+    query(
+      `insert into public.telegram_phones (chat_id, phone, shared_at) values ($1, $2, now())
+       on conflict (chat_id) do update set phone = excluded.phone, shared_at = now()`,
+      [chatId, phone],
+    ),
+  );
+}
+
 export async function assignMember(params: {
   chatId: number; fullName: string; role: string; assignedBy: string;
 }): Promise<boolean> {

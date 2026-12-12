@@ -1,9 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, after, type NextRequest } from 'next/server';
 import { runSubmissionCheck } from '@/lib/telegram/submission-check';
-import { answerCallbackQuery, sendTelegramMessage } from '@/lib/telegram/bot';
+import { answerCallbackQuery, contactKeyboard, sendTelegramMessage, sendWithMarkup } from '@/lib/telegram/bot';
 import {
-  addTaskSubmission, addUserMessage, clearReportSession, consumeLinkCode, countMessagesSinceBlock,
+  addTaskSubmission, addUserMessage, clearReportSession, consumeLinkCode, countMessagesSinceBlock, savePhone,
   findTaskForSubmission, getLinkCategory, getMemberStatus, getReportSession, markBroadcastAcked,
   saveReportSession, setMemberStatus, touchPendingUser,
 } from '@/lib/telegram/store';
@@ -34,7 +34,8 @@ type TgUpdate = {
     document?: TgFile;
     photo?: (TgFile & { file_size?: number })[];
     reply_to_message?: { message_id?: number };
-    from?: { first_name?: string; last_name?: string; username?: string };
+    contact?: { phone_number?: string; user_id?: number };
+    from?: { id?: number; first_name?: string; last_name?: string; username?: string };
   };
 };
 
@@ -86,6 +87,19 @@ export async function POST(request: NextRequest) {
   if (!chat?.id || chat.type !== 'private') return NextResponse.json({ ok: true });
 
   try {
+    // Xodim «Telefon raqamimni yuborish» tugmasini bosdi: faqat o‘zining raqamini qabul qilamiz.
+    const contact = update.message?.contact;
+    if (contact) {
+      const senderId = update.message?.from?.id;
+      if (!contact.phone_number || contact.user_id !== senderId) {
+        await sendTelegramMessage(chat.id, 'Faqat o‘zingizning telefon raqamingizni yuboring (📱 tugmasi orqali).');
+        return NextResponse.json({ ok: true });
+      }
+      await savePhone(chat.id, contact.phone_number);
+      await sendWithMarkup(chat.id, '✅ Telefon raqamingiz saqlandi. Rahmat!', { remove_keyboard: true });
+      return NextResponse.json({ ok: true });
+    }
+
     // Vaqtincha cheklangan foydalanuvchi hech qanday amalni bajara olmaydi.
     const status = await getMemberStatus(chat.id);
     if (status !== 'active') {
@@ -213,13 +227,14 @@ export async function POST(request: NextRequest) {
     const match = /^\/start(?:@\w+)?\s+(\d{6})$/.exec(text);
     if (match) {
       const linked = await consumeLinkCode(match[1], chat.id);
-      await sendTelegramMessage(chat.id, linked ? LINK_OK : LINK_BAD_CODE);
+      if (linked) await sendWithMarkup(chat.id, LINK_OK, contactKeyboard());
+      else await sendTelegramMessage(chat.id, LINK_BAD_CODE);
     } else if (/^\/start(?:@\w+)?$/.test(text)) {
       // Kodsiz /start — foydalanuvchi kutish ro'yxatiga tushadi, admin Security Center da tasdiqlaydi.
       const from = update.message?.from;
       const tgName = [from?.first_name, from?.last_name].filter(Boolean).join(' ');
       const isNew = await touchPendingUser(chat.id, tgName, from?.username ?? '');
-      await sendTelegramMessage(chat.id, PENDING_OK);
+      await sendWithMarkup(chat.id, PENDING_OK, contactKeyboard());
       // Birinchi marta kirgan foydalanuvchi haqida adminlarga xabar. Takroriy /start spam qilmaydi.
       if (isNew) {
         const adminIds = (process.env.TELEGRAM_ADMIN_CHAT_IDS ?? '')
