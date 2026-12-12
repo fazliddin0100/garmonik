@@ -15,9 +15,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { KADRLAR_ROLE_OPTIONS, getKadrlarRoleLabel } from '@/lib/kadrlar/roles';
 
-type Pending = { chatId: number; tgName: string; tgUsername: string; firstSeenAt: string };
+type Pending = { chatId: number; tgName: string; tgUsername: string; firstSeenAt: string; phone: string | null };
 type Member = {
-  chatId: number; fullName: string; role: string; tgName: string; tgUsername: string;
+  chatId: number; fullName: string; role: string; tgName: string; tgUsername: string; phone: string | null;
   assignedBy: string; assignedAt: string; status: 'active' | 'suspended' | 'stopped';
 };
 
@@ -193,7 +193,7 @@ export default function TelegramUsersSection({ mode }: { mode: 'pending' | 'memb
                 <div className="text-sm">
                   <p className="font-medium text-slate-900">{p.tgName || 'Noma’lum'}</p>
                   <p className="text-xs text-slate-500">
-                    {p.tgUsername ? `@${p.tgUsername}` : 'username yo‘q'} · {new Date(p.firstSeenAt).toLocaleString('uz-UZ')}
+                    {p.tgUsername ? `@${p.tgUsername}` : 'username yo‘q'} · {new Date(p.firstSeenAt).toLocaleString('uz-UZ')}{p.phone ? ` · 📱 ${p.phone}` : ''}
                   </p>
                 </div>
                 <input
@@ -258,7 +258,7 @@ export default function TelegramUsersSection({ mode }: { mode: 'pending' | 'memb
                     {m.status === 'stopped' && <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">To‘xtatilgan</span>}
                   </td>
                   <td className="py-2">{getKadrlarRoleLabel(m.role)}</td>
-                  <td className="py-2 text-slate-500">{m.tgUsername ? `@${m.tgUsername}` : m.tgName || '—'}</td>
+                  <td className="py-2 text-slate-500">{m.tgUsername ? `@${m.tgUsername}` : m.tgName || '—'}{m.phone ? ` · 📱 ${m.phone}` : ''}</td>
                   <td className="py-2 text-slate-500">{m.assignedBy}</td>
                   <td className="py-2 text-right">
                     <div className="flex justify-end gap-2">

@@ -69,3 +69,23 @@ export async function answerCallbackQuery(callbackQueryId: string, text: string)
     signal: AbortSignal.timeout(10_000),
   }).catch(() => undefined);
 }
+
+/** Telegram: «Telefon raqamimni yuborish» tugmasi (request_contact). */
+export function contactKeyboard() {
+  return {
+    keyboard: [[{ text: '📱 Telefon raqamimni yuborish', request_contact: true }]],
+    resize_keyboard: true,
+    one_time_keyboard: true,
+  };
+}
+
+/** Matn va ixtiyoriy reply_markup (klaviatura) bilan xabar yuboradi. */
+export async function sendWithMarkup(chatId: number | string, text: string, replyMarkup: unknown): Promise<boolean> {
+  const res = await fetch(botUrl('sendMessage'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text, reply_markup: replyMarkup }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return res.ok;
+}
