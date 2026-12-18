@@ -79,7 +79,8 @@ async function callAnthropic(
 
   const payload = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
   const text = (payload.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
-  if (!text) console.error('gormonik-tashxis AI: bo‘sh javob', modelFor(opts.tier), JSON.stringify(payload).slice(0, 600));
+  // Бемор маълумоти логга тушмасин: фақат модель, stop_reason ва блок турлари ёзилади.
+  if (!text) console.error('gormonik-tashxis AI: bo‘sh javob', modelFor(opts.tier), payload.stop_reason, (payload.content ?? []).map((b) => b.type).join(','));
   return text;
 }
 
@@ -208,7 +209,7 @@ export async function runTezkorCheck(input: { prompt: string; maxTokens?: number
     try {
       return { text: fixed, list: normalizeTezkorCheck(extractJson(fixed)) };
     } catch {
-      console.error('gormonik-tashxis tezkor-check: JSON emas:', text.slice(0, 300).replace(/\s+/g, ' '), '| 2:', fixed.slice(0, 300).replace(/\s+/g, ' '));
+      console.error('gormonik-tashxis tezkor-check: JSON emas (uzunlik', text.length, '/', fixed.length, ')');
       throw new AiError('bad_json', 502, 'AI JSON қайтармади');
     }
   }
