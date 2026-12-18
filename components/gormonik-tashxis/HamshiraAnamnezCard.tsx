@@ -76,14 +76,14 @@ function put(name: string, value: string, append?: 'line' | 'semi'): boolean {
 const MODUL: Record<string, { n: string; map?: Record<string, string> }> = {
   'Монофиламент 10 г': { n: 'dm_mono', map: { сезади: 'норма', пасайган: 'пасайган', сезмайди: 'йўқ' } },
   'Вибрация 128 Гц': { n: 'dm_vibr', map: { норма: 'норма', пасайган: 'пасайган', сезмайди: 'йўқ' } },
-  'Оёқ пульси (товон, тўпиқ)': { n: 'dm_pulse', map: { норма: 'бор', сусайган: 'сусайган', йўқ: 'йўқ' } },
+  'Оёқ пульси (товон, тўпиқ)': { n: 'dm_pulse', map: { норма: 'норма', сусайган: 'сусайган', йўқ: 'йўқ' } },
   'Ҳозир яра': { n: 'dm_ulcer_now', map: { йўқ: 'йўқ', бор: 'бор' } },
   'Ярада инфекция белгилари': { n: 'dm_ulcer_inf', map: { йўқ: 'йўқ', бор: 'бор' } },
-  'Олдин яра / ампутация': { n: 'dm_ulcer_hx', map: { йўқ: 'йўқ', бор: 'яра' } },
+  'Олдин яра / ампутация': { n: 'dm_ulcer_hx', map: { йўқ: 'йўқ', бор: 'бор' } },
   'Оёқ деформацияси': { n: 'dm_deform', map: { йўқ: 'йўқ', бор: 'бор' } },
   'Кўз туби натижаси': {
     n: 'dm_eye_res',
-    map: { 'ретинопатия йўқ': 'йўқ', нпдр: 'пролифератив бўлмаган', ппдр: 'пролифератив', 'макуляр шиш': 'макуляр шиш' },
+    map: { 'ретинопатия йўқ': 'ретинопатия йўқ', нпдр: 'НПДР', ппдр: 'ППДР', 'макуляр шиш': 'макуляр шиш', 'лазер ўтказилган': 'лазер ўтказилган' },
   },
   'А/К 1, мг/ммоль': { n: 'acr' },
 };
@@ -92,7 +92,8 @@ const MODUL: Record<string, { n: string; map?: Record<string, string> }> = {
 function applyToForm(payload: Obj): number {
   const form = (payload.form && typeof payload.form === 'object' ? payload.form : {}) as Obj;
   let n = 0;
-  for (const k of ['name', 'sex', 'byear', 'age', 'weight', 'height', 'waist', 'bp', 'pulse', 'glu', 'hba1c', 'allergy', 'dmtype']) {
+  // 5.19.2: такрорий кўрикдаги креатинин (cr) ҳам шифокор формасига ўтади
+  for (const k of ['name', 'sex', 'byear', 'age', 'weight', 'height', 'waist', 'bp', 'pulse', 'glu', 'hba1c', 'cr', 'allergy', 'dmtype']) {
     if (put(k, s(form[k]))) n++;
   }
   if (put('complaint', s(form.complaint), 'line')) n++;
@@ -144,6 +145,11 @@ function DocView({
   const anamnez = s(form.anamnez);
   const complaint = s(form.complaint);
   const ballar = p.ballar && typeof p.ballar === 'object' ? Object.entries(p.ballar as Obj).filter(([, v]) => s(v)) : [];
+  // Диализ беморида фистула қўли — шу қўлда босим ўлчанмайди, игна санчилмайди (ҳамшира дастуридаги xom.lab)
+  const lab = (p.xom && typeof p.xom === 'object' && (p.xom as Obj).lab && typeof (p.xom as Obj).lab === 'object' ? (p.xom as Obj).lab : {}) as Obj;
+  const dializ = s(lab.dializ);
+  const fistula = dializ && dializ !== 'yoq' ? s(lab.fistula) : '';
+  const fistulaQol = fistula === 'chap' ? 'ЧАП' : fistula === 'ong' ? 'ЎНГ' : '';
 
   return (
     <div className="space-y-3">
@@ -154,6 +160,13 @@ function DocView({
           <AlertDescription>
             <ul className="list-disc pl-4">{qizil.map((x) => <li key={x}>{x}</li>)}</ul>
           </AlertDescription>
+        </Alert>
+      )}
+      {fistulaQol && (
+        <Alert variant="destructive" className="border-destructive/40 bg-destructive/5">
+          <Siren aria-hidden />
+          <AlertTitle>Диализ бемори — фистула {fistulaQol} қўлда</AlertTitle>
+          <AlertDescription>Шу қўлда қон босими ўлчанмайди, игна санчилмайди, қон олинмайди.</AlertDescription>
         </Alert>
       )}
       {xulosa.length > 0 && (

@@ -367,12 +367,12 @@ export async function submit(ctx: HamshiraContext, body: Obj): Promise<{ id: str
     if (!pid) throw new HttpError(400, 'Бемор танланмаган');
     const old = await getBemorByPid(ctx.clinicId, pid);
     const rec = old?.rec ?? null;
-    if (rec) {
-      const vid = str(xom.id, 60);
-      rec.visits = rec.visits.filter((v) => !vid || str(v.id, 60) !== vid).concat([xom]);
-      patientId = old?.patientId ?? (await findTashxisPatient(ctx.clinicId, bemor, rec.p));
-      await upsertBemor(ctx, rec, patientId);
-    }
+    // 5.19.2: бемор базада йўқ бўлса — жимгина йўқотмаймиз, ҳамширага аниқ хато қайтарамиз
+    if (!rec) throw new HttpError(404, 'Бемор базада топилмади — аввал «Биринчи қабул» юборинг, кейин такрорий кўрик');
+    const vid = str(xom.id, 60);
+    rec.visits = rec.visits.filter((v) => !vid || str(v.id, 60) !== vid).concat([xom]);
+    patientId = old?.patientId ?? (await findTashxisPatient(ctx.clinicId, bemor, rec.p));
+    await upsertBemor(ctx, rec, patientId);
   }
 
   const qizil = Array.isArray(body.qizil) ? body.qizil.length : 0;

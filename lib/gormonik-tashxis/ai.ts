@@ -5,10 +5,11 @@
  *  - ANTHROPIC_API_KEY          — majburiy
  *  - ANTHROPIC_GORMONIK_MODEL   — «complex» (tashxis, fayldan ko‘rsatkich ajratish), standart: claude-sonnet-4-6
  *  - ANTHROPIC_GORMONIK_FAST_MODEL — «default» (ovozli matnni tartiblash, ro‘yxat import), standart: complex bilan bir xil
+ *  - ANTHROPIC_GORMONIK_TEZKOR_MODEL — «fast» (Tezkor 5.19.2 rejasini tekshirish, qisqa javob), standart: claude-haiku-5-5
  *  - ANTHROPIC_BASE_URL         — ixtiyoriy, standart: https://api.anthropic.com
  */
 
-export type AiTier = 'complex' | 'default';
+export type AiTier = 'complex' | 'default' | 'fast';
 export type AiImage = { mediaType: string; base64: string };
 
 export class AiError extends Error {
@@ -20,10 +21,12 @@ export class AiError extends Error {
 /** ANTHROPIC_BASE_URL — ixtiyoriy (proksi yoki sinov serveri uchun). */
 const apiUrl = () => `${(process.env.ANTHROPIC_BASE_URL?.trim() || 'https://api.anthropic.com').replace(/\/$/, '')}/v1/messages`;
 const DEFAULT_MODEL = 'claude-sonnet-4-6';
+const DEFAULT_FAST_MODEL = 'claude-haiku-5-5';
 
 function modelFor(tier: AiTier): string {
   const complex = process.env.ANTHROPIC_GORMONIK_MODEL?.trim() || DEFAULT_MODEL;
   if (tier === 'complex') return complex;
+  if (tier === 'fast') return process.env.ANTHROPIC_GORMONIK_TEZKOR_MODEL?.trim() || DEFAULT_FAST_MODEL;
   return process.env.ANTHROPIC_GORMONIK_FAST_MODEL?.trim() || complex;
 }
 
@@ -38,7 +41,7 @@ type ContentBlock =
 
 async function callAnthropic(
   messages: { role: 'user' | 'assistant'; content: ContentBlock[] | string }[],
-  opts: { tier: AiTier; json: boolean; signal?: AbortSignal },
+  opts: { tier: AiTier; json: boolean; signal?: AbortSignal; maxTokens?: number; system?: string },
 ): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
   if (!apiKey) throw new AiError('not_configured', 503, 'AI хизмати уланмаган: серверда ANTHROPIC_API_KEY созланг.');
@@ -50,9 +53,11 @@ async function callAnthropic(
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({
         model: modelFor(opts.tier),
-        max_tokens: opts.tier === 'complex' ? 8192 : 4096,
-        system: opts.json ? JSON_SYSTEM : TEXT_SYSTEM,
+        max_tokens: opts.maxTokens ?? (opts.tier === 'complex' ? 8192 : 4096),
+        system: opts.system ?? (opts.json ? JSON_SYSTEM : TEXT_SYSTEM),
         messages,
+        // Claude 5.5 (Haiku) da thinking sukut bo‘yicha yoqiq va qisqa max_tokens ni to‘liq yeb qo‘yadi — tez tekshiruvda o‘chiramiz.
+        ...(opts.tier === 'fast' ? { thinking: { type: 'disabled' } } : {}),
       }),
       signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(170_000)]) : AbortSignal.timeout(170_000),
     });
@@ -72,8 +77,11 @@ async function callAnthropic(
     throw new AiError('upstream', 502, 'AI жавоб бермади');
   }
 
-  const payload = (await res.json()) as { content?: { type: string; text?: string }[] };
-  return (payload.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
+  const payload = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string };
+  const text = (payload.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
+  // Бемор маълумоти логга тушмасин: фақат модель, stop_reason ва блок турлари ёзилади.
+  if (!text) console.error('gormonik-tashxis AI: bo‘sh javob', modelFor(opts.tier), payload.stop_reason, (payload.content ?? []).map((b) => b.type).join(','));
+  return text;
 }
 
 /** Model matnidan birinchi to‘liq JSON obyekt/massivni ajratadi. */
@@ -138,6 +146,70 @@ export async function runSample(input: {
     try {
       return { text: fixed, json: extractJson(fixed) };
     } catch {
+      throw new AiError('bad_json', 502, 'AI JSON қайтармади');
+    }
+  }
+}
+
+/* ===== Tezkor 5.19.2: rejani sun'iy intellekt tekshiradi (window.TEZ_AI) =====
+   Qisqa prompt (tezkor_ui.js chkPrompt tuzadi), tez model (Haiku), javob — xatolar massivi.
+   Massiv tarkibi vendor shartnomasi: [{daraja:'red|amber|info', tur, matn, tavsiya}]. */
+export type TezkorCheckItem = { daraja: 'red' | 'amber' | 'info'; tur: string; matn: string; tavsiya: string };
+
+const TEZKOR_CHECK_SYSTEM =
+  'Сен Гормоник Плюс клиникаси дастурининг ёрдамчисисан. Жавобни ФАҚАТ битта яроқли JSON массив сифатида қайтар: ' +
+  'изоҳ, markdown ёки ```json блоки ёзма. Хато топилмаса бўш массив [] қайтар.';
+
+const TEZKOR_CHECK_MAX_TOKENS = 900;
+const TEZKOR_CHECK_MAX_ITEMS = 8;
+
+/** Model javobini vendor kutgan ko‘rinishga keltiradi: faqat `matn` bor elementlar, 8 tagacha, daraja normallashgan. */
+export function normalizeTezkorCheck(raw: unknown): TezkorCheckItem[] {
+  let list: unknown = raw;
+  if (list && !Array.isArray(list) && typeof list === 'object') {
+    const o = list as Record<string, unknown>;
+    list = o.list ?? o.xatolar ?? o.items ?? o.errors ?? [];
+  }
+  if (!Array.isArray(list)) return [];
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v : v == null ? '' : String(v)).trim().slice(0, max);
+  const out: TezkorCheckItem[] = [];
+  for (const x of list) {
+    if (!x || typeof x !== 'object') continue;
+    const o = x as Record<string, unknown>;
+    const matn = str(o.matn, 400);
+    if (!matn) continue;
+    const d = str(o.daraja, 10).toLowerCase();
+    out.push({
+      daraja: d === 'red' || d === 'amber' ? d : 'info',
+      tur: str(o.tur, 40),
+      matn,
+      tavsiya: str(o.tavsiya, 400),
+    });
+    if (out.length >= TEZKOR_CHECK_MAX_ITEMS) break;
+  }
+  return out;
+}
+
+export async function runTezkorCheck(input: { prompt: string; maxTokens?: number; signal?: AbortSignal }): Promise<{ text: string; list: TezkorCheckItem[] }> {
+  const maxTokens = Math.min(Math.max(input.maxTokens ?? TEZKOR_CHECK_MAX_TOKENS, 200), 2000);
+  const opts = { tier: 'fast' as const, json: true, signal: input.signal, maxTokens, system: TEZKOR_CHECK_SYSTEM };
+  const text = await callAnthropic([{ role: 'user', content: input.prompt }], opts);
+  try {
+    return { text, list: normalizeTezkorCheck(extractJson(text)) };
+  } catch {
+    // Massiv kesilib qolgan yoki matn qo‘shilgan — bir marta tuzatib berishni so‘raymiz.
+    const fixed = await callAnthropic(
+      [
+        { role: 'user', content: input.prompt },
+        { role: 'assistant', content: text.slice(0, 20_000) },
+        { role: 'user', content: 'Жавобинг яроқли JSON массив эмас. Худди шу маълумотни фақат битта яроқли JSON массив сифатида қайта ёз.' },
+      ],
+      opts,
+    );
+    try {
+      return { text: fixed, list: normalizeTezkorCheck(extractJson(fixed)) };
+    } catch {
+      console.error('gormonik-tashxis tezkor-check: JSON emas (uzunlik', text.length, '/', fixed.length, ')');
       throw new AiError('bad_json', 502, 'AI JSON қайтармади');
     }
   }
