@@ -1,13 +1,19 @@
 'use client';
 
 /**
- * Тезкор 5.16: клиника бўйича умумий танловлар (settings/tezkor_opts → базада).
- * Ҳозир битта танлов: ташхис матнида таҳлил рақамлари (HbA1c, Hb, ТТГ …) ёзилсинми.
- * Вендор буни браузерда (localStorage) сақлайди — garmonik да клиника созламасида, фақат бош шифокор ўзгартиради.
+ * Тезкор 5.16 / 5.19.2: клиника бўйича умумий танловлар (settings/tezkor_opts → базада).
+ *  - dx_raqam     — ташхис матнида таҳлил рақамлари (HbA1c, Hb, ТТГ …) ёзилсинми;
+ *  - ai_tekshiruv — «🤖 СИ билан текшириш» тугмаси (Тезкор режасини сунъий интеллект текширади) ишласинми.
+ * Вендор буларни браузерда (localStorage) сақлайди — garmonik да клиника созламасида, фақат бош шифокор ўзгартиради.
  */
 import { useEffect, useId, useState } from 'react';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
 const API = '/api/doctor/gormonik-tashxis';
+
+type Opts = { dx_raqam: boolean; ai_tekshiruv: boolean };
+const DEFAULTS: Opts = { dx_raqam: false, ai_tekshiruv: true };
 
 declare global {
   interface Window {
@@ -15,10 +21,15 @@ declare global {
   }
 }
 
+const ROWS: { key: keyof Opts; title: string; hint: string }[] = [
+  { key: 'dx_raqam', title: 'Ташхисда таҳлил рақамларини ёзиш (HbA1c, Hb, ТТГ …)', hint: 'Тезкор ташхис матнига кўрсаткич қийматлари қўшилади' },
+  { key: 'ai_tekshiruv', title: 'Тезкор режасини сунъий интеллект билан текшириш', hint: '«🤖 СИ билан текшириш» тугмаси — 8 тагача эҳтимолий хато, қарор шифокорники' },
+];
+
 export default function TezkorOptions() {
   const id = useId();
   const [canEdit, setCanEdit] = useState(false);
-  const [on, setOn] = useState(false);
+  const [opts, setOpts] = useState<Opts>(DEFAULTS);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -32,11 +43,12 @@ export default function TezkorOptions() {
         ]);
         if (!alive) return;
         setCanEdit(!!me?.canEdit);
-        const v = !!st?.data?.dx_raqam;
-        setOn(v);
-        window.TEZ_DX_RAQAM = v;
+        const d = (st?.data ?? {}) as Partial<Opts>;
+        const next: Opts = { dx_raqam: !!d.dx_raqam, ai_tekshiruv: d.ai_tekshiruv !== false };
+        setOpts(next);
+        window.TEZ_DX_RAQAM = next.dx_raqam;
       } catch {
-        /* тармоқ хатоси — одатий (рақамсиз) қолади */
+        /* тармоқ хатоси — одатий қолади */
       }
     })();
     return () => {
@@ -46,7 +58,8 @@ export default function TezkorOptions() {
 
   if (!canEdit) return null;
 
-  const change = async (v: boolean) => {
+  const change = async (key: keyof Opts, v: boolean) => {
+    const next = { ...opts, [key]: v };
     setBusy(true);
     setMsg('');
     try {
@@ -54,14 +67,14 @@ export default function TezkorOptions() {
         method: 'PUT',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ dx_raqam: v }),
+        body: JSON.stringify(next),
       });
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
         throw new Error(j?.error || `HTTP ${r.status}`);
       }
-      setOn(v);
-      window.TEZ_DX_RAQAM = v;
+      setOpts(next);
+      window.TEZ_DX_RAQAM = next.dx_raqam;
       setMsg('Сақланди — Тезкорни қайта босинг');
     } catch (e) {
       setMsg(`Сақланмади: ${e instanceof Error ? e.message : String(e)}`);
@@ -70,22 +83,31 @@ export default function TezkorOptions() {
     }
   };
 
-  // Кўриниш — саҳифадаги мавжуд белгилаш катакчаси («Инсулин титрлаш жадвалини қўшиш») билан бир хил; янги ранг/стил йўқ.
-  // name/id берилмайди — катакча бемор формаси маълумотига (снапшот) қўшилмайди.
   return (
-    <label className="flex-row items-center gap-2 text-gt-ink" data-gt-tezopts>
-      <input
-        type="checkbox"
-        className="w-auto"
-        aria-describedby={id}
-        checked={on}
-        disabled={busy}
-        onChange={(e) => void change(e.target.checked)}
-      />{' '}
-      Тезкор: ташхисда таҳлил рақамларини ёзиш (HbA1c, Hb, ТТГ …)
-      <span className="hint" id={id} role="status">
+    <div className="flex flex-col gap-2 rounded-md border border-gt-line bg-white p-3" data-gt-tezopts>
+      <div className="text-sm font-medium">Тезкор — клиника созламалари</div>
+      {ROWS.map((row) => {
+        const rid = `${id}-${row.key}`;
+        return (
+          <div key={row.key} className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-0.5">
+              <Label htmlFor={rid} className="cursor-pointer text-sm font-normal">{row.title}</Label>
+              <span className="text-xs text-muted-foreground">{row.hint}</span>
+            </div>
+            <Switch
+              id={rid}
+              checked={opts[row.key]}
+              disabled={busy}
+              onCheckedChange={(v) => void change(row.key, v)}
+              aria-describedby={`${id}-msg`}
+              className="tezopt-sw"
+            />
+          </div>
+        );
+      })}
+      <span className="text-xs text-muted-foreground" id={`${id}-msg`} role="status">
         {msg || 'клиника учун умумий, фақат бош шифокор ўзгартиради'}
       </span>
-    </label>
+    </div>
   );
 }

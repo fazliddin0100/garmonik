@@ -21,11 +21,11 @@ const MAX_BYTES: Record<TashxisSettingKey, number> = {
   fizio_band: 300_000, // аппарат банд вақтлари: {items:[{sana,vaqt,apparat,bemor_id}]}
   st_taklif: 100_000, // таклиф қилинган дорилар: {items:[{dori,n,last}]}
   lab_norms: 4_000, // Тезкор 5.15: лаборатория нормалари {alp:[null,'306'], ft4:['10','22'], …}
-  tezkor_opts: 500, // Тезкор 5.16: {dx_raqam: boolean}
+  tezkor_opts: 500, // Тезкор 5.16: {dx_raqam: boolean}; 5.19.2: {ai_tekshiruv: boolean}
 };
 
 /** Тезкор умумий танловлари: фақат маълум калитлар, қиймати boolean. */
-const OPT_KEYS = ['dx_raqam'];
+const OPT_KEYS = ['dx_raqam', 'ai_tekshiruv'];
 function cleanOpts(body: Record<string, unknown>): Record<string, boolean> | string {
   const out: Record<string, boolean> = {};
   for (const [k, v] of Object.entries(body)) {

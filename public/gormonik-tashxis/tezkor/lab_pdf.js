@@ -11,7 +11,7 @@ const MAP=[
  ['hb',/^Гемоглобин\s*\(HGB\)/i],['hct',/^Гематокрит/i],['mcv',/\(MCV\)/],['plt',/^Тромбоцитлар\s*\(PLT\)/i],
  ['hba1c',/HbA1c/i],['glu',/^Глюкоза(?!\.)/i,'qon'],['cr',/^Креатинин/i,'qon'],['alt',/^АЛТ/],['ast',/^АСТ/],
  ['k',/^Калий/i],['na',/^Натрий/i],['ca',/^Кальций/i],['p',/^Фосфор/i],['ldl',/ЛПНП/],
- ['tsh',/^ТТГ/],['ft4',/(эркин|свободный)\s*(Т4|тироксин)|f\s*T4/i],['tpo',/^Анти[\s-]*ТПО|АТ-ТПО|анти-ТПО/i],['ferr',/^Ферритин/i],['b12',/B12|Цианокобаламин/i],
+ ['tsh',/^ТТГ/],['ft4',/(эркин|свободный)\s*(Т4|тироксин)|f\s*T4/i],['tpo',/^Анти[\s-]*ТПО|АТ-ТПО|анти-ТПО/i],['ferr',/^Ферритин/i],['b12',/[BВ]12|Цианокобал[ао]мин/i],
  ['testo',/^Тестостерон(?!\s*эркин)/i],['prl',/^Пролактин/i],['ins',/^Инсулин/i],['cpep',/^С[-–]?пептид/i],['vitd',/25\s*OH|25-OH/i],['acr',/\(ACR\)/],
 ];
 // «Бошқа натижалар» га (Тезкор шу матндан ТГ, ГГТ, эстрадиол ва б. ни олади)
@@ -32,7 +32,7 @@ const OTH=[[/^Лейкоцит/i,'Сийдикда лейкоцит','siydik'],[
 const UNIT=/(мг\/дл|нг\/дл|г\/дл|мкг\/дл|мкг\/л|ммоль\/моль|мг\/г|pg\/ml|ng\/ml|nmol\/l|pmol\/l|mg\/dl|мМЕ\/мл|мМЕ\/л|мкМЕ\/мл|ммоль\/л|мкмоль\/л|нмоль\/л|пмоль\/л|мг\/л|г\/л|пг\/мл|нг\/мл|мкМЕ\/мл|мкЕд\/мл|МЕ\/мл|МЕ\/л|ед\/л|мм\/соат|10ˆ9\/L|%|мг\/ммоль)\s*$/i;
 async function lines(file){
   const L=window.pdfjsLib;if(!L)throw new Error('pdf');
-  L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'/gormonik-tashxis/pdfjs/pdf.worker.min.js';
+  L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
   for(let i=1;i<=Math.min(doc.numPages,10);i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
     for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x,s:it.str.trim()})}
@@ -41,12 +41,12 @@ async function lines(file){
 function parse(rows){
   const all=rows.map(c=>c.map(z=>z.s).join(' '));const txt=all.join('\n');
   if(!/Natija/i.test(txt)||!/Meyori/i.test(txt))return null;                // бизнинг бланка эмас
-  const f={},oth=[];let sec='qon',MX=1e9;
+  const f={},oth=[];let sec='qon',MX=1e9,NECH=false;
   const hd=txt.match(/Ф\.И\.О:?\s*([^\d\n]+?)\s+(\d{4})\s*йил/);if(hd){f.name=hd[1].trim().replace(/\s+/g,' ');f.byear=hd[2]}
   for(const cc of rows){const c=cc.map(z=>z.s),line=c.join(' ');
     {const ni=cc.find(z=>/^Natija$/i.test(z.s));if(ni){MX=ni.x+45;continue}}   // натижа «Natija» устуни остида; ундан ўнгдаги рақам — норма
-    if(/СИЙДИК ТАҲЛИЛИ|НЕЧИПОРЕНКО/i.test(line)){sec='siydik';continue}
-    if(/ТАҲЛИЛ|ТАҲЛИЛЛАР|ЭЛЕКТРОЛИТ|ЛИПИД|РЕВМО|ГОРМОН|ВИТАМИН|КОАГУЛО/i.test(line)&&c.length<=3&&!/\d/.test(line)){sec=/КОАГУЛО/i.test(line)?'koag':'qon';continue}
+    if(/СИЙДИК ТАҲЛИЛИ|НЕЧИПОРЕНКО/i.test(line)){sec='siydik';NECH=/НЕЧИПОРЕНКО/i.test(line);continue}
+    if(/ТАҲЛИЛ|ТАҲЛИЛЛАР|ЭЛЕКТРОЛИТ|ЛИПИД|РЕВМО|ГОРМОН|ВИТАМИН|КОАГУЛО/i.test(line)&&c.length<=3&&!/\d/.test(line)){sec=/КОАГУЛО/i.test(line)?'koag':'qon';NECH=false;continue}
     // қийматли устун: номдан кейинги биринчи «рақам» катаги
     const vi=c.findIndex((s,i)=>i>0&&cc[i].x<MX&&/^[<>˂˃]?\s*\d{1,3}(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?$|^[<>˂˃]?\s*\d+(?:[.,]\d+)?$/.test(s));if(vi<1)continue;
     let raw=c[vi];if(/^\d{1,3}$/.test(raw)&&/^\d{3}(?:[.,]\d+)?$/.test(c[vi+1]||'')&&cc[vi+1]&&cc[vi+1].x-cc[vi].x<40)raw=raw+c[vi+1];/* «1» + «247,40» бўлиниб келса */
@@ -54,7 +54,7 @@ function parse(rows){
     const u=(line.match(UNIT)||[])[1]||'';
     const m=MAP.find(([k,re,s])=>re.test(nm)&&(!s||s===sec));
     if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){let vv=v;const B=window.BIRLIK;const fk={ferritin:'ferr',testosterone:'testo'}[m[0]]||m[0];const cvt=B&&B.form(fk,v,u);if(cvt){vv=cvt.v;if(cvt.v!==v)oth.push(`(бирлик айлантирилди: ${fk} ${raw} ${u} → ${String(cvt.v).replace('.',',')} ${cvt.to})`)}else if(m[0]==='ft4'&&/пг\/мл|pg\/ml/i.test(line))vv=Math.round(v*1.287*10)/10;f[m[0]]=m[0]==='vitd'?Math.round(vv*10)/10:vv;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
-    const o=OTH.find(([re,lb,s])=>re.test(nm)&&(!s||s===sec)&&!oth.some(x=>x.startsWith(lb+':')));if(o){/* 5.12.2: бир хил номли қаторлар (MCH/MCHC, RDW-CV/SD) — навбатдагисига */const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
+    const o=NECH&&/^(Лейкоцит|Эритроцит)/i.test(nm)?[null,/^Лейкоцит/i.test(nm)?'Нечипоренко: лейкоцит (1 мл да)':'Нечипоренко: эритроцит (1 мл да)','siydik']:OTH.find(([re,lb,s])=>re.test(nm)&&(!s||s===sec)&&!oth.some(x=>x.startsWith(lb+':')));if(o){/* 5.12.2: бир хил номли қаторлар (MCH/MCHC, RDW-CV/SD) — навбатдагисига */const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
   if(/^(.+?)(ов|ев|ёв)\s/i.test((f.name||'')+' '))f.sex='эркак';else if(/^(.+?)(ова|ева|ёва)\s/i.test((f.name||'')+' '))f.sex='аёл';
   return {f,oth}}
 async function tryLocal(list){
@@ -63,7 +63,7 @@ async function tryLocal(list){
   const keys=Object.keys(f).filter(k=>!k.startsWith('_')&&!['name','byear','sex'].includes(k));if(keys.length<3)return null;return {f,oth,keys}}
 // 1) Асосий дастурдаги readPdf фақат 4 бетни ўқир эди — 5-бетдаги D витамин йўқолар эди. Энди 15 бетгача, қаторлар тартиби сақланади.
 if(typeof window.readPdf==='function')window.readPdf=readPdf=async function(file){
-  const L=window.pdfjsLib;if(!L)throw {code:'pdf'};L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'/gormonik-tashxis/pdfjs/pdf.worker.min.js';
+  const L=window.pdfjsLib;if(!L)throw {code:'pdf'};L.GlobalWorkerOptions.workerSrc=window.PDF_WORKER||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(doc.numPages,15);let text='';
   for(let i=1;i<=n;i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=[];
     for(const it of tc.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push({x:it.transform[4],s:it.str.trim()})}

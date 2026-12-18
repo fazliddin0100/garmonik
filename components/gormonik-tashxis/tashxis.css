@@ -497,6 +497,15 @@
   .gt-root .tmMain { @apply flex flex-col gap-1 rounded-xl border border-dashed border-gt-line px-3 py-2 text-[13.5px]; }
   .gt-root .tmMain.miss b { @apply font-normal text-gt-warn; }
   .gt-root .tmMulti { @apply col-span-full; }
+  /* модул танловлари: label алоҳида турибди (Тезкор матн ўқиши учун), кўриниши оддий label+select билан бир хил */
+  .gt-root .tmSel { @apply flex flex-col gap-1.5; }
+  .gt-root .tmSel > label { @apply gap-0; }
+  /* Тезкор клиника созламалари: shadcn Switch — .gt-root button қоидалари (баландлик, фон) бекор қилинади */
+  .gt-root button.tezopt-sw { min-height: 0; height: 20px; width: 36px; padding: 0; border: 0; box-shadow: none; background: #cbd5e1; flex: 0 0 auto; }
+  .gt-root button.tezopt-sw[data-state="checked"] { background: var(--brand); }
+  .gt-root button.tezopt-sw [data-slot="switch-thumb"] { width: 16px; height: 16px; background: #fff; transform: translateX(2px); }
+  .gt-root button.tezopt-sw[data-state="checked"] [data-slot="switch-thumb"] { transform: translateX(18px); }
+
   .gt-root .tmCalc { @apply mt-3 rounded-xl border border-gt-line bg-gt-panel p-3; }
   .gt-root .tmR { @apply rounded-full px-2.5 py-1 text-[12.5px] font-semibold; }
   .gt-root .tmR.g { @apply bg-emerald-50 text-emerald-700; }
