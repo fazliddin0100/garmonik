@@ -38,6 +38,41 @@ create index if not exists gormonik_stationary_sheets_patient_idx
 alter table public.gormonik_stationary_sheets enable row level security;
 `;
 
+const QABUL_MIGRATION_FILE = '20261220120000_gormonik_stationary_qabul_kind.sql';
+
+/** supabase/migrations/20261220120000_gormonik_stationary_qabul_kind.sql bilan bir xil: kind ga 'qabul' (Тезкор 5.22 қабул листи) қўшилади. */
+const QABUL_MIGRATION_SQL = `
+alter table public.gormonik_stationary_sheets drop constraint if exists gormonik_stationary_sheets_kind_check;
+alter table public.gormonik_stationary_sheets
+  add constraint gormonik_stationary_sheets_kind_check check (kind in ('course', 'emergency', 'qabul'));
+`;
+
+async function ensureQabulKind(client: { query: (sql: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }> }): Promise<void> {
+  const done = await client.query(
+    `select 1 from public._schema_migrations where filename = $1`, [QABUL_MIGRATION_FILE],
+  ).catch(() => ({ rows: [] as Array<Record<string, unknown>> }));
+  if (done.rows.length) return;
+  await client.query('begin');
+  try {
+    await client.query(`select pg_advisory_xact_lock(hashtext('ensure-gormonik-stationary-qabul'))`);
+    await client.query(QABUL_MIGRATION_SQL);
+    await client.query(`
+      create table if not exists public._schema_migrations (
+        filename text primary key,
+        applied_at timestamptz not null default now()
+      );
+    `);
+    await client.query(
+      `insert into public._schema_migrations (filename) values ($1) on conflict (filename) do nothing`,
+      [QABUL_MIGRATION_FILE],
+    );
+    await client.query('commit');
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  }
+}
+
 /** «Стационар» jadvalini yaratadi (`npm run db:migrate` ishlatilmagan bo‘lsa ham). */
 export async function ensureStationarySchema(): Promise<void> {
   const url = getActiveDatabaseUrl();
@@ -47,6 +82,7 @@ export async function ensureStationarySchema(): Promise<void> {
   try {
     const check = await client.query(`select to_regclass('public.gormonik_stationary_sheets') as s`);
     if (check.rows[0]?.s) {
+      await ensureQabulKind(client);
       ensuredUrls.add(url);
       return;
     }
@@ -65,6 +101,7 @@ export async function ensureStationarySchema(): Promise<void> {
         [MIGRATION_FILE],
       );
       await client.query('commit');
+      await ensureQabulKind(client);
     } catch (error) {
       await client.query('rollback');
       throw error;

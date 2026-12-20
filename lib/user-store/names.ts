@@ -12,6 +12,8 @@ export const USER_STORE_NAMES = [
   'tashxis-prefs',
   /** Ташхис: saqlanmay qolgan bemor kartasi qoralamasi (yoki null) */
   'tashxis-card-draft',
+  /** Тезкор 5.22.1 «Қабул листи» (qabul.js) qoralamasi — { v, c, dori, xul, xulTouched, at } yoki null */
+  'tashxis-qabul-draft',
 ] as const;
 
 export type UserStoreName = (typeof USER_STORE_NAMES)[number];
@@ -26,4 +28,5 @@ export const USER_STORE_MAX_BYTES: Record<UserStoreName, number> = {
   'gormonik-plus-user': 2_000,
   'tashxis-prefs': 5_000,
   'tashxis-card-draft': 3_000_000,
+  'tashxis-qabul-draft': 200_000,
 };
