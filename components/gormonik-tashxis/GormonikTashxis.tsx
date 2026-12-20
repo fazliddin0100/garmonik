@@ -145,6 +145,7 @@ function GormonikTashxis() {
         onApprove: () => hub.emit({ type: 'approve' }),
         onFiles: (files) => hub.emit({ type: 'files', files }),
         getPatient: () => hub.patient,
+        branch: me?.branch, branchLocked: !me?.canEdit,
       });
       hub.sample = (await claude.use('sample')) as TashxisSample | null;
     })();

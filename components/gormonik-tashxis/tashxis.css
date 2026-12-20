@@ -127,6 +127,10 @@
     box-shadow: 0 1px 2px rgb(19 35 31 / 0.05);
   }
   .gt-root .gt-hero select.gt-branch:hover { border-color: color-mix(in oklab, var(--brand) 40%, var(--line)); }
+  /* Оддий шифокор: филиал сессиядан — танлов ўрнига фақат ном */
+  .gt-root .gt-branch-locked select.gt-branch, .gt-root .gt-branch-locked .gt-branch-caret { display: none; }
+  .gt-root .gt-branch-locked .gt-branch-pin { position: static; }
+  .gt-root .gt-branch-locked .gt-branch-text { @apply inline-flex items-center gap-2 pl-2 pr-3 py-2; color: var(--ink); }
   .gt-root .gt-main { @apply w-full pb-10; }
 
   /* ---- forma elementlari ---- */

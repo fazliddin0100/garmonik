@@ -5,6 +5,7 @@ import {
   getDoctorToolsSession,
   type DoctorToolsSession,
 } from '@/lib/gormonik-plus/doctor-access';
+import { listClinicBranches } from '@/lib/filials/branches';
 import { ensureTashxisSchema } from './schema';
 import { HttpError } from './repository';
 
@@ -41,6 +42,26 @@ export async function getTashxisContext(request: NextRequest): Promise<TashxisCo
     name: doctorDisplayName(session),
     canEdit: isEditor(session),
   };
+}
+
+export type TashxisBranch = 'tash' | 'bux';
+
+/**
+ * Sessiya filiali (Ташхис бланкаси, лаборатория нархлари, сийдик модули учун).
+ * Filial bazasida ishlayotgan xodim — `clinic_branches` dagi nomdan; asosiy baza — NEXT_PUBLIC_CLINIC_BRANCH,
+ * u ham bo‘lmasa Toshkent. Oddiy shifokor buni o‘zgartira olmaydi; bosh shifokor (muharrir) filialni tanlay oladi.
+ */
+export async function sessionBranch(session: DoctorToolsSession): Promise<TashxisBranch> {
+  const isBux = (name: string) => /бухоро|buxoro|bukhara/i.test(name);
+  try {
+    if (session.databaseName) {
+      const row = (await listClinicBranches()).find((b) => b.database_name === session.databaseName);
+      return row && isBux(row.name) ? 'bux' : 'tash';
+    }
+  } catch {
+    /* ro‘yxat o‘qilmasa — asosiy baza qoidasi */
+  }
+  return isBux(process.env.NEXT_PUBLIC_CLINIC_BRANCH ?? '') ? 'bux' : 'tash';
 }
 
 /** Umumiy route o‘ramasi: sessiya, jadval va xatolarni bir joyda boshqaradi. */

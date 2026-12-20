@@ -7,7 +7,7 @@ type DocSnap = { id: string; exists: boolean; data: () => Data };
 type QuerySnap = { docs: DocSnap[]; empty: boolean };
 type SampleOpts = { images?: Blob[]; signal?: AbortSignal; modelTier?: 'complex' | 'default'; cache?: boolean };
 
-export type TashxisMe = { id: string; name: string; canEdit: boolean; ai: boolean };
+export type TashxisMe = { id: string; name: string; canEdit: boolean; ai: boolean; branch?: 'tash' | 'bux' };
 
 export type TashxisSample = ((prompt: string, opts?: SampleOpts) => Promise<{ text: string }>) & {
   json: (prompt: string, opts?: SampleOpts) => Promise<unknown>;

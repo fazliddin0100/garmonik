@@ -34,6 +34,10 @@ export type TashxisEnv = {
   onFiles?: (files: File[]) => void;
   /** Bemor kartasida ochiq bemor (stationar varaqalari shu bemorga bog‘lanadi). */
   getPatient?: () => { id: string; name: string } | null;
+  /** Sessiya filiali (serverdan, /me). Berilmasa — Toshkent. */
+  branch?: 'tash' | 'bux';
+  /** true — filial qat’iy (oddiy shifokor): tanlov yashirin, faqat nom ko‘rinadi. Bosh shifokor tanlay oladi. */
+  branchLocked?: boolean;
 };
 
 function scopedDocument(root: HTMLElement) {
@@ -1220,13 +1224,15 @@ $('#exWord').onclick=async()=>{
   setTimeout(()=>{btn.textContent='Word хулоса';btn.disabled=false},2000)};
 /* ---------- филиал ---------- */
 const BRN={tash:'Тошкент филиали',bux:'Бухоро филиали'};
-let BR='tash',BUXLOGO=null,BUXDEF=null;
+/* Филиал — сервер сессиясидан (ҳар филиал ўз базасида). Оддий шифокор ўзгартира олмайди; бош шифокор танлайди. */
+let BR=(ENV.branch==='bux'||ENV.branch==='tash')?ENV.branch:'tash',BUXLOGO=null,BUXDEF=null;const BR_LOCK=!!ENV.branchLocked;
 (async()=>{try{const r=await fetch('/gormonik-tashxis/letterhead-bux.jpg');if(!r.ok)return;const b=await r.blob();const url=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});BUXDEF={url,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}})();
 $('#branch').value=BR;$('#ldropBr').textContent=BRN[BR];
+if(BR_LOCK){const w=$('#branch').closest('.gt-branch-wrap');if(w){w.classList.add('gt-branch-locked');const t=document.createElement('span');t.className='gt-branch-text';t.textContent=BRN[BR];w.appendChild(t)}$('#branch').disabled=true}
 const branchApply=()=>{BR=$('#branch').value;$('#ldropBr').textContent=BRN[BR];window.SIYDIK_FILIAL_ID=BR==='bux'?'buxoro':'toshkent';
   if(typeof renderLabs==='function')renderLabs();if(LABSEL.length){LABSEL.forEach(t=>{const l=LABS.find(x=>x.id===t.id);if(l)t.price=priceOf(l)});renderOrder(true)}};
-$('#branch').onchange=()=>{branchApply();prefSet('branch',BR)};
-prefLoad.then(p=>{if(p.branch&&p.branch!==BR&&BRN[p.branch]){$('#branch').value=p.branch;branchApply()}});
+$('#branch').onchange=()=>{if(BR_LOCK){$('#branch').value=BR;return}branchApply();prefSet('branch',BR)};
+prefLoad.then(p=>{if(!BR_LOCK&&p.branch&&p.branch!==BR&&BRN[p.branch]){$('#branch').value=p.branch;branchApply()}});
 const priceOf=l=>Number(l?.['price_'+BR]??l?.price??0)||0;
 function buxTrim(c){const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;const mx=Math.ceil(W*0.015),my=Math.ceil(H*0.015);let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const i=(y*W+x)*4;if(d[i]<230||d[i+1]<230||d[i+2]<230){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
@@ -2471,7 +2477,7 @@ function snapshot(){const form={};for(const el of BKEYS()){const k=el.name||el.i
 function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X&&typeof s.X==='object'?clone(s.X):{usi:null,tz:null};
   try{for(const el of BKEYS()){const k=el.name||el.id;if(keep&&keep.includes(k)&&!(k in form))continue;const v=k in form?form[k]:DEF[k];
       if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';el.classList.remove('ff')}
-    if(s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
+    if(!BR_LOCK&&s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
     R=s.R?clone(s.R):null;ORDER=clone(s.ORDER)||[];
     LABSEL=Object.assign(clone(s.LABSEL?.items)||[],{tayyorlov:s.LABSEL?.tayyorlov||'',yonalish:s.LABSEL?.yonalish||''});
     EXAMS=clone(s.EXAMS)||[];renderExams();try{tmRender()}catch(e){}
