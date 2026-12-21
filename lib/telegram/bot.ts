@@ -89,3 +89,32 @@ export async function sendWithMarkup(chatId: number | string, text: string, repl
   });
   return res.ok;
 }
+
+/** Юборилган хабар матнини ўзгартиради (тугмаларни олиб ташлаш учун ҳам). Хатода false. */
+export async function editTelegramMessage(chatId: number | string, messageId: number, text: string): Promise<boolean> {
+  try {
+    const res = await fetch(botUrl('editMessageText'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, message_id: messageId, text }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Хабар остидаги тугмаларни олиб ташлайди. */
+export async function clearTelegramKeyboard(chatId: number | string, messageId: number): Promise<void> {
+  try {
+    await fetch(botUrl('editMessageReplyMarkup'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    /* муҳим эмас */
+  }
+}

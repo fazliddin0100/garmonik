@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, after, type NextRequest } from 'next/server';
 import { runSubmissionCheck } from '@/lib/telegram/submission-check';
+import { handleJamoaUpdate } from '@/lib/jamoa/bot';
 import { answerCallbackQuery, contactKeyboard, sendTelegramMessage, sendWithMarkup } from '@/lib/telegram/bot';
 import {
   addTaskSubmission, addUserMessage, clearReportSession, consumeLinkCode, countMessagesSinceBlock, savePhone,
@@ -62,6 +63,13 @@ export async function POST(request: NextRequest) {
     update = (await request.json()) as TgUpdate;
   } catch {
     return NextResponse.json({ ok: true });
+  }
+
+  // Жамоа (бош шифокор жамоаси) боти: чат Жамоа ходимига уланган бўлса — шу ерда қайта ишланади.
+  try {
+    if (await handleJamoaUpdate(update)) return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error('jamoa bot:', error instanceof Error ? error.message : error);
   }
 
   // Xodim xabar ostidagi «Qabul qildim» tugmasini bosdi.
