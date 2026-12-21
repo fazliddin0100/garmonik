@@ -6,12 +6,23 @@ import { getReceiptPrinterConfig } from "@/lib/kassa/receipt-print-config";
 import { sendEscPosToNetworkPrinter } from "@/lib/kassa/receipt-printer";
 import { getClinicName } from "@/lib/kassa/receipt-branding";
 import { kassaErrorResponse } from "@/lib/kassa/errors";
+import { activeBranchKey, getReceiptPaperSetting } from "@/lib/kassa/receipt-paper";
+import { charWidthForPaper } from "@/lib/kassa/receipt-paper-shared";
 
-function resolveReceiptWidth(
+/**
+ * Chek kengligi (belgi soni). Ustuvorlik:
+ * 1) filial uchun bazadagi "chek qog'ozi" sozlamasi (58 → 32, 80 → 40) — agent nimani aytsa ham;
+ * 2) print agent yuborgan `width` / `printer` parametrlari;
+ * 3) .env dagi standart qiymat (40).
+ */
+async function resolveReceiptWidth(
   searchParams: URLSearchParams,
   configuredWidth: number,
   configuredPrinter: string
-): number {
+): Promise<number> {
+  const branchSetting = await getReceiptPaperSetting(activeBranchKey());
+  if (branchSetting) return charWidthForPaper(branchSetting);
+
   const widthParam = searchParams.get("width");
   if (widthParam) {
     const parsed = parseInt(widthParam, 10);
@@ -51,7 +62,7 @@ export async function GET(
 
   const config = getReceiptPrinterConfig();
   const searchParams = request.nextUrl.searchParams;
-  const effectiveWidth = resolveReceiptWidth(searchParams, config.width, config.printerName);
+  const effectiveWidth = await resolveReceiptWidth(searchParams, config.width, config.printerName);
 
   const buffer = await buildReceiptEscPos(invoice, {
     width: effectiveWidth,
@@ -102,7 +113,7 @@ export async function POST(
 
   try {
     const searchParams = request.nextUrl.searchParams;
-    const effectiveWidth = resolveReceiptWidth(searchParams, config.width, config.printerName);
+    const effectiveWidth = await resolveReceiptWidth(searchParams, config.width, config.printerName);
 
     const buffer = await buildReceiptEscPos(invoice, {
       width: effectiveWidth,

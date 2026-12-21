@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { BranchNameProvider } from "@/components/kassa/branch-name";
 import { getSession } from "@/lib/kassa/auth";
 import { activeBranchName } from "@/lib/kassa/active-branch";
+import { ReceiptPaperProvider } from "@/components/kassa/receipt/receipt-paper";
+import { activeReceiptPaperWidth } from "@/lib/kassa/receipt-paper";
 
 export default async function AdminLayout({
   children,
@@ -13,10 +15,12 @@ export default async function AdminLayout({
   if (!session) redirect("/kassa/login");
   if (session.role !== "ADMIN") redirect("/kassa");
 
-  const branchName = await activeBranchName();
+  const [branchName, paperWidth] = await Promise.all([activeBranchName(), activeReceiptPaperWidth()]);
   return (
     <BranchNameProvider name={branchName}>
-      <div className="kassa-root h-dvh overflow-hidden">{children}</div>
+      <ReceiptPaperProvider width={paperWidth}>
+        <div className="kassa-root h-dvh overflow-hidden">{children}</div>
+      </ReceiptPaperProvider>
     </BranchNameProvider>
   );
 }

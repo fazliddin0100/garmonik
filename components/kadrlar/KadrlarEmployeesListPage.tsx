@@ -347,6 +347,9 @@ export default function KadrlarEmployeesListPage() {
                       Ish faoliyati
                     </TableHead>
                     <TableHead className="text-xs font-semibold text-slate-500">
+                      Login
+                    </TableHead>
+                    <TableHead className="text-xs font-semibold text-slate-500">
                       Obyektivka
                     </TableHead>
                     <TableHead className="text-right text-xs font-semibold text-slate-500">
@@ -380,6 +383,13 @@ export default function KadrlarEmployeesListPage() {
                         <span className="line-clamp-2 text-sm text-slate-600">
                           {user.activityDirection || user.position || '—'}
                         </span>
+                      </TableCell>
+                      <TableCell>
+                        {user.login ?
+                          <code className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">
+                            {user.login}
+                          </code>
+                        : <span className="text-xs text-slate-400">—</span>}
                       </TableCell>
                       <TableCell>
                         {user.objektivkaPath ?

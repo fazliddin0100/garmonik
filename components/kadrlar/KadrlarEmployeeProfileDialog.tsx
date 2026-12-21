@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { KadrlarDepartmentUser } from '@/lib/kadrlar/department-users';
-import { ExternalLink, Loader2, Upload } from 'lucide-react';
+import { generateStaffPassword } from '@/lib/staff-portal/generate-password';
+import { Eye, EyeOff, ExternalLink, KeyRound, Loader2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -38,6 +39,9 @@ export default function KadrlarEmployeeProfileDialog({
   const [address, setAddress] = useState('');
   const [objektivkaPath, setObjektivkaPath] = useState('');
   const [objektivkaFileName, setObjektivkaFileName] = useState('');
+  const [login, setLogin] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -50,6 +54,9 @@ export default function KadrlarEmployeeProfileDialog({
     setAddress(employee.address);
     setObjektivkaPath(employee.objektivkaPath);
     setObjektivkaFileName(employee.objektivkaFileName);
+    setLogin(employee.login);
+    setNewPassword('');
+    setShowPassword(false);
   }, [open, employee]);
 
   async function handleSave() {
@@ -58,9 +65,49 @@ export default function KadrlarEmployeeProfileDialog({
       toast.error('Ism va familiya kiritilishi shart');
       return;
     }
+    const nextLogin = login.trim().toLowerCase();
+    const password = newPassword.trim();
+    const currentLogin = employee.login.trim().toLowerCase();
+    const credentialsChanged = nextLogin !== currentLogin || password.length > 0;
+    if (!nextLogin) {
+      toast.error('Login kiritilishi shart');
+      return;
+    }
+    if (password && password.length < 8) {
+      toast.error('Yangi parol kamida 8 belgidan iborat bo‘lsin');
+      return;
+    }
 
     setSaving(true);
     try {
+      // 1) Login / parol — tekshiruvlar ko‘p, shuning uchun avval shu
+      if (credentialsChanged) {
+        const res = await fetch('/api/kadrlar/employee-credentials', {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            employeeId: employee.id,
+            staffKind: employee.staffKind,
+            roleKey: employee.roleKey,
+            currentLogin,
+            login: nextLogin,
+            password: password || undefined,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          login?: string;
+        };
+        if (!res.ok) {
+          toast.error(data.error || 'Login/parolni saqlashda xatolik');
+          return;
+        }
+        if (typeof data.login === 'string') setLogin(data.login);
+        setNewPassword('');
+      }
+
+      // 2) Shaxsiy ma’lumotlar
       const res = await fetch('/api/kadrlar/employee-profiles', {
         method: 'PUT',
         credentials: 'include',
@@ -77,13 +124,20 @@ export default function KadrlarEmployeeProfileDialog({
       });
       const data = (await res.json()) as { error?: string; profile?: { birthDate?: string } };
       if (!res.ok) {
+        if (credentialsChanged) onSaved();
         toast.error(data.error || 'Saqlashda xatolik');
         return;
       }
       if (data.profile?.birthDate) {
         setBirthDate(data.profile.birthDate);
       }
-      toast.success('Ma’lumotlar saqlandi');
+      toast.success(
+        credentialsChanged ?
+          password ?
+            'Ma’lumotlar, login va parol saqlandi'
+          : 'Ma’lumotlar va login saqlandi'
+        : 'Ma’lumotlar saqlandi',
+      );
       onSaved();
       onOpenChange(false);
     } catch {
@@ -188,6 +242,66 @@ export default function KadrlarEmployeeProfileDialog({
                 placeholder="Lavozim, mutaxassislik yoki faoliyat yo‘nalishi"
                 rows={3}
               />
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+              <div className="flex items-center gap-2">
+                <KeyRound className="size-4 text-violet-600" />
+                <p className="text-sm font-medium text-slate-800">Kirish ma’lumotlari</p>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Xodim tizimga shu login va parol bilan kiradi. Parolni
+                o‘zgartirmasangiz maydonni bo‘sh qoldiring.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="kadrlar-login">Login</Label>
+                  <Input
+                    id="kadrlar-login"
+                    className="font-mono"
+                    autoComplete="off"
+                    name="kadrlar-staff-login"
+                    value={login}
+                    onChange={(e) => setLogin(e.target.value)}
+                    placeholder="login"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="kadrlar-new-password">Yangi parol</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="kadrlar-new-password"
+                      type={showPassword ? 'text' : 'password'}
+                      className="font-mono"
+                      autoComplete="new-password"
+                      name="kadrlar-staff-new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="O‘zgartirmasangiz bo‘sh qoldiring"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}>
+                      {showPassword ?
+                        <EyeOff className="size-4" />
+                      : <Eye className="size-4" />}
+                    </Button>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-violet-700 hover:underline"
+                    onClick={() => {
+                      setNewPassword(generateStaffPassword());
+                      setShowPassword(true);
+                    }}>
+                    Tasodifiy parol yaratish
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">

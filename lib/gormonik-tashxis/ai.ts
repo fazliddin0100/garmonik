@@ -27,7 +27,7 @@ function modelFor(tier: AiTier): string {
   const complex = process.env.ANTHROPIC_GORMONIK_MODEL?.trim() || DEFAULT_MODEL;
   if (tier === 'complex') return complex;
   if (tier === 'fast') return process.env.ANTHROPIC_GORMONIK_TEZKOR_MODEL?.trim() || DEFAULT_FAST_MODEL;
-  return process.env.ANTHROPIC_GORMONIK_FAST_MODEL?.trim() || complex;
+  return process.env.ANTHROPIC_GORMONIK_VARIANT_MODEL?.trim() || process.env.ANTHROPIC_GORMONIK_FAST_MODEL?.trim() || complex;
 }
 
 const JSON_SYSTEM =
@@ -188,6 +188,42 @@ export function normalizeTezkorCheck(raw: unknown): TezkorCheckItem[] {
     if (out.length >= TEZKOR_CHECK_MAX_ITEMS) break;
   }
   return out;
+}
+
+/* ===== Tezkor 5.24: «✨ СИ варианти» — reja → tayyor blanka varianti (JSON obyekt) =====
+   tezkor_ui.js aivPrompt tuzadi, javob {tashxis, dori[], olib_tashlandi[], tekshiruv[], izoh[]}; aivNorm uni brauzerda normallashtiradi.
+   tier: 'fast' (Haiku darajasi) yoki 'smart' (ANTHROPIC_GORMONIK_VARIANT_MODEL yoki asosiy model). */
+const TEZKOR_VARIANT_SYSTEM =
+  'Сен Гормоник Плюс клиникаси дастурининг ёрдамчисисан. Жавобни ФАҚАТ битта яроқли JSON объект сифатида қайтар: ' +
+  'изоҳ, markdown ёки ```json блоки ёзма. Сўровдаги JSON тузилишига аниқ амал қил.';
+export type TezkorVariantTier = 'fast' | 'smart';
+export async function runTezkorVariant(input: { prompt: string; maxTokens?: number; tier?: TezkorVariantTier; signal?: AbortSignal }): Promise<{ text: string; json: Record<string, unknown> }> {
+  const maxTokens = Math.min(Math.max(input.maxTokens ?? 2200, 500), 4000);
+  const tier: AiTier = input.tier === 'smart' ? 'default' : 'fast';
+  const opts = { tier, json: true, signal: input.signal, maxTokens, system: TEZKOR_VARIANT_SYSTEM };
+  const text = await callAnthropic([{ role: 'user', content: input.prompt }], opts);
+  const pick = (t: string): Record<string, unknown> | null => {
+    try {
+      const j = extractJson(t);
+      return j && typeof j === 'object' && !Array.isArray(j) ? (j as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  };
+  const first = pick(text);
+  if (first) return { text, json: first };
+  const fixed = await callAnthropic(
+    [
+      { role: 'user', content: input.prompt },
+      { role: 'assistant', content: text.slice(0, 20_000) },
+      { role: 'user', content: 'Жавобинг яроқли JSON объект эмас. Худди шу маълумотни фақат битта яроқли JSON объект сифатида қайта ёз.' },
+    ],
+    opts,
+  );
+  const second = pick(fixed);
+  if (second) return { text: fixed, json: second };
+  console.error('gormonik-tashxis tezkor-variant: JSON emas (uzunlik', text.length, '/', fixed.length, ')');
+  throw new AiError('bad_json', 502, 'AI JSON қайтармади');
 }
 
 export async function runTezkorCheck(input: { prompt: string; maxTokens?: number; signal?: AbortSignal }): Promise<{ text: string; list: TezkorCheckItem[] }> {

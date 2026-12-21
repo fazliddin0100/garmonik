@@ -1,7 +1,8 @@
 "use client";
 
 import { useBranchName } from "@/components/kassa/branch-name";
-import { formatDate, formatMoney, toNumber } from "@/lib/kassa/utils";
+import { formatDate, formatDateCompact, formatMoney, toNumber } from "@/lib/kassa/utils";
+import { useReceiptPaperWidth } from "@/components/kassa/receipt/receipt-paper";
 import { getClinicAddress, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
 import { getInvoiceItemLabel } from "@/lib/kassa/custom-service";
 import { ReceiptQrCode } from "@/components/kassa/receipt/receipt-qr";
@@ -45,6 +46,10 @@ export function ReceiptView({
 }) {
   const name = clinicName || getClinicName();
   const branchName = useBranchName();
+  // Filial sozlamasi: 58 mm (Toshkent, Xprinter XP-58) yoki 80 mm (standart). 80 mm ko'rinishi o'zgarmaydi.
+  const paperWidth = useReceiptPaperWidth();
+  const narrow = paperWidth === 58;
+  const dateText = narrow ? formatDateCompact(invoice.createdAt) : formatDate(invoice.createdAt);
   const address = getClinicAddress();
   const isRefunded = invoice.status === "REFUNDED";
   const isCancelled = invoice.status === "CANCELLED";
@@ -63,8 +68,19 @@ export function ReceiptView({
   });
 
   return (
-    <div className="receipt-print mx-auto max-w-[80mm] bg-white p-4 font-mono text-xs text-black">
-      <ReceiptLogo className="h-16" />
+    <div
+      className={
+        narrow
+          ? "receipt-print receipt-print-58 mx-auto max-w-[58mm] bg-white p-3 font-mono text-[11px] leading-snug text-black"
+          : "receipt-print mx-auto max-w-[80mm] bg-white p-4 font-mono text-xs text-black"
+      }
+      data-paper={paperWidth}
+    >
+      {narrow && (
+        // 58 mm termo qog'oz: brauzer chop etishda sahifa va chek eni 58 mm
+        <style>{`@media print { @page { size: 58mm auto; margin: 0; } html, body { width: 58mm; } .receipt-print-58 { width: 58mm; max-width: 58mm; padding: 1.5mm 2mm; font-size: 10px; line-height: 1.3; } }`}</style>
+      )}
+      <ReceiptLogo className={narrow ? "h-12" : "h-16"} />
 
       <div className="border-b border-dashed border-black pb-2 pt-2 text-center">
         <p className="text-sm font-bold uppercase">{name}</p>
@@ -75,7 +91,7 @@ export function ReceiptView({
 
       <div className="mt-2 space-y-1">
         <Row label="Chek №" value={String(invoice.invoiceNumber)} />
-        <Row label="Sana" value={formatDate(invoice.createdAt)} />
+        <Row label="Sana" value={dateText} />
         <Row label="Kassir" value={invoice.cashier.fullName} />
         <Row label="Bemor" value={invoice.patient.fullName} />
         {invoice.patient.phone && <Row label="Tel" value={invoice.patient.phone} />}
@@ -98,10 +114,17 @@ export function ReceiptView({
         {invoice.items.map((item, i) => (
           <div key={i} className="mb-1">
             <p>{getInvoiceItemLabel(item)}</p>
-            <p className="text-[10px]">
-              {item.quantity} x {formatMoney(toNumber(item.unitPrice))} ={" "}
-              {formatMoney(toNumber(item.subtotal))}
-            </p>
+            {narrow ? (
+              <p className="whitespace-nowrap text-right text-[10px]">
+                {item.quantity} x {formatMoney(toNumber(item.unitPrice)).replace(/\s*soʻm$/u, "")} ={" "}
+                {formatMoney(toNumber(item.subtotal))}
+              </p>
+            ) : (
+              <p className="text-[10px]">
+                {item.quantity} x {formatMoney(toNumber(item.unitPrice))} ={" "}
+                {formatMoney(toNumber(item.subtotal))}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -146,7 +169,7 @@ export function ReceiptView({
       <p className="mt-4 text-center text-[10px]">Rahmat! Sog&apos;ligingiz uchun!</p>
 
       <div className="mt-3 border-t border-dashed border-black pt-3">
-        <ReceiptQrCode value={qrValue} label={`Chek #${invoice.invoiceNumber}`} />
+        <ReceiptQrCode value={qrValue} label={`Chek #${invoice.invoiceNumber}`} compact={narrow} />
       </div>
     </div>
   );
@@ -162,9 +185,9 @@ function Row({
   bold?: boolean;
 }) {
   return (
-    <div className={`flex justify-between gap-2 ${bold ? "font-bold" : ""}`}>
-      <span>{label}:</span>
-      <span className="text-right">{value}</span>
+    <div className={`flex flex-wrap justify-between gap-x-2 ${bold ? "font-bold" : ""}`}>
+      <span className="shrink-0">{label}:</span>
+      <span className="ml-auto text-right [overflow-wrap:normal]">{value}</span>
     </div>
   );
 }

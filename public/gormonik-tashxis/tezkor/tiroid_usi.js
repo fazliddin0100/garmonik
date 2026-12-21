@@ -46,31 +46,52 @@ function xulosa(D){D=D||{};const fr=x=>String(Math.round(x*10)/10).replace('.','
   const real=T.filter(t=>!t.kista),cyst=T.filter(t=>t.kista);
   /* 5.15.5: ЭКСПЕРТ ДАРАЖАСИДАГИ ҚИСҚА ХУЛОСА — 2–4 жумла: ҳажм → паренхима → тугунлар → лимфа тугунлари. Касаллик номисиз (тасвирий) */
   let nU,nR;if(katta){nU='Қалқонсимон без диффуз катталашган';nR='Диффузное увеличение щитовидной железы'}else if(kichik){nU='Қалқонсимон без ҳажми кичрайган';nR='Уменьшение объёма щитовидной железы'}else if(h!=null){nU='Қалқонсимон без ўлчами нормада';nR='Размеры щитовидной железы в норме'}/* garmonik: ўлчам тўлиқ эмас — «нормада» дейилмайди */else if(vo!=null||vc!=null){nU='Қалқонсимон без (бир бўлак ўлчанган — ҳажм ҳисобланмади)';nR='Щитовидная железа (измерена одна доля — объём не рассчитан)'}else{nU='Қалқонсимон без (ўлчамлар киритилмаган)';nR='Щитовидная железа (размеры не указаны)'}
-  const RU=[],UZ=[],jR=D.jins==='erkak'?'для мужчин':'для женщин',jU=D.jins==='erkak'?'эркакларда':'аёлларда';
-  /* garmonik: ўлчамсиз «изменений не выявлено» ёзилмайди */const allOk=h!=null&&!dif&&!D.otkir&&!T.length&&D.limfa!=='shubha'&&D.limfa!=='katta'&&!katta&&!kichik;
-  /* 5.16.0: ЗАКЛЮЧЕНИЕ — 1–3 қисқа жумла, жаҳон стандарти услубида, касаллик номисиз */
+  const RU=[],UZ=[];
+  /* 5.23: ЗАКЛЮЧЕНИЕ — УЗИ мутахассиси услубида (синдромал хулоса): «Эхо-признаки АИТ», «Многоузловой зоб», «Диффузный зоб»; белгилар қавсда. Тавсифий белгилар фақат асос сифатида */
   const hv=h!=null?fr(h):null,fR=FR(PP),fU=FU(PP);
+  const aitP=!D.otkir&&((PP.exo==='past'&&(PP.str==='notekis'||!!PP.soxta||PP.kont==='notekis'))||(!!PP.soxta&&PP.str==='notekis'));
+  const qonK=PP.qon==='kuchli';
+  const TR_R=['кистозный','солидно-кистозный','солидный','губчатый'],TR_U=['кистоз','солид-кистоз','солид','губкасимон'],EX_R=['изо-/гиперэхогенный','гипоэхогенный','выраженно гипоэхогенный'],EX_U=['изо/гиперэхоген','гипоэхоген','кескин гипоэхоген'];
+  const SH_R=['«выше, чем шире»','неровный контур','микрокальцинаты','макрокальцинаты','периферическая кальцинация','экстратиреоидное распространение'],SH_U=['«бўйи энидан катта»','чегараси нотекис','микрокальцинат','макрокальцинат','периферик кальцинат','без ташқарисига чиқади'];
+  const BLR={'ўнг':'правой доли','чап':'левой доли','бўйинча':'перешейка'},BLU={'ўнг':'ўнг бўлак','чап':'чап бўлак','бўйинча':'бўйинча'};
+  const src=(D.tugunlar||[]).map(t=>({t,d:dims(t.olcham)})).filter(x=>x.d);
+  const nd=t=>{const sx=src.find(x=>x.d.map(v=>Math.round(v)).join('×')===t.d.join('×'))||{t:{}},o=sx.t,tar=o.tarkib??2,ex=o.exo??0,sh=o.belgi||[],dd=(sx.d&&Math.max(...sx.d)<10?sx.d.map(v=>fr(v)):t.d).join('×')+' мм';
+    if(t.kista)return [`киста ${BLR[t.bolak]||''} ${dd} — TI-RADS 1${t.yangi?', впервые':''}`.replace('  ',' '),`${BLU[t.bolak]||'без'} кистаси ${dd} — TI-RADS 1${t.yangi?', янги':''}`];
+    return [`узел ${BLR[t.bolak]||''} ${dd} (${TR_R[tar]}${tar===1||tar===2?', '+EX_R[ex]:''}${sh.length?'; '+sh.map(i=>SH_R[i]).join(', '):''}) — TI-RADS ${t.tr}${t.yangi?', впервые':''}`.replace('  ',' '),
+      `${BLU[t.bolak]||'без'} тугуни ${dd} (${TR_U[tar]}${tar===1||tar===2?', '+EX_U[ex]:''}${sh.length?'; '+sh.map(i=>SH_U[i]).join(', '):''}) — TI-RADS ${t.tr}${t.yangi?', янги':''}`]};
+  let volSaid=false;const volR=()=>{volSaid=true;return katta?`объём увеличен — ${hv} мл (норма ${D.jins==='erkak'?'для мужчин':'для женщин'} до ${nr} мл)`:kichik?`объём уменьшен — ${hv} мл`:`объём в норме — ${hv} мл`},
+    volU=()=>katta?`ҳажми катталашган — ${hv} мл (норма ${nr} мл гача)`:kichik?`ҳажми кичрайган — ${hv} мл`:`ҳажми нормада — ${hv} мл`;
+  /* garmonik: ўлчамсиз «изменений не выявлено» ёзилмайди */const allOk=h!=null&&!dif&&!D.otkir&&!T.length&&D.limfa!=='shubha'&&D.limfa!=='katta'&&!katta&&!kichik;
   if(allOk){RU.push(`Эхографических изменений щитовидной железы не выявлено${hv?` (объём ${hv} мл)`:''}.`);UZ.push(`Қалқонсимон безда эхографик ўзгаришлар йўқ${hv?` (ҳажми ${hv} мл)`:''}.`);nU='Қалқонсимон без эхографик ўзгаришсиз';nR='Щитовидная железа без эхографических изменений'}
   else{
    if(h==null){if(vo!=null||vc!=null){RU.push('Измерена одна доля — объём щитовидной железы не рассчитан.');UZ.push('Битта бўлак ўлчанган — без ҳажми ҳисобланмади.')}else{RU.push('Размеры щитовидной железы не указаны.');UZ.push('Қалқонсимон без ўлчамлари киритилмаган.')}}
-   let bR='',bU='';if(katta){bR=`Диффузное увеличение щитовидной железы (объём ${hv} мл при норме до ${nr} мл)`;bU=`Қалқонсимон без диффуз катталашган (ҳажми ${hv} мл, норма ${nr} мл гача)`}
-   else if(kichik){bR=`Уменьшение объёма щитовидной железы (${hv} мл)`;bU=`Қалқонсимон без ҳажми кичрайган (${hv} мл)`}
-   if(dif){if(bR){RU.push(`${bR} с диффузными изменениями паренхимы: ${fR.join(', ')}.`);UZ.push(`${bU}, паренхимада диффуз ўзгаришлар: ${fU.join(', ')}.`)}
-     else{RU.push(`Диффузные изменения паренхимы щитовидной железы: ${fR.join(', ')}${hv?`; объём в норме (${hv} мл)`:''}.`);UZ.push(`Қалқонсимон без паренхимасида диффуз ўзгаришлар: ${fU.join(', ')}${hv?`; ҳажми нормада (${hv} мл)`:''}.`);if(!katta&&!kichik){nU='Қалқонсимон без паренхимасида диффуз ўзгаришлар';nR='Диффузные изменения щитовидной железы'}}}
-   else if(bR){RU.push(`${bR}, структура однородная.`);UZ.push(`${bU}, тузилиши бир хил.`)}
-   else if(hv){RU.push(`Объём щитовидной железы в норме (${hv} мл), структура однородная.`);UZ.push(`Қалқонсимон без ҳажми нормада (${hv} мл), тузилиши бир хил.`)}
-   if(D.otkir){RU.push('Болезненные при компрессии гипоэхогенные участки с нечёткими контурами.');UZ.push('Датчик билан босганда оғрийдиган, чегараси ноаниқ гипоэхоген соҳалар.')}
-   const TR_R=['кистозный','солидно-кистозный','солидный','губчатый'],TR_U=['кистоз','солид-кистоз','солид','губкасимон'],EX_R=['изо-/гиперэхогенный','гипоэхогенный','выраженно гипоэхогенный'],EX_U=['изо/гиперэхоген','гипоэхоген','кескин гипоэхоген'];
-   const SH_R=['«выше, чем шире»','неровный контур','микрокальцинаты','макрокальцинаты','периферическая кальцинация','экстратиреоидное распространение'],SH_U=['«бўйи энидан катта»','чегараси нотекис','микрокальцинат','макрокальцинат','периферик кальцинат','без ташқарисига чиқади'];
-   const BLR={'ўнг':'правой доли','чап':'левой доли','бўйинча':'перешейка'},BLU={'ўнг':'Ўнг бўлак','чап':'Чап бўлак','бўйинча':'Бўйинча'};
-   const src=(D.tugunlar||[]).map(t=>({t,d:dims(t.olcham)})).filter(x=>x.d);
-   T.slice(0,3).forEach(t=>{const o=(src.find(x=>x.d.map(v=>Math.round(v)).join('×')===t.d.join('×'))||{t:{}}).t,tar=o.tarkib??2,ex=o.exo??0,sh=o.belgi||[],dd=t.d.join('×')+' мм',nw=t.yangi?', впервые':'',nwU=t.yangi?', янги':'';
-     if(t.kista){RU.push(`Киста ${BLR[t.bolak]||''} ${dd} — TI-RADS 1${nw}.`.replace('  ',' '));UZ.push(`${BLU[t.bolak]||'Без'} кистаси ${dd} — TI-RADS 1${nwU}.`)}
-     else{RU.push(`Узел ${BLR[t.bolak]||''} ${dd} (${TR_R[tar]}${tar===1||tar===2?', '+EX_R[ex]:''}${sh.length?'; '+sh.map(i=>SH_R[i]).join(', '):''}) — TI-RADS ${t.tr}${nw}.`.replace('  ',' '));
-       UZ.push(`${BLU[t.bolak]||'Без'} тугуни ${dd} (${TR_U[tar]}${tar===1||tar===2?', '+EX_U[ex]:''}${sh.length?'; '+sh.map(i=>SH_U[i]).join(', '):''}) — TI-RADS ${t.tr}${nwU}.`)}});
-   if(T.length>3){RU.push(`Ещё ${T.length-3} мелких узла.`);UZ.push(`Яна ${T.length-3} та майда тугун.`)}
-   if(D.limfa==='katta'){RU.push('Шейные лимфоузлы увеличены, структура сохранена.');UZ.push('Бўйин лимфа тугунлари катталашган, тузилиши сақланган.')}
-   else if(D.limfa==='shubha'){RU.push('Шейные лимфоузлы с подозрительными признаками.');UZ.push('Бўйин лимфа тугунлари шубҳали.')}}
+   /* 1) паренхима — синдром */
+   if(D.otkir){RU.push('Эхографические признаки подострого тиреоидита: болезненные при компрессии гипоэхогенные участки с нечёткими контурами'+(qonK?'':', кровоток в зонах поражения снижен')+(hv?`; ${volR()}`:'')+'.');UZ.push('Ярим ўткир тиреоидитнинг эхографик белгилари: босганда оғрийдиган, чегараси ноаниқ гипоэхоген соҳалар'+(hv?`; ${volU()}`:'')+'.');nU='Ярим ўткир тиреоидит эхо-белгилари';nR='Эхо-признаки подострого тиреоидита'}
+   else if(aitP){const fr2=fR.filter(x=>!/кровотока/.test(x)),fu2=fU.filter(x=>!/қон оқими/.test(x));
+     RU.push(`Эхографические признаки аутоиммунного тиреоидита${katta?' с диффузным увеличением щитовидной железы':kichik?' (атрофическая форма)':''} (${fr2.join(', ')})${hv?`; ${volR()}`:''}.`);
+     UZ.push(`Аутоиммун тиреоидитнинг эхографик белгилари${katta?', без диффуз катталашган':kichik?' (атрофик шакл)':''} (${fu2.join(', ')})${hv?`; ${volU()}`:''}.`);
+     if(qonK){RU.push('Усиление кровотока при ЦДК — гипертиреоидная фаза АИТ либо диффузный токсический зоб: дифференцировать по ТТГ, св. Т4 и АТ к рТТГ.');UZ.push('ЦДК да қон оқими кучайган — АИТ нинг гипертиреоз фазаси ёки диффуз токсик буқоқ: ТТГ, эркин Т4 ва рТТГ га антитело билан фарқланади.')}
+     nU='Аутоиммун тиреоидит эхо-белгилари';nR='Эхо-признаки аутоиммунного тиреоидита'}
+   else if(qonK&&(katta||PP.exo==='past')){RU.push(`Диффузн${katta?'ое увеличение':'ые изменения'} щитовидной железы с выраженным усилением кровотока при ЦДК (${fR.filter(x=>!/кровотока/.test(x)).join(', ')||'структура однородная'})${hv?`; ${volR()}`:''} — эхо-картина, характерная для диффузного токсического зоба; требуется гормональное подтверждение.`);
+     UZ.push(`Қалқонсимон без диффуз ${katta?'катталашган':'ўзгарган'}, ЦДК да қон оқими кескин кучайган${hv?`; ${volU()}`:''} — диффуз токсик буқоққа хос эхо-манзара; гормонал тасдиқлаш керак.`);nU='Диффуз токсик буқоқ эхо-белгилари';nR='Эхо-признаки диффузного токсического зоба'}
+   else if(dif){RU.push(`Диффузные изменения щитовидной железы (${fR.join(', ')})${hv?`; ${volR()}`:''}.`);UZ.push(`Қалқонсимон безда диффуз ўзгаришлар (${fU.join(', ')})${hv?`; ${volU()}`:''}.`);nU='Қалқонсимон безда диффуз ўзгаришлар';nR='Диффузные изменения щитовидной железы'}
+   else if(katta&&!real.length){RU.push(`Диффузный зоб: ${volR()}, структура однородная.`);UZ.push(`Диффуз буқоқ: ${volU()}, тузилиши бир хил.`);nU='Диффуз буқоқ';nR='Диффузный зоб'}
+   else if(kichik){RU.push(`Уменьшение объёма щитовидной железы (${hv} мл), структура однородная.`);UZ.push(`Қалқонсимон без ҳажми кичрайган (${hv} мл), тузилиши бир хил.`);volSaid=true}
+   /* 2) тугунлар — «узловой / многоузловой / диффузно-узловой зоб» */
+   if(T.length){const sh3=T.slice(0,3).map(nd),more=T.length>3?[`ещё ${T.length-3} мелких узла`,`яна ${T.length-3} та майда тугун`]:null;
+     const lR=sh3.map(x=>x[0]).concat(more?[more[0]]:[]),lU=sh3.map(x=>x[1]).concat(more?[more[1]]:[]);
+     let hR,hU;if(real.length>1){hR=katta&&!aitP?'Диффузно-многоузловой зоб':aitP?'Многоузловые изменения на фоне АИТ':'Многоузловой зоб';hU=katta&&!aitP?'Диффуз-кўп тугунли буқоқ':aitP?'АИТ фонида кўп тугунли ўзгаришлар':'Кўп тугунли буқоқ'}
+     else if(real.length===1){hR=katta&&!aitP?'Диффузно-узловой зоб':aitP?'Узловое образование на фоне АИТ':'Узловой зоб';hU=katta&&!aitP?'Диффуз-тугунли буқоқ':aitP?'АИТ фонида тугун':'Тугунли буқоқ'}
+     else{hR=cyst.length>1?'Кисты щитовидной железы':'Киста щитовидной железы';hU=cyst.length>1?'Қалқонсимон без кисталари':'Қалқонсимон без кистаси'}
+     const vR=!volSaid&&hv&&!D.otkir&&!aitP&&!(dif)?`; ${volR()}`:'',vU=vR?`; ${volU()}`:'';
+     RU.push(`${hR}: ${lR.join('; ')}${vR}.`);UZ.push(`${hU}: ${lU.join('; ')}${vU}.`);
+     if(!dif&&!D.otkir&&!(katta&&!real.length)){nU=hU;nR=hR}}
+   else if(!volSaid&&hv&&!D.otkir&&!aitP&&!dif&&!katta&&!kichik){RU.push(`Объём щитовидной железы в норме (${hv} мл).`);UZ.push(`Қалқонсимон без ҳажми нормада (${hv} мл).`)}
+   if(D.limfa==='katta'){RU.push('Шейные лимфоузлы увеличены, структура сохранена (реактивные).');UZ.push('Бўйин лимфа тугунлари катталашган, тузилиши сақланган (реактив).')}
+   else if(D.limfa==='shubha'){RU.push('Шейные лимфоузлы с подозрительными эхографическими признаками.');UZ.push('Бўйин лимфа тугунларида шубҳали эхографик белгилар.')}}
+  /* 5.23: ўлчам назорати — тугун бўлакдан катта бўлиши мумкин эмас (51×54 мм тугун 50 мм бўлакда) */
+  const lobMax={'ўнг':Math.max(...(D.ong||[]).map(num).filter(Boolean).map(x=>x<=8?x*10:x),0),'чап':Math.max(...(D.chap||[]).map(num).filter(Boolean).map(x=>x<=8?x*10:x),0)};
+  const xato=T.filter(t=>lobMax[t.bolak]>0&&t.m>lobMax[t.bolak]+2).map(t=>`${BLU[t.bolak]} тугуни ${t.d.join('×')} мм бўлакнинг ўзидан (${Math.round(lobMax[t.bolak])} мм) катта — ўлчамни текширинг (мм/см?)`);
   const uz=UZ.join(' '),ru=RU.join(' ');
   // 2) тавсия
   const tu=[],tr=[];const tabT=T.filter(t=>t.tab&&!t.kista),nazT=T.filter(t=>t.naz&&!t.kista);
@@ -87,7 +108,7 @@ function xulosa(D){D=D||{};const fr=x=>String(Math.round(x*10)/10).replace('.','
   else if(an.length||katta||kichik){const g=PP.qon==='kuchli'&&(katta||dif);put(g?[TSH,FT4,TPO,TRAB]:[TSH,FT4,TPO],g&&(LB.trab==null||LB.trab==='')?[' (қон оқими кучайган)',' (усиление кровотока)']:null)}
   if(real.length&&!D.otkir&&!an.length&&!katta)put([TSH]);
   const gU=katta&&real.length?'Диффуз-тугунли буқоқ':katta?'Диффуз буқоқ':real.length?(real.length>1?'Кўп тугунли буқоқ':'Бир тугунли буқоқ'):cyst.length?'Қалқонсимон без кистаси':null;
-  return {buqoq_uz:gU,uz,ru,tavsiya_uz:[...new Set(tu)].join('; '),tavsiya_ru:[...new Set(tr)].join('; '),nom_uz:nU,nom_ru:nR,hajm:h!=null?Math.round(h*10)/10:null,katta,tirads:T.length?T[0].tr:null,tab:tabT.length>0}}
+  return {xato,buqoq_uz:gU,uz,ru,tavsiya_uz:[...new Set(tu)].join('; '),tavsiya_ru:[...new Set(tr)].join('; '),nom_uz:nU,nom_ru:nR,hajm:h!=null?Math.round(h*10)/10:null,katta,tirads:T.length?T[0].tr:null,tab:tabT.length>0}}
 /* hisob(D): DOM сиз тўлиқ натижа (calc билан бир хил объект) — Next.js/React компонентидан: window.TIROID_USI = TiroidUSI.hisob(D) */
 /* garmonik: hisob(D) да D.lab ҳам ҳисобга олинади (олдин фақат формадан ўқиларди — 11-файлдаги қабул шарти ўтмасди) */let LABOVR=null;
 function hisob(D){D=D||{};const bak=JSON.stringify(S);try{JOVR=D.jins||null;LABOVR=D.lab&&typeof D.lab==='object'?D.lab:null;S.o=(D.ong||['','','']).map(x=>String(x??''));S.c=(D.chap||['','','']).map(x=>String(x??''));S.b=String(D.boyincha??'');S.par=parOf(D);S.ait=aitOf(S.par);S.otkir=D.otkir?1:0;S.limfa=D.limfa||'';S.ru=D.ru!==false;
@@ -118,7 +139,7 @@ function calc(){
 
   const mx=T.reduce((a,t)=>!a||t.tr>a.tr||(t.tr===a.tr&&t.m>a.m)?t:a,null);
   const X=xulosa(dataFromState());
-  return {ru:!!S.ru,qisqa_ru:QR.join('; ').replace(/^./,x=>x.toUpperCase())+'.',xulosa:X.uz,xulosa_ru:X.ru,tavsiya:X.tavsiya_uz,tavsiya_ru:X.tavsiya_ru,qisqa:Q.join('; ').replace(/^./,x=>x.toUpperCase())+'.',hajm:o&&c?Math.round(h*10)/10:null,tirads:mx?mx.tr:null,tugun_mm:mx?Math.round(mx.m):null,
+  return {xato:X.xato,ru:!!S.ru,qisqa_ru:QR.join('; ').replace(/^./,x=>x.toUpperCase())+'.',xulosa:X.uz,xulosa_ru:X.ru,tavsiya:X.tavsiya_uz,tavsiya_ru:X.tavsiya_ru,qisqa:Q.join('; ').replace(/^./,x=>x.toUpperCase())+'.',hajm:o&&c?Math.round(h*10)/10:null,tirads:mx?mx.tr:null,tugun_mm:mx?Math.round(mx.m):null,
     kop_tugun:T.length>1,ait:ait>=2,diffuz:dfs,par:{...S.par},tab:T.some(t=>t.tv==='ТАБ тавсия'),otkir:!!S.otkir,T}}
 const MK='[УЗИ]';
 function sync(){const has=S.on&&(S.o.some(Boolean)||S.c.some(Boolean)||S.tug.some(t=>dims(t.o))||difOf(S.par)||Object.values(S.par).some(Boolean)||S.otkir||S.limfa);const r=calc();window.TIROID_USI=has?r:null;
@@ -127,7 +148,7 @@ function sync(){const has=S.on&&(S.o.some(Boolean)||S.c.some(Boolean)||S.tug.som
     let nv;if(ta.tagName==='INPUT'){const base=ta.value.replace(/\s*\|?\s*\[УЗИ\].*$/,'').trim();nv=has?(base?base+' | ':'')+line:base}   // бир қаторли майдон (масалан «Объектив»)
     else{const rest=ta.value.split('\n').filter(l=>!l.startsWith(MK)).join('\n').trim();nv=(has?line+'\n':'')+rest}
     if(nv!==ta.value)tzSetVal(ta,nv)}
-  const pv=document.getElementById('usiPrev');if(pv)pv.innerHTML=has?`<div><b>Ўлчамлар:</b> ${A(r.qisqa)}</div><div style="margin-top:6px;font-size:14px"><b>ХУЛОСА:</b> ${A(r.xulosa)}</div>${r.tavsiya?`<div style="margin-top:3px"><b>Тавсия:</b> ${A(r.tavsiya)}.</div>`:''}<details style="margin-top:6px"><summary class="hint">Заключение (рус)</summary><div><b>ЗАКЛЮЧЕНИЕ:</b> ${A(r.xulosa_ru)}</div>${r.tavsiya_ru?`<div><b>Рекомендовано:</b> ${A(r.tavsiya_ru)}.</div>`:''}</details><div style="margin-top:6px"><button type="button" id="usiCpU">📋 Хулосадан нусха</button> <button type="button" id="usiCpR">📋 Копия (рус)</button></div>`:'<span style="color:#888">Ўлчамларни ёзинг — бланка қатори ўзи тузилади</span>';
+  const pv=document.getElementById('usiPrev');if(pv)pv.innerHTML=has?`${(r.xato||[]).map(x=>`<div style="color:#b42318;font-weight:700;margin-bottom:4px">⚠ ${A(x)}</div>`).join('')}<div><b>Ўлчамлар:</b> ${A(r.qisqa)}</div><div style="margin-top:6px;font-size:14px"><b>ХУЛОСА:</b> ${A(r.xulosa)}</div>${r.tavsiya?`<div style="margin-top:3px"><b>Тавсия:</b> ${A(r.tavsiya)}.</div>`:''}<details style="margin-top:6px"><summary class="hint">Заключение (рус)</summary><div><b>ЗАКЛЮЧЕНИЕ:</b> ${A(r.xulosa_ru)}</div>${r.tavsiya_ru?`<div><b>Рекомендовано:</b> ${A(r.tavsiya_ru)}.</div>`:''}</details><div style="margin-top:6px"><button type="button" id="usiCpU">📋 Хулосадан нусха</button> <button type="button" id="usiCpR">📋 Копия (рус)</button></div>`:'<span style="color:#888">Ўлчамларни ёзинг — бланка қатори ўзи тузилади</span>';
   const cp=(id,t)=>{const b=document.getElementById(id);if(b)b.onclick=()=>{try{navigator.clipboard.writeText(t);b.textContent='✓ нусха олинди'}catch(e){}}};
   if(has){cp('usiCpU',`ХУЛОСА: ${r.xulosa}${r.tavsiya?'\nТавсия: '+r.tavsiya+'.':''}`);cp('usiCpR',`ЗАКЛЮЧЕНИЕ: ${r.xulosa_ru}${r.tavsiya_ru?'\nРекомендовано: '+r.tavsiya_ru+'.':''}`)}
   try{document.dispatchEvent(new CustomEvent('tiroid-usi',{detail:r}))}catch(e){}}

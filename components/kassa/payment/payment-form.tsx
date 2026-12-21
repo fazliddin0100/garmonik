@@ -23,6 +23,7 @@ import { Badge } from "@/components/kassa/ui/badge";
 import { formatMoney, toNumber } from "@/lib/kassa/utils";
 import { formatUzPhoneDisplayFull, resolveUzPhoneE164 } from "@/lib/kassa/phone";
 import { ReceiptView, type ReceiptInvoice } from "@/components/kassa/receipt/receipt-view";
+import { useReceiptPaperWidth } from "@/components/kassa/receipt/receipt-paper";
 import { PaymentMethodPicker } from "@/components/kassa/payment/payment-method-picker";
 import {
   PaymentQueuePanel,
@@ -66,6 +67,7 @@ type CartItem = {
 };
 
 export function PaymentForm({ allowDiscount = false }: { allowDiscount?: boolean }) {
+  const receiptPaperWidth = useReceiptPaperWidth();
   const [services, setServices] = useState<Service[]>([]);
   const [paymentTypes, setPaymentTypes] = useState<PaymentType[]>([]);
   const [patientName, setPatientName] = useState("");
@@ -581,7 +583,7 @@ export function PaymentForm({ allowDiscount = false }: { allowDiscount?: boolean
             }}
           >
             <Printer className="mr-2 h-4 w-4" />
-            {printLoading ? "Chop etilmoqda..." : "Chek chop etish (80mm)"}
+            {printLoading ? "Chop etilmoqda..." : `Chek chop etish (${receiptPaperWidth}mm)`}
           </Button>
           <Button
             variant="outline"

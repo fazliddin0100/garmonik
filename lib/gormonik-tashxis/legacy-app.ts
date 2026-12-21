@@ -2365,8 +2365,9 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       /* 5.19.2: «🤖 СИ билан текшириш» — Тезкор режасини сервер орқали тез модель текширади (ANTHROPIC_API_KEY браузерга чиқмайди).
          Шартнома (13-файл): window.TEZ_AI(prompt,{json,maxTokens,tier}) → массив ёки матн. Калит йўқ бўлса — тугма хатони ёзади, бланкани тўсмайди. */
       window.TEZ_AI=async(prompt,opt)=>{const r=await fetch('/api/doctor/gormonik-tashxis/ai/tezkor-check',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
-          body:JSON.stringify({prompt:String(prompt||''),maxTokens:(opt&&opt.maxTokens)||900})});
-        const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Сервер хатоси '+r.status));return Array.isArray(j.json)?j.json:(j.text||'[]')};
+          /* 5.24: «✨ СИ варианти» json:true + maxTokens≥2000 билан объект сўрайди (kind:'variant'); tier 'fast'|'smart' серверга ўтади */
+          body:JSON.stringify({prompt:String(prompt||''),maxTokens:(opt&&opt.maxTokens)||900,kind:(opt&&opt.json&&(opt.maxTokens||0)>=2000)?'variant':'check',tier:(opt&&opt.tier)||'fast'})});
+        const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Сервер хатоси '+r.status));return (j.json&&typeof j.json==='object')?j.json:(j.text||'[]')};
       window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
       // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
       window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';

@@ -2,7 +2,7 @@
    v2: беморга йўриқнома (вақт, овқатга нисбатан) дори базасидан; жинс фильтри;
        ташхис етишмаса — қайси таҳлил етишмаслиги ва «Ташхис асоси» саволлари;
        қўшимча ташхис; томчилар тўлиқ ёзилади; ҳар бир қаторни шифокор таҳрирлайди. */
-window.TEZKOR_VERSIYA='5.21 (20.12.2026)';
+window.TEZKOR_VERSIYA='5.24 (21.12.2026)';
 /* 5.15: ЛАБОРАТОРИЯ НОРМАЛАРИ — шифокор ўзгартиради («⚙ Нормалар»), браузерда сақланади; сервер window.TEZ_NORMS беради */
 const NORM_DEF=[['alp','Ишқорий фосфатаза (катта ёш)','МЕ/л',null,306],['lh','ЛГ (эркак)','мМЕ/мл',null,12.4],['fsh','ФСГ (эркак)','мМЕ/мл',null,11.8],
  ['ft4','Эркин Т4','пмоль/л',10,22],['ft3','Эркин Т3','пмоль/л',3.1,6.5],['calc_f','Кальцитонин (аёл)','пг/мл',null,6.4],['calc_m','Кальцитонин (эркак)','пг/мл',null,9.52],
@@ -964,17 +964,17 @@ function compute(){
     const ch=TZ.oz||prevCh||oz.id;oz.ch=ch;const dm=TZ.sel.includes('diabetes_t2');
     const glp=/^(semaglutide|tirzepatide)$/;
     if(ch==='turmush'||ch==='tabletka'){if(!dm)rows=rows.filter(r=>!glp.test(r.dori)&&r.dori!=='udca');else{/* 5.19.0: диабетда ҳам — шифокор вазн учун «уколсиз/турмуш» танласа, ГПП-1 фақат қанд зинапоясида танланган бўлса қолади */const RX=Array.isArray(TZ.rx&&TZ.rx.dm)?TZ.rx.dm:[];rows=rows.filter(r=>!(glp.test(r.dori)&&!r.hozir&&!RX.includes(r.dori)))}}
-    if(ch==='tabletka'){const l=c.lab,ay=c.jins==='ayol',add=(id,a)=>{if(DR[id]&&!rows.some(r=>r.dori===id))rows.push({dori:id,nomi:DR[id].nomi,asosiy:!!a,protokol:'obesity'})};
+    if(ch==='tabletka'){const l=c.lab,ay=c.jins==='ayol',add=(id,a)=>{if(DR[id]&&!TZ.off[id]&&!rows.some(r=>r.dori===id))rows.push({dori:id,nomi:DR[id].nomi,asosiy:!!a,protokol:'obesity'})}/* 5.23: белгиси олинган дори қайтмайди */;
       const ir=(l.homa_ir>2.7)||(l.hba1c>=5.7)||(l.glucose>=5.6)||['insulin_resistance','pcos','diabetes_t2'].some(x=>TZ.sel.includes(x));
       if(ir&&!(l.egfr<30))add('metformin',true);                       // исботланган: −2–3 кг, диабет олдини олади
       add('psyllium',!ir);                                             // клетчатка: тўйиш, қанд ва холестерин
       if(!c.belgi.homilador&&!c.belgi.emizish&&(ir||l.ldl>=3||l.tg>=1.7||TZ.sel.includes('masld')||TZ.sel.includes('lipid_liver')))add('berberine');
       if(ay&&ir&&(TZ.sel.includes('pcos')||c.belgi.sikl_buzilgan))add('myo_inositol')}
     if(ch==='sema'||ch==='tirz'){const want=ch==='sema'?'semaglutide':'tirzepatide',other=ch==='sema'?'tirzepatide':'semaglutide';
-      rows=rows.filter(r=>r.dori!==other);if(!rows.some(r=>r.dori===want))rows.push({dori:want,nomi:DR[want].nomi,asosiy:true,protokol:'obesity'})}}
+      rows=rows.filter(r=>r.dori!==other);if(!TZ.off[want]&&!rows.some(r=>r.dori===want))rows.push({dori:want,nomi:DR[want].nomi,asosiy:true,protokol:'obesity'})}}
   // 4.4: қанд дорилари — даво зинапояси (протоколдаги қанд дорилари ўрнига танланганлари)
   const rx={};
-  if(TZ.sel.includes('diabetes_t2')&&!TZ.sel.includes('diabetes_t1')){const rec=dmRec(c,dxt);const ch=TZ.rx.dm||rec.ids;rx.dm={rec,ch};
+  if(TZ.sel.includes('diabetes_t2')&&!TZ.sel.includes('diabetes_t1')){const rec=dmRec(c,dxt);let ch=TZ.rx.dm||rec.ids;/* 5.23: вазн учун тирзепатид/семаглутид танланса — қанд зинапоясидаги бошқа инкретин унга алмашади (иккаласи бирга эмас) */if(!TZ.rx.dm&&TZ.oz==='tirz'&&ch.includes('semaglutide'))ch=ch.map(x=>x==='semaglutide'?'tirzepatide':x);else if(!TZ.rx.dm&&TZ.oz==='sema'&&ch.includes('tirzepatide'))ch=ch.map(x=>x==='tirzepatide'?'semaglutide':x);rx.dm={rec,ch};
     const glpCh=ch.some(x=>DMC.GLP.includes(x));
     rows=rows.filter(r=>!DMSET.has(r.dori)||(r.protokol==='obesity'&&/^(semaglutide|tirzepatide)$/.test(r.dori)&&!glpCh));
     ch.forEach(id=>{if(DR[id]&&!rows.some(r=>r.dori===id))rows.push({dori:id,nomi:DR[id].nomi,asosiy:true,protokol:'diabetes_t2',dm:true})})}
@@ -1605,7 +1605,7 @@ function draw(){
     ${ddx.length?`<details open style="margin:6px 0;border:1px solid #b6d4c4;border-radius:8px;background:#f4faf7;padding:6px 10px"><summary style="cursor:pointer;font-weight:700;color:var(--brand,#0B6B4A)">🔎 Янги шикоятлар — дифференциал (${ddx.length}) <span style="font-weight:400;color:#667;font-size:12px">✅ топилди · ⚠ дори · ❓ текширилсин (таҳлил рўйхатга қўшилди) · ✗ истисно</span></summary>${ddx.map(w=>`<div style="padding:4px 0;border-top:1px dashed #cfe3d8;font-size:13.5px">${esc(w.matn)}</div>`).join('')}</details>`:''}
     ${inf.map(w=>`<div class="al" style="background:#eef4fb;color:#1d3f63">ℹ <span>${esc(w.matn)}</span></div>`).join('')}</div>`);
   const block=!p.tashxislar.length&&!TZ.dx.length&&!(TZ._cx&&TZ._cx.DX&&TZ._cx.DX.length)?'камида битта ташхис керак':'';/* 5.15.6: огоҳлантиришлар бланкани тўсмайди — фақат кўрсатилади */
-  o.push(`<div class="actions"><button type="button" class="primary" id="tzGo" ${block?'disabled':''}>Бланкага ўтказиш</button><button type="button" id="tzAi">Сунъий интеллект билан излаш</button><button type="button" id="tzChk" title="Тезкор режасини сунъий интеллект текширади: асоссиз ташхис, қарши кўрсатма, доза, МКБ коди, етишмаган текширув">🤖 СИ билан текшириш</button><span class="hint">${block?'Бланка учун: '+block:''}</span></div><div id="tzChkOut">${chkHtml()}</div>`);
+  o.push(`<div class="actions"><button type="button" class="primary" id="tzGo" ${block?'disabled':''}>Бланкага ўтказиш</button><button type="button" id="tzAi">Сунъий интеллект билан излаш</button><button type="button" id="tzAiV" title="Сунъий интеллект Тезкор режасини тайёр бланка вариантига тузатади: ташхис, дори (базадан ташқари ҳам), текширув. Шифокор солиштириб, бир босишда қўллайди ёки қайтаради" style="border-color:var(--brand);color:var(--brand);font-weight:700">✨ СИ варианти</button><button type="button" id="tzChk" title="Тезкор режасини сунъий интеллект текширади: асоссиз ташхис, қарши кўрсатма, доза, МКБ коди, етишмаган текширув">🤖 СИ билан текшириш</button><span class="hint">${block?'Бланка учун: '+block:''}</span></div><div id="tzAivOut">${aivHtml()}</div><div id="tzChkOut">${chkHtml()}</div>`);
   $('#out').innerHTML=o.join('');bind();
 }
 function htnPanel(h){const q=TP.protokollar.find(x=>x.id==='hypertension');
@@ -1633,8 +1633,9 @@ function bind(){
   q('[data-tzoff]').forEach(b=>b.onchange=()=>{const k=b.dataset.tzoff;
     if(TZ.plan&&TZ.plan.htn&&TZ.plan.htn.ch.includes(k)){TZ.htn=TZ.plan.htn.ch.filter(x=>x!==k);draw();return}
     /* 5.18.9: қанд дориси белгиси олинса — зинапоядан ҳам олинади */if(TZ.plan&&TZ.plan.rx&&TZ.plan.rx.dm&&TZ.plan.rx.dm.ch.includes(k)){TZ.rx.dm=TZ.plan.rx.dm.ch.filter(x=>x!==k);TZ.off[k]=true;draw();return}
+    /* 5.23: эрекция/климакс зинапоясидан ҳам */for(const key of ['ed','mh'])if(TZ.plan&&TZ.plan.rx&&TZ.plan.rx[key]&&TZ.plan.rx[key].ch.includes(k)){TZ.rx[key]=TZ.plan.rx[key].ch.filter(x=>x!==k);draw();return}
     if(k.startsWith('t:')){TZ.tomchi=TZ.tomchi.filter(x=>x!==k.slice(2));(TZ.tomOff=TZ.tomOff||[]).push(k.slice(2))}
-    else if(TZ.extra.includes(k))TZ.extra=TZ.extra.filter(x=>x!==k);else if(TZ.on[k])delete TZ.on[k];else TZ.off[k]=true;draw()});
+    else{if(TZ.extra.includes(k))TZ.extra=TZ.extra.filter(x=>x!==k);if(TZ.on[k])delete TZ.on[k];TZ.off[k]=true/* 5.23: ҳар доим олиб ташланади */}draw()});
   q('[data-tzon]').forEach(b=>b.onchange=()=>{TZ.on[b.dataset.tzon]=true;delete TZ.off[b.dataset.tzon];draw()});
   q('[data-tzhtn]').forEach(b=>b.onclick=()=>{const id=b.dataset.tzhtn;const ch=[...(TZ.plan&&TZ.plan.htn?TZ.plan.htn.ch:[])];TZ.htn=ch.includes(id)?ch.filter(x=>x!==id):[...ch,id];draw()});
   q('[data-tzdoza]').forEach(b=>b.onclick=()=>{const [id,x]=b.dataset.tzdoza.split('|');TZ.doza[id]=x;draw()});
@@ -1652,9 +1653,9 @@ function bind(){
   q('[data-tzbrand]').forEach(b=>b.onclick=()=>{const[id,nm]=b.dataset.tzbrand.split('|');TZ.brand[id]=nm;draw()});
   q('[data-tzack]').forEach(b=>b.onclick=()=>{TZ.ack[b.dataset.tzack]=true;draw()});
   const s=(id,fn)=>{const e=$('#'+id);if(e)e.onchange=()=>{if(e.value)fn(e.value);draw()}};
-  s('tzTom',v=>{if(!TZ.tomchi.includes(v))TZ.tomchi.push(v)});s('tzBad',v=>{if(!TZ.extra.includes(v))TZ.extra.push(v)});s('tzAny',v=>{delete TZ.off[v];if(!TZ.extra.includes(v))TZ.extra.push(v)});
+  s('tzTom',v=>{delete TZ.off[v];if(!TZ.tomchi.includes(v))TZ.tomchi.push(v)});s('tzBad',v=>{delete TZ.off[v];if(!TZ.extra.includes(v))TZ.extra.push(v)});s('tzAny',v=>{delete TZ.off[v];if(!TZ.extra.includes(v))TZ.extra.push(v)});
   const da=$('#tzDxAdd');if(da)da.onclick=()=>{const t=$('#tzDxT').value.trim(),i=$('#tzDxI').value.trim();if(t){TZ.dx.push({t,icd:i});draw()}};
-  const g=$('#tzGo');if(g)g.onclick=toBlank;const a=$('#tzAi');if(a)a.onclick=()=>generate();const ck=$('#tzChk');if(ck)ck.onclick=()=>tzAiCheck();
+  const g=$('#tzGo');if(g)g.onclick=toBlank;const a=$('#tzAi');if(a)a.onclick=()=>generate();const ck=$('#tzChk');if(ck)ck.onclick=()=>tzAiCheck();/* 5.24 */const av=$('#tzAiV');if(av)av.onclick=()=>tzAiVariant();aivBind();
 }
 
 /* ===== 5.19.2: ТЕЗКОР РЕЖАСИНИ СУНЪИЙ ИНТЕЛЛЕКТ ТЕКШИРАДИ =====
@@ -1694,6 +1695,88 @@ async function tzAiCheck(){if(TZ._chk&&TZ._chk.busy)return;const P=TZ.plan;if(!P
   catch(e){TZ._chk={err:(e&&e.message)||'Жавоб олинмади — қайта босинг'}}
   if(TZ.open!==false)draw()}
 window.tezkorAiCheck=()=>tzAiCheck();window.__tzChkPromptOf=()=>TZ.plan?chkPrompt(TZ.plan):'';
+
+/* ===== 5.24: «✨ СИ ВАРИАНТИ» — сунъий интеллект Тезкор режасини тайёр бланкага тузатади =====
+   Транспорт: window.TEZ_AI(prompt,{json,maxTokens,tier}) (сервер) ёки sample.json. Тезлик: tier = window.TEZ_AI_VARIANT_TIER || 'fast'.
+   Тезкор режаси ўзгармайди. TZ.aiOn=true бўлса — toBlank() да R устига қўйилади (aivOverlay). Режа ўзгарса — қўлланмайди (қайта тузиш керак). */
+function aivPrompt(P){const base=chkPrompt(P),data=base.slice(base.indexOf('БЕМОР:'));
+  const man=[...(TZ.dx||[]).map(x=>'ташхис: '+x.t+(x.icd?' ['+x.icd+']':'')),...(P.rows||[]).filter(r=>r.qolda||r.extra||r.reja).map(r=>'дори: '+(r.inn||r.nomi)+(r.savdo?' ('+r.savdo+')':'')),...(TZ._planFree||[]).map(n=>'дори: '+n)];
+  return `Сен — тажрибали эндокринолог (Gormonik Plus клиникаси, Ўзбекистон). Тезкор дастури бемор учун режа тузди — у тахминан 80% тўғри. Вазифанг: уни ТАЙЁР, мукаммал бланка вариантига тузатиш. Шифокор сенинг вариантингни солиштириб, бир тугма билан қабул қилади.
+ҚОИДАЛАР:
+1) Тўғри бандларни ЎЗГАРТИРМА (матнини ҳам) — фақат хатони тузат, етишмаганини қўш, ортиқчасини олиб ташла.
+2) Ташхис: асосий (тури/босқич, оғирлик, компенсация) → асоратлар → ёндош. МКБ-10 коди аниқ. Клиник ташхисни шикоят ва объектив белгилардан ҳам қўй (масалан: таҳлиллар норма, лекин гирсутизм/акне бор — «Клиник гиперандрогения»). Асоси йўқ ташхисни олиб ташла. Бир марталик таҳлилга қатъий ташхис қўйма — «дастлабки» де.
+3) Дори: исботли тиббиёт ва гайдлайнлар (ADA, ESC, ETA/ATA, Endocrine Society, KDIGO, NICE, ESHRE/ПКОС 2023) + дори йўриқномаси. Базада бўлмаса ҳам керакли дорини ёз (масалан Диане-35). Халқаро номи + Ўзбекистонда бор савдо номи. «qanday»: доза, қандай, кунига неча марта, овқатга нисбатан. «muddat»: муддат. «nima»: беморга 1 қисқа жумла — нимага керак. Орлистат ЁЗМА. Семаглутид савдо номи: Оземпик (бўлмаса Орсема). Ҳомиладорлик/фарзанд режаси, eGFR, калий, аллергия, ёш, дори бирикмаларини текшир. Туғиш ёшидаги аёлга ГПП-1/тирзепатид, статин, иАПФ/сартан, спиронолактон бўлса — контрацепция қоидасини «qanday» га қўш.
+4) ШИФОКОР ҚЎЛДА ҚЎШГАН бандларни олиб ташлама.
+5) Текширув: фақат ҳақиқатан керак ва ҳали топширилмаганлари. Бор таҳлилни қайта сўрама. Майда, стандарт гапларни (масалан «метформиндан олдин eGFR») ёзма, агар eGFR аллақачон маълум ёки хавф йўқ бўлса.
+6) Рақамни ўйлаб топма — фақат берилганидан фойдалан. Ўзбек кириллицасида.
+ЖАВОБ — фақат JSON (бошқа ҳеч нарса ёзма):
+{"tashxis":{"asosiy":{"t":"","icd":""},"asorat":[{"t":"","icd":""}],"yondosh":[{"t":"","icd":""}]},
+ "dori":[{"inn":"","savdo":"","qanday":"","muddat":"","nima":"","holat":"bor|yangi|ozgardi","sabab":"ўзгарган/янги бўлса — 1 жумла"}],
+ "olib_tashlandi":[{"inn":"","sabab":""}],
+ "tekshiruv":[""],
+ "izoh":[{"daraja":"red|amber|info","matn":"энг муҳим ўзгаришлар — 1 жумла"}]}
+
+${data}
+ШИФОКОР ҚЎЛДА ҚЎШГАН: ${man.join(' | ')||'—'}`}
+function aivNorm(o){if(typeof o==='string'){const m=o.match(/\{[\s\S]*\}/);o=m?JSON.parse(m[0]):null}if(!o||typeof o!=='object')throw new Error('СИ жавоби тушунарсиз — қайта босинг');
+  const T=o.tashxis||{},dx=x=>x&&x.t?{t:String(x.t).trim(),icd:String(x.icd||'').trim()}:null;
+  return {asosiy:dx(T.asosiy),asorat:(T.asorat||[]).map(dx).filter(Boolean),yondosh:(T.yondosh||[]).map(dx).filter(Boolean),
+    dori:(o.dori||[]).filter(d=>d&&d.inn).map(d=>({inn:String(d.inn).trim(),savdo:String(d.savdo||'').trim(),qanday:String(d.qanday||'').trim(),muddat:String(d.muddat||'').trim(),nima:String(d.nima||'').trim(),holat:/yangi|ozgardi/.test(d.holat||'')?d.holat:'bor',sabab:String(d.sabab||'').trim()})),
+    olib:(o.olib_tashlandi||[]).filter(x=>x&&x.inn),tek:(o.tekshiruv||[]).map(String).filter(Boolean),izoh:(o.izoh||[]).filter(x=>x&&x.matn).slice(0,8)}}
+/* дастурнинг хавфсизлик текшируви — СИ дориларига ҳам */
+function aivSafety(V,c){const W=[],L=c.lab||{},al=String(val('allergy')||'').toLowerCase().trim(),txt=String(symText()||'').toLowerCase();
+  const preg=!!(c.belgi&&(c.belgi.homilador||c.belgi.farzand_rejasi)),dn=d=>(d.inn+' '+d.savdo).toLowerCase();
+  (V.dori||[]).forEach((d,i)=>{const n=dn(d),k='r'+i;
+    if(/орлистат|ксеникал|orlistat/.test(n))W.push({k,matn:`${d.inn}: орлистат клиникада ишлатилмайди`});
+    if(al&&!/^(йўқ|йук|нет|-|—)$/.test(al)){const w=n.split(/[^а-яёўқғҳa-z]+/).filter(x=>x.length>=5).find(x=>al.includes(x.slice(0,6)));if(w)W.push({k,matn:`АЛЛЕРГИЯ «${val('allergy')}» — ${d.inn} билан мос келади`})}
+    if(preg&&/статин|аторвастатин|розувастатин|спиронолактон|верошпирон|периндоприл|эналаприл|лизиноприл|рамиприл|лозартан|валсартан|телмисартан|ирбесартан|семаглутид|оземпик|тирзепатид|лираглутид|финастерид|ципротерон|диане|изотретиноин|метотрексат|варфарин/.test(n))W.push({k,matn:`${d.inn}: ҳомиладорлик/фарзанд режасида мумкин эмас`});
+    if(L.egfr!=null&&L.egfr<30&&/метформин|глюкофаж|сиофор/.test(n))W.push({k,matn:`${d.inn}: eGFR ${Math.round(L.egfr)} (<30) — метформин мумкин эмас`});
+    if(L.egfr!=null&&L.egfr<20&&/дапаглифлозин|эмпаглифлозин|форсига|джардинс/.test(n))W.push({k,matn:`${d.inn}: eGFR <20 — иНГЛТ2 бошланмайди`});
+    if(L.k!=null&&L.k>5.0&&/спиронолактон|верошпирон|финеренон|эплеренон/.test(n))W.push({k,matn:`${d.inn}: калий ${L.k} — мумкин эмас`});
+    if(/диане|ципротерон|этинилэстрадиол|регулон|ярина|джес|новинет|линдинет|контрацептив|кок\b/.test(n)){const sb=L.sbp||0;if(sb>=160||/тромбоз|тромбоэмбол|инсульт|аура билан мигрен/.test(txt))W.push({k,matn:`${d.inn}: КОК — қарши кўрсатма (босим ≥160 ёки тромбоз/инсульт/аурали мигрен анамнези)`});else if((c.yosh||0)>=35&&/чекади|сигарет|курит/.test(txt))W.push({k,matn:`${d.inn}: 35+ ёш ва чекиш — КОК мумкин эмас`})}});
+  return W}
+function aivItems(V){const D=[];if(V.asosiy)D.push({k:'d0',g:'Асосий',x:V.asosiy});V.asorat.forEach((x,i)=>D.push({k:'da'+i,g:'Асорат',x}));V.yondosh.forEach((x,i)=>D.push({k:'dy'+i,g:'Ёндош',x}));return D}
+async function tzAiVariant(){if(TZ._aiv&&TZ._aiv.busy)return;const P=TZ.plan;if(!P)return;const prompt=aivPrompt(P),h=planHash(P);window.__tzAivPrompt=prompt;
+  const prevOn=TZ.aiOn;TZ._aiv={busy:1,t0:Date.now()};TZ.aiOn=false;draw();
+  try{let out;const tier=window.TEZ_AI_VARIANT_TIER||'fast';
+    if(typeof window.TEZ_AI==='function')out=await window.TEZ_AI(prompt,{json:true,maxTokens:2200,tier});
+    else if(typeof sample!=='undefined'&&sample&&typeof sample.json==='function')out=await sample.json(prompt,{modelTier:tier,cache:false});
+    else throw new Error('Сунъий интеллект уланмаган: сервер window.TEZ_AI(prompt) функциясини бериши керак (дастурчига 18-файл)');
+    const V=aivNorm(out);V.W=aivSafety(V,P.c||ctx());TZ._aiv={V,h,off:{},sec:Math.round((Date.now()-TZ._aiv.t0)/1000)};
+    V.W.forEach(w=>{TZ._aiv.off[w.k]=true})/* хавфли дори олдиндан белгисиз */}
+  catch(e){TZ._aiv={err:(e&&e.message)||'Жавоб олинмади — қайта босинг'};TZ.aiOn=prevOn&&false}
+  if(TZ.open!==false)draw()}
+function aivHtml(){const A=TZ._aiv;if(!A)return '';
+  if(A.busy)return `<div class="al" style="margin-top:8px">✨ Сунъий интеллект тайёр вариант тузмоқда… (10–30 сония). Бу вақтда Тезкор варианти билан бланкага ўтса бўлади.</div>`;
+  if(A.err)return `<div class="al amber" style="margin-top:8px">✨ ${esc(A.err)}</div>`;
+  const V=A.V,P=TZ.plan,stale=P&&A.h!==planHash(P),on=TZ.aiOn&&!stale,nm=s=>String(s||'').toLowerCase().replace(/[^а-яёўқғҳa-z]/g,'').slice(0,7);
+  const cur=(P&&P.rows||[]).map(r=>r.inn||r.nomi||''),curDx=(P&&P.dxs||[]).map(t=>t.matn||'');
+  const cb=(k)=>`<input type="checkbox" data-aivx="${k}" ${A.off[k]?'':'checked'} style="width:auto;margin-right:6px">`;
+  const wf=k=>(V.W||[]).filter(w=>w.k===k).map(w=>`<div style="color:#b42318;font-weight:700">⛔ ${esc(w.matn)}</div>`).join('');
+  const dxH=aivItems(V).map(({k,g,x})=>{const nw=!curDx.some(t=>nm(t)===nm(x.t));return `<div style="padding:3px 0;border-bottom:1px solid #eee">${cb(k)}<span class="hint">${g}:</span> <span style="${nw?'background:#E8F5E9':''}">${esc(x.t)}</span>${x.icd?` <b>(${esc(x.icd)})</b>`:''}${nw?' <span class="hint">· янги</span>':''}</div>`}).join('');
+  const goneDx=curDx.filter(t=>!aivItems(V).some(({x})=>nm(x.t)===nm(t))).map(t=>`<div style="padding:2px 0;color:#888"><s>${esc(t)}</s></div>`).join('');
+  const drH=V.dori.map((d,i)=>{const k='r'+i,col=d.holat==='yangi'?'#E8F5E9':d.holat==='ozgardi'?'#FFF8E1':'';return `<div style="padding:4px 0;border-bottom:1px solid #eee">${cb(k)}<b style="${col?'background:'+col:''}">${esc(d.inn)}</b>${d.savdo?` (${esc(d.savdo)})`:''}${d.holat!=='bor'?` <span class="hint">· ${d.holat==='yangi'?'янги':'ўзгарди'}</span>`:''}<div style="margin-left:24px;font-size:13px">${esc(d.qanday)}${d.muddat?' — '+esc(d.muddat):''}${d.sabab&&d.holat!=='bor'?`<div class="hint">→ ${esc(d.sabab)}</div>`:''}${wf(k)}</div></div>`}).join('');
+  const olH=V.olib.map(x=>`<div style="padding:2px 0;color:#888"><s>${esc(x.inn)}</s>${x.sabab?` <span class="hint">— ${esc(x.sabab)}</span>`:''}</div>`).join('');
+  const tkH=V.tek.length?`<div style="margin-top:6px"><b>Текширувлар:</b> ${V.tek.map(esc).join('; ')}</div>`:'';
+  const izH=V.izoh.map(x=>`<div class="al ${x.daraja==='red'?'red':x.daraja==='amber'?'amber':''}" style="margin:3px 0">${esc(x.matn)}</div>`).join('');
+  return `<div class="sec" style="margin-top:8px;border:2px solid var(--brand);border-radius:10px;padding:8px 10px"><h3>✨ СИ варианти ${on?'<span style="background:var(--brand);color:#fff;border-radius:10px;padding:1px 8px;font-size:12px">бланкага шу ўтади</span>':''} <span class="hint">${A.sec?A.sec+' сония':''}</span></h3>
+   ${stale?'<div class="al amber">⚠ Тезкор режаси ўзгарди — СИ варианти эскирди, қўлланмайди. «✨ СИ варианти» ни қайта босинг.</div>':''}${izH}
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px"><div><b>Ташхис</b>${dxH}${goneDx?'<div class="hint" style="margin-top:3px">Олиб ташланди:</div>'+goneDx:''}</div><div><b>Дорилар</b>${drH}${olH?'<div class="hint" style="margin-top:3px">Олиб ташланди:</div>'+olH:''}</div></div>${tkH}
+   <div class="hint" style="margin-top:4px">Яшил — янги, сариқ — ўзгарган, чизилган — олиб ташланган. Белгиси олинган банд бланкага кирмайди. ⛔ — дастур хавфсизлик текшируви (белгиси олдиндан олинган).</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${on?'<button type="button" data-aiv="undo">↩ Тезкор вариантига қайтиш</button>':`<button type="button" class="primary" data-aiv="apply" ${stale?'disabled':''}>✓ СИ вариантини қўллаш</button>`}<button type="button" data-aiv="regen">↻ Қайта тузиш</button><button type="button" data-aiv="close">✕ Ёпиш</button></div>
+   <div class="hint" style="margin-top:4px">Бу — маслаҳат, қарор шифокорники. «Қўллаш»дан кейин «Бланкага ўтказиш» ни босинг. Тезкор режаси ўзгармайди.</div></div>`}
+function aivBind(){document.querySelectorAll('[data-aivx]').forEach(b=>b.onchange=()=>{const A=TZ._aiv;if(!A||!A.off)return;if(b.checked)delete A.off[b.dataset.aivx];else A.off[b.dataset.aivx]=true});
+  document.querySelectorAll('[data-aiv]').forEach(b=>b.onclick=()=>{const a=b.dataset.aiv;if(a==='apply')TZ.aiOn=true;else if(a==='undo')TZ.aiOn=false;else if(a==='close'){TZ.aiOn=false;TZ._aiv=null}else if(a==='regen'){tzAiVariant();return}draw()})}
+/* toBlank() да: СИ варианти қўлланган бўлса — R устига */
+function aivOverlay(R0,p){const A=TZ._aiv;if(!TZ.aiOn||!A||!A.V||A.h!==planHash(p))return false;const V=A.V,on=k=>!A.off[k];
+  const D=aivItems(V).filter(d=>on(d.k));const as=D.find(d=>d.g==='Асосий');
+  R0.asosiy=as?{t:as.x.t,icd:as.x.icd}:(D[0]?{t:D[0].x.t,icd:D[0].x.icd}:R0.asosiy);
+  R0.asorat=D.filter(d=>d.g==='Асорат').map(d=>({t:d.x.t,icd:d.x.icd}));R0.yondosh=D.filter(d=>d.g==='Ёндош'&&d!==as).map(d=>({t:d.x.t,icd:d.x.icd}));if(!as&&D[0])R0.yondosh=R0.yondosh.filter(x=>x.t!==D[0].x.t);
+  const stop=(R0.dori||[]).filter(d=>/^ИЧМАНГ/.test(d.inn||''));
+  R0.dori=V.dori.map((d,i)=>({d,i})).filter(({i})=>on('r'+i)).map(({d})=>({tur:/укол|тери остига|мушак орасига|венага|томчи/i.test(d.qanday)?(/томчи|венага/i.test(d.qanday)?'томчи':'укол'):'',inn:d.inn,savdo:d.savdo,doza:'',qanday:d.qanday,muddat:d.muddat,nima:d.nima,bad:/БАД|биологик фаол/i.test(d.inn+' '+d.savdo)})).concat(stop);
+  if(V.tek.length){const k=R0.kerak||[];V.tek.forEach(t=>{if(!k.some(x=>String(x).toLowerCase()===t.toLowerCase()))k.push(t)});R0.kerak=k}
+  R0.si_varianti=true;return true}
+window.tezkorAiVariant=()=>tzAiVariant();window.__tzAivPromptOf=()=>TZ.plan?aivPrompt(TZ.plan):'';
 
 // ACR TI-RADS бўйича ТАБ / кузатув
 function goiter(c){const t=c.lab.tirads,s=c.lab.tugun;if(!t||!s)return null;
@@ -2087,7 +2170,8 @@ function toBlank(){/* 5.19.2 */{const sg=tzSig();if(sg&&TZ._sig&&sg!==TZ._sig){w
   try{if(window.buildNazorat)R.nazorat=window.buildNazorat(R)}catch(e){}
   /* 5.17.3б: радикал даво кўрсатмаси — Word бланкаси «Назорат» бўлимига ва эслатмадаги «шу ҳафта ичида» рўйхатига */
   try{if(p.W.some(w=>/^Радикал даво кўрсатмаси/.test(w.matn))){/* 5.18.5: радикал даво режаси бўлса тиреостатик муддати «12–18 ой» эмас */(R.dori||[]).forEach(r=>{if(!r)return;for(const k of Object.keys(r))if(typeof r[k]==='string'&&/жами 12–18 ой/.test(r[k])&&/Тиамазол|Тирозол|Мерказолил|Пропилтиоурацил|thiamazole|propylthiouracil/i.test(JSON.stringify(r)))r[k]=r[k].replace('жами 12–18 ой','операция (ёки радиойод)гача')});const K='Эндокрин жарроҳ маслаҳати — тиреоидэктомия (ёки радиоактив йод): 2 ҳафта ичида';R.nazorat=K+(R.nazorat?'. '+R.nazorat:'');if(Array.isArray(R.tekshiruv)&&!R.tekshiruv.some(x=>/жарроҳ/.test(x)))R.tekshiruv.unshift('эндокрин жарроҳ маслаҳати (радикал даво)')}}catch(e){}
-  render();$('#out').insertAdjacentHTML('afterbegin','<div class="note">⚡ Тезкор протоколи бўйича тузилди. Word бланка тугмаси фаол.</div>');
+  let _si=false;try{_si=aivOverlay(R,p)}catch(e){}
+  render();$('#out').insertAdjacentHTML('afterbegin',_si?'<div class="note">✨ СИ варианти қўлланди (Тезкор режаси устидан). Word бланка тугмаси фаол.</div>':'<div class="note">⚡ Тезкор протоколи бўйича тузилди. Word бланка тугмаси фаол.</div>');
 }
 
 /* ===== ЎЗ-ЎЗИНИ ТЕКШИРИШ: шифокор дастурнинг ичидан қайси қисмлар ўрнатилганини кўради ===== */
