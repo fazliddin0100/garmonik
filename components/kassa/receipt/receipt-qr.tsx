@@ -6,9 +6,12 @@ import { createBrandedQrDataUrl } from "@/lib/kassa/receipt-qr";
 export function ReceiptQrCode({
   value,
   label,
+  compact = false,
 }: {
   value: string;
   label: string;
+  /** 58 mm chek uchun kichikroq QR */
+  compact?: boolean;
 }) {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
 
@@ -23,7 +26,11 @@ export function ReceiptQrCode({
   }, [value, label]);
 
   if (!imageSrc) {
-    return <div className="mx-auto h-56 w-56 animate-pulse rounded-md border bg-slate-100" />;
+    return (
+      <div
+        className={`mx-auto animate-pulse rounded-md border bg-slate-100 ${compact ? "h-36 w-36" : "h-56 w-56"}`}
+      />
+    );
   }
 
   return (
@@ -32,7 +39,7 @@ export function ReceiptQrCode({
       <img
         src={imageSrc}
         alt={`QR kod ${label}`}
-        className="h-auto w-[56mm] max-w-full object-contain"
+        className={`h-auto max-w-full object-contain ${compact ? "w-[38mm]" : "w-[56mm]"}`}
       />
     </div>
   );

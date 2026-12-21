@@ -5,7 +5,7 @@ import { createStationary, listStationary } from '@/lib/gormonik-tashxis/station
 
 export const runtime = 'nodejs';
 
-/** GET ?patientId=&kind=course|emergency&limit= — сақланган стационар варақалари (охиргилари биринчи). */
+/** GET ?patientId=&kind=course|emergency|qabul&limit= — сақланган стационар варақалари (охиргилари биринчи). */
 export async function GET(request: NextRequest) {
   return withTashxis(request, async (ctx) => {
     await ensureStationarySchema();
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const kind = sp.get('kind');
     const docs = await listStationary(ctx.clinicId, {
       patientId: sp.get('patientId') || null,
-      kind: kind === 'course' || kind === 'emergency' ? kind : null,
+      kind: kind === 'course' || kind === 'emergency' || kind === 'qabul' ? kind : null,
       limit: Number(sp.get('limit')) || 50,
     });
     return NextResponse.json({ docs });

@@ -1,0 +1,306 @@
+{
+ "_izoh": "Бошланғич маълумот. prisma/seed.ts шуни базага юклайди. target=null — режа рақамини директор Созламаларда киритади.",
+ "filiallar": [
+  {
+   "id": "BUX",
+   "name": "Бухоро",
+   "beds": 30,
+   "deputy": "lola"
+  },
+  {
+   "id": "TAS",
+   "name": "Тошкент",
+   "beds": 45,
+   "deputy": "azizova"
+  }
+ ],
+ "xodimlar": [
+  {
+   "key": "bobir",
+   "fullName": "Умуров Бобир",
+   "role": "Асосчи, директор",
+   "branch": null,
+   "manager": null,
+   "isDirector": true,
+   "isLeader": false,
+   "scope": "ALL",
+   "personalLine": false,
+   "commandCats": [],
+   "sort": 0
+  },
+  {
+   "key": "lola",
+   "fullName": "Нуруллаева Лола",
+   "role": "Бош врач, невролог",
+   "branch": "BUX",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "BRANCH",
+   "personalLine": false,
+   "commandCats": [
+    "bemor",
+    "bulim",
+    "hujjat",
+    "kpi"
+   ],
+   "sort": 1
+  },
+  {
+   "key": "shahriyor",
+   "fullName": "Хамроев Шахриёр",
+   "role": "Ординатор-эндокринолог",
+   "branch": "BUX",
+   "manager": "lola",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "bemor",
+    "hujjat"
+   ],
+   "sort": 2
+  },
+  {
+   "key": "amina",
+   "fullName": "Муминова Амина",
+   "role": "Катта ҳамшира",
+   "branch": "BUX",
+   "manager": "lola",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "hamshira",
+    "bulim",
+    "kpi"
+   ],
+   "sort": 3
+  },
+  {
+   "key": "umar",
+   "fullName": "Наврузов Умар",
+   "role": "Хўжалик бўлими",
+   "branch": "BUX",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "xojalik"
+   ],
+   "sort": 4
+  },
+  {
+   "key": "muhayyo",
+   "fullName": "Хусенова Муҳайё",
+   "role": "Шахсий администратор",
+   "branch": "BUX",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": true,
+   "commandCats": [
+    "admin"
+   ],
+   "sort": 5
+  },
+  {
+   "key": "murod",
+   "fullName": "Аҳмадов Мурод",
+   "role": "Камерачи / SMM",
+   "branch": "BUX",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": true,
+   "commandCats": [
+    "kontent"
+   ],
+   "sort": 6
+  },
+  {
+   "key": "azizova",
+   "fullName": "Азизова Азиза",
+   "role": "CEO, Тошкент клиникаси директори",
+   "branch": "TAS",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "BRANCH",
+   "personalLine": false,
+   "commandCats": [
+    "ceo",
+    "moliya",
+    "kpi"
+   ],
+   "sort": 7
+  },
+  {
+   "key": "abdullaeva",
+   "fullName": "Абдуллаева Азиза",
+   "role": "Профилактик бўлим мудири",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "bemor",
+    "bulim",
+    "hujjat",
+    "kpi"
+   ],
+   "sort": 8
+  },
+  {
+   "key": "charos",
+   "fullName": "Ғаффарова Чарос",
+   "role": "Интенсив бўлим мудири",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "bemor",
+    "bulim",
+    "hujjat",
+    "kpi"
+   ],
+   "sort": 9
+  },
+  {
+   "key": "shoxrux",
+   "fullName": "Мусаямов Шохрух",
+   "role": "Диагностика бўлими мудири, УЗИ",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "diag",
+    "bemor",
+    "kpi"
+   ],
+   "sort": 10
+  },
+  {
+   "key": "nargiza",
+   "fullName": "Хамроева Наргиза",
+   "role": "Катта ҳамшира",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "hamshira",
+    "bulim",
+    "kpi"
+   ],
+   "sort": 11
+  },
+  {
+   "key": "azam",
+   "fullName": "Умуров Аъзам",
+   "role": "Хўжалик бўлими",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "xojalik"
+   ],
+   "sort": 12
+  },
+  {
+   "key": "hosiyat",
+   "fullName": "Хосиятбону",
+   "role": "Колл-марказ",
+   "branch": "TAS",
+   "manager": "azizova",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "call"
+   ],
+   "sort": 13
+  },
+  {
+   "key": "samandar",
+   "fullName": "Абдукаримов Самандар",
+   "role": "Юрист, молия ва бухгалтерия",
+   "branch": "TAS",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": true,
+   "scope": "TEAM",
+   "personalLine": false,
+   "commandCats": [
+    "moliya",
+    "kpi"
+   ],
+   "sort": 14
+  },
+  {
+   "key": "shahzod",
+   "fullName": "Шаҳзод",
+   "role": "Лаборатория (ҳамкор)",
+   "branch": "TAS",
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "lab"
+   ],
+   "sort": 15
+  },
+  {
+   "key": "ibrohim",
+   "fullName": "Носиров Иброҳим",
+   "role": "Таргетолог",
+   "branch": null,
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "reklama"
+   ],
+   "sort": 16
+  },
+  {
+   "key": "sobira",
+   "fullName": "Собира",
+   "role": "Сторисмейкер",
+   "branch": null,
+   "manager": "bobir",
+   "isDirector": false,
+   "isLeader": false,
+   "scope": "SELF",
+   "personalLine": false,
+   "commandCats": [
+    "kontent"
+   ],
+   "sort": 17
+  }
+ ]
+}

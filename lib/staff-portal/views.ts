@@ -11,6 +11,7 @@ export type StaffPortalViewId =
   | 'faoliyat'
   | 'kunlik-hisobotlar'
   | 'kunlik-hisobot'
+  | 'jamoa'
   | 'anamnez';
 
 export const STAFF_PORTAL_INITIAL_VIEW_KEY = 'garmonik-staff-portal-initial-view';
@@ -36,6 +37,7 @@ export const STAFF_PORTAL_VIEW_META: Record<StaffPortalViewId, StaffPortalViewMe
     faoliyat: { title: 'Шифокорлар фаолияти', segment: 'faoliyat' },
     'kunlik-hisobotlar': { title: 'Kunlik hisobotlar', segment: 'kunlik-hisobotlar' },
     'kunlik-hisobot': { title: 'Kunlik hisobot', segment: 'kunlik-hisobot' },
+    jamoa: { title: 'Жамоа', segment: 'jamoa' },
     anamnez: { title: 'Ҳамшира анамнези', segment: 'anamnez' },
   };
 

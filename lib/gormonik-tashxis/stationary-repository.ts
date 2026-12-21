@@ -9,7 +9,8 @@ import { HttpError } from './repository';
  *  - kind = 'emergency' — эндокрин шошилинч протокол бўйича тайинлаш варақаси (қатъий формулалар).
  * Бемор Ф.И.Ш., кўрсаткичлар ва режа шифрланади; очиқ устунлар — фақат тур, протокол, кунлар, ҳолат.
  */
-export type StationaryKind = 'course' | 'emergency';
+/** course — кунлик даволаш режаси; emergency — шошилинч протокол; qabul — «Қандли диабет — қабул листи» (qabul.js, Word + JSON архив). */
+export type StationaryKind = 'course' | 'emergency' | 'qabul';
 export type StationaryStatus = 'draft' | 'issued';
 
 export type StationaryPayload = {
@@ -94,7 +95,7 @@ export type StationaryInput = {
 };
 
 function normalize(input: StationaryInput) {
-  const kind: StationaryKind = input.kind === 'emergency' ? 'emergency' : 'course';
+  const kind: StationaryKind = input.kind === 'emergency' ? 'emergency' : input.kind === 'qabul' ? 'qabul' : 'course';
   const daysNum = Number(input.days);
   const days = kind === 'course' && Number.isInteger(daysNum) && daysNum >= 1 && daysNum <= 60 ? daysNum : null;
   const status: StationaryStatus = input.status === 'issued' ? 'issued' : 'draft';

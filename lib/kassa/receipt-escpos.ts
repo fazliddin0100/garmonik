@@ -1,7 +1,8 @@
 import { getInvoiceItemLabel } from "./custom-service";
 import { appendLogoToEscPos, getReceiptLogoEscPos } from "./receipt-logo-escpos";
 import { CLINIC_ADDRESS, getBranchName, getClinicAddress, getClinicName } from "./receipt-branding";
-import { formatDate, formatMoney, toNumber } from "./utils";
+import { isNarrowCharWidth } from "./receipt-paper-shared";
+import { formatDate, formatDateCompact, formatMoney, toNumber } from "./utils";
 
 export type ReceiptPrintInvoice = {
   invoiceNumber: number;
@@ -89,6 +90,38 @@ function wrapText(text: string, width: number) {
   return lines.length > 0 ? lines : [""];
 }
 
+/**
+ * 58 mm (32 belgi) uchun qator: "Yorliq: qiymat" chap-o'ng tekislangan.
+ * Sig'masa — yorliq alohida qatorda, qiymat keyingi qatorda o'ngga tekislanadi (so'z o'rtasidan sinmaydi).
+ */
+function rowNarrow(label: string, value: string, width: number): string[] {
+  const left = normalizeText(`${label}:`);
+  const right = normalizeText(value);
+  if (left.length + right.length + 1 <= width) {
+    return [`${left}${" ".repeat(width - left.length - right.length)}${right}`];
+  }
+  const lines = [left];
+  for (const part of wrapText(right, width)) lines.push(padLine(part, width, "right"));
+  return lines;
+}
+
+/** "Nurmuhammedova Dilshoda" → "Nurmuhammedova D." (uzun ism bitta qatorga sig'ishi uchun). */
+function shortenPersonName(fullName: string, maxLen: number): string {
+  const name = normalizeText(fullName);
+  if (name.length <= maxLen) return name;
+  const parts = name.split(" ").filter(Boolean);
+  if (parts.length < 2) return name;
+  const [surname, ...rest] = parts;
+  const initials = rest.map((w) => `${w[0].toUpperCase()}.`).join("");
+  const short = `${surname} ${initials}`;
+  return short.length <= maxLen ? short : name;
+}
+
+/** Faqat raqam: "50 000 so'm" → "50 000" */
+function formatAmountPlain(amount: number): string {
+  return normalizeText(formatMoney(amount)).replace(/\s*so'm$/i, "");
+}
+
 function feedDots(chunks: Buffer[], dots: number) {
   let remaining = Math.max(0, Math.round(dots));
   while (remaining > 0) {
@@ -128,6 +161,8 @@ export async function buildReceiptEscPos(
   options?: { width?: number; clinicName?: string; branchName?: string; clinicAddress?: string }
 ) {
   const width = options?.width ?? 40;
+  // 58 mm qog'oz (32 belgi) — tor format; 80 mm (40 belgi) — avvalgi format aynan saqlanadi
+  const narrow = isNarrowCharWidth(width);
   const clinicName = options?.clinicName || getClinicName();
   const branchName = options?.branchName ?? getBranchName();
   const clinicAddress = options?.clinicAddress ?? getClinicAddress();
@@ -167,11 +202,21 @@ export async function buildReceiptEscPos(
   align(0);
   pushText(separator(width));
 
-  pushText(row("Chek No.", String(invoice.invoiceNumber), width));
-  pushText(row("Sana", formatDate(invoice.createdAt), width));
-  pushText(row("Kassir", invoice.cashier.fullName, width));
-  pushText(row("Bemor", invoice.patient.fullName, width));
-  if (invoice.patient.phone) pushText(row("Tel", invoice.patient.phone, width));
+  if (narrow) {
+    // 58 mm: "Yorliq: qiymat", qisqa sana, uzun ism qisqartiriladi yoki keyingi qatorga o'tadi
+    const pushRows = (lines: string[]) => lines.forEach((line) => pushText(line));
+    pushRows(rowNarrow("Chek No.", String(invoice.invoiceNumber), width));
+    pushRows(rowNarrow("Sana", formatDateCompact(invoice.createdAt), width));
+    pushRows(rowNarrow("Kassir", shortenPersonName(invoice.cashier.fullName, width - "Kassir: ".length), width));
+    pushRows(rowNarrow("Bemor", invoice.patient.fullName, width));
+    if (invoice.patient.phone) pushRows(rowNarrow("Tel", invoice.patient.phone, width));
+  } else {
+    pushText(row("Chek No.", String(invoice.invoiceNumber), width));
+    pushText(row("Sana", formatDate(invoice.createdAt), width));
+    pushText(row("Kassir", invoice.cashier.fullName, width));
+    pushText(row("Bemor", invoice.patient.fullName, width));
+    if (invoice.patient.phone) pushText(row("Tel", invoice.patient.phone, width));
+  }
   if (invoice.referralNote) {
     for (const line of wrapText(`Yo'nalish: ${invoice.referralNote}`, width)) {
       pushText(line);
@@ -187,32 +232,48 @@ export async function buildReceiptEscPos(
     for (const line of wrapText(getInvoiceItemLabel(item), width)) {
       pushText(line);
     }
-    pushText(
-      row(
-        `${item.quantity} x ${formatMoney(toNumber(item.unitPrice))}`,
-        formatMoney(toNumber(item.subtotal)),
-        width
-      )
-    );
+    if (narrow) {
+      // "1 x 50 000 = 50 000 so'm" — o'ngga tekislangan, summa sinmaydi
+      const line = `${item.quantity} x ${formatAmountPlain(toNumber(item.unitPrice))} = ${formatMoney(toNumber(item.subtotal))}`;
+      if (normalizeText(line).length <= width) {
+        pushText(padLine(line, width, "right"));
+      } else {
+        pushText(`${item.quantity} x ${formatAmountPlain(toNumber(item.unitPrice))} =`);
+        pushText(padLine(formatMoney(toNumber(item.subtotal)), width, "right"));
+      }
+    } else {
+      pushText(
+        row(
+          `${item.quantity} x ${formatMoney(toNumber(item.unitPrice))}`,
+          formatMoney(toNumber(item.subtotal)),
+          width
+        )
+      );
+    }
   }
 
   pushText(separator(width));
-  pushText(row("Jami", formatMoney(toNumber(invoice.subtotal)), width));
+  // 58 mm da "Yorliq: qiymat" ko'rinishi va sig'masa qiymat keyingi qatorga; 80 mm da avvalgidek
+  const pushRow = (label: string, value: string) => {
+    if (narrow) rowNarrow(label, value, width).forEach((line) => pushText(line));
+    else pushText(row(label, value, width));
+  };
+  pushRow("Jami", formatMoney(toNumber(invoice.subtotal)));
   if (toNumber(invoice.discount) > 0) {
-    pushText(row("Chegirma", `-${formatMoney(toNumber(invoice.discount))}`, width));
+    pushRow("Chegirma", `-${formatMoney(toNumber(invoice.discount))}`);
   }
   bold(true);
-  pushText(row("TO'LOV", formatMoney(toNumber(invoice.total)), width));
+  pushRow("TO'LOV", formatMoney(toNumber(invoice.total)));
   bold(false);
-  pushText(row("To'lov turi", invoice.paymentType.name, width));
-  pushText(row("Berildi", formatMoney(toNumber(invoice.amountPaid)), width));
+  pushRow("To'lov turi", invoice.paymentType.name);
+  pushRow("Berildi", formatMoney(toNumber(invoice.amountPaid)));
   if (toNumber(invoice.balanceDue ?? 0) > 0) {
     bold(true);
-    pushText(row("QARZ (qoldiq)", formatMoney(toNumber(invoice.balanceDue!)), width));
+    pushRow("QARZ (qoldiq)", formatMoney(toNumber(invoice.balanceDue!)));
     bold(false);
   }
   if (toNumber(invoice.changeAmount) > 0) {
-    pushText(row("Qaytim", formatMoney(toNumber(invoice.changeAmount)), width));
+    pushRow("Qaytim", formatMoney(toNumber(invoice.changeAmount)));
   }
 
   align(1);

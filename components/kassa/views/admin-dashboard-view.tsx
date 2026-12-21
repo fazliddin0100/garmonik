@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/kassa/ui/page-header";
 import { StatCard } from "@/components/kassa/ui/stat-card";
 import { formatMoney } from "@/lib/kassa/utils";
 import type { AdminView } from "@/components/kassa/admin/types";
+import { ReceiptPaperSettingsCard } from "@/components/kassa/admin/receipt-paper-settings-card";
 
 type Stats = {
   revenue: number;
@@ -176,6 +177,10 @@ export function AdminDashboardView({
             </button>
           );
         })}
+      </div>
+
+      <div className="mt-8">
+        <ReceiptPaperSettingsCard />
       </div>
     </div>
   );

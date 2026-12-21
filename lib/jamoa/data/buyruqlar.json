@@ -1,0 +1,1049 @@
+{
+ "_izoh": "Бошланғич маълумот. prisma/seed.ts шуни базага юклайди. target=null — режа рақамини директор Созламаларда киритади.",
+ "toifalar": {
+  "kun": "Кун ҳолати",
+  "shaxs": "Юклама ва ўзини ҳис қилиш",
+  "bemor": "Беморлар",
+  "bulim": "Бўлим",
+  "hujjat": "Ҳужжатлар",
+  "kpi": "Натижа ва KPI",
+  "hamshira": "Ҳамшира иши",
+  "xojalik": "Хўжалик",
+  "call": "Колл-марказ",
+  "reklama": "Реклама",
+  "kontent": "Контент",
+  "moliya": "Молия",
+  "lab": "Лаборатория",
+  "diag": "Диагностика",
+  "ceo": "Тошкент бошқаруви",
+  "admin": "Шахсий ишлар"
+ },
+ "buyruqlar": [
+  {
+   "key": "kun.01",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Бугунги режангиз қандай кетяпти?",
+   "params": [],
+   "sampleAnswer": "Режа бўйича кетяпти, 2 та иш қолди — 16:00 гача тугатаман."
+  },
+  {
+   "key": "kun.02",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Ҳозир нима билан бандсиз?",
+   "params": [],
+   "sampleAnswer": "Обходдаман, 20 дақиқада тугайди."
+  },
+  {
+   "key": "kun.03",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Бугунги ишлардан қайсиси қолди?",
+   "params": [],
+   "sampleAnswer": "Битта: эпикризлар. 17:00 гача ёпаман."
+  },
+  {
+   "key": "kun.04",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Бугун бирор муаммо бўлдими?",
+   "params": [],
+   "sampleAnswer": "Йўқ, ҳаммаси жойида."
+  },
+  {
+   "key": "kun.05",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Кечаги топшириқ бажарилдими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, бажарилди. Суратини ҳисоботга қўйдим."
+  },
+  {
+   "key": "kun.06",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "{топшириқ} нима бўлди?",
+   "params": [
+    "топшириқ"
+   ],
+   "sampleAnswer": "Ярми бажарилди, эртага тушгача тугайди."
+  },
+  {
+   "key": "kun.07",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "question",
+   "text": "Ҳисоботни нега кечиктирдингиз?",
+   "params": [],
+   "sampleAnswer": "Кечирасиз, оғир бемор бор эди. Бундан кейин вақтида бераман."
+  },
+  {
+   "key": "kun.08",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "task",
+   "text": "Бугунги ҳисоботни ҳозир юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "kun.09",
+   "category": "kun",
+   "categoryName": "Кун ҳолати",
+   "kind": "task",
+   "text": "Ҳозир менга қўнғироқ қилинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "shaxs.01",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Бу ҳафта ўқишга (курс, семинар) борасизми?",
+   "params": [],
+   "sampleAnswer": "Пайшанба куни 14:00–17:00 семинар бор, ишни олдиндан тақсимлаб қўйдим."
+  },
+  {
+   "key": "shaxs.02",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Бу ҳафта ишдан ташқари қўшимча юкламаларингиз борми?",
+   "params": [],
+   "sampleAnswer": "Йўқ, бу ҳафта бўшман."
+  },
+  {
+   "key": "shaxs.03",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Таътил ёки жавоб олиш режангиз борми?",
+   "params": [],
+   "sampleAnswer": "Январда 5 кун сўрамоқчиман."
+  },
+  {
+   "key": "shaxs.04",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Чарчамадингизми, юк кўп эмасми?",
+   "params": [],
+   "sampleAnswer": "Бироз кўп, айниқса ҳужжат ишлари."
+  },
+  {
+   "key": "shaxs.05",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Ишда сизга нима халақит беряпти?",
+   "params": [],
+   "sampleAnswer": "Принтер тез-тез бузиляпти, ҳужжатга вақт кетяпти."
+  },
+  {
+   "key": "shaxs.06",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Сизга қандай ёрдам керак?",
+   "params": [],
+   "sampleAnswer": "Эпикриз ёзишга битта ҳамшира бириктирилса яхши бўларди."
+  },
+  {
+   "key": "shaxs.07",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "question",
+   "text": "Клиника учун қандай таклифингиз бор?",
+   "params": [],
+   "sampleAnswer": "Кечки консультация соатларини очсак, бемор кўпаяди."
+  },
+  {
+   "key": "shaxs.08",
+   "category": "shaxs",
+   "categoryName": "Юклама ва ўзини ҳис қилиш",
+   "kind": "task",
+   "text": "Эртага 09:00 да 10 дақиқалик суҳбатга келинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "bemor.01",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Бугун нечта бемор қабул қилдингиз?",
+   "params": [],
+   "sampleAnswer": "12 та: 8 амбулатор, 4 стационар."
+  },
+  {
+   "key": "bemor.02",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Бўлимда ҳозир нечта бемор бор?",
+   "params": [],
+   "sampleAnswer": "16 бемор."
+  },
+  {
+   "key": "bemor.03",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Нечта беморингизда муаммо бор?",
+   "params": [],
+   "sampleAnswer": "2 та: биттасида қанд ўйнаяпти, биттаси шикоят қилди."
+  },
+  {
+   "key": "bemor.04",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "{бемор} аҳволи яхшиландими?",
+   "params": [
+    "бемор"
+   ],
+   "sampleAnswer": "Ҳа, анча яхши. Кўрсаткичлари нормага яқин, эртага выпискага тайёрлаймиз."
+  },
+  {
+   "key": "bemor.05",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Оғир ҳолатдаги беморлар борми?",
+   "params": [],
+   "sampleAnswer": "Битта, назоратда. Кечқурун яна кўраман."
+  },
+  {
+   "key": "bemor.06",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Бугун нечта выписка бўлади?",
+   "params": [],
+   "sampleAnswer": "3 та."
+  },
+  {
+   "key": "bemor.07",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Эртага нечта бемор ётқизилади?",
+   "params": [],
+   "sampleAnswer": "5 та, 2 таси VIP."
+  },
+  {
+   "key": "bemor.08",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Бемордан шикоят бўлдими?",
+   "params": [],
+   "sampleAnswer": "Битта — овқат совуқ келди. Ошхонага айтдим."
+  },
+  {
+   "key": "bemor.09",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Консилиум керак бўлган бемор борми?",
+   "params": [],
+   "sampleAnswer": "Йўқ."
+  },
+  {
+   "key": "bemor.10",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "question",
+   "text": "Чет элдан келган беморлар борми?",
+   "params": [],
+   "sampleAnswer": "2 та, Қозоғистондан."
+  },
+  {
+   "key": "bemor.11",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "task",
+   "text": "Оғир беморлар рўйхатини менга юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "bemor.12",
+   "category": "bemor",
+   "categoryName": "Беморлар",
+   "kind": "task",
+   "text": "{бемор} бўйича менга батафсил маълумот юборинг",
+   "params": [
+    "бемор"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "bulim.01",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Бўлимда нима гап?",
+   "params": [],
+   "sampleAnswer": "Тинч. 16 бемор, 2 таси оғирроқ, ҳамширалар жойида."
+  },
+  {
+   "key": "bulim.02",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Бўлим тўлами? Нечта бўш койка бор?",
+   "params": [],
+   "sampleAnswer": "17 тадан 15 таси банд, 2 та бўш."
+  },
+  {
+   "key": "bulim.03",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "VIP палаталар бандми?",
+   "params": [],
+   "sampleAnswer": "3 тадан 2 таси банд."
+  },
+  {
+   "key": "bulim.04",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Медсестралар билан муаммо ҳал бўлдими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, навбат жадвалини қайта туздик, энди тўлиқ."
+  },
+  {
+   "key": "bulim.05",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Дори-дармон етарлими?",
+   "params": [],
+   "sampleAnswer": "Инсулин 3 кунга етади, талабнома бердим."
+  },
+  {
+   "key": "bulim.06",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Жиҳозларда носозлик борми?",
+   "params": [],
+   "sampleAnswer": "Битта инфузомат ишламаяпти."
+  },
+  {
+   "key": "bulim.07",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "question",
+   "text": "Тозалик ва санитария қандай?",
+   "params": [],
+   "sampleAnswer": "Жойида."
+  },
+  {
+   "key": "bulim.08",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "task",
+   "text": "Ҳамширалар билан 15 дақиқалик йиғилиш ўтказинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "bulim.09",
+   "category": "bulim",
+   "categoryName": "Бўлим",
+   "kind": "task",
+   "text": "Бўлим эҳтиёжлари бўйича Самандарга ёзма талабнома беринг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "hujjat.01",
+   "category": "hujjat",
+   "categoryName": "Ҳужжатлар",
+   "kind": "question",
+   "text": "Бугунги эпикризлар ёпилдими?",
+   "params": [],
+   "sampleAnswer": "2 тадан 1 таси ёпилди, иккинчиси 16:00 гача."
+  },
+  {
+   "key": "hujjat.02",
+   "category": "hujjat",
+   "categoryName": "Ҳужжатлар",
+   "kind": "question",
+   "text": "Касаллик тарихлари тўлиқ тўлдирилганми?",
+   "params": [],
+   "sampleAnswer": "Ҳа."
+  },
+  {
+   "key": "hujjat.03",
+   "category": "hujjat",
+   "categoryName": "Ҳужжатлар",
+   "kind": "question",
+   "text": "Нечта ҳужжат кечикяпти?",
+   "params": [],
+   "sampleAnswer": "1 та."
+  },
+  {
+   "key": "hujjat.04",
+   "category": "hujjat",
+   "categoryName": "Ҳужжатлар",
+   "kind": "task",
+   "text": "Эртагача барча эпикризларни ёпинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "kpi.01",
+   "category": "kpi",
+   "categoryName": "Натижа ва KPI",
+   "kind": "question",
+   "text": "Бугун нечта амбулатор консультация бўлди?",
+   "params": [],
+   "sampleAnswer": "9 та."
+  },
+  {
+   "key": "kpi.02",
+   "category": "kpi",
+   "categoryName": "Натижа ва KPI",
+   "kind": "question",
+   "text": "Бу ойда режа неча фоиз бажарилди?",
+   "params": [],
+   "sampleAnswer": "72%, ой охиригача 100% га чиқамиз."
+  },
+  {
+   "key": "kpi.03",
+   "category": "kpi",
+   "categoryName": "Натижа ва KPI",
+   "kind": "question",
+   "text": "Бу ҳафта энг катта ютуғингиз нима?",
+   "params": [],
+   "sampleAnswer": "Барча выпискалар вақтида бўлди."
+  },
+  {
+   "key": "kpi.04",
+   "category": "kpi",
+   "categoryName": "Натижа ва KPI",
+   "kind": "task",
+   "text": "Ойлик натижангизни қисқа ҳисобот қилиб юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "hamshira.01",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Барча муолажалар вақтида бажарилдими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, 64 тадан 64 таси."
+  },
+  {
+   "key": "hamshira.02",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Лимфотроп инъекциялар нечта бўлди?",
+   "params": [],
+   "sampleAnswer": "11 та."
+  },
+  {
+   "key": "hamshira.03",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Қайси дори тугаяпти?",
+   "params": [],
+   "sampleAnswer": "Физраствор ва катетерлар."
+  },
+  {
+   "key": "hamshira.04",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Ҳамширалар навбати тўлиқми?",
+   "params": [],
+   "sampleAnswer": "Тунги навбатда 1 киши етмаяпти."
+  },
+  {
+   "key": "hamshira.05",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Кечаги навбатда муаммо бўлдими?",
+   "params": [],
+   "sampleAnswer": "Йўқ."
+  },
+  {
+   "key": "hamshira.06",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "question",
+   "text": "Стерилизация журнали тўлдирилганми?",
+   "params": [],
+   "sampleAnswer": "Ҳа."
+  },
+  {
+   "key": "hamshira.07",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "task",
+   "text": "Эртанги навбат жадвалини менга юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "hamshira.08",
+   "category": "hamshira",
+   "categoryName": "Ҳамшира иши",
+   "kind": "task",
+   "text": "Дорилар бўйича талабнома тайёрланг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "xojalik.01",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Бугун қандай носозлик бор?",
+   "params": [],
+   "sampleAnswer": "4-қаватда кондиционер. Уста эртага 10:00 да."
+  },
+  {
+   "key": "xojalik.02",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Свет, сув, газ, иссиқлик жойидами?",
+   "params": [],
+   "sampleAnswer": "Ҳаммаси жойида."
+  },
+  {
+   "key": "xojalik.03",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Генератор ишлаяптими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, текширдим."
+  },
+  {
+   "key": "xojalik.04",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Лифт ишлаяптими?",
+   "params": [],
+   "sampleAnswer": "Ҳа."
+  },
+  {
+   "key": "xojalik.05",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Ошхона ва овқат сифати қандай?",
+   "params": [],
+   "sampleAnswer": "Яхши, бугун меню алмашди."
+  },
+  {
+   "key": "xojalik.06",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "question",
+   "text": "Коммунал тўловлар қилиндими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, Самандар орқали."
+  },
+  {
+   "key": "xojalik.07",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "task",
+   "text": "{нима} ни тузаттиринг",
+   "params": [
+    "нима"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "xojalik.08",
+   "category": "xojalik",
+   "categoryName": "Хўжалик",
+   "kind": "task",
+   "text": "Бинони айланиб, носозликлар рўйхатини юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "call.01",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Бугун нечта қўнғироқ келди?",
+   "params": [],
+   "sampleAnswer": "37 та."
+  },
+  {
+   "key": "call.02",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Нечта бемор ёзилди?",
+   "params": [],
+   "sampleAnswer": "9 та."
+  },
+  {
+   "key": "call.03",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Жавобсиз мурожаатлар нечта?",
+   "params": [],
+   "sampleAnswer": "5 та, ҳозир қайта қўнғироқ қиляпман."
+  },
+  {
+   "key": "call.04",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Беморлар энг кўп нимани сўраяпти?",
+   "params": [],
+   "sampleAnswer": "Нархлар ва VIP палата."
+  },
+  {
+   "key": "call.05",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "VIP палата бўйича сўровлар бўлдими?",
+   "params": [],
+   "sampleAnswer": "3 та."
+  },
+  {
+   "key": "call.06",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Чет элдан мурожаат бўлдими?",
+   "params": [],
+   "sampleAnswer": "2 та, Тожикистондан."
+  },
+  {
+   "key": "call.07",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "question",
+   "text": "Шикоят бўлдими?",
+   "params": [],
+   "sampleAnswer": "Йўқ."
+  },
+  {
+   "key": "call.08",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "task",
+   "text": "Жавобсиз қолганларнинг ҳаммасига бугун қайта қўнғироқ қилинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "call.09",
+   "category": "call",
+   "categoryName": "Колл-марказ",
+   "kind": "task",
+   "text": "VIP палата сўраганлар рўйхатини менга юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "reklama.01",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "question",
+   "text": "Бугун нечта лид келди?",
+   "params": [],
+   "sampleAnswer": "42 та."
+  },
+  {
+   "key": "reklama.02",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "question",
+   "text": "Битта лид нархи қанча?",
+   "params": [],
+   "sampleAnswer": "1,8 $."
+  },
+  {
+   "key": "reklama.03",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "question",
+   "text": "Бугунги реклама сарфи қанча?",
+   "params": [],
+   "sampleAnswer": "75 $."
+  },
+  {
+   "key": "reklama.04",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "question",
+   "text": "Қайси реклама яхши ишлаяпти?",
+   "params": [],
+   "sampleAnswer": "Лимфотроп терапия ҳақидаги видео."
+  },
+  {
+   "key": "reklama.05",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "task",
+   "text": "{йўналиш} бўйича янги реклама кампаниясини бошланг",
+   "params": [
+    "йўналиш"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "reklama.06",
+   "category": "reklama",
+   "categoryName": "Реклама",
+   "kind": "task",
+   "text": "Ҳафталик реклама ҳисоботини юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "kontent.01",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "question",
+   "text": "Бугун нечта сторис/пост жойланди?",
+   "params": [],
+   "sampleAnswer": "6 сторис, 1 рилс."
+  },
+  {
+   "key": "kontent.02",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "question",
+   "text": "Қайси видео кўп кўрилди?",
+   "params": [],
+   "sampleAnswer": "Қалқонсимон без ҳақидаги рилс — 48 минг."
+  },
+  {
+   "key": "kontent.03",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "question",
+   "text": "Эртанги суратга олиш режаси қандай?",
+   "params": [],
+   "sampleAnswer": "10:00 да бўлимдан репортаж, 15:00 да бемор фикри."
+  },
+  {
+   "key": "kontent.04",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "question",
+   "text": "Бемор фикри (видео отзыв) олиндими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, иккита."
+  },
+  {
+   "key": "kontent.05",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "task",
+   "text": "{мавзу} ҳақида видео тайёрланг",
+   "params": [
+    "мавзу"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "kontent.06",
+   "category": "kontent",
+   "categoryName": "Контент",
+   "kind": "task",
+   "text": "Ҳафталик контент режасини юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "moliya.01",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Бугунги касса тушуми қанча?",
+   "params": [],
+   "sampleAnswer": "Бухоро 18,4 млн, Тошкент 31,2 млн."
+  },
+  {
+   "key": "moliya.02",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Бугунги харажатлар қанча?",
+   "params": [],
+   "sampleAnswer": "6,1 млн."
+  },
+  {
+   "key": "moliya.03",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Қандай талабномалар кутиб турибди?",
+   "params": [],
+   "sampleAnswer": "3 та: дори, кислород, кондиционер."
+  },
+  {
+   "key": "moliya.04",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Қарздорлик борми?",
+   "params": [],
+   "sampleAnswer": "Битта таъминотчига 4 млн."
+  },
+  {
+   "key": "moliya.05",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Иш ҳақи тайёрми?",
+   "params": [],
+   "sampleAnswer": "25-санага тайёр бўлади."
+  },
+  {
+   "key": "moliya.06",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "question",
+   "text": "Солиқ муддатлари қачон?",
+   "params": [],
+   "sampleAnswer": "15-санада."
+  },
+  {
+   "key": "moliya.07",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "task",
+   "text": "Ойлик молиявий ҳисоботни юборинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "moliya.08",
+   "category": "moliya",
+   "categoryName": "Молия",
+   "kind": "task",
+   "text": "{талабнома} ни бугун тўланг",
+   "params": [
+    "талабнома"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "lab.01",
+   "category": "lab",
+   "categoryName": "Лаборатория",
+   "kind": "question",
+   "text": "Бугун нечта таҳлил қилинди?",
+   "params": [],
+   "sampleAnswer": "86 та."
+  },
+  {
+   "key": "lab.02",
+   "category": "lab",
+   "categoryName": "Лаборатория",
+   "kind": "question",
+   "text": "Кечикаётган натижа борми?",
+   "params": [],
+   "sampleAnswer": "Йўқ."
+  },
+  {
+   "key": "lab.03",
+   "category": "lab",
+   "categoryName": "Лаборатория",
+   "kind": "question",
+   "text": "Реактивлар етарлими?",
+   "params": [],
+   "sampleAnswer": "Гормон реактиви 1 ҳафтага етади."
+  },
+  {
+   "key": "lab.04",
+   "category": "lab",
+   "categoryName": "Лаборатория",
+   "kind": "question",
+   "text": "Ускуналар калибровкаси қачон?",
+   "params": [],
+   "sampleAnswer": "Келаси ойда."
+  },
+  {
+   "key": "lab.05",
+   "category": "lab",
+   "categoryName": "Лаборатория",
+   "kind": "task",
+   "text": "Реактив буюртмасини беринг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "diag.01",
+   "category": "diag",
+   "categoryName": "Диагностика",
+   "kind": "question",
+   "text": "Бугун нечта УЗИ бўлди?",
+   "params": [],
+   "sampleAnswer": "Стационар 11, амбулатор 14."
+  },
+  {
+   "key": "diag.02",
+   "category": "diag",
+   "categoryName": "Диагностика",
+   "kind": "question",
+   "text": "Стационар беморлар УЗИси ҳаммаси қилиндими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, ҳаммаси."
+  },
+  {
+   "key": "diag.03",
+   "category": "diag",
+   "categoryName": "Диагностика",
+   "kind": "question",
+   "text": "Бўлим бугунги тушуми қанча?",
+   "params": [],
+   "sampleAnswer": "4,6 млн."
+  },
+  {
+   "key": "diag.04",
+   "category": "diag",
+   "categoryName": "Диагностика",
+   "kind": "question",
+   "text": "Аппарат ҳолати қандай?",
+   "params": [],
+   "sampleAnswer": "Битта датчик ёмонлашяпти."
+  },
+  {
+   "key": "diag.05",
+   "category": "diag",
+   "categoryName": "Диагностика",
+   "kind": "task",
+   "text": "УЗИ аппарат датчиги бўйича талабнома беринг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "ceo.01",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "question",
+   "text": "Тошкент бугун қандай?",
+   "params": [],
+   "sampleAnswer": "Яхши. Стационар 39/45, касса режада."
+  },
+  {
+   "key": "ceo.02",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "question",
+   "text": "Бўлим мудирлари ҳисобот бердими?",
+   "params": [],
+   "sampleAnswer": "3 тадан 2 таси, Чарос кечикяпти."
+  },
+  {
+   "key": "ceo.03",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "question",
+   "text": "Энг катта муаммо нима?",
+   "params": [],
+   "sampleAnswer": "Колл-марказда ёзилиш кам."
+  },
+  {
+   "key": "ceo.04",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "question",
+   "text": "Қайси ходим ёрдамга муҳтож?",
+   "params": [],
+   "sampleAnswer": "Хосиятбону — юк кўп."
+  },
+  {
+   "key": "ceo.05",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "task",
+   "text": "Эртага бўлим мудирлари йиғилишини ўтказинг",
+   "params": [],
+   "sampleAnswer": null
+  },
+  {
+   "key": "ceo.06",
+   "category": "ceo",
+   "categoryName": "Тошкент бошқаруви",
+   "kind": "task",
+   "text": "{ходим} билан суҳбатлашиб, менга хулоса юборинг",
+   "params": [
+    "ходим"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "admin.01",
+   "category": "admin",
+   "categoryName": "Шахсий ишлар",
+   "kind": "question",
+   "text": "Эртанги жадвалим қандай?",
+   "params": [],
+   "sampleAnswer": "9:00 дан 15:00 гача 14 бемор, 16:00 да суратга олиш."
+  },
+  {
+   "key": "admin.02",
+   "category": "admin",
+   "categoryName": "Шахсий ишлар",
+   "kind": "question",
+   "text": "Нечта бемор консультацияга ёзилди?",
+   "params": [],
+   "sampleAnswer": "Шу ҳафтага 62 та."
+  },
+  {
+   "key": "admin.03",
+   "category": "admin",
+   "categoryName": "Шахсий ишлар",
+   "kind": "question",
+   "text": "Шахсий ишларим бажарилдими?",
+   "params": [],
+   "sampleAnswer": "Ҳа, иккаласи ҳам."
+  },
+  {
+   "key": "admin.04",
+   "category": "admin",
+   "categoryName": "Шахсий ишлар",
+   "kind": "task",
+   "text": "{кун} учун Тошкентга чипта олинг",
+   "params": [
+    "кун"
+   ],
+   "sampleAnswer": null
+  },
+  {
+   "key": "admin.05",
+   "category": "admin",
+   "categoryName": "Шахсий ишлар",
+   "kind": "task",
+   "text": "Эртанги беморлар рўйхатини юборинг",
+   "params": [],
+   "sampleAnswer": null
+  }
+ ]
+}

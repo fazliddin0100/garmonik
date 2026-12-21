@@ -1,0 +1,221 @@
+{
+ "_izoh": "Бошланғич маълумот. prisma/seed.ts шуни базага юклайди. target=null — режа рақамини директор Созламаларда киритади.",
+ "kpi": [
+  {
+   "employee": "azizova",
+   "name": "Тошкент тушуми",
+   "unit": "млн сўм",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 0
+  },
+  {
+   "employee": "azizova",
+   "name": "Койка бандлиги (45)",
+   "unit": "%",
+   "period": "DAY",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "azizova",
+   "name": "Мудирлар ҳисоботни вақтида бериши",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 2
+  },
+  {
+   "employee": "lola",
+   "name": "Койка бандлиги (30)",
+   "unit": "%",
+   "period": "DAY",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 0
+  },
+  {
+   "employee": "lola",
+   "name": "Выпискалар вақтида",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "lola",
+   "name": "Шикоятлар",
+   "unit": "та",
+   "period": "MONTH",
+   "higherIsBetter": false,
+   "target": null,
+   "sort": 2
+  },
+  {
+   "employee": "abdullaeva",
+   "name": "Бўлим тушуми",
+   "unit": "млн сўм",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 0
+  },
+  {
+   "employee": "abdullaeva",
+   "name": "Амбулатор консультациялар",
+   "unit": "та",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 1
+  },
+  {
+   "employee": "abdullaeva",
+   "name": "Эпикризлар вақтида",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 2
+  },
+  {
+   "employee": "charos",
+   "name": "Бўлим тушуми",
+   "unit": "млн сўм",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 0
+  },
+  {
+   "employee": "charos",
+   "name": "Амбулатор консультациялар",
+   "unit": "та",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 1
+  },
+  {
+   "employee": "charos",
+   "name": "Эпикризлар вақтида",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 2
+  },
+  {
+   "employee": "shoxrux",
+   "name": "Диагностика тушуми (база 100 млн)",
+   "unit": "млн сўм",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 0
+  },
+  {
+   "employee": "shoxrux",
+   "name": "Стационар УЗИ шу куни",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "shoxrux",
+   "name": "Амбулатор УЗИ",
+   "unit": "та",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 2
+  },
+  {
+   "employee": "samandar",
+   "name": "Талабнома 24 соатда кўрилди",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 0
+  },
+  {
+   "employee": "samandar",
+   "name": "Касса кунлик солиштирилди",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "samandar",
+   "name": "Ой вақтида ёпилди",
+   "unit": "ҳа/йўқ",
+   "period": "MONTH",
+   "higherIsBetter": true,
+   "target": null,
+   "sort": 2
+  },
+  {
+   "employee": "amina",
+   "name": "Муолажалар бажарилди",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 0
+  },
+  {
+   "employee": "amina",
+   "name": "Дори қолдиғи назорати",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "amina",
+   "name": "Навбат тўлиқ",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 2
+  },
+  {
+   "employee": "nargiza",
+   "name": "Муолажалар бажарилди",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 0
+  },
+  {
+   "employee": "nargiza",
+   "name": "Дори қолдиғи назорати",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 1
+  },
+  {
+   "employee": "nargiza",
+   "name": "Навбат тўлиқ",
+   "unit": "%",
+   "period": "WEEK",
+   "higherIsBetter": true,
+   "target": 100,
+   "sort": 2
+  }
+ ]
+}

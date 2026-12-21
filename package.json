@@ -9,6 +9,7 @@
     "build": "node scripts/merge/prisma-generate-kassa.mjs && next build && node scripts/build-standalone.mjs",
     "start": "next start",
     "lint": "eslint",
+    "jamoa:test": "tsx scripts/jamoa/rules-test.ts",
     "tezkor:check": "node scripts/gormonik-tashxis/tezkor-validate.cjs && node scripts/gormonik-tashxis/tezkor-test.cjs",
     "db:migrate": "tsx scripts/apply-supabase-migrations.ts",
     "db:check": "tsx scripts/check-db-connection.ts",

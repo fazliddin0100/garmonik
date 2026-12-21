@@ -41,12 +41,14 @@ async function lines(file){
 function parse(rows){
   const all=rows.map(c=>c.map(z=>z.s).join(' '));const txt=all.join('\n');
   if(!/Natija/i.test(txt)||!/Meyori/i.test(txt))return null;                // бизнинг бланка эмас
-  const f={},oth=[];let sec='qon',MX=1e9,NECH=false;
+  const f={},oth=[],SY=[];let sec='qon',MX=1e9,NECH=false;
   const hd=txt.match(/Ф\.И\.О:?\s*([^\d\n]+?)\s+(\d{4})\s*йил/);if(hd){f.name=hd[1].trim().replace(/\s+/g,' ');f.byear=hd[2]}
   for(const cc of rows){const c=cc.map(z=>z.s),line=c.join(' ');
     {const ni=cc.find(z=>/^Natija$/i.test(z.s));if(ni){MX=ni.x+45;continue}}   // натижа «Natija» устуни остида; ундан ўнгдаги рақам — норма
-    if(/СИЙДИК ТАҲЛИЛИ|НЕЧИПОРЕНКО/i.test(line)){sec='siydik';NECH=/НЕЧИПОРЕНКО/i.test(line);continue}
+    if(/СИЙДИК ТАҲЛИЛИ|СИЙДИК ЧЎКМАСИ|СИЙДИК МИКРОСКОП|НЕЧИПОРЕНКО/i.test(line)){sec='siydik';NECH=/НЕЧИПОРЕНКО/i.test(line);continue}
     if(/ТАҲЛИЛ|ТАҲЛИЛЛАР|ЭЛЕКТРОЛИТ|ЛИПИД|РЕВМО|ГОРМОН|ВИТАМИН|КОАГУЛО/i.test(line)&&c.length<=3&&!/\d/.test(line)){sec=/КОАГУЛО/i.test(line)?'koag':'qon';NECH=false;continue}
+    /* 5.19.4: сийдик бўлими — ҳамма қаторлар («-», «манфий», «+» ҳам) СийдикБуйрак модули учун */
+    if(sec==='siydik'&&cc[0]&&cc[0].x<120&&c.length>=2&&!/^\*/.test(c[0])){const vc=cc.findIndex((z,i)=>i>0&&z.x>=200&&z.x<MX);if(vc>0){SY.push({nm:c.slice(0,vc).join(' '),raw:cc[vc].s,norm:cc.filter((z,i)=>i>vc&&z.x<495).map(z=>z.s).join(' '),unit:(cc.find((z,i)=>i>vc&&z.x>=495)||{}).s||'',nech:NECH})}}
     // қийматли устун: номдан кейинги биринчи «рақам» катаги
     const vi=c.findIndex((s,i)=>i>0&&cc[i].x<MX&&/^[<>˂˃]?\s*\d{1,3}(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?$|^[<>˂˃]?\s*\d+(?:[.,]\d+)?$/.test(s));if(vi<1)continue;
     let raw=c[vi];if(/^\d{1,3}$/.test(raw)&&/^\d{3}(?:[.,]\d+)?$/.test(c[vi+1]||'')&&cc[vi+1]&&cc[vi+1].x-cc[vi].x<40)raw=raw+c[vi+1];/* «1» + «247,40» бўлиниб келса */
@@ -56,6 +58,7 @@ function parse(rows){
     if(m&&(sec!=='siydik'||m[0]==='acr')){if(f[m[0]]==null){let vv=v;const B=window.BIRLIK;const fk={ferritin:'ferr',testosterone:'testo'}[m[0]]||m[0];const cvt=B&&B.form(fk,v,u);if(cvt){vv=cvt.v;if(cvt.v!==v)oth.push(`(бирлик айлантирилди: ${fk} ${raw} ${u} → ${String(cvt.v).replace('.',',')} ${cvt.to})`)}else if(m[0]==='ft4'&&/пг\/мл|pg\/ml/i.test(line))vv=Math.round(v*1.287*10)/10;f[m[0]]=m[0]==='vitd'?Math.round(vv*10)/10:vv;if(/^[<˂]/.test(raw))f['_'+m[0]]='<'}continue}
     const o=NECH&&/^(Лейкоцит|Эритроцит)/i.test(nm)?[null,/^Лейкоцит/i.test(nm)?'Нечипоренко: лейкоцит (1 мл да)':'Нечипоренко: эритроцит (1 мл да)','siydik']:OTH.find(([re,lb,s])=>re.test(nm)&&(!s||s===sec)&&!oth.some(x=>x.startsWith(lb+':')));if(o){/* 5.12.2: бир хил номли қаторлар (MCH/MCHC, RDW-CV/SD) — навбатдагисига */const B=window.BIRLIK,cvt=B&&B.label(o[1],v,u);oth.push(cvt?`${o[1]}: ${String(cvt.v).replace('.',',')} ${cvt.to} (${raw} ${u})`:`${o[1]}: ${raw.replace(/[˂]/,'<')} ${u}`.trim())}}
   if(/^(.+?)(ов|ев|ёв)\s/i.test((f.name||'')+' '))f.sex='эркак';else if(/^(.+?)(ова|ева|ёва)\s/i.test((f.name||'')+' '))f.sex='аёл';
+  if(SY.length){f._siydik=SY;try{window.SIYDIK_PDF={rows:SY,name:f.name||'',byear:f.byear||'',at:Date.now()};document.dispatchEvent(new CustomEvent('siydik-pdf',{detail:window.SIYDIK_PDF}))}catch(e){}}
   return {f,oth}}
 async function tryLocal(list){
   const res=[];for(const fl of list){const r=parse(await lines(fl));if(!r)return null;res.push(r)}
@@ -96,5 +99,5 @@ window.processFiles=processFiles=async function(list){
       box.innerHTML=`<div class="note"><b>${n+no} та кўрсаткич киритилди</b> (${n} — асосий майдонларга, ${no} — «Бошқа таҳлиллар»га) — клиника лабораторияси бланкаси, сунъий интеллектсиз ўқилди (интернет шарт эмас).${sx} Сариқ майдонларни текширинг.${r.oth.length?`<br><span class="hint">«Бошқа натижалар»га: ${esc(r.oth.join('; '))}</span>`:''}</div>`;
       window.LAB_PDF_LAST=r;return}}
   const res=await orig(list);try{await missedAfterAI(list)}catch(e){}return res};
-window.LabPDF={parse,lines,tryLocal,ver:'5.12.3'};
+window.LabPDF={parse,lines,tryLocal,ver:'5.19.4'};
 })();

@@ -1,5 +1,5 @@
 /**
- * «Тезкор» маълумотларини текшириш (Tezkor_dasturchi/validate.js — шу лойиҳа йўлларига мосланган, 5.19.2).
+ * «Тезкор» маълумотларини текшириш (Tezkor_dasturchi/validate.js — шу лойиҳа йўлларига мосланган, 5.22.3).
  * Ишга тушириш: node scripts/gormonik-tashxis/tezkor-validate.cjs   (ёки npm run tezkor:check)
  * «ХАММАСИ ТЎҒРИ» чиқмаса — серверга чиқарманг.
  */
@@ -48,13 +48,20 @@ try {
 } catch (e) { E.push('Ҳисоблаш модули хатоси: ' + e.message); }
 // браузер файллари синтаксиси (tezkor_ui.js ва бошқалар new Function орқали юкланади — хато бўлса Тезкор очилмайди)
 const vm = require('vm');
-for (const f of ['tezkor_ui.js', 'memo.js', 'tiroid_usi.js', 'anamnez.js', 'lab_pdf.js', 'lab_panel.js', 'ru_word.js', 'epikriz.js']) {
+for (const f of ['tezkor_ui.js', 'memo.js', 'tiroid_usi.js', 'anamnez.js', 'lab_pdf.js', 'siydik.js', 'qabul.js', 'lab_panel.js', 'ru_word.js', 'epikriz.js']) {
   try { new vm.Script(fs.readFileSync(path.join(dir, f), 'utf8'), { filename: f }); } catch (e) { E.push(`${f}: синтаксис хатоси — ${e.message}`); }
 }
 // гармоник патчлари жойида турибдими (янгилашда йўқолиб қолмасин)
 const ui = fs.readFileSync(path.join(dir, 'tezkor_ui.js'), 'utf8');
 for (const k of ['tezkorState', 'TEZ_NORMS_SAVE', 'GARMONIK_TASDIQ', 'TEZ_DX_RAQAM', 'tzAiCheck', 'tzSig']) ok(ui.includes(k), `tezkor_ui.js: «${k}» йўқ — garmonik патчи ёки 5.19.2 қисми йўқолган`);
 ok(!/localStorage\.(getItem|setItem|removeItem)\s*\(\s*['"]tz_/.test(ui), 'tezkor_ui.js: нормалар/танловлар браузерда (localStorage) сақланмоқда — базада бўлиши керак');
+// 5.22: siydik.js / qabul.js — филиал ва қоралама браузерда (localStorage) эмас, серверда (garmonik патчи)
+for (const f of ['siydik.js', 'qabul.js']) {
+  const src = fs.readFileSync(path.join(dir, f), 'utf8');
+  ok(!/localStorage\.(getItem|setItem|removeItem)\s*\(/.test(src), `${f}: localStorage ишлатилмоқда — garmonik патчи йўқолган`);
+}
+ok(fs.readFileSync(path.join(dir, 'qabul.js'), 'utf8').includes('QABUL_DRAFT'), 'qabul.js: «QABUL_DRAFT» патчи йўқ');
+ok(ui.includes('SiydikBuyrak'), 'tezkor_ui.js: 5.20+ (SiydikBuyrak) эмас');
 const ver = (ui.match(/TEZKOR_VERSIYA='([^']+)'/) || [])[1] || '?';
 console.log(`Тезкор ${ver} · протоколлар: ${P.protokollar.length}, дорилар: ${D.dorilar.length}, йўриқномаси бор: ${cards}, томчи шаблонлари: ${P.tomchi_shablonlari.length}`);
 if (E.length) { console.log('ХАТОЛАР:'); E.forEach((x) => console.log(' ✗ ' + x)); process.exit(1); } else console.log('ХАММАСИ ТЎҒРИ');

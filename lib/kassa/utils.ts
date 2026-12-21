@@ -27,6 +27,13 @@ export function formatDate(date: Date | string) {
   }).format(new Date(date));
 }
 
+/** 58 mm chek uchun qisqa sana: 19.12.2026 14:37 */
+export function formatDateCompact(date: Date | string) {
+  const d = new Date(date);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export function toNumber(value: { toString(): string } | number): number {
   return typeof value === "number" ? value : parseFloat(value.toString());
 }

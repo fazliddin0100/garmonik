@@ -34,6 +34,10 @@ export type TashxisEnv = {
   onFiles?: (files: File[]) => void;
   /** Bemor kartasida ochiq bemor (stationar varaqalari shu bemorga bog‘lanadi). */
   getPatient?: () => { id: string; name: string } | null;
+  /** Sessiya filiali (serverdan, /me). Berilmasa — Toshkent. */
+  branch?: 'tash' | 'bux';
+  /** true — filial qat’iy (oddiy shifokor): tanlov yashirin, faqat nom ko‘rinadi. Bosh shifokor tanlay oladi. */
+  branchLocked?: boolean;
 };
 
 function scopedDocument(root: HTMLElement) {
@@ -1220,13 +1224,15 @@ $('#exWord').onclick=async()=>{
   setTimeout(()=>{btn.textContent='Word хулоса';btn.disabled=false},2000)};
 /* ---------- филиал ---------- */
 const BRN={tash:'Тошкент филиали',bux:'Бухоро филиали'};
-let BR='tash',BUXLOGO=null,BUXDEF=null;
+/* Филиал — сервер сессиясидан (ҳар филиал ўз базасида). Оддий шифокор ўзгартира олмайди; бош шифокор танлайди. */
+let BR=(ENV.branch==='bux'||ENV.branch==='tash')?ENV.branch:'tash',BUXLOGO=null,BUXDEF=null;const BR_LOCK=!!ENV.branchLocked;
 (async()=>{try{const r=await fetch('/gormonik-tashxis/letterhead-bux.jpg');if(!r.ok)return;const b=await r.blob();const url=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});BUXDEF={url,w:im.naturalWidth,h:im.naturalHeight}}catch(e){}})();
 $('#branch').value=BR;$('#ldropBr').textContent=BRN[BR];
-const branchApply=()=>{BR=$('#branch').value;$('#ldropBr').textContent=BRN[BR];
+if(BR_LOCK){const w=$('#branch').closest('.gt-branch-wrap');if(w){w.classList.add('gt-branch-locked');const t=document.createElement('span');t.className='gt-branch-text';t.textContent=BRN[BR];w.appendChild(t)}$('#branch').disabled=true}
+const branchApply=()=>{BR=$('#branch').value;$('#ldropBr').textContent=BRN[BR];window.SIYDIK_FILIAL_ID=BR==='bux'?'buxoro':'toshkent';
   if(typeof renderLabs==='function')renderLabs();if(LABSEL.length){LABSEL.forEach(t=>{const l=LABS.find(x=>x.id===t.id);if(l)t.price=priceOf(l)});renderOrder(true)}};
-$('#branch').onchange=()=>{branchApply();prefSet('branch',BR)};
-prefLoad.then(p=>{if(p.branch&&p.branch!==BR&&BRN[p.branch]){$('#branch').value=p.branch;branchApply()}});
+$('#branch').onchange=()=>{if(BR_LOCK){$('#branch').value=BR;return}branchApply();prefSet('branch',BR)};
+prefLoad.then(p=>{if(!BR_LOCK&&p.branch&&p.branch!==BR&&BRN[p.branch]){$('#branch').value=p.branch;branchApply()}});
 const priceOf=l=>Number(l?.['price_'+BR]??l?.price??0)||0;
 function buxTrim(c){const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;const mx=Math.ceil(W*0.015),my=Math.ceil(H*0.015);let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const i=(y*W+x)*4;if(d[i]<230||d[i+1]<230||d[i+2]<230){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
@@ -2239,7 +2245,7 @@ async function stHistLoad(){const L=$('#st_hist'),api=stDb();const pt=stPatient(
   const only=$('#st_histMine').checked&&pt;const seq=++histSeq;
   try{const docs=await api.list({patientId:only?pt.id:null,limit:50});if(seq!==histSeq)return;
     if(!docs.length){L.innerHTML=`<div class="hint">${only?'Бу беморда сақланган варақа йўқ.':'Сақланган варақа йўқ.'}</div>`;return}
-    L.innerHTML=docs.map(d=>{const kind=d.kind==='course'?'Даволаш режаси'+(d.days?' · '+d.days+' кун':''):'Шошилинч';
+    L.innerHTML=docs.map(d=>{const kind=d.kind==='course'?'Даволаш режаси'+(d.days?' · '+d.days+' кун':''):d.kind==='qabul'?'Қабул листи (ҚД) · Word':'Шошилинч';
       const when=d.updatedAt?new Date(d.updatedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'';
       return `<div class="stHistItem${d.id===ST_ID||d.id===KU_ID?' on':''}"><button type="button" class="stHistOpen" data-open="${esc(d.id)}"${d.unreadable?' disabled':''}><b>${esc(kind)} — ${esc(d.unreadable?'(шифрлаш калити ўзгарган — ўқиб бўлмади)':d.title||'—')}</b><span>${esc(d.patientName||'Ф.И.Ш. кўрсатилмаган')} · ${esc(when)} · ${esc(d.doctorName||'')} · ${d.status==='issued'?'Word чиқарилган':'қоралама'}</span></button><button type="button" class="ctplDanger" data-del="${esc(d.id)}" title="Ўчириш" aria-label="Ўчириш">🗑</button></div>`}).join('')}
   catch(e){if(seq===histSeq)L.innerHTML=`<div class="err">${esc(errText(e))}</div>`}}
@@ -2248,6 +2254,11 @@ async function stOpen(id){const api=stDb();if(!api)return;
   const hm=$('#st_histMsg');hm.textContent='';
   let d;try{d=await api.get(id)}catch(e){hm.textContent=errText(e);return}
   if(d.unreadable){hm.textContent='Варақани ўқиб бўлмади — шифрлаш калити ўзгарган.';return}
+  if(d.kind==='qabul'){/* 5.22.1: қабул листи — архивдаги Word файлини юклаб олиш (формага тикланмайди) */const dx=(d.data&&d.data.docx)||{};
+    if(!dx.b64){hm.textContent='Бу ёзувда Word файли йўқ.';return}
+    try{const bin=atob(dx.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));a.download=dx.name||'Qabul_listi.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);hm.textContent='Қабул листи Word файли юклаб олинди.'}
+    catch(e){hm.textContent='Word файлини очиб бўлмади.'}return}
   const data=d.data||{};stReset();ST_RESTORING=true;
   try{stSetInputs(data.inputs||{});stCalc();icCalc();
     if(d.kind==='course'){KU_SEL=new Set((data.dx||[]).map(x=>KU_DX.indexOf(x)).filter(i=>i>=0));kuChips();KU=data.plan||null;KU_ID=d.id;if(Array.isArray(data.kr)){KR=data.kr;krRender()}
@@ -2259,7 +2270,7 @@ $('#st_hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){if(!armed(b,'Ростдан?'))return;
     try{await stDb().remove(b.dataset.del);if(b.dataset.del===ST_ID)ST_ID=null;if(b.dataset.del===KU_ID)KU_ID=null;stHistLoad()}catch(err){$('#st_histMsg').textContent=errText(err)}}};
 $('#st_histMine').onchange=stHistLoad;$('#st_histRefresh').onclick=stHistLoad;
-STAT_SHOW=stHistLoad;
+STAT_SHOW=stHistLoad;window.addEventListener('gt-qabul-saved',()=>{try{stHistLoad()}catch(e){}});
 
 /* ---------- ҳодисалар ---------- */
 function stInput(){stCalc();if(ST_SEL)stRender(ST_SEL);icCalc()}
@@ -2319,7 +2330,7 @@ $('#cl_list').addEventListener('click',async e=>{const b=e.target.closest('[data
    ===================================================================== */
 const TEZ_DIR='/gormonik-tashxis/tezkor/';
 /* 4.2: lab_panel («Бошқа таҳлиллар» гуруҳлари), ru_word («Word — русча»), epikriz — йўриқномадаги тартибда, охирида. */
-const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js','lab_panel.js','ru_word.js','epikriz.js'];
+const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js','siydik.js','qabul.js','lab_panel.js','ru_word.js','epikriz.js'];/* 5.22.3: siydik.js v2.5 — lab_pdf.js дан кейин (14-файл), qabul.js — siydik.js дан кейин (16-файл) */
 let TEZ_P=null,TEZ_D=null,TEZ_ERR='',TEZ_LOADING=null,TEZ_READY=false,TEZ_ARMED=false,HIST=[];
 const TZ_DOC=new Proxy(window.document,{get(t,k){if(k==='addEventListener')return (ty,l,o)=>t.addEventListener(ty,l,{...(o&&typeof o==='object'?o:{capture:!!o}),signal});
   const v=Reflect.get(t,k);return typeof v==='function'?v.bind(t):v}});
@@ -2354,13 +2365,25 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       /* 5.19.2: «🤖 СИ билан текшириш» — Тезкор режасини сервер орқали тез модель текширади (ANTHROPIC_API_KEY браузерга чиқмайди).
          Шартнома (13-файл): window.TEZ_AI(prompt,{json,maxTokens,tier}) → массив ёки матн. Калит йўқ бўлса — тугма хатони ёзади, бланкани тўсмайди. */
       window.TEZ_AI=async(prompt,opt)=>{const r=await fetch('/api/doctor/gormonik-tashxis/ai/tezkor-check',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
-          body:JSON.stringify({prompt:String(prompt||''),maxTokens:(opt&&opt.maxTokens)||900})});
-        const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Сервер хатоси '+r.status));return Array.isArray(j.json)?j.json:(j.text||'[]')};
+          /* 5.24: «✨ СИ варианти» json:true + maxTokens≥2000 билан объект сўрайди (kind:'variant'); tier 'fast'|'smart' серверга ўтади */
+          body:JSON.stringify({prompt:String(prompt||''),maxTokens:(opt&&opt.maxTokens)||900,kind:(opt&&opt.json&&(opt.maxTokens||0)>=2000)?'variant':'check',tier:(opt&&opt.tier)||'fast'})});
+        const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Сервер хатоси '+r.status));return (j.json&&typeof j.json==='object')?j.json:(j.text||'[]')};
       window.PDF_WORKER='/gormonik-tashxis/pdfjs/pdf.worker.min.js';window.processFiles=processFiles;window.readPdf=readPdf;
       // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
       window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';
       window.JSZIP_URL='/gormonik-tashxis/vendor/jszip.min.js';window.RU_CACHE_URL='/api/doctor/gormonik-tashxis/translations';
       window.RU_WORD_BTN='#word';window.EPI_BTN='#word';
+      /* 5.22 (14/16-файл): бланка шапкаси учун филиал — ходим танлаган филиалдан (браузерда сақланмайди) */
+      window.SIYDIK_FILIAL_ID=BR==='bux'?'buxoro':'toshkent';
+      /* 5.22.1: қабул листи қораламаси — localStorage эмас, серверда (user-store/tashxis-qabul-draft, ҳар шифокорга алоҳида). qabul.js get() ни синхрон чақиради — олдиндан юклаб қўямиз */
+      {let qd=null,qt=null;const qPut=v=>{clearTimeout(qt);qt=setTimeout(()=>{fetch('/api/user-store/tashxis-qabul-draft',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).catch(()=>{})},400)};
+        fetch('/api/user-store/tashxis-qabul-draft',{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.data&&typeof j.data==='object')qd=j.data}).catch(()=>{});
+        window.QABUL_DRAFT={get:()=>qd,set:d=>{qd=d;qPut(d)},del:()=>{qd=null;qPut(null)}}}
+      /* 5.22.1: QABUL_SAVE(blob, filename, data) — Word ва JSON «Стационар» варақалари жадвалида (kind=qabul), беморга боғлаб, шифрланган ҳолда */
+      window.QABUL_SAVE=async(blob,fn,data)=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');
+        const b64=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(blob)});
+        const pt=stPatient(),v=(data&&data.v)||{};const body={kind:'qabul',protocolKey:'qabul',status:'issued',title:'Қабул листи — қандли диабет',patientName:String(v.name||''),data:{qabul:data||{},docx:{name:String(fn||'Qabul_listi.docx'),b64}}};
+        if(pt)body.patientId=pt.id;await api.create(body);try{window.dispatchEvent(new CustomEvent('gt-qabul-saved'))}catch(e){}};
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{const d=(typeof window.__tzDbg==='function'&&window.__tzDbg())||{};const og=R.ogoh||[],q=og.filter(x=>/^(⛔|🔴)/.test(String(x))).length;
@@ -2455,7 +2478,7 @@ function snapshot(){const form={};for(const el of BKEYS()){const k=el.name||el.i
 function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X&&typeof s.X==='object'?clone(s.X):{usi:null,tz:null};
   try{for(const el of BKEYS()){const k=el.name||el.id;if(keep&&keep.includes(k)&&!(k in form))continue;const v=k in form?form[k]:DEF[k];
       if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';el.classList.remove('ff')}
-    if(s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
+    if(!BR_LOCK&&s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
     R=s.R?clone(s.R):null;ORDER=clone(s.ORDER)||[];
     LABSEL=Object.assign(clone(s.LABSEL?.items)||[],{tayyorlov:s.LABSEL?.tayyorlov||'',yonalish:s.LABSEL?.yonalish||''});
     EXAMS=clone(s.EXAMS)||[];renderExams();try{tmRender()}catch(e){}
