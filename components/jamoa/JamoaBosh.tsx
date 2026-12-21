@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { Overview, TeamFace } from '@/lib/jamoa/types';
-import { Face, Hero, Pill, api, dm, firstName, human, lastName, liveCell, toastUndo } from '@/components/jamoa/shared';
+import { Face, Hero, Pill, api, firstName, human, lastName, liveCell, pc, toastUndo } from '@/components/jamoa/shared';
 
 type Props = { data: Overview; onOpen: (id: string) => void; refresh: () => void };
 
@@ -17,7 +17,7 @@ function Faces({ list, onOpen }: { list: TeamFace[]; onOpen: (id: string) => voi
   return (
     <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
       {list.map((e) => (
-        <button key={e.id} type="button" onClick={() => onOpen(e.id)} className={cn('grid justify-items-center gap-1 rounded-xl p-1 text-center hover:bg-muted', e.color === 'wait' && 'opacity-80')}>
+        <button key={e.id} type="button" onClick={() => onOpen(e.id)} className={cn('grid justify-items-center gap-1 rounded-xl p-1 text-center hover:bg-muted', (e.color === 'green' || e.color === 'wait') && 'opacity-80')}>
           <Face name={e.fullName} color={e.color} size="lg" />
           <span className="text-xs leading-tight"><b className="font-semibold">{firstName(e.fullName)}</b><br /><span className="text-muted-foreground">{lastName(e.fullName)}</span></span>
         </button>
@@ -28,6 +28,7 @@ function Faces({ list, onOpen }: { list: TeamFace[]; onOpen: (id: string) => voi
 
 export default function JamoaBosh({ data, onOpen, refresh }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
+  const curHour = Number(data.nowHM.slice(0, 2));
   const n = data.decisions.length;
   const bName = (id: string | null) => data.branches.find((b) => b.id === id)?.name ?? 'Иккала филиал';
   const focusName = bName(data.focus);
@@ -108,9 +109,9 @@ export default function JamoaBosh({ data, onOpen, refresh }: Props) {
           </Card>
           {data.promises.length > 0 && (
             <Card>
-              <CardHeader><CardTitle className="text-sm">Ваъдалар ва муддатлар</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-sm">Ёрдамчи кузатаётган ваъдалар</CardTitle></CardHeader>
               <CardContent className="grid divide-y">
-                {data.promises.map((p) => (
+                {data.promises.slice(0, 6).map((p) => (
                   <button key={p.id} type="button" onClick={() => onOpen(p.employee.id)} className="flex gap-3 py-2.5 text-left hover:bg-muted/40">
                     <Face name={p.employee.fullName} color={p.late ? 'red' : 'green'} size="sm" />
                     <span className="grid gap-0.5 text-sm"><span><b>{firstName(p.employee.fullName)}:</b> {p.text}</span><span className={cn('text-xs', p.late ? 'text-red-700' : 'text-muted-foreground')}>{p.when}</span></span>
@@ -128,21 +129,22 @@ export default function JamoaBosh({ data, onOpen, refresh }: Props) {
           <CollapsibleContent>
             <CardContent className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-3 font-medium">Ходим</th>{Array.from({ length: 11 }, (_, i) => <th key={i} className="py-1 text-center font-medium">{8 + i}</th>)}</tr></thead>
+                <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-3 font-medium">Ходим</th>{Array.from({ length: 11 }, (_, i) => <th key={i} className={cn('py-1 text-center font-medium', 8 + i === curHour && 'font-extrabold text-foreground')}>{8 + i}</th>)}<th className="py-1 text-right font-medium">Бугун</th></tr></thead>
                 <tbody>
                   {data.hourly.map((row) => (
                     <tr key={row.employee.id} className="border-t">
                       <td className="py-1.5 pr-3"><button type="button" className="hover:underline" onClick={() => onOpen(row.employee.id)}>{row.employee.fullName}</button></td>
                       {row.cells.map((c) => (
                         <td key={c.hour} className="py-1.5 text-center">
-                          <Tooltip><TooltipTrigger asChild><span className={cn('inline-block size-4 rounded-sm', liveCell[c.status])} /></TooltipTrigger>{c.titles.length > 0 && <TooltipContent>{c.titles.join('; ')}</TooltipContent>}</Tooltip>
+                          <Tooltip><TooltipTrigger asChild><span className={cn('inline-block size-4 rounded-sm', liveCell[c.status], c.status === 'ahead' && 'border border-border bg-transparent')} /></TooltipTrigger>{c.titles.length > 0 && <TooltipContent>{c.titles.join('; ')}</TooltipContent>}</Tooltip>
                         </td>
                       ))}
+                      <td className={cn('py-1.5 text-right font-bold', row.color === 'green' ? 'text-emerald-700' : row.color === 'yellow' ? 'text-amber-700' : row.color === 'red' ? 'text-red-700' : 'text-muted-foreground')}>{pc(row.pct)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="mt-2 text-xs text-muted-foreground">Бугун: {dm(data.today)}. Яшил — бажарилди, сариқ — қисман/кечикяпти, қизил — бажарилмади, кўк — ҳозир.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Яшил — бажарилди · сариқ — қисман ёки кечикяпти · қизил — бажарилмади · кўк — ҳозир · бўш — олдинда</p>
             </CardContent>
           </CollapsibleContent>
         </Card>

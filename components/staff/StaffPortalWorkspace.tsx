@@ -16,6 +16,7 @@ import HamshiraAnamnezPanel from '@/components/hamshira/HamshiraAnamnezPanel';
 import DoctorActivityReport from '@/components/gormonik-tashxis/DoctorActivityReport';
 import DailyReportForm from '@/components/daily-reports/DailyReportForm';
 import ChiefOnlyDailyReports from '@/components/daily-reports/ChiefOnlyDailyReports';
+import ChiefOnlyJamoa from '@/components/jamoa/ChiefOnlyJamoa';
 import { requestOpenPatient } from '@/lib/strict-monitoring/api-client';
 import { useStaffPortalView } from '@/components/staff/StaffPortalViewContext';
 import type { StaffRole } from '@/lib/staff-portal/types';
@@ -207,6 +208,10 @@ export default function StaffPortalWorkspace() {
       // Bosh shifokor: barcha rollarning kunlik hisobotlari (ruxsatni API tekshiradi)
       if (patientsMode !== 'doctor') return null;
       return <ChiefOnlyDailyReports />;
+    case 'jamoa':
+      // Бош шифокор: Жамоа бошқаруви (ruxsatni API tekshiradi)
+      if (patientsMode !== 'doctor') return null;
+      return <ChiefOnlyJamoa />;
     case 'kunlik-hisobot':
       return <DailyReportForm />;
     case 'anamnez':

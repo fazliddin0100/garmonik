@@ -31,6 +31,7 @@ import {
   NotebookPen,
   ShieldCheck,
   ClipboardCheck,
+  UsersRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -258,6 +259,8 @@ function StaffPortalNavItems({
         { view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 },
         // Bosh shifokor: barcha rollarning kunlik hisobotlari tizim bilan solishtirilgan
         { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
+        // Бош шифокор: жамоа бошқаруви (Gormonik Jamoa — қарорлар, ходимлар, Telegram бот)
+        { view: 'jamoa' as const, label: 'Жамоа', icon: UsersRound },
       ]
     : []),
     // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi (bosh shifokor topshirmaydi — qabul qiladi)
@@ -377,6 +380,8 @@ function StaffPortalMobileNav({
         { view: 'faoliyat' as const, label: 'Shifokorlar faoliyati', icon: FileBarChart2 },
         // Bosh shifokor: barcha rollarning kunlik hisobotlari tizim bilan solishtirilgan
         { view: 'kunlik-hisobotlar' as const, label: 'Kunlik hisobotlar', icon: ClipboardCheck },
+        // Бош шифокор: жамоа бошқаруви (Gormonik Jamoa — қарорлар, ходимлар, Telegram бот)
+        { view: 'jamoa' as const, label: 'Жамоа', icon: UsersRound },
       ]
     : []),
     // Har bir xodim kun oxirida o'z vazifasi bo'yicha hisobot yuboradi (bosh shifokor topshirmaydi — qabul qiladi)
@@ -467,7 +472,7 @@ function StaffPortalShell({
   // Шифокор кабинети: «Ташхис ва даво» ва «Қатъий назорат» экраннинг бутун энини эгаллайди
   const wideView =
     portalNav?.patientsMode === 'doctor' &&
-    ['home', 'tahlil-buyurtmasi', 'nazorat', 'faoliyat', 'kunlik-hisobotlar'].includes(portalNav.view);
+    ['home', 'tahlil-buyurtmasi', 'nazorat', 'faoliyat', 'kunlik-hisobotlar', 'jamoa'].includes(portalNav.view);
   const base =
     session.kind === 'staff' ? staffHomePath(session.role) : session.basePath;
   const NavIcon =

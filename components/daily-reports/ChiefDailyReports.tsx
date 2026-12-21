@@ -18,7 +18,6 @@ import type { ChiefDailyReports as Data, ChiefReportRow, DailyReportPayload } fr
 import ChiefBroadcastCard from '@/components/daily-reports/ChiefBroadcastCard';
 import ChiefBroadcastHistory from '@/components/daily-reports/ChiefBroadcastHistory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import JamoaPanel from '@/components/jamoa/JamoaPanel';
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -189,7 +188,6 @@ export default function ChiefDailyReports() {
           <TabsTrigger value="missing">Topshirmaganlar ({missing.length})</TabsTrigger>
           <TabsTrigger value="broadcast">Xabar yuborish</TabsTrigger>
           <TabsTrigger value="history">Yuborilganlar</TabsTrigger>
-          <TabsTrigger value="jamoa">Жамоа</TabsTrigger>
         </TabsList>
 
         <TabsContent value="reports" className="grid gap-4">
@@ -291,10 +289,6 @@ export default function ChiefDailyReports() {
 
         <TabsContent value="history">
           <ChiefBroadcastHistory />
-        </TabsContent>
-
-        <TabsContent value="jamoa">
-          <JamoaPanel />
         </TabsContent>
       </Tabs>
     </div>

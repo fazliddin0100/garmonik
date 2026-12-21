@@ -3,6 +3,7 @@
 /** Жамоа — Ходим саҳифаси (ТЗ 7.4): Бугун / Ҳафта / Ҳисоботлар / Режа / Савол-жавоб (+KPI, Жамоаси), «Ҳозир сўраш мумкин», буйруқлар панели. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -175,7 +176,7 @@ export default function JamoaPerson({ id, today, initialCommand, onBack, onOpen 
 
             <TabsContent value="hafta">
               <Card>
-                <CardHeader><CardTitle>Охирги ҳафта</CardTitle></CardHeader>
+                <CardHeader><CardTitle>Охирги 7 кун</CardTitle></CardHeader>
                 <CardContent className="grid divide-y">
                   {p.week.length ? p.week.map((d) => (
                     <div key={d.date} className="flex items-center gap-3 py-2.5">
@@ -360,7 +361,7 @@ function FreeForm({ onPick }: { onPick: (kind: 'question' | 'task', text: string
     <div className="grid gap-2">
       <Label className="text-xs text-muted-foreground">Ёки ўзингиз ёзинг</Label>
       <Textarea rows={2} placeholder="Савол ёки топшириқ матни" value={t} onChange={(ev) => setT(ev.target.value)} />
-      <div className="flex gap-2"><Button size="sm" disabled={!t.trim()} onClick={() => { onPick('question', t.trim()); setT(''); }}>Савол бериш</Button><Button size="sm" variant="outline" disabled={!t.trim()} onClick={() => { onPick('task', t.trim()); setT(''); }}>Топшириқ қилиш</Button></div>
+      <div className="flex gap-2"><Button size="sm" onClick={() => { if (t.trim().length < 3) { toast('Матн ёзинг'); return; } onPick('question', t.trim()); setT(''); }}>Савол бериш</Button><Button size="sm" variant="outline" onClick={() => { if (t.trim().length < 3) { toast('Матн ёзинг'); return; } onPick('task', t.trim()); setT(''); }}>Топшириқ қилиш</Button></div>
     </div>
   );
 }
@@ -389,7 +390,7 @@ function Composer({ pick, today, busy, onSend, onCancel }: { pick: Pick; today: 
         <Button size="sm" disabled={busy || !ready} onClick={() => onSend(pick.kind === 'task' ? { kind: 'task', text, dueDate: due, dueTime: time, critical } : { kind: 'question', text, commandKey: pick.key, recurringTime: rec ? recTime : null })}>{pick.kind === 'question' ? 'Сўраш' : 'Топшириш'}</Button>
         <Button size="sm" variant="outline" onClick={onCancel}>Бекор</Button>
       </div>
-      {!ready && <p className="text-xs text-muted-foreground">Аввал {'{...}'} майдонларини тўлдиринг.</p>}
+      {!ready && <p className="text-xs text-muted-foreground">Бўш жойни тўлдиринг.</p>}
       <p className="sr-only">{human(today)}</p>
     </>
   );

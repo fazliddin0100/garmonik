@@ -189,7 +189,7 @@ export async function overview(ctx: Ctx): Promise<Overview> {
       const s = x.map((t) => liveStatus(toLite(t), ctx.today, ctx.hm, ctx.settings)).sort((a, b) => ord.indexOf(a) - ord.indexOf(b))[0];
       cells.push({ hour: h, status: s, titles: x.map((t) => `${t.dueTime} ${t.title}`) });
     }
-    hourly.push({ employee: { id: e.id, fullName: e.fullName, branchId: e.branchId }, cells });
+    hourly.push({ employee: { id: e.id, fullName: e.fullName, branchId: e.branchId }, cells, pct: ev.pct, color: ev.color });
     for (const t of ts) {
       const s = liveStatus(toLite(t), ctx.today, ctx.hm, ctx.settings);
       if (s !== 'ahead') { all++; if (s === 'done') done++; }
@@ -219,9 +219,11 @@ export async function overview(ctx: Ctx): Promise<Overview> {
   }
   const other = otherBranch(ctx, focus);
   const deputyId = ctx.branches.find((b) => b.id === other)?.deputyId;
+  const focusDeputyId = ctx.branches.find((b) => b.id === focus)?.deputyId;
   return {
     today: ctx.today, nowHM: ctx.hm, focus, other, focusOverride: override, branches: ctx.branches,
     decisions: list, awayCount: away, awayDeputy: deputyId ? firstName(ctx.byId.get(deputyId)?.fullName ?? '') || null : null,
+    focusDeputy: focusDeputyId ? firstName(ctx.byId.get(focusDeputyId)?.fullName ?? '') || null : null,
     verdicts, team, doneCount: done, allCount: all, promises: pr.slice(0, 12),
     feed: feed.map((f) => ({ id: f.id, at: f.at, label: f.label, undoable: f.undoable })),
     hourly, summary: summary?.text ?? null,

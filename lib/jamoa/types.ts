@@ -150,13 +150,15 @@ export type Overview = {
   decisions: Decision[];
   awayCount: number;
   awayDeputy: string | null;
+  /** Фокус филиал ўринбосари (фокус алмашганда «...ни X юритади» учун) */
+  focusDeputy: string | null;
   verdicts: Record<string, { level: 'g' | 'y' | 'r'; word: string; line: string }>;
   team: TeamFace[];
   doneCount: number;
   allCount: number;
   promises: Promise_[];
   feed: { id: string; at: string; label: string; undoable: boolean }[];
-  hourly: { employee: { id: string; fullName: string; branchId: string | null }; cells: { hour: number; status: LiveStatus | 'none'; titles: string[] }[] }[];
+  hourly: { employee: { id: string; fullName: string; branchId: string | null }; cells: { hour: number; status: LiveStatus | 'none'; titles: string[] }[]; pct: number | null; color: DayColor }[];
   summary: string | null;
 };
 

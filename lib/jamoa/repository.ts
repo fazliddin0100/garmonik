@@ -852,3 +852,30 @@ export async function countEmployees(): Promise<number> {
   const r = await queryOne<{ n: string }>(`select count(*)::text as n from public.jamoa_employees`);
   return Number(r?.n ?? 0);
 }
+
+/* ---------- Бот ҳолати (Жамоа → Бот экрани учун) ---------- */
+export type BotEmployeeState = { employeeId: string; telegramLinked: boolean; step: string; askedToday: number; openQuestions: number; reportedToday: boolean };
+export async function botEmployeeStates(date: string): Promise<BotEmployeeState[]> {
+  const r = await query<{ id: string; telegram_id: string | null; step: string | null; asked: string; open_q: string; reported: boolean }>(
+    `select e.id, e.telegram_id::text as telegram_id, s.state->>'step' as step,
+            (select count(*) from public.jamoa_tasks t where t.employee_id = e.id and t.date = $1 and t.asked_at is not null)::text as asked,
+            (select count(*) from public.jamoa_questions q where q.to_id = e.id and q.kind = 'QUESTION' and q.answer is null)::text as open_q,
+            exists(select 1 from public.jamoa_daily_reports d where d.employee_id = e.id and d.date = $1 and d.submitted_at is not null) as reported
+       from public.jamoa_employees e left join public.jamoa_bot_sessions s on s.telegram_id = e.telegram_id
+      where e.active and not e.is_director order by e.sort, e.full_name`, [date],
+  );
+  return r.rows.map((x) => ({ employeeId: x.id, telegramLinked: x.telegram_id != null, step: x.step ?? 'idle', askedToday: Number(x.asked), openQuestions: Number(x.open_q), reportedToday: x.reported }));
+}
+export async function botStats(date: string): Promise<{ asked: number; reminded: number; done: number; pending: number; questionsOpen: number; promisesOpen: number; issuesOpen: number }> {
+  const r = await queryOne<Record<string, string>>(
+    `select (select count(*) from public.jamoa_tasks where date = $1 and asked_at is not null)::text as asked,
+            (select count(*) from public.jamoa_tasks where date = $1 and reminded_at is not null)::text as reminded,
+            (select count(*) from public.jamoa_tasks where date = $1 and status = 'DONE')::text as done,
+            (select count(*) from public.jamoa_tasks where date = $1 and status = 'PENDING')::text as pending,
+            (select count(*) from public.jamoa_questions where kind = 'QUESTION' and answer is null)::text as questions_open,
+            (select count(*) from public.jamoa_promises where status = 'OPEN')::text as promises_open,
+            (select count(*) from public.jamoa_issues where status in ('OPEN','ESCALATED','SNOOZED'))::text as issues_open`, [date],
+  );
+  const n = (k: string) => Number(r?.[k] ?? 0);
+  return { asked: n('asked'), reminded: n('reminded'), done: n('done'), pending: n('pending'), questionsOpen: n('questions_open'), promisesOpen: n('promises_open'), issuesOpen: n('issues_open') };
+}

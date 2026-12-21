@@ -92,7 +92,7 @@ async function notifyAsker(ctx: Ctx, emp: Employee, fromId: string | null, q: st
 }
 
 /* ---------- 📋 Режам ---------- */
-async function showPlan(ctx: Ctx, emp: Employee, chatId: number) {
+export async function showPlan(ctx: Ctx, emp: Employee, chatId: number) {
   const list = await repo.morningTasks(emp.id, ctx.today);
   if (!list.length) { await reply(chatId, T.noTasks, emp); return; }
   const lines = list.map((t) => `${ICON[t.status]} ${t.dueTime} ${t.title}${t.critical ? ' ❗' : ''}`);

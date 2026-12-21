@@ -214,7 +214,7 @@ async function weeklyReview(ctx: Ctx): Promise<string> {
     text = `Энг яхши: ${top || '—'}.\nПремияга тавсия: ${page.rows.filter((r) => r.bonus).map((r) => r.employee.fullName).join(', ') || 'йўқ'}.\nСуҳбат керак: ${page.rows.filter((r) => r.control).map((r) => r.employee.fullName).join(', ') || 'йўқ'}.\nБу тавсиялар, қарор сизники.`;
   }
   await repo.saveSummary('WEEKLY', monday, 'all', text);
-  if (ctx.director) await sendTo(await repo.employeeChatId(ctx.director.id), `📅 Ҳафта якуни\n\n${text}\n\nТасдиқлаш: Кунлик ҳисоботлар → Жамоа → Ҳафта якуни.`);
+  if (ctx.director) await sendTo(await repo.employeeChatId(ctx.director.id), `📅 Ҳафта якуни\n\n${text}\n\nТасдиқлаш: кабинет → Жамоа → Ҳафта якуни.`);
   return 'ok';
 }
 
@@ -229,7 +229,7 @@ async function oneOnOnePrep(ctx: Ctx): Promise<number> {
     await repo.createOneOnOne(e.id, ctx.today, points);
     n++;
   }
-  if (ctx.director && n) await sendTo(await repo.employeeChatId(ctx.director.id), `🗓 Ойлик суҳбатлар режаси тайёр (${n} раҳбар). Кунлик ҳисоботлар → Жамоа → Раҳбарлар.`);
+  if (ctx.director && n) await sendTo(await repo.employeeChatId(ctx.director.id), `🗓 Ойлик суҳбатлар режаси тайёр (${n} раҳбар). кабинет → Жамоа → Раҳбарлар.`);
   return n;
 }
 
