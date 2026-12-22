@@ -1,0 +1,34 @@
+ТЕЗКОРНИ NEXT.JS + shadcn/ui ДА ИШЛАТИШ                                   Тезкор 5.15.1, 01.12.2026
+
+ҚИСҚАСИ: Тезкор файллари оддий JavaScript (браузер учун). Уларни React/TypeScript га ҚАЙТА ЁЗИШ ШАРТ ЭМАС ва
+ТАВСИЯ ҚИЛИНМАЙДИ — мантиқ (протоколлар, дорилар, ҳисоблар) шу файлларда, қайта ёзилса хато киради ва ҳар янгиланишда
+икки марта иш бўлади. Next.js саҳифаси формани чизади, Тезкор файллари шу формани ўқийди ва ёзади.
+
+1. ЮКЛАШ
+   public/tezkor/ га: tezkor_engine.js, tezkor_ui.js, memo.js, tiroid_usi.js, anamnez.js, lab_pdf.js, lab_panel.js, ru_word.js, epikriz.js,
+   protocols.json, drugs.json (ёки window.TEZ_P / window.TEZ_D орқали).
+   Шифокор саҳифасида (app/doctor/... ) «use client» компонент ичида:
+     <Script src="/tezkor/tezkor_engine.js" strategy="afterInteractive" />  … қолганлари шу тартибда (namuna_ishlaydigan_tashxis.html даги
+     <script> тартиби билан бир хил). SSR да ишламайди — фақат клиентда.
+
+2. ФОРМА МАЙДОНЛАРИ — name АТРИБУТЛАРИ ШАРТ (Тезкор шулар орқали ўқийди)
+   shadcn <Input>/<Textarea>/<select> га name= беринг, номлар namuna_ishlaydigan_tashxis.html даги билан АЙНАН бир хил:
+   name, sex, byear, weight, height, waist, bp, pulse, allergy, objective, complaint, other, tsh, ft4, tpo, hba1c, glu, ... (тўлиқ рўйхат — namuna да).
+   Форма <form id="f"> ичида бўлсин. Shadcn <Select> (Radix) ичида яширин <select name=...> бўлмаса — оддий <select> ишлатинг
+   ёки Radix Select га name= беринг (у яширин native select чизади).
+
+3. REACT ҲОЛАТИ (controlled input) — 5.15.1 да ҳал қилинди
+   Тезкор майдонга ёзганда (объектив тугмалари, УЗИ қатори, «Бошқа таҳлиллар», бирлик айлантириш, тасдиқланган ташхис тугмалари)
+   window.tzSetVal(el, қиймат) ишлатади: native value setter + input/change ҳодисаси. Шу сабабли React onChange чақирилади ва
+   useState янгиланади. Синалган: React 18 controlled <input>/<textarea> — ҳолат тўғри янгиланди.
+   Талаб: майдонлар onChange={e=>setX(e.target.value)} билан бўлсин (value= ва onChange= бирга). defaultValue ҳам ишлайди.
+
+4. ТЕЗКОР ПАНЕЛИ ВА ТУГМАЛАР
+   Тезкор ўз панелини id="out" элементига чизади (ичида оддий HTML). Бу элементни React чизмасин — бўш <div id="out" /> қўйинг,
+   ичига React болалар бермаслик (акс ҳолда React қайта чизганда Тезкор чизгани ўчади). Тезкор тугмаси: id="tez", onClick={()=>window.tezkorOpen()}.
+   Word: id="word" тугмаси ва window.docx (docx@9.5.1) юкланган бўлсин.
+   Кўриниш (ранг, шрифт) — CSS ўзгарувчиси --brand ва глобал .hint, button стиллари билан shadcn га мослаштирилади; JS ни ўзгартирманг.
+
+5. КЕЙИН ЯНГИЛАШ
+   Ҳар янги версияда фақат public/tezkor/ даги файллар алмаштирилади (03_FAYLLAR_NAZORAT.txt даги MD5 билан текширинг),
+   Next.js коди ўзгармайди. Ўрнатгач: Ctrl+F5 ва «🔎 Ўрнатилганини текшириш» — ҳамма қатор ✅.

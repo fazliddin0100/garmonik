@@ -19,7 +19,7 @@
    alert/confirm/prompt ишлатилмайди. Формадаги майдонларга ҳеч нарса ёзмайди. */
 (function(){
 'use strict';
-const VER='2.5 (20.12.2026)';
+const VER='2.7 (21.12.2026)';
 const nf=x=>{if(x==null||x==='')return null;const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v};
 const F=(x,d=1)=>{if(x==null||isNaN(x))return '—';const p=10**d;return String(Math.round(x*p)/p).replace('.',',')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -93,13 +93,13 @@ const RX={dm:/кандли диабет|сахарн[а-я]* диабет|(?<![�
  ras:/лизиноприл|эналаприл|периндоприл|рамиприл|каптоприл|фозиноприл|диротон|престариум|нолипрел|трипликсам|энап|хартил|лозартан|валсартан|телмисартан|ирбесартан|кандесартан|олмесартан|азилсартан|эдарби|микардис|лориста|ко-?валодип|сартан|иапф/,
  fin:/финеренон|керендиа/,met:/метформин|глюкофаж|сиофор|янумет|ситамет|галвус\s*мет|дапамет|комбоглиз|синджарди|ксигдуо|багомет/,
  preg:/хомиладор(?!\s*(эмас|эмасман|йук))|беременн/,fever:/иситма|харорат\s*3[89]|температура\s*3[89]|(?<![а-я])t\s*=?\s*3[89]/,mens:/хайз\s*(куряпти|вакти|пайти|даврида|бошлан)|хозир\s*хайз|менструац[а-я]*\s*(пайти|вакти|идет)/,
- dysur:/сийганда\s*(ачиш|огри|куй|санч)|дизури|ачишиб\s*сий|тез-?тез\s*сий/,flank:/бел(и|ида)?\s*огри|буйрак\s*сохас|ёнбош[а-я]*\s*огри/,edema:/(?<![а-я])шиш(?!ган\s*корин)|отек/,
+ dysur:/сийганда\s*(ачиш|огри|куй|санч)|дизури|ачишиб\s*сий|тез-?тез\s*сий/,flank:/бел(и|ида)?\s*огри|буйрак\s*сохас|енбош[а-я]*\s*огри/,edema:/(?<![а-я])шиш(?!ган\s*корин)|отек/,
  exer:/огир\s*жисмоний|спорт(дан)?\s*кейин|машк(дан)?\s*кейин|зал(дан)?\s*кейин/,smoke:/(?<![а-я])чекади|сигарет|носвой|кальян|чекаман/,stone:/буйрак\w*\s*тош|уролитиаз|тош\s*тушган|(?<![а-я])кум\s*бор/,hf:/юрак\s*етишмовчил|(?<![а-я])юе(?![а-я])|сердечн[а-я]*\s*недостат/};
 function autoCtx(){const T=nrm(formTxt()+'\n'+V('complaint')+'\n'+V('goal'));const sx=nrm(V('sex'));const by=nf(V('byear'));const ag=nf(V('age'))||(by?new Date().getFullYear()-by:null);
   let cr=nf(V('cr'));if(cr!=null&&cr<20)cr=Math.round(cr*88.4);const bp=V('bp').match(/(\d{2,3})\s*\/\s*(\d{2,3})/);const hb=nf(V('hba1c'));const dmt=V('dmtype');
   const on=re=>re.test(T)&&!new RegExp('('+re.source+')[^.;\\n]{0,25}(тухтат|ичмаяпти|ичмайди|бекор)').test(T);
   const oth=nrm(V('other'));const g=re=>{const m=oth.match(re);return m?nf(m[1]):null};
-  return {erkak:/эркак|^м|муж|male/.test(sx),ayol:/аёл|ayol|^ж|жен|female/.test(nrm(V('sex'))),yosh:ag,cr,sbp:bp?+bp[1]:null,dbp:bp?+bp[2]:null,hba1c:hb,qglu:nf(V('glu')),k:nf(V('k')),weight:nf(V('weight')),
+  return {erkak:/эркак|^м|муж|male/.test(sx),ayol:/аёл|аел|ayol|^ж|жен|female/.test(nrm(V('sex'))),yosh:ag,cr,sbp:bp?+bp[1]:null,dbp:bp?+bp[2]:null,hba1c:hb,qglu:nf(V('glu')),k:nf(V('k')),weight:nf(V('weight')),
    cys:g(/цистатин[^:\d\n]{0,12}:?\s*(\d+(?:[.,]\d+)?)/),alb:g(/альбумин\s*\(кон\)[^:\d\n]{0,8}:?\s*(\d+(?:[.,]\d+)?)/)||g(/(?<![а-я])альбумин\s*:\s*(\d{2}(?:[.,]\d+)?)\s*г\/л/),
    dm:(!!dmt&&!/^(0|йук|нет|-)$/.test(nrm(dmt)))||(hb!=null&&hb>=6.5)||RX.dm.test(T),t1:dmt==='1'||RX.t1.test(T),htn:(bp&&(+bp[1]>=140||+bp[2]>=90))||RX.htn.test(T),
    sglt:on(RX.sglt),ras:on(RX.ras),fin:on(RX.fin),met:on(RX.met),preg:/^(ха|ҳа|1|true|бор)$/i.test(V('preg'))||RX.preg.test(T),fever:RX.fever.test(T),mens:RX.mens.test(T),dysur:RX.dysur.test(T),
@@ -133,7 +133,7 @@ const ANMR={A1:'оптимальная или незначительно пов�
 const RNMR={g:'низкий',y:'умеренный',o:'высокий',r:'очень высокий'};
 const FMON={'1*':12,'1':12,'2':6,'3':4,'4+':3};
 const ddmm=d=>d.toLocaleDateString('ru-RU');const addM=(d,m)=>{const x=new Date(d);if(m<1)x.setDate(x.getDate()+Math.round(m*30));else x.setMonth(x.getMonth()+m);return x};
-function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c0||{}),raw=c.raw||{},lnorm=c.norm||{};const RU=lang==='ru';const L=(u,r)=>RU?r:u;
+function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c0||{}),raw=c.raw||{},lnorm=c.norm||{};/* 2.7: Нечипоренко (1 мл да 2000/1000) хато «лейкоцит/эритроцит» катагига тушса — қайтарилади: полоска ≤500/≤200, микроскопия (к.м. да) <100 */{const mv=(k,n,lim)=>{if(D[k]!=null&&D[k]>=lim){if(D[n]==null)D[n]=D[k];delete D[k]}};mv('leu','nech_leu',501);mv('m_leu','nech_leu',300);mv('ery','nech_ery',500);mv('m_ery','nech_ery',300)}const RU=lang==='ru';const L=(u,r)=>RU?r:u;
   const ay=!!c.ayol,er=!!c.erkak&&!c.ayol;const now=c.sana?new Date(c.sana):new Date();
   const out={ver:VER,lang:RU?'ru':'uz',D,ctx:c,rows:[],dx:[],ish:[],tekshir:[],tavsiya:[],nefro:[],ogoh:[],topilma:[],formula:[],bemorga:[],nazorat:[],at:now.toISOString()};
   const has=k=>D[k]!=null&&D[k]!=='';
@@ -240,7 +240,9 @@ function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c
   out.kfre=(acr!=null&&egU!=null)?kfre(c.yosh,er,egU,acr):null;
   const tasdiq=!!c.tasdiq,dast=!tasdiq;const Gr=G?GRU[G]:'С?',Ar=A?A.replace('A','А'):'А?';
   const mkbN={G1:'N18.1',G2:'N18.2',G3a:'N18.3',G3b:'N18.3',G4:'N18.4',G5:'N18.5'};
-  if(ckdM){let sU='',sR='',mkb=[];if(c.dm){sU='Диабетик буйрак касаллиги (диабетик нефропатия)';sR='Диабетическая болезнь почек (диабетическая нефропатия)';mkb.push(c.t1?'E10.2':'E11.2')}else if(c.htn){sU='Гипертензив буйрак касаллиги';sR='Гипертензивная болезнь почек (гипертонический нефросклероз)';mkb.push('I12.9')}
+  const weakA=ckdM&&dast&&egU==null&&!!A&&!((D.cyl_er||0)>0||(D.epi_ren||0)>0||(D.cyl_gr||0)>0)/* 2.7: eGFR йўқ + фақат альбуминурия — «ХБП С?» эмас */;out.weakA=weakA;
+  if(weakA){const Ar2=A?A.replace('A','А'):'А?';out.dx.push({t:L(`Альбуминурия ${A}${Ataxmin?' (тахминий)':''} — бир марталик натижа${egU==null?', eGFR ҳисобланмаган':''}${c.dm?'; диабетик буйрак касаллигига шубҳа':''}. Тасдиқлаш: 3–6 ойда А/К яна 2 марта${egU==null?' ва қон креатинини (eGFR)':''}`,`Альбуминурия ${Ar2}${Ataxmin?' (ориентировочно)':''} — однократное определение${egU==null?', рСКФ не рассчитана':''}${c.dm?'; подозрение на диабетическую болезнь почек':''}. Для подтверждения: ACR ещё 2 раза в течение 3–6 мес${egU==null?' и креатинин крови (рСКФ)':''}`),mkb:'R80',d:'дастлабки'})}
+  else if(ckdM){let sU='',sR='',mkb=[];if(c.dm){sU='Диабетик буйрак касаллиги (диабетик нефропатия)';sR='Диабетическая болезнь почек (диабетическая нефропатия)';mkb.push(c.t1?'E10.2':'E11.2')}else if(c.htn){sU='Гипертензив буйрак касаллиги';sR='Гипертензивная болезнь почек (гипертонический нефросклероз)';mkb.push('I12.9')}
     mkb.push(G?mkbN[G]:'N18.9');
     let t=L((sU?sU+' — ':'')+`сурункали буйрак касаллиги (СБК) ${G||'G?'} ${A||'A?'} (eGFR ${egU!=null?F(egU,0)+' мл/дақ/1,73м² — '+GNM[G]:'ҳисобланмаган'}${A?'; альбуминурия '+A+' — '+ANM[A]:''})`+(sU?'':'. Сабаби аниқланмаган'),
       (sR?sR+': ':'')+`ХБП ${Gr} ${Ar} (KDIGO ${G||'G?'}${A||'A?'}; рСКФ ${egU!=null?F(egU,0)+' мл/мин/1,73 м² — '+GNMR[G]:'не рассчитана'}${A?'; альбуминурия '+Ar+' — '+ANMR[A]:''})`+(sR?'':'. Этиология не установлена — требуется обследование'));
@@ -291,7 +293,11 @@ function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c
   if(c.sbp==null)add('Қон босими (уйда)','Измерение АД (в том числе домашнее)');
   // --- 5.8 тавсиялар ---
   const Rv=out.tavsiya;const TP=(u,r)=>Rv.push(L(u,r));const ketOn=ket>=1.5;
-  if(ckdM||(c.dm&&A&&A!=='A1')){
+  if(weakA){TP('Қон босими: диабетда <130/80 (ADA 2025)','Целевое АД при диабете — не выше 130/80 (ADA 2025)');
+    TP('Нефропротектив даво (иАПФ/сартан, иНГЛТ2, финеренон, ГПП-1) — альбуминурия тасдиқлангач ва eGFR маълум бўлгач ҳал қилинади','Нефропротективная терапия (иАПФ/БРА, иНГЛТ2, финеренон, агонист ГПП-1) — решается после подтверждения альбуминурии и определения рСКФ (KDIGO 2024)');
+    if(c.met&&egU!=null)TP(egU>=45?'Метформин — тўлиқ доза':egU>=30?'Метформин ≤1000 мг/кун':'Метформин — тўхтатилади',egU>=45?'Метформин — без коррекции дозы':egU>=30?'Метформин — не более 1000 мг/сут':'Метформин — отменить');
+    TP('Туз <5 г/кун','Поваренная соль <5 г/сут (натрий <2 г)');TP('НЯҚВ (диклофенак, ибупрофен, нимесулид) — йўқ','Избегать НПВС (диклофенак, ибупрофен, нимесулид)')}
+  else if(ckdM||(c.dm&&A&&A!=='A1')){
     TP('Қон босими: систолик <120 (KDIGO 2021), диабетда камида <130/80 (ADA 2025)','Целевое АД: систолическое <120 мм рт. ст. при переносимости (KDIGO 2021); при диабете не выше 130/80 (ADA 2025)');
     if((A==='A2'||A==='A3')&&(c.dm||c.htn||A==='A3')){if(c.preg)TP('иАПФ/сартан — ҲОМИЛАДОРЛИКДА МУМКИН ЭМАС','иАПФ/БРА ПРОТИВОПОКАЗАНЫ при беременности');else TP((c.ras?'иАПФ ёки сартан давом этсин — максимал дозагача':'иАПФ ёки сартан бошлаш (альбуминурия '+A+')')+'; 2–4 ҳафтада калий ва креатинин',(c.ras?'Продолжить иАПФ или БРА с титрацией до максимально переносимой дозы':'Блокада РААС: иАПФ или БРА (альбуминурия '+Ar+')')+'; контроль калия и креатинина через 2–4 нед (допустим прирост креатинина до 30%)'+((c.sbp||200)<105?'. Низкое АД — минимальные дозы':''))}
     if(c.dm&&!c.t1){if(c.preg)TP('иНГЛТ2 — ҳомиладорликда мумкин эмас','иНГЛТ2 противопоказаны при беременности');else if(ketOn)TP('иНГЛТ2 — ҲОЗИР ЁЗИЛМАЙДИ (кетонурия)','иНГЛТ2 — НЕ НАЗНАЧАТЬ до разрешения кетоза; после стабилизации гликемии — при рСКФ ≥20');else if(egU==null||egU>=20)TP(c.sglt?'иНГЛТ2 давом этсин':'иНГЛТ2 (эмпаглифлозин/дапаглифлозин 10 мг) — eGFR ≥20 (KDIGO 2022)',c.sglt?'Продолжить иНГЛТ2 (нефро- и кардиопротекция) до рСКФ <20 / начала диализа':'иНГЛТ2 (эмпаглифлозин 10 мг или дапаглифлозин 10 мг 1 р/сут) при рСКФ ≥20 — независимо от HbA1c (KDIGO 2022)')}
@@ -305,7 +311,7 @@ function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c
     TP('«Касал кун» қоидаси: қусиш, ич кетиш, иситмада иНГЛТ2, метформин, иАПФ/сартан, диуретик тўхтатилади','Правило «больного дня»: при рвоте, диарее, лихорадке временно прекратить иНГЛТ2, метформин, иАПФ/БРА, диуретики');
     if(egU!=null&&egU<60)TP('Дори дозалари eGFR бўйича','Коррекция доз лекарств по рСКФ (антибиотики, антикоагулянты, сахароснижающие)')}
   else if(A==='A1'&&egU!=null&&egU>=60){TP(c.dm?'Диабетда йилига 1 марта А/К ва eGFR':c.htn?'Гипертензияда йилига 1 марта':'Буйрак бўйича махсус даво керак эмас',c.dm?'Скрининг ХБП при диабете: ACR и рСКФ 1 раз в год (ADA 2025)':c.htn?'При артериальной гипертензии: ACR и рСКФ 1 раз в год':'Специального лечения не требуется. Профилактика: АД <130/80, нормальный вес, отказ от курения, без бесконтрольного приёма НПВС')}
-  if(ketOn&&c.dm)TP('Кетонурия: инсулин кечиктирилмайди; кетон 2 марта манфий бўлгунча метформин ва иНГЛТ2 йўқ','Кетоз: инсулинотерапия без отсрочки, регидратация; метформин и иНГЛТ2 — после двукратного отрицательного теста на кетоны');
+  if(ketOn&&c.dm)TP('Кетонурия: ўша куни қонда β-гидроксибутират ва КЩС; β-ГБ ≥1,5 ммоль/л ёки белгилар (кўнгил айниши, қусиш, қорин оғриғи) бўлса — инсулин кечиктирилмайди; кетон 2 марта манфий бўлгунча иНГЛТ2 йўқ','Кетонурия: в день обращения β-гидроксибутират крови и КЩС; при β-ГБ ≥1,5 ммоль/л или симптомах (тошнота, рвота, боль в животе) — инсулинотерапия без отсрочки; иНГЛТ2 — после двукратного отрицательного теста на кетоны');
   if(leuP&&bacP&&c.dysur&&!c.preg)TP('Цистит: нитрофурантоин 100 мг × 2, 5 кун ёки фосфомицин 3 г (EAU 2024)','Цистит: после забора посева — нитрофурантоин 100 мг 2 р/сут 5 дней (рСКФ ≥30) или фосфомицин 3 г однократно (EAU 2024)');
   // --- 5.9 формулалар (ҳисоб очиқ) ---
   const FM=out.formula;
@@ -444,10 +450,10 @@ async function word(R0){const X=window.docx;if(!X)throw new Error('docx');const 
   const run=(t,o={})=>new TextRun({text:String(t??''),bold:!!o.b,size:Math.round((o.size||9.5)*2),color:o.color,font:o.font||'Arial'});
   const Pg=(r,o={})=>new Paragraph({children:Array.isArray(r)?r:[run(r,o)],spacing:{before:(o.before||0)*20,after:(o.after??2)*20},alignment:o.center?AlignmentType.CENTER:o.right?AlignmentType.RIGHT:undefined});
   const H=t=>new Paragraph({children:[run(String(t).toUpperCase(),{b:true,size:9.5,color:'111111',font:'Arial'})],border:{bottom:{style:'single',size:6,color:'111111',space:1}},spacing:{before:180,after:60}});
-  const cell=(t,o={})=>new TableCell({children:[Pg([run(t,{b:o.b,size:o.size||9,color:o.color,font:o.font})],{after:0,center:o.center})],shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined});
+  const cell=(t,o={})=>new TableCell({children:[Pg([run(t,{b:o.b,size:o.size||9,color:o.color,font:o.font})],{after:0,center:o.center})],shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,rowSpan:o.rs||undefined,verticalAlign:o.rs?'center':undefined});
   const tbl=(rs,w)=>new Table({width:{size:w||100,type:WidthType.PERCENTAGE},rows:rs});const TR=a=>new TableRow({children:a});
   const BCW={ok:'111111',warn:'111111',bad:'111111',info:'333333'},MK={ok:'норма',warn:'отклонение',bad:'патология',info:'ожидаемо'};const cf={g:'E3F1DF',y:'FBF3CF',o:'F8DDBA',r:'F2C6C6'};const K=[];let n=0;const sec=t=>H((++n)+'. '+t);
-  K.push(tbl([TR([cell(Fl.nom,{b:true,size:15,color:'1F4D3A',font:'Arial',w:60}),cell('Заключение № '+no+' от '+new Date(R.at).toLocaleDateString('ru-RU'),{size:9,w:40})]),TR([cell(Fl.sub,{b:true,size:8,color:'1F4D3A'}),cell('')]),TR([cell(Fl.manzil+' · '+Fl.tel,{size:7.5}),cell('')])]));
+  K.push(tbl([TR([cell(Fl.nom,{b:true,size:15,color:'1F4D3A',font:'Arial',w:60}),cell('Заключение № '+no+' от '+new Date(R.at).toLocaleDateString('ru-RU'),{size:9,w:40,rs:3,center:true})]),TR([cell(Fl.sub,{b:true,size:8,color:'1F4D3A'})]),TR([cell(Fl.manzil+' · '+Fl.tel,{size:7.5})])]))/* 2.6: ўнгдаги бўш катаклар йўқ — рақам 3 қаторга бирлашган */;
   K.push(Pg('КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК',{b:true,size:14,center:true,before:6,font:'Arial'}));
   K.push(Pg('Расшифровка общего анализа мочи · расчёт СКФ и альбуминурии · стратификация риска по KDIGO 2024'+(Fl.dastur?' · '+Fl.dastur:''),{size:8.5,center:true}));
   const bmi=nf(P.weight)&&nf(P.height)?nf(P.weight)/Math.pow(nf(P.height)/100,2):null;
