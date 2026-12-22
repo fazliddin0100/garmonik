@@ -1,0 +1,17 @@
+f499b58266dace0258bb4c0a4a44d1ad  protocols.json
+0dad61d051dff2f28cbc3e839749104b  drugs.json
+40d9efc3df6f2196a818e95987ee289a  05_TEKSHIR.js
+913dc08711acfdaeaf96224a75e7cf68  anamnez.js
+a546539572e44a803c524a2fd17398e1  epikriz.js
+6fa2100a96f9c75adc2226f1fecec922  lab_panel.js
+2003197757292ced777671786c11ff69  lab_pdf.js
+da6361222177be63c2879ef0b482fbe8  memo.js
+57af3d665628ed1127b6ce734a189f0a  qabul.js
+2415bb5bb6f9dcb716f58fa89388b135  ru_word.js
+637862303eb4a2de980e2ef9e0aa9e4b  siydik.js
+bb21e1a41dc8a95255d8ce1da779c1ce  test_engine.js
+e9def210ab2f1fe6a2157828926444aa  tezkor_adapter.js
+c07a53322e1bb9291ad6646551503609  tezkor_engine.js
+9de1fef856cda640100e66826be287d4  tezkor_ui.js
+d8650c94525045abba901869a252a613  tiroid_usi.js
+30b6dcbefaf761766446591a92a7693a  validate.js
