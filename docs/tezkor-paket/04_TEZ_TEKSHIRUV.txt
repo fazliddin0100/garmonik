@@ -1,0 +1,21 @@
+=====================================================================
+  4.4 ЎРНАТИЛГАНИНИ 1 ДАҚИҚАДА ТЕКШИРИШ
+=====================================================================
+ ЭНГ ОСОНИ (шифокор учун): «⚡ Тезкор» → тепада «🔎 Ўрнатилганини текшириш» тугмаси →
+ 27 та ✅ ва «Ҳаммаси ўрнатилган». Тугманинг ўзи йўқ бўлса — 3.9 ўрнатилмаган.
+ 5.12.4 дан бошлаб ҲАР БИР ФАЙЛ алоҳида текширилади (protocols.json, drugs.json, memo.js, lab_pdf.js, lab_panel.js).
+ Битта файл эски қолса — ўша қатор ❌. Аралаш ўрнатиш (янги tezkor_ui.js + эски memo/protocols) — шикоятлар,
+ модуллар ва таҳлиллар ўқилмаслигининг энг кўп сабаби. Ўрнатгандан кейин Ctrl+F5 (кеш).
+ Охирги қатор — мавзу модуллари: жинсий заифлик/семизлик/диабет асоратлари модулини ОЧИБ, тугмани қайта босинг.
+ «0/5» чиқса — 07, 08, 09-йўриқномалардаги ЁРЛИҚ МАТНЛАРИ серверда қўйилмаган, Тезкор модулни ўқий олмайди.
+
+ ДАСТУРЧИ УЧУН (Console орқали):
+ 1. Дастурни очинг → Ctrl+F5 (кеш тозаланади).
+ 2. F12 → «Console» бўлими.
+ 3. Пастдаги битта қаторни тўлиқ нусхалаб, Console га қўйинг → Enter.
+    (Chrome «allow pasting» деса — allow pasting деб ёзинг, Enter, кейин яна қўйинг.)
+
+(()=>{const R=[],t=(n,ok)=>R.push((ok?'✅ ':'❌ ')+n);try{t('Версия 5.10',/^5\.(9|1\d)/.test(window.TEZKOR_VERSIYA||''));t('Протоколлар 31 та',(window.TEZ_P&&TEZ_P.protokollar||[]).length===31);t('Дорилар 169 та',(window.TEZ_D&&TEZ_D.dorilar||[]).length===169);t('Қанд даво зинапояси',typeof window.tezkorPlan==='function');t('Тезкор тугмаси',!!document.getElementById('tez')&&typeof tezkorOpen==='function');t('AI текшируви',typeof window.tezkorCheckAI==='function');t('Эслатма',typeof window.buildMemo==='function'&&typeof window.memoWord==='function');t('УЗИ (охирги)',!!(window.TiroidUSI&&TiroidUSI.state&&TiroidUSI.state.ait)&&!!document.getElementById('usiBtn'));t('Word УЗИ қатори',typeof window.usiWord==='function');t('Тайёр анамнез',!!window.ANAMNEZ);t('Лаборатория PDF (AI сиз)',!!window.LabPDF);t('PDF 15 бет',typeof readPdf==='function'&&/15/.test(String(readPdf)));t('Динамика',typeof window.tezkorDinamika==='function')}catch(e){R.push('❌ ХАТО: '+e.message)}console.log(R.join('\n'));return R.filter(x=>x.startsWith('❌')).length?'КАМЧИЛИК БОР':'ҲАММАСИ ЎРНАТИЛГАН'})()
+
+ Натижа: 18 та ✅ ва «ҲАММАСИ ЎРНАТИЛГАН».
+ ❌ бўлса — қаторда қайси қисм ўрнатилмагани ёзилган.
