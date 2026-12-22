@@ -281,6 +281,7 @@ export const config = {
     '/settings/:path*',
     '/taminot/:path*',
     '/reports/:path*',
+    '/tolovlar/:path*',
     '/doctor/:path*',
     '/labaratoriya/:path*',
     '/hamshiralar/:path*',
