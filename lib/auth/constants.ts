@@ -22,7 +22,7 @@ export const ADMIN_ONLY_PREFIXES = [
 ] as const;
 
 /** Admin yoki xodim kabineti */
-export const SHARED_STAFF_OR_ADMIN_PREFIXES = ['/reports'] as const;
+export const SHARED_STAFF_OR_ADMIN_PREFIXES = ['/reports', '/tolovlar'] as const;
 
 /** Marshrut guruhi → URL prefikslari */
 export const ROLE_ROUTE_PREFIXES = {
