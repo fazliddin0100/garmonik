@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ҳамшира — Анамнез · Гормоник Плюс</title>
+<script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js"></script>
+<style>
+:root{--brand:#1E6B52;--brand2:#E8F3EE;--line:#D5DDD9;--ink:#1B2420;--muted:#5E6B66;--red:#C62828;--amber:#B26A00;--bg:#F6F8F7}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 8px 0 0;color:var(--brand)}header .tabs{display:flex;gap:6px}
+header .tabs button{font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--brand);background:#fff;color:var(--brand)}header .tabs button.on{background:var(--brand);color:#fff}
+nav.steps{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}nav.steps a{font-size:13px;padding:4px 8px;border-radius:8px;background:var(--brand2);color:var(--brand);text-decoration:none}
+#red{display:none;position:sticky;top:56px;z-index:4;margin:8px 12px;padding:10px 14px;border-radius:10px;background:#FDECEC;border:2px solid var(--red);color:var(--red);font-size:16px}
+main{max-width:1100px;margin:0 auto;padding:8px 12px 80px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:10px}.card h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}.grid .w2,label.w2{grid-column:span 2}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px;margin:6px 0}
+.inp{font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;width:100%;color:var(--ink);background:#fff}.inp:focus{outline:none;border-color:var(--brand)}.inp.s{width:120px}
+.lbl{font-size:14px;color:var(--muted);margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ch{font-size:16px;min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.ch.on{background:var(--brand);border-color:var(--brand);color:#fff}.ch.big{min-width:120px;font-size:18px}.ch.sm{min-height:38px;font-size:15px;padding:6px 12px}.ch small{color:var(--muted)}.ch.on small{color:#dfe}
+.ch.d1.on{background:#4E9A7A;border-color:#4E9A7A}.ch.d2.on{background:var(--amber);border-color:var(--amber)}.ch.d3.on{background:var(--red);border-color:var(--red)}
+.ch.n-yoqoldi.on{background:#1E6B52}.ch.n-kamaydi.on{background:#4E9A7A;border-color:#4E9A7A}.ch.n-ozgarmadi.on{background:#888;border-color:#888}.ch.n-kuchaydi.on{background:var(--red);border-color:var(--red)}
+.ch.ghost{border-style:dashed}
+.grp{border-top:1px dashed var(--line);padding:10px 0}.grp:first-of-type{border-top:0}.gt{font-weight:600;margin-bottom:6px}
+.det{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 8px;padding:6px 8px;border-left:3px solid var(--brand);background:#FAFCFB;border-radius:6px}
+.dn{font-weight:600;min-width:180px}.dl{font-size:13px;color:var(--muted);margin:0 2px 0 8px}
+.qa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0F3F2}.qa>span{flex:1 1 260px}
+.og{width:100%;margin:6px 0 2px;display:flex;flex-direction:column;gap:6px}.og>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.inp.s2{width:280px}.eh{padding:10px 12px;border-radius:10px;background:#EEF4FB;border:1px solid #B9CCE6;color:#1F3B63;font-size:15px}
+.tabs2{gap:6px;margin-bottom:10px;position:sticky;top:58px;background:#fff;z-index:3;padding:6px 0}.asb{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.axt{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}.axt th,.axt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.axt th{background:var(--brand2)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.steps .st{flex:1 1 140px;font-size:15px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left}
+.steps .st span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#E3E8E6;font-weight:700}.steps .st.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}.steps .st.ok span{background:var(--brand);color:#fff}
+.sub{font-weight:700;font-size:17px;margin:18px 0 6px;color:var(--brand)}.sel{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 12px;border-radius:22px;background:#EAF4EF;border:1.5px solid var(--brand);font-weight:600}
+.mini{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--brand);background:#FAFCFB;border-radius:6px}.miss2{margin-top:14px;font-size:14px;color:#7A4500}.ch.warn.on{background:#B26A00;border-color:#B26A00}
+.miss a{color:#7A4500;font-weight:700}
+.ch.h-yoqoldi.on{background:#1E6B52}.ch.h-yaxshi.on{background:#4E9A7A;border-color:#4E9A7A}.ch.h-ozgarmadi.on{background:#888;border-color:#888}.ch.h-yomon.on{background:var(--red);border-color:var(--red)}
+.score{margin-top:8px;font-weight:600;color:var(--brand)}
+.dori{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.dh{display:flex;justify-content:space-between;align-items:center}.x{border:0;background:none;color:var(--red);font-size:15px;min-height:40px}
+.dsearch{margin:8px 0}.dlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.xl{display:inline-block;padding:6px 10px;border-radius:8px;background:#F1F3F2;color:var(--muted)}.xl.on{background:#FFF4E5;color:#8A4B00;font-weight:600}
+.miss{margin:12px 0;padding:10px 12px;border-radius:10px;background:#FFF4E5;border:1px solid #F0C27A;color:#7A4500;font-size:15px}.ok{margin:12px 0;color:var(--brand);font-weight:600}
+.act button{font-size:17px;min-height:50px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);cursor:pointer}
+.act button.pr{background:var(--brand);color:#fff}.act button[disabled]{opacity:.4;cursor:not-allowed}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--brand2);color:var(--brand)}
+.tmi{align-self:end;font-weight:700;color:var(--brand);padding-bottom:12px}.hint{color:var(--muted);font-size:14px;font-weight:400}
+.li{display:block;width:100%;text-align:left;font-size:16px;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+@media (max-width:640px){.grid .w2,label.w2{grid-column:span 1}nav.steps{display:none}}
+</style>
+</head>
+<body>
+<header><h1>🩺 Ҳамшира — Анамнез</h1>
+<div class="tabs"><button type="button" data-mode="qabul" class="on">Биринчи қабул</button><button type="button" data-mode="kuzatuv">Такрорий кўрик / чиқиш</button></div>
+</header>
+<div id="red"></div>
+<main id="app"></main>
+<script>/* Ҳамшира — Анамнез 4.0 (ихчам). Шикоятлар аъзолар бўйича; асорат баллари шикоятлардан ўзи ҳисобланади. */
+window.HM_DATA = {
+  // [калит, матн, жинс?]
+  guruh: [
+    { id: 'qand', t: 'Қанд', i: [['chanqash', 'Чанқаш, оғиз қуриши'], ['kop_siyish', 'Кўп сийиш'], ['tunda_siyish', 'Тунда 2+ марта сийиш'], ['holsizlik', 'Ҳолсизлик'], ['ozish', 'Озиш'], ['semirish', 'Семириш'], ['qichish', 'Тери қичишиши'], ['yara_sekin', 'Яра секин битади'], ['gipo', 'Қанд тушиш хуружлари (титраш, терлаш)']] },
+    { id: 'oyoq', t: 'Оёқ ва нервлар', i: [['kuyish', 'Оёқ куйиши'], ['sanchish', 'Санчиш, электр уриши'], ['uvishish', 'Увишиш'], ['sezmaslik', 'Оёқни сезмайди («пайпоқдек»)'], ['tunda_kuch', 'Оёқ оғриғи тунда кучаяди'], ['muvozanat', 'Юрганда чайқалади'], ['klaud', 'Юрганда болдир оғриб тўхтайди'], ['tun_ishemiya', 'Тунда оёқ оғрийди, осилтирса енгиллашади'], ['son_ogriq', 'Сонда кучли оғриқ, сон озиб кетган'], ['qol_uvish', 'Кечаси қўл бармоқлари увишади'], ['kuchsiz_oylab', 'Қўл-оёқ кучсизлиги ойлаб кучаймоқда']] },
+    { id: 'avt', t: 'Ички аъзолар нерви (автоном)', i: [['turganda', 'Турганда бош айланади, кўз қоронғилашади'], ['tez_toyish', 'Тез тўяди, ҳазм бўлмаган овқатни қусади'], ['tun_ich', 'Тунда ич кетиши'], ['qabziyat', 'Қабзият'], ['siydik_sust', 'Сийдик оқими суст, тўлиқ чиқмайди'], ['erektsiya', 'Эрекция сусайган', 'erkak'], ['terlamaydi', 'Оёқ терламайди, қуруқ ёрилади'], ['gipo_sezmaydi', 'Қанд тушганини сезмайди']] },
+    { id: 'yurak', t: 'Юрак, томир, босим', i: [['kokrak', 'Кўкрак оғриғи'], ['hansirash', 'Ҳансираш'], ['yotib_hansirash', 'Ётганда ҳансираш'], ['yurak_notekis', 'Юрак тез ёки нотекис уради'], ['oyoq_shish', 'Оёқда шиш'], ['bosh', 'Бош оғриғи, бош айланиши']] },
+    { id: 'buyrak', t: 'Буйрак', i: [['kopik', 'Кўпикли сийдик'], ['yuz_shish', 'Эрталаб юз шиши'], ['kongil', 'Кўнгил айниш, иштаҳа йўқ'], ['ammiak', 'Оғизда аммиак / темир таъми'], ['siydik_kam', 'Сийдик кескин камайган'], ['hiqichoq', 'Тўхтамас ҳиқичоқ']] },
+    { id: 'kuz', t: 'Кўз', i: [['xira', 'Хира кўриш'], ['dog', 'Кўз олдида доғ, тўр'], ['kor_tusatdan', 'Кўриш тўсатдан пасайди'], ['qovoq', 'Қовоқ тушиши, иккита кўриш']] },
+    { id: 'nevro', t: 'Мия ва руҳий ҳолат', i: [['insult', 'Тўсатдан юз / қўл кучсизлиги, нутқ бузилиши'], ['xotira', 'Хотира пасайиши'], ['uyqusiz', 'Уйқусизлик'], ['tushkun', 'Кайфият тушкун, ҳеч нарсага қизиқиш йўқ'], ['xavotir', 'Хавотир, ваҳима']] },
+    { id: 'boshqa', t: 'Бошқа', i: [['boyin', 'Бўйинда шиш'], ['qaltirash', 'Қалтираш, кўп терлаш'], ['sovuq', 'Совуққа чидамсиз, тери қуруқ'], ['soch', 'Соч тўкилиши'], ['hayz', 'Ҳайз бузилган', 'ayol'], ['infeksiya', 'Тез-тез сийдик инфекцияси / кандидоз'], ['yelka', 'Елка қотган / бармоқ «қулф» бўлади'], ['milk', 'Милк қонайди'], ['oshqozon', 'Ошқозон оғриғи, жиғилдон'], ['qusish', 'Қусиш'], ['qorin', 'Қорин оғриғи'], ['isitma', 'Иситма']] }
+  ],
+  daraja: [['1', 'Енгил'], ['2', 'Ўрта'], ['3', 'Кучли']],
+  muammo: [['qand', 'Қанд баланд'], ['oyoq', 'Оёқ оғриғи / увишиш'], ['yara', 'Оёқда яра'], ['bosim', 'Босим'], ['yurak', 'Юрак / ҳансираш'], ['buyrak', 'Буйрак / шиш'], ['kuz', 'Кўз'], ['holsizlik', 'Ҳолсизлик'], ['tiroid', 'Қалқонсимон без'], ['vazn', 'Вазн'], ['rejali', 'Режали курс']],
+  kasal: [['ag', 'Гипертония', 'Артериал гипертензия'], ['iyuk', 'Стенокардия / ИЮК', 'Ишемик юрак касаллиги'], ['infarkt', 'Инфаркт ўтказган', 'Инфаркт ўтказган'], ['insult', 'Инсульт ўтказган', 'Инсульт ўтказган'],
+    ['yurak_yet', 'Юрак етишмовчилиги', 'Юрак етишмовчилиги'], ['aritmiya', 'Ҳилпилловчи аритмия', 'Ҳилпилловчи аритмия'], ['gipotireoz', 'Гипотиреоз / АИТ', 'Гипотиреоз'], ['tireotoksikoz', 'Тиреотоксикоз', 'Тиреотоксикоз'],
+    ['gepatit', 'Гепатит B / C', 'Вирусли гепатит'], ['jigar_yog', 'Жигар ёғланиши', 'Жигар ёғланиши'], ['podagra', 'Подагра', 'Подагра'], ['oshqozon', 'Ошқозон яраси', 'Ошқозон яраси'], ['onko', 'Онкология', 'Онкологик касаллик'], ['amputatsiya', 'Ампутация бўлган', 'Ампутациядан кейинги ҳолат']],
+  dm_tur: [['1', '1-тур'], ['2', '2-тур'], ['lada', 'LADA'], ['pre', 'Предиабет'], ['nomalum', 'Тури номаълум'], ['yoq', 'Диабет йўқ']],
+  dm_davo: [['insulin', 'Инсулин'], ['tabletka', 'Таблетка'], ['glp1', 'Ҳафталик укол'], ['yoq', 'Даво олмайди']],
+  sabab: [['infeksiya', 'Шамоллаш / инфекция'], ['dori', 'Дорини ташлаган'], ['parhez', 'Парҳез бузилган'], ['stress', 'Стресс'], ['gormon', 'Гормон уколи'], ['nomalum', 'Номаълум']],
+  dori: [
+    ['Глюкофаж', 'қанд', ['500 мг', '850 мг', '1000 мг']], ['Глюкофаж Лонг', 'қанд', ['500 мг', '750 мг', '1000 мг']], ['Сиофор', 'қанд', ['500 мг', '850 мг', '1000 мг']], ['Метформин', 'қанд', ['500 мг', '850 мг', '1000 мг']],
+    ['Диабетон MR', 'қанд', ['30 мг', '60 мг']], ['Гликлазид', 'қанд', ['30 мг', '60 мг', '80 мг']], ['Амарил', 'қанд', ['1 мг', '2 мг', '3 мг', '4 мг']], ['Глимепирид', 'қанд', ['1 мг', '2 мг', '3 мг', '4 мг']],
+    ['Глибенкламид (Манинил)', 'қанд', ['3,5 мг', '5 мг']], ['Галвус', 'қанд', ['50 мг']], ['Галвус Мет', 'қанд', ['50/500', '50/850', '50/1000']], ['Янувия', 'қанд', ['50 мг', '100 мг']], ['Янумет', 'қанд', ['50/500', '50/1000']],
+    ['Форсига', 'қанд', ['5 мг', '10 мг']], ['Джардинс', 'қанд', ['10 мг', '25 мг']], ['Дапамет', 'қанд', ['5/1000']], ['Синджарди', 'қанд', ['12,5/1000']],
+    ['Оземпик', 'укол', ['0,25 мг', '0,5 мг', '1 мг', '2 мг']], ['Орсема', 'укол', ['0,25 мг', '0,5 мг', '1 мг']], ['Трулисити', 'укол', ['0,75 мг', '1,5 мг']], ['Мунжаро', 'укол', ['2,5 мг', '5 мг', '7,5 мг', '10 мг']],
+    ['Лантус', 'инсулин', []], ['Туджео', 'инсулин', []], ['Тресиба', 'инсулин', []], ['Левемир', 'инсулин', []], ['Базаглар', 'инсулин', []], ['Протафан', 'инсулин', []], ['Хумулин НПХ', 'инсулин', []],
+    ['Новорапид', 'инсулин', []], ['Хумалог', 'инсулин', []], ['Апидра', 'инсулин', []], ['Актрапид', 'инсулин', []], ['Хумулин Р', 'инсулин', []], ['Новомикс 30', 'инсулин', []], ['Хумалог Микс 25', 'инсулин', []],
+    ['Престариум', 'босим', ['2,5 мг', '5 мг', '10 мг']], ['Эналаприл', 'босим', ['5 мг', '10 мг', '20 мг']], ['Лизиноприл (Диротон)', 'босим', ['5 мг', '10 мг', '20 мг']], ['Каптоприл', 'босим', ['25 мг']],
+    ['Лозартан (Лориста, Лозап)', 'босим', ['25 мг', '50 мг', '100 мг']], ['Валсартан', 'босим', ['80 мг', '160 мг']], ['Амлодипин (Норваск)', 'босим', ['5 мг', '10 мг']], ['Амлесса', 'босим', ['4/5', '8/5', '8/10']],
+    ['Лортенза', 'босим', ['5/50', '5/100', '10/100']], ['Экватор', 'босим', ['10/5', '20/10']], ['Нолипрел А', 'босим', ['5/1,25', '10/2,5']], ['Индапамид (Арифон)', 'босим', ['1,5 мг', '2,5 мг']],
+    ['Торасемид (Диувер)', 'босим', ['5 мг', '10 мг']], ['Фуросемид', 'босим', ['40 мг']], ['Верошпирон', 'босим', ['25 мг', '50 мг']], ['Бисопролол (Конкор)', 'юрак', ['2,5 мг', '5 мг', '10 мг']],
+    ['Метопролол', 'юрак', ['25 мг', '50 мг']], ['Моксонидин (Физиотенз)', 'босим', ['0,2 мг', '0,4 мг']], ['Кардиомагнил', 'юрак', ['75 мг', '150 мг']], ['Клопидогрел', 'юрак', ['75 мг']],
+    ['Ксарелто', 'юрак', ['15 мг', '20 мг']], ['Эликвис', 'юрак', ['2,5 мг', '5 мг']], ['Варфарин', 'юрак', ['2,5 мг']], ['Нитроглицерин', 'юрак', []], ['Дигоксин', 'юрак', ['0,25 мг']],
+    ['Розувастатин (Крестор)', 'холестерин', ['10 мг', '20 мг', '40 мг']], ['Аторвастатин', 'холестерин', ['20 мг', '40 мг', '80 мг']],
+    ['Эутирокс', 'гормон', ['25 мкг', '50 мкг', '75 мкг', '88 мкг', '100 мкг', '112 мкг', '125 мкг', '150 мкг']], ['Тирозол', 'гормон', ['5 мг', '10 мг']], ['Преднизолон', 'гормон', ['5 мг']], ['Кортеф', 'гормон', ['10 мг']],
+    ['Мильгамма', 'асаб', []], ['Берлитион / Тиогамма', 'асаб', ['300 мг', '600 мг']], ['Габапентин', 'асаб', ['300 мг']], ['Лирика (прегабалин)', 'асаб', ['75 мг', '150 мг']], ['Дулоксетин', 'асаб', ['30 мг', '60 мг']],
+    ['Омепразол', 'ошқозон', ['20 мг']], ['Пантопразол', 'ошқозон', ['40 мг']], ['Аллопуринол', 'бошқа', ['100 мг', '300 мг']], ['Витамин D', 'бошқа', ['2000 МЕ', '5000 МЕ', '10 000 МЕ']], ['Диклофенак / Найз', 'оғриқ', []]],
+  marta: [['1', '1 марта'], ['2', '2 марта'], ['3', '3 марта'], ['h1', 'ҳафтада 1'], ['kerak', 'керак бўлганда']]
+};
+</script>
+<script>/* Ҳамшира — Анамнез 4.0 — ихчам, 5 қадам. alert/confirm/prompt йўқ. */
+(function () {
+  const D = window.HM_DATA, $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'hamshira_anamnez_v1', DRAFT = 'hamshira_qoralama_v4', VER = '4.1';
+  const bugun = () => { const d = new Date(); return d.toLocaleDateString('ru-RU') + ' ' + d.toTimeString().slice(0, 5) };
+  const yangi = () => ({ id: 'H' + Date.now().toString(36), ver: VER, sana: bugun(), p: {}, v: {}, muammo: [], muammo_matn: '', sh: {}, kok: {}, dm: { davo: [] }, ins: {}, am: { sabab: [] }, kas: {}, kas_boshqa: '', dori: [], dori_yoq: false,
+    allergiya: '', allergiya_matn: '', st: { teri: [] }, oyoq: { belgi: [] }, lab: {}, h: { oila: [] }, maqsad: '', izoh: '', hamshira: '' });
+  let S = yangi(), MODE = 'qabul', STEP = 1, CH = null, MSG = '';
+  try { const q = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (q && q.p) S = Object.assign(yangi(), q) } catch (e) { }
+  const store = { all() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch (e) { return [] } }, save(r) { try { const a = this.all().filter(x => x.id !== r.id); a.unshift(r); localStorage.setItem(KEY, JSON.stringify(a.slice(0, 300))); return true } catch (e) { return false } } };
+  const get = p => p.split('.').reduce((o, k) => o == null ? undefined : o[k], S), set = (p, v) => { const k = p.split('.'); let o = S; k.slice(0, -1).forEach(x => { if (o[x] == null) o[x] = {}; o = o[x] }); o[k[k.length - 1]] = v };
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.').replace(/\s/g, '')); return isNaN(n) ? null : n }, F = x => String(x).replace('.', ',');
+  const ALL = {}; D.guruh.forEach(g => g.i.forEach(([k, t]) => ALL[k] = t)); const nomi = k => ALL[k] || k;
+  const lb = (L, v) => (L.find(x => x[0] === v) || [, ''])[1];
+  const egfr = (cr, y, ayol) => { const sc = cr / 88.4, k = ayol ? 0.7 : 0.9, a = ayol ? -0.241 : -0.302; return Math.round(142 * Math.pow(Math.min(sc / k, 1), a) * Math.pow(Math.max(sc / k, 1), -1.2) * Math.pow(0.9938, y) * (ayol ? 1.012 : 1)) };
+  // ================= ҲИСОБ =================
+  function hisob() {
+    const v = S.v, H = {}, sh = k => !!S.sh[k], d = k => S.sh[k] ? +S.sh[k].d || 0 : 0, cnt = a => a.filter(Boolean).length;
+    H.yosh = num(S.p.yosh) || (num(S.p.byil) ? new Date().getFullYear() - num(S.p.byil) : null); H.ayol = S.p.jins === 'ayol'; H.erkak = S.p.jins === 'erkak';
+    H.tmi = num(v.vazn) && num(v.boy) ? Math.round(num(v.vazn) / Math.pow(num(v.boy) / 100, 2) * 10) / 10 : null;
+    H.dm = !!S.dm.tur && S.dm.tur !== 'yoq'; H.ins = S.dm.davo.includes('insulin');
+    H.oyoqKor = H.dm || D.guruh[1].i.some(([k]) => sh(k));
+    const sis = num(v.sis), dia = num(v.dia), pl = num(v.puls), q = num(v.qand), t = num(v.harorat), sp = num(v.spo2), ort = num(S.st.orto);
+    // ---- асоратлар ----
+    const A = [];
+    { const sim = cnt([sh('kuyish'), sh('sanchish'), sh('uvishish'), sh('sezmaslik'), sh('tunda_kuch'), sh('muvozanat')]);
+      const o = S.oyoq, ex = cnt([/past|yoq/.test(o.mono || ''), o.vib === 'yoq', /sus|yoq/.test(o.ref || ''), sh('sezmaslik')]);
+      if (ex >= 1 || sim >= 2) { const kichik = sh('kuyish') || sh('sanchish'), katta = /past|yoq/.test(o.mono || '') || o.vib === 'yoq' || sh('muvozanat') || sh('sezmaslik');
+        A.push({ o: 'Периферик нейропатия', n: `Дистал сенсомотор полинейропатия${ex >= 3 ? ', оғир' : ex === 2 ? ', ўрта' : ex === 1 ? ', енгил' : ' (текширув меъёрда — бошланғич)'}${kichik && katta ? ', аралаш' : kichik ? ', кичик толали' : katta ? ', катта толали' : ''}${(sh('kuyish') || sh('sanchish')) && (sh('tunda_kuch') || d('kuyish') >= 2 || d('sanchish') >= 2) ? ', оғриқли' : ''}`,
+          a: [o.mono ? 'монофиламент ' + lb([['norma', 'норма'], ['past', 'пасайган'], ['yoq', 'сезмайди']], o.mono) : '', o.vib ? 'камертон ' + (o.vib === 'yoq' ? 'сезмайди' : 'сезади') : '', o.ref && o.ref !== 'x' ? 'Ахилл ' + lb([['bor', 'норма'], ['sus', 'сусайган'], ['yoq', 'йўқ']], o.ref) : '', `симптомлар ${sim}/6`].filter(Boolean).join('; ') }) } }
+    { const av = [['кардиоваскуляр', sh('turganda') || (sis && ort && sis - ort >= 20)], ['гастроинтестинал', sh('tez_toyish') || sh('tun_ich')], ['урогенитал', sh('siydik_sust') || sh('erektsiya')], ['судомотор', sh('terlamaydi')], ['гипогликемияни сезмаслик', sh('gipo_sezmaydi')]].filter(x => x[1]).map(x => x[0]);
+      if (av.length) A.push({ o: 'Автоном нейропатия', n: 'Эҳтимол: ' + av.join(', '), a: sis && ort ? `ётиб ${sis} → тик ${ort}` : '' }) }
+    [['son_ogriq', 'Диабетик амиотрофия (проксимал нейропатия)'], ['qol_uvish', 'Карпал канал синдроми'], ['qovoq', 'Кўз ҳаракатлантирувчи нерв невропатияси — инсультни истисно'], ['kuchsiz_oylab', 'CIDP (аутоиммун полинейропатия) эҳтимоли — невролог, ЭНМГ']].forEach(([k, n]) => { if (sh(k)) A.push({ o: 'Фокал / атипик нейропатия', n, a: '' }) });
+    { const L = S.lab, cr = num(L.kreatinin); let e = num(L.egfr); if (!e && cr && H.yosh && S.p.jins) e = egfr(cr, H.yosh, H.ayol);
+      const G = e == null ? null : e >= 90 ? '1' : e >= 60 ? '2' : e >= 45 ? '3а' : e >= 30 ? '3б' : e >= 15 ? '4' : '5', ak = num(L.ak), Ak = ak == null ? null : ak < 3 ? '1' : ak <= 30 ? '2' : '3';
+      const ur = cnt([sh('kongil'), sh('ammiak'), sh('siydik_kam'), sh('hiqichoq'), sh('qichish') && (G === '4' || G === '5')]);
+      if (L.dializ && L.dializ !== 'yoq') A.push({ o: 'Нефропатия', n: 'СБК G5D — ' + lb([['gemo', 'гемодиализ'], ['perit', 'перитонеал диализ']], L.dializ), a: L.fistula ? 'фистула: ' + lb([['chap', 'чап қўлда'], ['ong', 'ўнг қўлда'], ['kat', 'катетер']], L.fistula) : '' });
+      else if (G || Ak || sh('kopik')) A.push({ o: 'Нефропатия', n: G ? `СБК G${G}${Ak ? ' A' + Ak : ''}` : Ak ? `Альбуминурия A${Ak}` : 'Таҳлил йўқ (кўпикли сийдик)', a: [e ? 'eGFR ' + e + (cr ? ` (креатинин ${cr}${L.sana ? ', ' + L.sana : ''})` : '') : '', ak != null ? 'А/К ' + F(ak) : '', ur >= 2 ? 'УРЕМИЯ белгилари' : ''].filter(Boolean).join('; ') });
+      H.G = G; H.e = e }
+    { const k = S.lab.kuz; if (k && k !== 'bilmaydi' && k !== 'yoq') A.push({ o: 'Ретинопатия', n: lb([['npdr', 'Нопролифератив ретинопатия'], ['ppdr', 'Пролифератив ретинопатия'], ['makula', 'Макулопатия (макуляр шиш)']], k), a: 'окулист хулосаси' });
+      else if ((!k || k === 'bilmaydi') && H.dm && (sh('xira') || sh('dog'))) A.push({ o: 'Ретинопатия', n: 'Кўз туби текширилмаган, кўриш бузилган', a: 'окулист шарт' }) }
+    { const fon = sh('tun_ishemiya') ? 'III' : sh('klaud') ? 'II' : null, o = S.oyoq; if (fon || /sus|yoq/.test(o.puls || '')) A.push({ o: 'Оёқ артериялари', n: fon ? 'Оёқ артериялари касаллиги, Фонтейн ' + fon : 'Оёқ артериялари касаллиги эҳтимоли', a: (/sus|yoq/.test(o.puls || '') ? 'оёқ пульси ' + (o.puls === 'yoq' ? 'йўқ' : 'сусайган') + '; ' : '') + 'ТБИ / допплер' }) }
+    { const o = S.oyoq, w = { yuzaki: '1', chuqur: '2', suyak: '3', gangrena: '4–5' }[o.yara]; if (w) A.push({ o: 'Диабетик товон', n: 'Яра, Вагнер ' + w, a: [o.joy, o.infek === 'bor' ? 'инфекция белгилари' : ''].filter(Boolean).join('; ') });
+      if ((o.belgi || []).includes('sharko')) A.push({ o: 'Диабетик товон', n: 'Шарко оёғи эҳтимоли (ўткир)', a: 'иссиқ, қизил, шишган, яра йўқ' });
+      if (o.mono) { const iw = (o.amput === 'bor' || S.kas.amputatsiya || w) ? 3 : cnt([/past|yoq/.test(o.mono), /sus|yoq/.test(o.puls || '') || sh('klaud'), (o.belgi || []).includes('def')]); A.push({ o: 'Оёқ хавфи (IWGDF)', n: ['0 — паст', '1 — ўрта', '2 — юқори', '3 — жуда юқори'][Math.min(iw, 3)], a: ['йилида 1 марта', '6–12 ойда', '3–6 ойда', '1–3 ойда'][Math.min(iw, 3)] + ' оёқ кўриги' }) } }
+    if (sh('kokrak')) { const k = S.kok, n = cnt([k.siq === 'ha', k.yur === 'ha', k.dam === 'ha']); A.push({ o: 'Юрак', n: n === 3 ? 'Типик стенокардия' : n === 2 ? 'Атипик стенокардия' : 'Ноангинал кўкрак оғриғи', a: `${n}/3 белги` }) }
+    if (cnt([sh('yotib_hansirash'), sh('oyoq_shish') || S.st.shish === 'oyoq', sh('hansirash'), S.st.ritm === 'notekis']) >= 3) A.push({ o: 'Юрак', n: 'Юрак етишмовчилиги белгилари', a: 'ЭКГ, ЭхоКГ' });
+    if (S.st.ritm === 'notekis') A.push({ o: 'Юрак', n: 'Нотекис пульс — аритмия эҳтимоли', a: 'ЭКГ' });
+    H.asorat = A;
+    // ---- қизил байроқлар ----
+    const R = [];
+    if (sis >= 180 || dia >= 110) R.push(`Босим ${v.sis}/${v.dia} — гипертоник криз`); if (sis && sis < 90) R.push(`Босим паст ${v.sis}/${v.dia || '—'}`);
+    if (pl && (pl > 120 || pl < 50)) R.push(`Пульс ${pl}`); if (sp && sp < 92) R.push(`Сатурация ${sp}%`); if (t >= 38.5) R.push(`Ҳарорат ${F(t)}°`);
+    if (q != null && q < 3.9) R.push(`Қанд ${F(q)} — ГИПОГЛИКЕМИЯ: дарҳол 3–4 бўлак қанд, 15 дақиқада қайта ўлчанг`);
+    if (q >= 20 || (q >= 14 && (sh('qusish') || sh('qorin') || S.st.aceton === 'bor' || S.st.nafas === 'chuqur'))) R.push(`Қанд ${F(q)} + ${S.st.aceton === 'bor' ? 'ацетон ҳиди' : 'қусиш/қорин оғриғи'} — кетоацидоз эҳтимоли`);
+    if (S.kok.tinch === 'ha') R.push('Кўкрак оғриғи тинч ҳолатда / 20 дақиқадан узоқ — инфаркт эҳтимоли');
+    if (sh('insult')) R.push('Инсульт белгилари — бошланган вақтни аниқланг');
+    if (sh('kor_tusatdan')) R.push('Кўриш тўсатдан пасайган');
+    if (sh('qovoq')) R.push('Тўсатдан қовоқ тушиши / иккита кўриш — инсультни истисно');
+    if (S.st.hush && S.st.hush !== 'aniq') R.push('Ҳуш бузилган — қандни дарҳол ўлчанг');
+    if (num(S.st.nafas_soni) >= 24) R.push(`Нафас ${S.st.nafas_soni}/дақ`);
+    if (sh('tun_ishemiya')) R.push('Тунги ишемик оғриқ — критик ишемия');
+    if (S.oyoq.yara && S.oyoq.yara !== 'yoq' && (S.oyoq.infek === 'bor' || t >= 38)) R.push('Оёқ яраси + инфекция');
+    if (S.oyoq.yara === 'suyak' || S.oyoq.yara === 'gangrena') R.push('Оёқда чуқур яра / гангрена');
+    if ((S.oyoq.belgi || []).includes('sharko')) R.push('Ўткир Шарко — оёқни юкдан ҳоли қилинг');
+    if (cnt([sh('siydik_kam'), sh('hiqichoq'), sh('ammiak')]) >= 2) R.push('Уремия белгилари');
+    H.qizil = R;
+    // ---- шифокор эътиборига (амалий) ----
+    const E = [];
+    if (S.ins.lipo === 'bor') E.push('Липогипертрофия — дозани оширишдан олдин укол жойини алмаштиринг');
+    if (S.ins.igna === 'kop') E.push('Игна алмаштирилмайди');
+    if (S.ins.saqlash === 'issiq') E.push('Инсулин иссиқда сақланган — янгисини олиш');
+    if (S.ins.joy === 'yoq') E.push('Укол жойи алмаштирилмайди');
+    if (S.dori.some(x => x.tashlagan) || S.am.sabab.includes('dori')) E.push('Дорини мунтазам қабул қилмайди / ташлаган — режа оддий бўлсин');
+    if (S.am.sabab.includes('infeksiya') || sh('infeksiya') || sh('milk')) E.push('Инфекция ўчоғини излаш (сийдик, оёқ, тиш, ўпка)');
+    if (sh('gipo_sezmaydi') || S.dm.gipo === 'ogir') E.push('Гипони сезмайди / оғир гипо — қанд мақсади юмшоқ');
+    if (H.dm && S.lab.kuz === 'bilmaydi') E.push('Окулист кўрмаган — кўз туби');
+    if (S.h.yolgiz === 'ha' && (S.h.oqiy === 'yoq' || H.yosh >= 70)) E.push('Ёлғиз ва кекса/ўқий олмайди — қариндош билан ўргатинг');
+    else if (S.h.oqiy === 'yoq') E.push('Ўқий олмайди — эслатмани расмли қилиб, қариндошга тушунтиринг');
+    if (S.h.pul === 'qiyin') E.push('Пул имкони кам — арзон режа');
+    if (S.st.akantoz === 'bor' || (S.st.teri || []).includes('akantoz')) E.push('Акантоз — инсулинорезистентлик');
+    { const n = cnt([sh('sovuq'), sh('qabziyat'), sh('holsizlik'), sh('semirish'), sh('xotira'), sh('soch'), pl && pl < 60]); if (n >= 4) E.push(`Гипотиреоз белгилари (${n}/7)`) }
+    { const n = cnt([sh('qaltirash'), sh('ozish'), sh('yurak_notekis') || pl > 100, sh('xavotir'), sh('boyin')]); if (n >= 3) E.push(`Тиреотоксикоз белгилари (${n}/5)`) }
+    if ((S.st.teri || []).includes('qoraygan') && sh('holsizlik') && sh('ozish')) E.push('Тери қорайиши + ҳолсизлик + озиш — буйрак усти етишмовчилиги?');
+    if ((S.st.teri || []).includes('striya')) E.push('Қизил-бинафша стриялар — Кушинг / стероид?');
+    if (S.dori.some(x => /глюкофаж|сиофор|метформин|галвус мет|янумет|дапамет|синджарди/i.test(x.nom)) && num(S.dm.yil) >= 4 && A.some(a => /нейропатия/.test(a.o))) E.push('Метформин 4+ йил + нейропатия — B12');
+    H.ehtimol = E;
+    H.xulosa = { ney: A.some(a => /нейропатия/.test(a.o)), tovon: A.some(a => /товон|IWGDF|артерия/.test(a.o)) && !A.some(a => a.n.startsWith('0 —')), yurak: A.some(a => a.o === 'Юрак') || ['iyuk', 'infarkt', 'insult'].some(k => S.kas[k]), buyrak: A.some(a => a.o === 'Нефропатия'), kuz: A.some(a => a.o === 'Ретинопатия'), shoshilinch: R.length > 0 };
+    return H
+  }
+  // ================= ТЕКШИРУВ (фақат зарурлари) =================
+  function etish(H) {
+    const E = [[], [], [], [], [], []], p = S.p, v = S.v;
+    if (!(p.fio || '').trim()) E[1].push('Ф.И.Ш.'); if (!p.jins) E[1].push('жинси'); if (!H.yosh) E[1].push('ёши'); if (!num(v.sis) || !num(v.dia)) E[1].push('босим'); if (!num(v.puls)) E[1].push('пульс'); if (!num(v.vazn)) E[1].push('вазн');
+    if (!S.dm.tur) E[1].push('диабет бор/йўқ'); if (H.dm && num(v.qand) == null) E[1].push('қанд (глюкометр)');
+    if (!S.muammo.length && !(S.muammo_matn || '').trim()) E[2].push('келиш сабаби'); Object.entries(S.sh).forEach(([k, o]) => { if (!o.d) E[2].push('даража: ' + nomi(k)) });
+    if (S.sh.kokrak && ['siq', 'yur', 'dam', 'tinch'].some(k => !S.kok[k])) E[2].push('кўкрак оғриғи саволлари');
+    if (!S.am.boshlanish) E[3].push('қачондан ёмонлашди'); if (H.dm) { if (num(S.dm.yil) == null) E[3].push('диабет неча йил'); if (!S.dm.davo.length) E[3].push('диабет даволаниши'); if (!S.dm.gipo) E[3].push('гипо'); }
+    if (H.ins) ['joy', 'igna', 'saqlash'].forEach(k => { if (!S.ins[k]) E[3].push('инсулин: ' + ({ joy: 'жой алмаштириш', igna: 'игна', saqlash: 'сақлаш' })[k]) });
+    if (!S.dori_yoq && !S.dori.length) E[3].push('дорилар (ёки «ичмайди»)'); S.dori.forEach((d, i) => { if (d.gr === 'инсулин' ? !num(d.birlik) : !d.doza) E[3].push(`${d.nom}: доза`); if (!d.marta) E[3].push(`${d.nom}: неча марта`) });
+    if (!S.allergiya) E[3].push('аллергия');
+    ['umumiy', 'hush', 'shish', 'ritm'].forEach(k => { if (!S.st[k]) E[4].push(({ umumiy: 'умумий ҳолат', hush: 'ҳуш', shish: 'шиш', ritm: 'пульс ритми' })[k]) }); if (H.dm && !S.st.aceton) E[4].push('ацетон ҳиди');
+    if (H.oyoqKor) { ['mono', 'vib', 'puls', 'yara'].forEach(k => { if (!S.oyoq[k]) E[4].push('оёқ: ' + ({ mono: 'монофиламент', vib: 'камертон', puls: 'пульс', yara: 'яра' })[k]) }); if (S.oyoq.yara && S.oyoq.yara !== 'yoq' && !S.oyoq.infek) E[4].push('оёқ: инфекция белгиси') }
+    if (H.ins && !S.ins.lipo) E[4].push('укол жойи (липогипертрофия)');
+    if (H.dm) { if (!S.lab.dializ) E[5].push('диализ'); if (!S.lab.kuz) E[5].push('окулист хулосаси') } if (S.lab.dializ && S.lab.dializ !== 'yoq' && !S.lab.fistula) E[5].push('фистула қўли');
+    if (!S.h.chekish) E[5].push('чекиш'); if (!S.h.yolgiz) E[5].push('ёлғиз яшайдими'); if (!S.h.oqiy) E[5].push('ўқий оладими'); if (H.ayol && H.yosh >= 15 && H.yosh <= 50 && !S.h.homila) E[5].push('ҳомиладорлик'); if (!(S.hamshira || '').trim()) E[5].push('ҳамшира Ф.И.Ш.');
+    return E
+  }
+  // ================= UI =================
+  const chip = (on, at, t, c = '') => `<button type="button" class="ch ${on ? 'on' : ''} ${c}" ${at}>${on ? '✓ ' : ''}${esc(t)}</button>`;
+  const bir = (path, o, c = '') => `<div class="row">${o.map(([v, t]) => chip(get(path) === v, `data-one="${path}" data-v="${v}"`, t, c)).join('')}</div>`;
+  const kop = (path, o, c = '') => `<div class="row">${o.map(([v, t]) => chip((get(path) || []).includes(v), `data-arr="${path}" data-v="${v}"`, t, c)).join('')}</div>`;
+  const inp = (path, ph, c = '', mode = '') => `<input class="inp ${c}" data-inp="${path}" value="${esc(get(path) ?? '')}" placeholder="${esc(ph)}" ${mode ? `inputmode="${mode}"` : ''} autocomplete="off">`;
+  const qa = (path, t, o) => `<div class="qa"><span>${t}</span>${bir(path, o, 'sm')}</div>`, HY = [['ha', 'Ҳа'], ['yoq', 'Йўқ']], YB = [['yoq', 'Йўқ'], ['bor', 'Бор']];
+  const STEPS = ['Бемор ва ўлчов', 'Шикоятлар', 'Касаллик ва дорилар', 'Ҳамшира кўриги', 'Таҳлил ва ҳаёт', 'Якун'];
+  function render() {
+    try { if (MODE === 'qabul') localStorage.setItem(DRAFT, JSON.stringify(S)) } catch (e) { }
+    const H = hisob(); $('#app').innerHTML = MODE === 'qabul' ? qabul(H) : kuzatuv(); bayroq(H)
+  }
+  function bayroq(H) { H = H || hisob(); const b = $('#red'); if (MODE === 'qabul' && H.qizil.length) { b.innerHTML = `<b>🔴 ШИФОКОРНИ ДАРҲОЛ ЧАҚИРИНГ</b>${H.qizil.map(x => `<div>• ${esc(x)}</div>`).join('')}`; b.style.display = 'block' } else b.style.display = 'none'; const t = $('#tmi'); if (t) t.textContent = H.tmi ? 'ТМИ ' + F(H.tmi) : '' }
+  function qabul(H) {
+    const E = etish(H);
+    const nav = `<div class="steps">${STEPS.map((t, i) => `<button type="button" class="st ${STEP === i + 1 ? 'on' : ''} ${i < 5 && !E[i + 1].length ? 'ok' : ''}" data-step="${i + 1}"><span>${i + 1}</span>${t}${i < 5 && !E[i + 1].length ? ' ✓' : ''}</button>`).join('')}</div>`;
+    let b = '';
+    if (STEP === 1) b = `<div class="grid"><label class="w2">Ф.И.Ш.${inp('p.fio', 'Фамилия Исм Отасининг исми', 'w2')}</label><label>Туғилган йили${inp('p.byil', '1968', '', 'numeric')}</label><label>Телефон${inp('p.tel', '+998', '', 'tel')}</label><label>Карта №${inp('p.karta', '№')}</label><label class="w2">Манзил${inp('p.manzil', 'туман, маҳалла', 'w2')}</label></div>
+      <div class="lbl">Жинси</div>${bir('p.jins', [['erkak', 'Эркак'], ['ayol', 'Аёл']], 'big')}
+      <div class="lbl">Қандли диабет</div>${bir('dm.tur', D.dm_tur)}
+      <div class="sub">Ўлчовлар</div><div class="grid">
+      <label>Босим (юқори)${inp('v.sis', '130', '', 'numeric')}</label><label>Босим (пастки)${inp('v.dia', '80', '', 'numeric')}</label><label>Пульс${inp('v.puls', '/дақ', '', 'numeric')}</label><label>Қанд (глюкометр)${inp('v.qand', 'ммоль/л', '', 'decimal')}</label>
+      <label>SpO2, %${inp('v.spo2', '98', '', 'numeric')}</label><label>Ҳарорат${inp('v.harorat', '36,6', '', 'decimal')}</label><label>Вазн, кг${inp('v.vazn', 'кг', '', 'decimal')}</label><label>Бўй, см${inp('v.boy', 'см', '', 'numeric')}</label><label>Бел, см${inp('v.bel', 'см', '', 'numeric')}</label><div class="tmi" id="tmi"></div></div>
+      <div class="lbl">Қанд қачон ўлчанди</div>${bir('v.qand_vaqt', [['och', 'Оч қоринга'], ['ovqat', 'Овқатдан кейин'], ['tasodif', 'Тасодифий']])}`;
+    if (STEP === 2) b = `<div class="lbl">Нима учун келди</div>${kop('muammo', D.muammo)}<label class="w2">Бемор сўзи билан${inp('muammo_matn', 'қисқа', 'w2')}</label>
+      <p class="hint">Шикоятни босинг → даражасини танланг. Йўқ шикоятга тегманг.</p>
+      ${D.guruh.map(g => { const it = g.i.filter(x => !x[2] || !S.p.jins || x[2] === S.p.jins); return `<div class="grp"><div class="gt">${g.t}</div><div class="row">${it.map(([k, t]) => S.sh[k] ? `<span class="sel">${esc(t)}: ${D.daraja.map(([v, tt]) => chip(S.sh[k].d === v, `data-shd="${k}" data-v="${v}"`, tt, 'sm d' + v)).join('')}<button type="button" class="x" data-sh="${k}">✕</button></span>` : chip(false, `data-sh="${k}"`, t)).join('')}</div>
+        ${g.id === 'yurak' && S.sh.kokrak ? `<div class="mini">${qa('kok.siq', 'Сиқувчи / босувчи оғриқ, тўш орқасида', HY)}${qa('kok.yur', 'Юрганда, зўриққанда пайдо бўлади', HY)}${qa('kok.dam', 'Дам олганда 5 дақиқада ўтади', HY)}${qa('kok.tinch', 'Тинч ҳолатда ёки 20 дақиқадан узоқ бўлганми', HY)}</div>` : ''}</div>` }).join('')}`;
+    if (STEP === 3) b = `<div class="sub">Ҳозирги ёмонлашув</div>${qa('am.boshlanish', 'Қачондан', [['kun', '1–3 кун'], ['hafta', '1–2 ҳафта'], ['oy', '1 ойдан кўп']])}<div class="lbl">Сабаби</div>${kop('am.sabab', D.sabab, 'sm')}
+      ${qa('am.yotish', 'Стационарда ётиши', [['0', 'Биринчи марта'], ['1', 'Йилига 1'], ['2', 'Йилига 2+']])}
+      ${H.dm ? `<div class="sub">Диабет</div><div class="grid"><label>Неча йилдан бери${inp('dm.yil', 'йил', '', 'decimal')}</label></div><div class="lbl">Даволаниши</div>${kop('dm.davo', D.dm_davo)}
+        ${qa('dm.olchash', 'Уйда қанд ўлчайди', [['har', 'Ҳар куни'], ['bazan', 'Баъзан'], ['yoq', 'Ўлчамайди']])}${qa('dm.gipo', 'Қанд тушиши (4 дан паст)', [['yoq', 'Йўқ'], ['bazan', 'Ойда 1–2'], ['kop', 'Ҳар ҳафта'], ['ogir', 'Оғир (ҳушдан кетган)']])}${qa('dm.dka', 'Кетоацидоз / кома бўлганми', YB)}
+        ${H.ins ? `<div class="mini"><b>Инсулин</b>${qa('ins.joy', 'Укол жойини алмаштириб турадими', [['ha', 'Ҳа'], ['yoq', 'Йўқ, бир жойга']])}${qa('ins.igna', 'Игнани алмаштиради', [['har', 'Ҳар уколда'], ['kun', 'Кунда'], ['kop', 'Ҳафталаб / ойлаб']])}${qa('ins.saqlash', 'Очилган инсулин', [['xona', 'Хонада / музлаткичда'], ['issiq', 'Иссиқда / офтобда']])}</div>` : ''}` : ''}
+      <div class="sub">Аввалдан касалликлари</div><div class="row">${D.kasal.map(([k, t]) => chip(!!S.kas[k], `data-tog="kas.${k}"`, t, 'sm')).join('')}</div>${inp('kas_boshqa', 'бошқа касаллик / операция', 'w2')}
+      <div class="sub">Ичадиган дорилари</div><div class="row">${chip(S.dori_yoq, 'data-tog="dori_yoq"', 'Дори ичмайди')}</div>
+      ${S.dori_yoq ? '' : `<input class="inp w2" id="dq" placeholder="Дори номи: глюк, лант, прест…" autocomplete="off"><div id="dlist" class="dlist"></div>
+      ${S.dori.map((d, i) => `<div class="dori"><b>${i + 1}. ${esc(d.nom)}</b> ${d.gr === 'инсулин' ? `<input class="inp s" data-dinp="${i}.birlik" value="${esc(d.birlik || '')}" placeholder="бирлик" inputmode="numeric">` : (d.dozalar || []).map(z => chip(d.doza === z, `data-dset="${i}.doza" data-v="${esc(z)}"`, z, 'sm')).join('') + `<input class="inp s" data-dinp="${i}.doza" value="${esc((d.dozalar || []).includes(d.doza) ? '' : d.doza || '')}" placeholder="бошқа">`}
+        <span class="dl">кунига</span>${D.marta.map(([v, t]) => chip(d.marta === v, `data-dset="${i}.marta" data-v="${v}"`, t, 'sm')).join('')} ${chip(!!d.tashlagan, `data-dtog="${i}"`, 'мунтазам қабул қилмайди', 'sm warn')} <button type="button" class="x" data-dx="${i}">✕</button></div>`).join('')}`}
+      <div class="lbl">Аллергия</div>${bir('allergiya', [['yoq', 'Йўқ'], ['bor', 'Бор']])}${S.allergiya === 'bor' ? inp('allergiya_matn', 'нимага', 'w2') : ''}`;
+    if (STEP === 4) b = `${qa('st.umumiy', 'Умумий ҳолат', [['yaxshi', 'Қониқарли'], ['orta', 'Ўрта'], ['ogir', 'Оғир']])}${qa('st.hush', 'Ҳуши', [['aniq', 'Аниқ'], ['karaxt', 'Карахт'], ['chalkash', 'Чалкаш']])}
+      <div class="lbl">Тери (борини белгиланг)</div>${kop('st.teri', [['rangpar', 'Рангпар'], ['sariq', 'Сариқ'], ['qoraygan', 'Қорайган'], ['quruq', 'Қуруқ'], ['akantoz', 'Бўйинда қора доғ (акантоз)'], ['striya', 'Қизил-бинафша стрия']], 'sm')}
+      ${qa('st.shish', 'Шиш', [['yoq', 'Йўқ'], ['oyoq', 'Оёқда'], ['yuz', 'Юзда'], ['umumiy', 'Умумий']])}${qa('st.ritm', 'Пульс ритми', [['tekis', 'Текис'], ['notekis', 'Нотекис']])}
+      ${qa('st.nafas', 'Нафас', [['oddiy', 'Одатий'], ['chuqur', 'Чуқур, шовқинли'], ['tez', 'Тез']])}${H.dm ? qa('st.aceton', 'Ацетон ҳиди', YB) : ''}
+      <div class="grid"><label>Нафас сони${inp('st.nafas_soni', '/дақ', '', 'numeric')}</label>${H.dm || H.yosh >= 60 ? `<label>Тик тургач 3 дақ. босим (юқори)${inp('st.orto', 'ётиб ўлчагандан кейин', '', 'numeric')}</label>` : ''}</div>
+      ${H.ins ? qa('ins.lipo', 'Укол жойида дўмбоқлик (қўл билан текширинг)', YB) : ''}
+      ${H.oyoqKor ? `<div class="sub">Оёқ текшируви</div>${qa('oyoq.mono', 'Монофиламент (оёқ тагида 3 нуқта)', [['norma', 'Сезади'], ['past', 'Пасайган'], ['yoq', 'Сезмайди']])}
+        ${qa('oyoq.vib', 'Камертон (бош бармоқ)', [['bor', 'Сезади'], ['yoq', 'Сезмайди']])}${qa('oyoq.ref', 'Ахилл рефлекси', [['bor', 'Бор'], ['sus', 'Сусайган'], ['yoq', 'Йўқ'], ['x', 'Қилинмади']])}
+        ${qa('oyoq.puls', 'Оёқ пульси', [['norma', 'Норма'], ['sus', 'Сусайган'], ['yoq', 'Йўқ']])}
+        <div class="lbl">Оёқда</div>${kop('oyoq.belgi', [['def', 'Деформация'], ['mozol', 'Мозол / ёриқ'], ['zamburug', 'Замбуруғ'], ['sharko', 'Иссиқ, қизил, шишган (яра йўқ)']], 'sm')}
+        ${qa('oyoq.yara', 'Яра', [['yoq', 'Йўқ'], ['yuzaki', 'Юзаки'], ['chuqur', 'Чуқур'], ['suyak', 'Суякгача / йиринг'], ['gangrena', 'Қорайган (гангрена)']])}
+        ${S.oyoq.yara && S.oyoq.yara !== 'yoq' ? `<div class="grid"><label>Жойи, ўлчами${inp('oyoq.joy', 'чап 1-бармоқ, 2×1 см')}</label></div>${qa('oyoq.infek', 'Инфекция белгиси (қизариш, йиринг, ҳид)', YB)}` : ''}${qa('oyoq.amput', 'Олдин ампутация', YB)}` : ''}`;
+    if (STEP === 5) b = `${H.dm ? `<div class="sub">Бемор қоғозидаги охирги таҳлиллар</div><div class="grid"><label>Креатинин, мкмоль/л${inp('lab.kreatinin', '', '', 'decimal')}</label><label>Сийдик А/К, мг/ммоль${inp('lab.ak', '', '', 'decimal')}</label><label>HbA1c, %${inp('v.hba1c', '', '', 'decimal')}</label><label>Таҳлил санаси${inp('lab.sana', 'ой.йил')}</label></div>
+        ${H.e ? `<div class="score">eGFR ≈ ${H.e} мл/дақ → СБК G${H.G}</div>` : ''}
+        ${qa('lab.dializ', 'Диализ', [['yoq', 'Йўқ'], ['gemo', 'Гемодиализ'], ['perit', 'Перитонеал']])}${S.lab.dializ && S.lab.dializ !== 'yoq' ? qa('lab.fistula', 'Фистула', [['chap', 'Чап қўлда'], ['ong', 'Ўнг қўлда'], ['kat', 'Катетер']]) + (/chap|ong/.test(S.lab.fistula || '') ? `<div class="miss">⚠ ${S.lab.fistula === 'chap' ? 'ЧАП' : 'ЎНГ'} ҚЎЛДА босим ўлчанмайди, игна санчилмайди</div>` : '') : ''}
+        ${qa('lab.kuz', 'Окулист хулосаси', [['yoq', 'Ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'Макуляр шиш'], ['bilmaydi', 'Билмайди / бормаган']])}` : ''}
+      <div class="sub">Ҳаёт</div><div class="lbl">Оилада</div>${kop('h.oila', [['dm', 'Диабет'], ['infarkt', 'Эрта инфаркт / инсульт'], ['tiroid', 'Қалқонсимон без'], ['yoq', 'Йўқ / билмайди']], 'sm')}
+      ${qa('h.chekish', 'Чекиш / носвой', [['yoq', 'Йўқ'], ['ha', 'Ҳа'], ['tashlagan', 'Ташлаган']])}${qa('h.alkogol', 'Алкоголь мунтазам', HY)}
+      ${qa('h.ovqat', 'Овқатда асосий хато', [['yoq', 'Йўқ'], ['non', 'Нон кўп'], ['shirin', 'Ширин ичимлик / ширинлик'], ['kech', 'Кечки кўп овқат']])}${qa('h.yurish', 'Кунига юриш', [['kam', 'Деярли юрмайди'], ['30', '30 дақ.гача'], ['kop', '30 дақ.дан кўп']])}
+      ${H.ayol ? qa('h.homila', 'Ҳомиладорлик', [['yoq', 'Йўқ'], ['bor', 'Ҳомиладор'], ['reja', 'Режа'], ['emizish', 'Эмизяпти'], ['meno', 'Менопауза']]) + qa('h.katta', '4 кг дан катта бола туққанми', HY) : ''}
+      ${qa('h.yolgiz', 'Ёлғиз яшайди', HY)}${qa('h.oqiy', 'Ўқий олади', [['ha', 'Ҳа'], ['yoq', 'Йўқ / қийналади']])}${qa('h.pul', 'Дорига пул', [['bor', 'Етарли'], ['qiyin', 'Қийин']])}
+      <label class="w2">Беморнинг асосий хоҳиши / қўрқуви${inp('maqsad', 'масалан: инсулиндан қўрқади, оёқ оғриғи кетсин', 'w2')}</label>`;
+    if (STEP === 6) { const all = E.slice(1).flat(), XL = [['ney', 'Нейропатия'], ['tovon', 'Товон / томир хавфи'], ['yurak', 'Юрак'], ['buyrak', 'Буйрак'], ['kuz', 'Кўз'], ['shoshilinch', 'Шошилинч']];
+      b = `<div class="row">${XL.map(([k, t]) => `<span class="xl ${H.xulosa[k] ? 'on' : ''}">${H.xulosa[k] ? '☑' : '☐'} ${t}</span>`).join('')}</div>
+      ${H.asorat.length ? `<table class="axt"><tr><th>Асорат</th><th>Натижа</th><th>Асос</th></tr>${H.asorat.map(r => `<tr><td>${esc(r.o)}</td><td><b>${esc(r.n)}</b></td><td>${esc(r.a)}</td></tr>`).join('')}</table>` : ''}
+      ${H.ehtimol.length ? `<div class="eh"><b>Шифокор эътиборига:</b>${H.ehtimol.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>` : ''}
+      <label class="w2">Ҳамшира изоҳи${inp('izoh', '', 'w2')}</label><label>Ҳамшира Ф.И.Ш.${inp('hamshira', '')}</label>
+      ${all.length ? `<div class="miss"><b>Тўлдирилмаган:</b> ${E.map((x, i) => x.length ? `<a href="#" data-step="${i}">${i}-қадам</a>: ${x.map(esc).join(', ')}` : '').filter(Boolean).join(' · ')}</div>` : '<div class="ok">✓ Ҳаммаси тўлдирилган</div>'}
+      <div class="row act"><button type="button" class="pr" data-act="word" ${all.length ? 'disabled' : ''}>📄 Word — қабул листи</button><button type="button" class="pr" data-act="yubor" ${all.length ? 'disabled' : ''}>📤 Шифокорга юбориш</button><button type="button" data-act="yangi">＋ Янги бемор</button></div>` }
+    return `${nav}<section class="card"><h2>${STEP}. ${STEPS[STEP - 1]}</h2>${b}${STEP < 6 ? `<div class="miss2">${E[STEP].length ? 'Етишмайди: ' + E[STEP].map(esc).join(', ') : '✓ Бу қадам тўлдирилди'}</div><div class="row act">${STEP > 1 ? '<button type="button" data-step="' + (STEP - 1) + '">← Олдинги</button>' : ''}<button type="button" class="pr" data-step="${STEP + 1}">Кейинги →</button></div>` : ''}${MSG ? `<div class="msg">${MSG}</div>` : ''}</section>`
+  }
+  // ================= ТАКРОРИЙ КЎРИК (чиқиш, 3 ой, 6 ой, 1 йил) — бемор базаси =================
+  const BKEY = 'hamshira_bemorlar_v1';
+  const bem = { all() { try { return JSON.parse(localStorage.getItem(BKEY) || '[]') } catch (e) { return [] } }, put(a) { try { localStorage.setItem(BKEY, JSON.stringify(a.slice(0, 500))); return true } catch (e) { return false } },
+    pid: s => ((s.p.karta || '').trim() ? 'k:' + s.p.karta.trim() : 'f:' + (s.p.fio || '').trim().toLowerCase().replace(/\s+/g, ' ') + '|' + (s.p.byil || '')),
+    qabul(s) { const a = this.all(), id = this.pid(s); let r = a.find(x => x.pid === id); if (!r) { r = { pid: id, visits: [] }; a.unshift(r) } r.p = s.p; r.baseline = JSON.parse(JSON.stringify(s)); return this.put(a) },
+    visit(pid, v) { const a = this.all(), r = a.find(x => x.pid === pid); if (!r) return false; r.visits = (r.visits || []).filter(x => x.id !== v.id).concat([JSON.parse(JSON.stringify(v))]); return this.put(a) } };
+  const sanaD = s => { const m = String(s || '').match(/(\d{2})\.(\d{2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null }, oyFarq = (a, b) => a && b ? (b - a) / 2629800000 : null;
+  const withS = (x, fn) => { const o = S; S = x; try { return fn() } finally { S = o } };
+  const TUR = [['chiqish', 'Чиқишда'], ['3oy', '3 ойдан кейин'], ['6oy', '6 ойдан кейин'], ['1yil', '1 йилдан кейин'], ['boshqa', 'Бошқа сабаб билан']];
+  const HOL = [['yoqoldi', 'Йўқолди'], ['yaxshi', 'Яхшиланди'], ['ozgarmadi', 'Ўзгармади'], ['yomon', 'Ёмонлашди']];
+  const SAV = [['muntazam', 'Дориларни мунтазам ичдими'], ['ozgardi', 'Дорилар ўзгардими (бошқа шифокор ёки ўзи)'], ['yotdi', 'Бу орада касал бўлиб ётдими / шошилинч чақирдими'], ['gipo', 'Қанд тушиши бўлдими'], ['yara', 'Оёқда янги яра, ёриқ, қизариш'], ['tashxis', 'Янги ташхис қўйилдими']];
+  // муаммолар: асосий кўрикдаги шикоятлар + амалий муаммолар + кейинги кўрикларда қўшилганлар
+  function muammolar(r) {
+    const b = r.baseline, L = [];
+    Object.entries(b.sh || {}).forEach(([k, o]) => L.push({ k, t: nomi(k), d0: o.d, src: 'sh' }));
+    if (b.oyoq && b.oyoq.yara && b.oyoq.yara !== 'yoq') L.push({ k: 'f_yara', t: 'Оёқдаги яра', src: 'f' });
+    if (b.ins && b.ins.lipo === 'bor') L.push({ k: 'f_lipo', t: 'Укол жойида липогипертрофия', src: 'f' });
+    if ((b.dori || []).some(x => x.tashlagan) || (b.am && (b.am.sabab || []).includes('dori'))) L.push({ k: 'f_dori', t: 'Дорини мунтазам қабул қилмаслик', src: 'f' });
+    if (b.dm && /kop|ogir/.test(b.dm.gipo || '')) L.push({ k: 'f_gipo', t: 'Тез-тез қанд тушиши', src: 'f' });
+    (r.visits || []).forEach(v => Object.entries(v.yangi || {}).forEach(([k, o]) => { if (!L.some(x => x.k === k)) L.push({ k, t: nomi(k), d0: o.d, src: 'sh', qachon: v.sana }) }));
+    // охирги ҳолати
+    L.forEach(x => { x.tarix = []; (r.visits || []).forEach(v => { if (v.hol && v.hol[x.k]) x.tarix.push({ s: v.sana, h: v.hol[x.k] }); if (v.yangi && v.yangi[x.k] && x.qachon !== v.sana) x.tarix.push({ s: v.sana, h: 'qaytdi', d: v.yangi[x.k].d }) }); const o = x.tarix[x.tarix.length - 1]; x.oxirgi = o ? o.h : null });
+    return L
+  }
+  function muddat(r) {   // муддати келган текширувлар
+    const b = r.baseline; if (!b.dm || !b.dm.tur || b.dm.tur === 'yoq') return [];
+    const H0 = withS(b, () => hisob()), bugunD = new Date(), R = [];
+    const oxirgi = (k, b0) => { let d = b0; (r.visits || []).forEach(v => { if ((v.tek && v.tek[k] != null && v.tek[k] !== '') || (k === 'hba1c' && v.v && num(v.v.hba1c))) d = sanaD(v.sana) }); return d };
+    const bugunQildi = k => CH && CH.v && CH.v.tek && ((CH.v.tek[k] != null && CH.v.tek[k] !== '') || (k === 'hba1c' && num(CH.v.v.hba1c)));
+    const iw = (H0.asorat.find(a => a.o === 'Оёқ хавфи (IWGDF)') || { n: '1' }).n[0], oyM = { 0: 12, 1: 6, 2: 3, 3: 1 }[iw] || 6;
+    const G = H0.G, krM = G === '4' || G === '5' ? 3 : /3/.test(G || '') ? 6 : 12, kuzM = /npdr|ppdr|makula/.test(b.lab && b.lab.kuz || '') ? 6 : 12;
+    [['mono', 'Оёқ текшируви (монофиламент, камертон, пульс)', b.oyoq && b.oyoq.mono ? sanaD(b.sana) : null, oyM], ['hba1c', 'HbA1c', b.v && b.v.hba1c ? sanaD(b.sana) : null, 3],
+      ['kreatinin', 'Креатинин ва сийдикда А/К', b.lab && b.lab.kreatinin ? (sanaD('01.' + (b.lab.sana || '').replace(/^(\d{1,2})\.(\d{4})$/, (m, a, c) => String(a).padStart(2, '0') + '.' + c)) || sanaD(b.sana)) : null, krM],
+      ['kuz', 'Окулист (кўз туби)', b.lab && b.lab.kuz && b.lab.kuz !== 'bilmaydi' ? sanaD(b.sana) : null, kuzM]].forEach(([k, t, b0, m]) => {
+      const d = oxirgi(k, b0), f = oyFarq(d, bugunD); if (!d || f >= m - 0.5) R.push({ k, t, sabab: d ? `охиргиси ${Math.round(f)} ой олдин (ҳар ${m} ойда)` : 'ҳали қилинмаган', bugun: bugunQildi(k) }) });
+    return R
+  }
+  const vYangi = (r, tur) => ({ id: 'V' + Date.now().toString(36), sana: bugun(), tur: tur || '', muammo: [], muammo_matn: '', v: {}, hol: {}, yangi: {}, sav: {}, dori_ozg: '', tashxis_matn: '', tek: {}, izoh: '', hamshira: '' });
+  let KQ = '', KY = false;
+  function kuzatuv() {
+    if (!CH) { const L = bem.all().filter(x => !KQ || (x.p.fio || '').toLowerCase().includes(KQ.toLowerCase()) || (x.p.karta || '').includes(KQ)).slice(0, 40);
+      return `<section class="card"><h2>Такрорий кўрик — беморни танланг</h2><input class="inp w2" id="kq" value="${esc(KQ)}" placeholder="Ф.И.Ш. ёки карта №">
+        <div>${L.length ? L.map(x => `<button type="button" class="li" data-kpick="${esc(x.pid)}"><b>${esc(x.p.fio || '—')}</b> · ${esc(x.p.byil || '')} · биринчи қабул ${esc((x.baseline.sana || '').slice(0, 10))} · кўриклар: ${(x.visits || []).length}${x.visits && x.visits.length ? ' (охирги ' + esc(x.visits[x.visits.length - 1].sana.slice(0, 10)) + ')' : ''}</button>`).join('') : '<p class="hint">Бемор топилмади. Аввал «Биринчи қабул»ни тўлдиринг (бир марта).</p>'}</div>
+        <div class="lbl">ёки сервердан / бошқа планшетдан олинган файл</div><input type="file" id="kf" accept=".json">${MSG ? `<div class="msg">${MSG}</div>` : ''}</section>` }
+    const r = CH.r, v = CH.v, b = r.baseline, M = muammolar(r), faol = M.filter(x => x.oxirgi !== 'yoqoldi' || x.tarix.some(t => t.h === 'qaytdi' && t.s === v.sana)), DUE = muddat(r);
+    const H0 = withS(b, () => hisob()), E = [];
+    if (!v.tur) E.push('кўрик тури'); if (!v.muammo.length && !(v.muammo_matn || '').trim()) E.push('ҳозирги муаммо'); if (!num(v.v.sis) || !num(v.v.dia)) E.push('босим'); if (!num(v.v.puls)) E.push('пульс');
+    faol.forEach(x => { if (!v.hol[x.k]) E.push(x.t) }); Object.entries(v.yangi).forEach(([k, o]) => { if (!o.d) E.push('даража: ' + nomi(k)) }); SAV.forEach(([k, t]) => { if (!v.sav[k]) E.push(t.toLowerCase()) });
+    if (v.sav.ozgardi === 'ha' && !(v.dori_ozg || '').trim()) E.push('қайси дори ўзгарди'); if (v.sav.tashxis === 'ha' && !(v.tashxis_matn || '').trim()) E.push('янги ташхис'); if (!(v.hamshira || '').trim()) E.push('ҳамшира');
+    const prev = (r.visits || []).filter(x => x.id !== v.id), oldin = prev.length ? prev[prev.length - 1] : { sana: b.sana, v: b.v };
+    return `<section class="card"><h2>${esc(r.p.fio)} <span class="hint">${esc(r.p.byil || '')} · биринчи қабул ${esc(b.sana.slice(0, 10))} · олдинги кўрик ${esc(oldin.sana.slice(0, 10))}</span></h2>
+      ${H0.asorat.length ? `<div class="eh"><b>Ташхис ва асоратлар (биринчи қабулдан):</b> ${H0.asorat.map(a => esc(/IWGDF/.test(a.o) ? 'оёқ хавфи ' + a.n : a.n)).join('; ')}</div>` : ''}
+      <div class="sub">1. Кўрик тури</div>${TUR.map(([k, t]) => chip(v.tur === k, `data-kv="tur" data-v="${k}"`, t)).join(' ')}
+      <div class="sub">2. Ҳозир нима билан келди</div><div class="row">${D.muammo.map(([k, t]) => chip(v.muammo.includes(k), `data-karr="muammo" data-v="${k}"`, t, 'sm')).join('')}</div><input class="inp w2" data-kinp="muammo_matn" value="${esc(v.muammo_matn)}" placeholder="бемор сўзи билан: масалан, 1 ҳафтадан бери оёқ яна куйяпти">
+      <div class="sub">3. Ўлчовлар</div><div class="grid">${[['sis', 'Босим юқори'], ['dia', 'Босим пастки'], ['puls', 'Пульс'], ['qand', 'Қанд'], ['vazn', 'Вазн'], ['hba1c', 'HbA1c (бўлса)']].map(([k, t]) => `<label>${t} <span class="hint">олдин: ${esc(oldin.v && oldin.v[k] || '—')}</span><input class="inp" data-kinp="v.${k}" value="${esc(v.v[k] || '')}" inputmode="decimal"></label>`).join('')}</div>
+      <div class="sub">4. Олдинги муаммолар — ҳозир қандай?</div>
+      ${faol.length ? faol.map(x => `<div class="qa"><span><b>${esc(x.t)}</b> <span class="hint">${x.d0 ? 'бошида: ' + lb(D.daraja, x.d0).toLowerCase() : ''}${x.oxirgi ? ' · охирги: ' + esc(lb(HOL, x.oxirgi) || 'қайтган').toLowerCase() : ''}</span></span><div class="row">${HOL.map(([h, t]) => chip(v.hol[x.k] === h, `data-khol="${x.k}" data-v="${h}"`, t, 'sm h-' + h)).join('')}</div></div>`).join('') : '<p class="hint">Олдинги муаммолар йўқ ёки ҳаммаси йўқолган.</p>'}
+      <div class="sub">5. Янги шикоят пайдо бўлдими?</div>${chip(KY, 'data-kyangi="1"', KY ? 'Рўйхатни ёпиш' : '＋ Янги шикоят қўшиш')}
+      ${Object.keys(v.yangi).length ? `<div class="row" style="margin-top:6px">${Object.keys(v.yangi).map(k => `<span class="sel">${esc(nomi(k))}: ${D.daraja.map(([d, t]) => chip(v.yangi[k].d === d, `data-kyd="${k}" data-v="${d}"`, t, 'sm d' + d)).join('')}<button type="button" class="x" data-ky="${k}">✕</button></span>`).join('')}</div>` : ''}
+      ${KY ? D.guruh.map(g => `<div class="grp"><div class="gt">${g.t}</div><div class="row">${g.i.filter(i => !i[2] || i[2] === r.p.jins).filter(([k]) => !faol.some(f => f.k === k) && !v.yangi[k]).map(([k, t]) => chip(false, `data-ky="${k}"`, t, 'sm')).join('')}</div></div>`).join('') : ''}
+      <div class="sub">6. Қисқа саволлар</div>${SAV.map(([k, t]) => `<div class="qa"><span>${t}</span><div class="row">${[['ha', 'Ҳа'], ['yoq', 'Йўқ']].map(([x, tt]) => chip(v.sav[k] === x, `data-ksav="${k}" data-v="${x}"`, tt, 'sm')).join('')}</div></div>${k === 'ozgardi' && v.sav.ozgardi === 'ha' ? `<input class="inp w2" data-kinp="dori_ozg" value="${esc(v.dori_ozg)}" placeholder="қайси дори, қандай ўзгарди">` : ''}${k === 'tashxis' && v.sav.tashxis === 'ha' ? `<input class="inp w2" data-kinp="tashxis_matn" value="${esc(v.tashxis_matn)}" placeholder="қандай ташхис, қаерда">` : ''}`).join('')}
+      ${DUE.length ? `<div class="sub">7. Муддати келган текширувлар</div>${DUE.map(d => `<div class="qa"><span><b>${esc(d.t)}</b> <span class="hint">${esc(d.sabab)}</span></span>${d.k === 'mono' ? `<div class="row">${[['norma', 'Сезади'], ['past', 'Пасайган'], ['yoq', 'Сезмайди']].map(([x, t]) => chip(v.tek.mono === x, `data-ktek="mono" data-v="${x}"`, t, 'sm')).join('')}</div>` : d.k === 'kuz' ? `<div class="row">${[['yoq', 'Ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'Макуляр шиш']].map(([x, t]) => chip(v.tek.kuz === x, `data-ktek="kuz" data-v="${x}"`, t, 'sm')).join('')}</div>` : d.k === 'hba1c' ? `<span class="hint">${d.bugun ? '✓ бугун киритилди' : '3-бўлимдаги HbA1c майдонига ёзинг'}</span>` : `<input class="inp s" data-kinp="tek.${d.k}" value="${esc(v.tek[d.k] || '')}" placeholder="натижа" inputmode="decimal">`}</div>`).join('')}<p class="hint">Бугун қилинмаса — бўш қолдиринг, Word да «муддати келган» деб чиқади.</p>` : ''}
+      <label class="w2">Изоҳ<input class="inp w2" data-kinp="izoh" value="${esc(v.izoh)}"></label><label>Ҳамшира<input class="inp" data-kinp="hamshira" value="${esc(v.hamshira)}"></label>
+      ${E.length ? `<div class="miss">Етишмайди: ${E.map(esc).join(', ')}</div>` : '<div class="ok">✓ Тўлдирилган</div>'}
+      <div class="row act"><button type="button" class="pr" data-act="kword" ${E.length ? 'disabled' : ''}>📄 Word — динамика</button><button type="button" class="pr" data-act="kyubor" ${E.length ? 'disabled' : ''}>📤 Шифокорга юбориш</button><button type="button" data-act="korqaga">← Рўйхат</button></div>${MSG ? `<div class="msg">${MSG}</div>` : ''}</section>`
+  }
+  function kPayload() {
+    const r = CH.r, v = CH.v, b = r.baseline, M = muammolar(r), H0 = withS(b, () => hisob()), B = withS(b, () => matnlar(H0)), T = [];
+    T.push(`Такрорий кўрик (${lb(TUR, v.tur).toLowerCase()}), биринчи қабул ${b.sana.slice(0, 10)}.`);
+    T.push('Келиш сабаби: ' + (v.muammo.map(k => lb(D.muammo, k)).concat((v.muammo_matn || '').trim() ? [v.muammo_matn.trim()] : []).join('; ') || '—') + '.');
+    const qol = M.filter(x => v.hol[x.k] && v.hol[x.k] !== 'yoqoldi'), yangi = Object.entries(v.yangi);
+    const shk = qol.filter(x => x.src === 'sh').map(x => `${x.t.toLowerCase()} (${lb(HOL, v.hol[x.k]).toLowerCase()})`).concat(yangi.map(([k, o]) => `${nomi(k).toLowerCase()} (янги, ${lb(D.daraja, o.d).toLowerCase()})`));
+    if (shk.length) T.push('Шикоятлар: ' + shk.join(', ') + '.');
+    const yoq = M.filter(x => v.hol[x.k] === 'yoqoldi'); if (yoq.length) T.push('Йўқолган шикоятлар: ' + yoq.map(x => x.t.toLowerCase()).join(', ') + '.');
+    const f = qol.filter(x => x.src === 'f'); if (f.length) T.push('Муаммолар: ' + f.map(x => `${x.t.toLowerCase()} — ${lb(HOL, v.hol[x.k]).toLowerCase()}`).join('; ') + '.');
+    B.T.filter(t => /^(Тасдиқланган ташхис|Диабет:)/.test(t)).forEach(t => T.push(t + ((v.tashxis_matn || '').trim() && /^Тасдиқланган/.test(t) ? '' : '')));
+    if ((v.tashxis_matn || '').trim()) T.push('Янги ташхис (бошқа жойда): ' + v.tashxis_matn.trim() + '.');
+    T.push((B.T.find(t => /^Ҳозир ичаётган дорилари/.test(t)) || '') + (v.sav.ozgardi === 'ha' ? ' Ўзгариш: ' + v.dori_ozg.trim() + '.' : '') + (v.sav.muntazam === 'yoq' ? ' Дориларни мунтазам ичмаган.' : ''));
+    if (v.sav.gipo === 'ha') T.push('Кўриклар орасида қанд тушиши бўлган.'); if (v.sav.yotdi === 'ha') T.push('Кўриклар орасида касал бўлиб ётган / шошилинч ёрдам.'); if (v.sav.yara === 'ha') T.push('Оёқда янги яра / ёриқ / қизариш.');
+    const ob = []; const vv = v.v; if (num(vv.sis)) ob.push(`АҚБ ${vv.sis}/${vv.dia}`); if (num(vv.puls)) ob.push('пульс ' + vv.puls); if (num(vv.qand) != null) ob.push('қанд ' + F(vv.qand)); if (num(vv.vazn)) ob.push('вазн ' + F(vv.vazn) + ' кг');
+    if (v.tek.mono) ob.push('Монофиламент: ' + lb([['norma', 'сезади'], ['past', 'пасайган'], ['yoq', 'сезмайди']], v.tek.mono));
+    const modul = {}; if (v.tek.mono) modul['Монофиламент 10 г'] = lb([['norma', 'Сезади'], ['past', 'Пасайган'], ['yoq', 'Сезмайди']], v.tek.mono); if (v.tek.kuz) modul['Кўз туби натижаси'] = lb([['yoq', 'Ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'Макуляр шиш']], v.tek.kuz);
+    const form = { name: r.p.fio, sex: r.p.jins === 'erkak' ? 'эркак' : 'аёл', byear: r.p.byil || '', weight: vv.vazn || '', height: b.v.boy || '', bp: num(vv.sis) ? `${vv.sis}/${vv.dia}` : '', pulse: vv.puls || '', hba1c: vv.hba1c || '', cr: vv.kreatinin || v.tek.kreatinin || '', allergy: b.allergiya === 'bor' ? b.allergiya_matn : 'йўқ', dmtype: ({ 1: '1-тур', 2: '2-тур', lada: 'LADA', pre: 'Предиабет' })[b.dm.tur] || '',
+      complaint: T.filter(Boolean).join('\n'), objective: ob.join('; '), anamnez: 'Муддати келган текширувлар: ' + (muddat(r).map(d => d.t + (v.tek[d.k] ? ' — ' + v.tek[d.k] : ' — қилинмади')).join('; ') || 'йўқ') + '.' };
+    return { tur: 'hamshira_kuzatuv', ver: VER, id: v.id, pid: r.pid, sana: v.sana, hamshira: v.hamshira, bemor: { fio: r.p.fio, karta: r.p.karta }, form, modul, holat: v.hol, yangi: v.yangi, xom: JSON.parse(JSON.stringify(v)) }
+  }
+  // ================= МАТН / PAYLOAD =================
+  const shM = k => `${nomi(k).toLowerCase()} (${lb(D.daraja, S.sh[k].d).toLowerCase() || '—'})`;
+  const doriM = d => `${d.nom}${d.gr === 'инсулин' ? ' ' + (d.birlik || '?') + ' бирлик' : d.doza ? ' ' + d.doza : ''} ${d.marta === 'h1' ? 'ҳафтада 1 марта' : d.marta === 'kerak' ? 'керак бўлганда' : 'кунига ' + lb(D.marta, d.marta)}${d.tashlagan ? ' — мунтазам қабул қилмайди' : ''}`;
+  function matnlar(H) {
+    const dmT = lb(D.dm_tur, S.dm.tur), kas = D.kasal.filter(x => S.kas[x[0]]).map(x => x[2]);
+    if (H.dm) kas.unshift(dmT === 'Предиабет' ? 'Предиабет' : `${dmT} қандли диабет${num(S.dm.yil) != null ? ' (' + F(S.dm.yil) + ' йил)' : ''}`);
+    if (S.lab.dializ && S.lab.dializ !== 'yoq') kas.push('Сурункали буйрак касаллиги G5D (диализда)');
+    if (S.lab.kuz === 'npdr') kas.push('Диабетик нопролифератив ретинопатия'); if (S.lab.kuz === 'ppdr') kas.push('Диабетик пролифератив ретинопатия'); if (S.lab.kuz === 'makula') kas.push('Диабетик макулопатия');
+    if ((S.kas_boshqa || '').trim()) kas.push(S.kas_boshqa.trim());
+    const T = [], muam = S.muammo.map(k => lb(D.muammo, k)).concat((S.muammo_matn || '').trim() ? [S.muammo_matn.trim()] : []);
+    T.push('Келиш сабаби: ' + (muam.join('; ') || '—') + '.');
+    if (Object.keys(S.sh).length) T.push('Шикоятлар: ' + Object.keys(S.sh).map(shM).join(', ') + '.');
+    if (S.sh.kokrak) T.push('Кўкрак оғриғи: ' + [S.kok.siq === 'ha' ? 'сиқувчи' : '', S.kok.yur === 'ha' ? 'зўриққанда' : '', S.kok.dam === 'ha' ? 'дамда ўтади' : '', S.kok.tinch === 'ha' ? 'тинч ҳолатда / 20 дақиқадан узоқ ҳам бўлган' : ''].filter(Boolean).join(', ') + '.');
+    const am = []; if (S.am.boshlanish) am.push('ёмонлашув ' + lb([['kun', '1–3 кун'], ['hafta', '1–2 ҳафта'], ['oy', '1 ойдан кўп']], S.am.boshlanish) + 'дан бери'); if (S.am.sabab.length) am.push('сабаби: ' + S.am.sabab.map(k => lb(D.sabab, k).toLowerCase()).join(', ')); if (S.am.yotish) am.push('стационарда ' + lb([['0', 'биринчи марта'], ['1', 'йилига 1 марта'], ['2', 'йилига 2+ марта']], S.am.yotish));
+    if (am.length) T.push('Касаллик тарихи: ' + am.join('; ') + '.');
+    if (H.dm) T.push(`Диабет: ${dmT}${num(S.dm.yil) != null ? ', ' + F(S.dm.yil) + ' йил' : ''}; даво: ${S.dm.davo.map(k => lb(D.dm_davo, k).toLowerCase()).join(', ') || '—'}; уйда ўлчаш: ${lb([['har', 'ҳар куни'], ['bazan', 'баъзан'], ['yoq', 'ўлчамайди']], S.dm.olchash) || '—'}; қанд тушиши: ${lb([['yoq', 'йўқ'], ['bazan', 'ойда 1–2 марта'], ['kop', 'ҳар ҳафта'], ['ogir', 'оғир эпизодлар']], S.dm.gipo) || '—'}${S.dm.dka === 'bor' ? '; кетоацидоз бўлган' : ''}.`);
+    if (kas.length) T.push('Тасдиқланган ташхис: ' + kas.join('; ') + '.');
+    T.push(S.dori_yoq ? 'Ҳозир ичаётган дорилари: йўқ.' : 'Ҳозир ичаётган дорилари: ' + S.dori.map(doriM).join('; ') + '.');
+    { const pos = H.asorat.filter(r => /нейропатия|артерия|товон|Юрак/.test(r.o) && !/^0 —/.test(r.n)); if (pos.length) T.push('Ҳамшира скрининги: ' + pos.map(r => r.n).join('; ') + '.') }
+    const ob = [], st = S.st; if (st.umumiy) ob.push('умумий ҳолати ' + lb([['yaxshi', 'қониқарли'], ['orta', 'ўрта'], ['ogir', 'оғир']], st.umumiy)); if (st.hush) ob.push('ҳуши ' + lb([['aniq', 'аниқ'], ['karaxt', 'карахт'], ['chalkash', 'чалкаш']], st.hush));
+    if ((st.teri || []).length) ob.push('тери: ' + st.teri.map(k => lb([['rangpar', 'рангпар'], ['sariq', 'сариқ'], ['qoraygan', 'қорайган'], ['quruq', 'қуруқ'], ['akantoz', 'акантоз'], ['striya', 'қизил-бинафша стриялар']], k)).join(', '));
+    if (st.shish && st.shish !== 'yoq') ob.push(lb([['oyoq', 'оёқда шиш'], ['yuz', 'юзда шиш'], ['umumiy', 'умумий шиш']], st.shish)); if (st.ritm) ob.push('пульс ' + (st.ritm === 'tekis' ? 'текис' : 'нотекис'));
+    if (st.nafas && st.nafas !== 'oddiy') ob.push('нафас ' + (st.nafas === 'chuqur' ? 'чуқур, шовқинли' : 'тез')); if (num(st.nafas_soni)) ob.push('нафас сони ' + st.nafas_soni); if (st.aceton === 'bor') ob.push('ацетон ҳиди');
+    const v = S.v; if (num(v.sis)) ob.push(`АҚБ ${v.sis}/${v.dia}`); if (num(st.orto)) ob.push(`тик тургач ${st.orto}`); if (num(v.puls)) ob.push('пульс ' + v.puls); if (num(v.spo2)) ob.push('SpO2 ' + v.spo2 + '%'); if (num(v.harorat)) ob.push('t ' + F(v.harorat));
+    if (num(v.qand) != null) ob.push(`қанд ${F(v.qand)}${v.qand_vaqt === 'och' ? ' (оч қоринга)' : v.qand_vaqt === 'ovqat' ? ' (овқатдан кейин)' : ''}`); if (H.tmi) ob.push(`вазн ${F(v.vazn)} кг, бўй ${v.boy} см, ТМИ ${F(H.tmi)}`); if (num(v.bel)) ob.push('бел ' + v.bel + ' см');
+    const o = S.oyoq; if (o.mono) ob.push('Монофиламент: ' + lb([['norma', 'сезади'], ['past', 'пасайган'], ['yoq', 'сезмайди']], o.mono)); if (o.vib) ob.push('камертон: ' + (o.vib === 'yoq' ? 'сезмайди' : 'сезади')); if (o.ref && o.ref !== 'x') ob.push('Ахилл рефлекси: ' + lb([['bor', 'бор'], ['sus', 'сусайган'], ['yoq', 'йўқ']], o.ref));
+    if (o.puls) ob.push('оёқ пульси: ' + lb([['norma', 'норма'], ['sus', 'сусайган'], ['yoq', 'йўқ']], o.puls)); if ((o.belgi || []).length) ob.push('оёқда: ' + o.belgi.map(k => lb([['def', 'деформация'], ['mozol', 'мозол/ёриқ'], ['zamburug', 'замбуруғ'], ['sharko', 'иссиқ, қизил, шиш (Шарко?)']], k)).join(', '));
+    if (o.yara && o.yara !== 'yoq') ob.push(`оёқда яра (${lb([['yuzaki', 'юзаки'], ['chuqur', 'чуқур'], ['suyak', 'суякгача/йиринг'], ['gangrena', 'гангрена']], o.yara)}${o.joy ? ', ' + o.joy : ''}${o.infek === 'bor' ? ', инфекция белгилари' : ''})`);
+    if (S.ins.lipo === 'bor') ob.push('укол жойида липогипертрофия');
+    const h = S.h, hy = []; if (h.oila && h.oila.length) hy.push('оилада: ' + h.oila.map(k => lb([['dm', 'диабет'], ['infarkt', 'эрта инфаркт/инсульт'], ['tiroid', 'қалқонсимон без'], ['yoq', 'йўқ/билмайди']], k)).join(', '));
+    if (h.chekish) hy.push('чекиш: ' + lb([['yoq', 'йўқ'], ['ha', 'чекади / носвой'], ['tashlagan', 'ташлаган']], h.chekish)); if (h.alkogol === 'ha') hy.push('алкоголь мунтазам'); if (h.ovqat && h.ovqat !== 'yoq') hy.push('овқатда хато: ' + lb([['non', 'нон кўп'], ['shirin', 'ширинлик'], ['kech', 'кечки кўп овқат']], h.ovqat));
+    if (h.yurish) hy.push('юриш: ' + lb([['kam', 'деярли юрмайди'], ['30', '30 дақ.гача'], ['kop', '30 дақ.дан кўп']], h.yurish)); if (h.homila && h.homila !== 'yoq') hy.push(lb([['bor', 'ҳомиладор'], ['reja', 'ҳомиладорлик режаси'], ['emizish', 'эмизяпти'], ['meno', 'менопауза']], h.homila)); if (h.katta === 'ha') hy.push('4 кг дан катта бола');
+    if (h.yolgiz === 'ha') hy.push('ёлғиз яшайди'); if (h.oqiy === 'yoq') hy.push('ўқишга қийналади'); if (h.pul === 'qiyin') hy.push('дорига пул қийин'); if (H.ins) hy.push('инсулин: жойни ' + (S.ins.joy === 'ha' ? 'алмаштиради' : 'алмаштирмайди') + ', игна ' + lb([['har', 'ҳар уколда'], ['kun', 'кунда'], ['kop', 'ҳафталаб/ойлаб']], S.ins.igna) + ', ' + (S.ins.saqlash === 'issiq' ? 'иссиқда сақланган' : 'тўғри сақланади'));
+    const L = S.lab, lab = []; if (num(L.kreatinin)) lab.push(`креатинин ${L.kreatinin}${L.sana ? ' (' + L.sana + ')' : ''}${H.e ? ', eGFR≈' + H.e : ''}`); if (num(L.ak)) lab.push('А/К ' + F(L.ak)); if (L.dializ && L.dializ !== 'yoq') lab.push('диализ' + (L.fistula ? ', фистула ' + lb([['chap', 'чап қўлда'], ['ong', 'ўнг қўлда'], ['kat', 'катетер']], L.fistula) : ''));
+    if (L.kuz) lab.push('окулист: ' + lb([['yoq', 'ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'макуляр шиш'], ['bilmaydi', 'бормаган']], L.kuz));
+    return { T, ob, hy, lab, kas }
+  }
+  function payload() {
+    const H = hisob(), M = matnlar(H), v = S.v;
+    const form = { name: S.p.fio, sex: S.p.jins === 'erkak' ? 'эркак' : S.p.jins === 'ayol' ? 'аёл' : '', byear: S.p.byil || '', age: H.yosh ? String(H.yosh) : '', weight: v.vazn || '', height: v.boy || '', waist: v.bel || '', bp: num(v.sis) ? `${v.sis}/${v.dia}` : '', pulse: v.puls || '', glu: v.qand_vaqt === 'och' ? (v.qand || '') : '', hba1c: v.hba1c || '',
+      allergy: S.allergiya === 'bor' ? S.allergiya_matn : S.allergiya === 'yoq' ? 'йўқ' : '', dmtype: ({ 1: '1-тур', 2: '2-тур', lada: 'LADA', pre: 'Предиабет' })[S.dm.tur] || '', complaint: M.T.join('\n'), objective: M.ob.join('; '),
+      anamnez: [M.hy.length ? 'Ҳаёт: ' + M.hy.join('; ') + '.' : '', M.lab.length ? 'Олдинги таҳлиллар: ' + M.lab.join('; ') + '.' : '', (S.maqsad || '').trim() ? 'Бемор хоҳиши: ' + S.maqsad.trim() + '.' : '', H.ehtimol.length ? 'Шифокор эътиборига: ' + H.ehtimol.join('; ') + '.' : '', H.asorat.length ? 'Асоратлар скрининги: ' + H.asorat.map(r => `${r.o} — ${r.n}${r.a ? ' (' + r.a + ')' : ''}`).join('; ') + '.' : ''].filter(Boolean).join('\n') };
+    const modul = {}, o = S.oyoq;
+    if (o.mono) modul['Монофиламент 10 г'] = lb([['norma', 'Сезади'], ['past', 'Пасайган'], ['yoq', 'Сезмайди']], o.mono); if (o.vib) modul['Вибрация 128 Гц'] = o.vib === 'yoq' ? 'Сезмайди' : 'Норма'; if (o.puls) modul['Оёқ пульси (товон, тўпиқ)'] = lb([['norma', 'Норма'], ['sus', 'Сусайган'], ['yoq', 'Йўқ']], o.puls);
+    if (o.yara) modul['Ҳозир яра'] = o.yara === 'yoq' ? 'Йўқ' : 'Бор'; if (o.infek) modul['Ярада инфекция белгилари'] = o.infek === 'bor' ? 'Бор' : 'Йўқ'; if (o.amput) modul['Олдин яра / ампутация'] = o.amput === 'bor' ? 'Бор' : 'Йўқ'; modul['Оёқ деформацияси'] = (o.belgi || []).includes('def') ? 'Бор' : 'Йўқ';
+    if (S.lab.kuz && S.lab.kuz !== 'bilmaydi') modul['Кўз туби натижаси'] = lb([['yoq', 'Ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'Макуляр шиш']], S.lab.kuz); if (num(S.lab.ak)) modul['А/К 1, мг/ммоль'] = S.lab.ak;
+    return { tur: 'hamshira_qabul', ver: VER, id: S.id, sana: S.sana, hamshira: S.hamshira, bemor: { fio: S.p.fio, tel: S.p.tel, karta: S.p.karta }, form, modul, asorat: H.asorat, xulosa: H.xulosa, qizil: H.qizil, ehtimol: H.ehtimol, xom: JSON.parse(JSON.stringify(S)) }
+  }
+  // ================= WORD =================
+  async function saqla(fn, blob) { try { if (window.claude && typeof window.claude.use === 'function') { const dl = await window.claude.use('downloads'); if (dl) { await dl.save({ filename: fn, data: blob }); return true } } } catch (e) { if (e && e.code === 'declined') return false }
+    const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true }
+  function word(kind) {
+    if (!window.docx) { MSG = '⚠ Word кутубхонаси юкланмади (интернет)'; render(); return }
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, ShadingType } = window.docx;
+    const R = (t, o = {}) => new TextRun({ text: String(t), font: 'Times New Roman', size: o.s || 22, bold: !!o.b, color: o.c }), P = (r, o = {}) => new Paragraph({ children: Array.isArray(r) ? r : [R(r, o)], alignment: o.al, spacing: { after: o.after ?? 50, before: o.before ?? 0 } });
+    const bd = { style: BorderStyle.SINGLE, size: 4, color: '888888' }, B = { top: bd, bottom: bd, left: bd, right: bd };
+    const C = (x, w, o = {}) => new TableCell({ children: (Array.isArray(x) ? x : [x]).map(y => typeof y === 'string' ? P(y, o) : y), width: { size: w, type: WidthType.PERCENTAGE }, borders: B, shading: o.sh ? { type: ShadingType.CLEAR, color: 'auto', fill: o.sh } : undefined, margins: { top: 30, bottom: 30, left: 70, right: 70 } });
+    const TB = rows => new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } }), H2 = t => P([R(t, { b: true, s: 24 })], { before: 140 }), HD = (cols, w) => new TableRow({ children: cols.map((t, i) => C(t, w[i], { b: true, sh: 'EEF5F1' })) });
+    const ch = [], A = kind === 'kuzatuv' ? CH.r.baseline : S, yosh = A.p.byil ? new Date().getFullYear() - A.p.byil : '—';
+    ch.push(P([R('«ГОРМОНИК ПЛЮС» клиникаси', { b: true, s: 20, c: '1E6B52' })], { al: AlignmentType.CENTER, after: 0 }));
+    let fn;
+    if (kind !== 'kuzatuv') {
+      const H = hisob(), M = matnlar(H), v = S.v; fn = `Qabul_listi_${(S.p.fio || 'bemor').split(' ')[0]}_${S.sana.slice(0, 10)}.docx`;
+      ch.push(P([R('Қабул листи (ҳамшира анамнези)', { b: true, s: 28 })], { al: AlignmentType.CENTER, after: 100 }));
+      ch.push(TB([new TableRow({ children: [C([P([R('Ф.И.Ш.: ', { b: true }), R(S.p.fio || '')])], 60), C([P([R('Сана: ', { b: true }), R(S.sana)])], 40)] }),
+        new TableRow({ children: [C([P([R('Жинси: ', { b: true }), R(S.p.jins === 'erkak' ? 'эркак' : 'аёл'), R('   Ёши: ', { b: true }), R(String(yosh))])], 60), C([P([R('Тел: ', { b: true }), R(S.p.tel || '—'), R('   Карта: ', { b: true }), R(S.p.karta || '—')])], 40)] })]));
+      ch.push(TB([HD(['Босим', 'Пульс', 'SpO2', 't°', 'Қанд', 'Вазн / ТМИ', 'Бел'], [14, 12, 12, 12, 18, 20, 12]), new TableRow({ children: [num(v.sis) ? v.sis + '/' + v.dia + (num(S.st.orto) ? ' (тик: ' + S.st.orto + ')' : '') : '—', v.puls || '—', v.spo2 ? v.spo2 + '%' : '—', v.harorat ? F(v.harorat) : '—', num(v.qand) != null ? F(v.qand) + (v.qand_vaqt === 'och' ? ' оч' : '') : '—', H.tmi ? `${F(v.vazn)} кг / ${F(H.tmi)}` : (v.vazn || '—'), v.bel || '—'].map((t, i) => C(String(t), [14, 12, 12, 12, 18, 20, 12][i])) })]));
+      ch.push(H2('Келиш сабаби')); ch.push(P(M.T[0].replace('Келиш сабаби: ', '')));
+      ch.push(H2('Шикоятлар'));
+      ch.push(TB([HD(['Бўлим', 'Шикоят (даражаси)'], [26, 74])].concat(D.guruh.map(g => { const k = g.i.filter(([x]) => S.sh[x]); return new TableRow({ children: [C(g.t, 26, { b: true }), C(k.length ? k.map(([x, t]) => `${t} — ${lb(D.daraja, S.sh[x].d).toLowerCase()}`).join('; ') : '—', 74)] }) }))));
+      M.T.slice(2).forEach(t => { const i = t.indexOf(': '); ch.push(P([R(t.slice(0, i + 1) + ' ', { b: true }), R(t.slice(i + 2))])) });
+      if (!S.dori_yoq && S.dori.length) { ch.push(H2('Дорилари')); ch.push(TB([HD(['№', 'Дори', 'Доза', 'Неча марта'], [6, 40, 22, 32])].concat(S.dori.map((d, i) => new TableRow({ children: [String(i + 1), d.nom + (d.tashlagan ? ' (мунтазам қабул қилмайди)' : ''), d.gr === 'инсулин' ? (d.birlik || '?') + ' бирлик' : d.doza || '—', d.marta === 'h1' ? 'ҳафтада 1' : d.marta === 'kerak' ? 'керак бўлганда' : 'кунига ' + lb(D.marta, d.marta)].map((t, j) => C(t, [6, 40, 22, 32][j])) }))))) }
+      ch.push(P([R('Аллергия: ', { b: true }), R(S.allergiya === 'bor' ? S.allergiya_matn : 'йўқ')], { before: 60 }));
+      ch.push(H2('Ҳамшира кўриги')); ch.push(P(M.ob.join('; ') + '.'));
+      if (M.lab.length) ch.push(P([R('Олдинги таҳлиллар: ', { b: true }), R(M.lab.join('; ') + '.')]));
+      if (M.hy.length) ch.push(P([R('Ҳаёт: ', { b: true }), R(M.hy.join('; ') + '.')]));
+      if ((S.maqsad || '').trim()) ch.push(P([R('Бемор хоҳиши: ', { b: true }), R(S.maqsad)]));
+      if (H.asorat.length) { ch.push(H2('Асоратлар скрининги (шифокор тасдиқлайди)')); ch.push(TB([HD(['Асорат', 'Натижа', 'Асос'], [24, 40, 36])].concat(H.asorat.map(r => new TableRow({ children: [C(r.o, 24, { b: true }), C([P([R(r.n, { b: true })])], 40), C(r.a || '—', 36)] }))))) }
+      if (/chap|ong/.test(S.lab.fistula || '')) ch.push(P([R(`⚠ ${S.lab.fistula === 'chap' ? 'ЧАП' : 'ЎНГ'} ҚЎЛДА ФИСТУЛА — босим ўлчанмайди, игна санчилмайди`, { b: true, c: 'C00000' })]));
+      H.qizil.forEach(x => ch.push(P([R('🔴 ' + x, { b: true, c: 'C00000' })])));
+      if (H.ehtimol.length) { ch.push(P([R('Шифокор эътиборига:', { b: true })], { before: 80 })); H.ehtimol.forEach(x => ch.push(P('• ' + x))) }
+      if ((S.izoh || '').trim()) ch.push(P([R('Изоҳ: ', { b: true }), R(S.izoh)]));
+      ch.push(H2('Ҳозирча берилди / тавсия (шифокор)')); for (let i = 0; i < 3; i++) ch.push(P('______________________________________________________________________________'));
+      ch.push(P([R('Ҳамшира: ', { b: true }), R(S.hamshira + '  имзо ______'), R('      Шифокор: ', { b: true }), R('______________  имзо ______')], { before: 160 }));
+    } else {
+      const r = CH.r, v = CH.v, b = r.baseline, M = muammolar(r), vis = (r.visits || []).filter(x => x.id !== v.id).concat([v]), cols = [{ s: b.sana, t: 'Биринчи қабул', v: b.v }].concat(vis.map(x => ({ s: x.sana, t: lb(TUR, x.tur), v: x.v, x })));
+      fn = `Dinamika_${(r.p.fio || 'bemor').split(' ')[0]}_${v.sana.slice(0, 10)}.docx`;
+      ch.push(P([R('Динамик кузатув — шикоятлар ва кўрсаткичлар', { b: true, s: 28 })], { al: AlignmentType.CENTER, after: 80 }));
+      ch.push(P([R('Ф.И.Ш.: ', { b: true }), R(r.p.fio), R('   Ёши: ', { b: true }), R(String(yosh)), R('   Карта: ', { b: true }), R(r.p.karta || '—'), R('   Бугунги кўрик: ', { b: true }), R(`${lb(TUR, v.tur)}, ${v.sana}`)]));
+      const n = cols.length, w0 = 28, wc = Math.floor(72 / n), W = [w0].concat(cols.map(() => wc));
+      ch.push(H2('Кўрсаткичлар'));
+      ch.push(TB([HD(['', ...cols.map(c => c.t + '\n' + c.s.slice(0, 10))], W)].concat([['Босим', c => c.v && c.v.sis ? c.v.sis + '/' + c.v.dia : '—'], ['Пульс', c => c.v && c.v.puls || '—'], ['Қанд', c => c.v && c.v.qand ? F(c.v.qand) : '—'], ['Вазн', c => c.v && c.v.vazn || '—'], ['HbA1c', c => c.v && c.v.hba1c || '—']].map(([t, g]) => new TableRow({ children: [C(t, w0, { b: true })].concat(cols.map(c => C(String(g(c)), wc))) })))));
+      ch.push(H2('Муаммолар динамикаси'));
+      const SYM = { yoqoldi: '✓ йўқолди', yaxshi: '↓ яхшиланди', ozgarmadi: '= ўзгармади', yomon: '↑ ЁМОНЛАШДИ' };
+      ch.push(TB([HD(['Муаммо', ...cols.map(c => c.t)], W)].concat(M.map(x => new TableRow({ children: [C(x.t, w0, { b: true })].concat(cols.map((c, i) => { let t = '';
+        if (i === 0) t = x.qachon ? '' : x.d0 ? lb(D.daraja, x.d0) : 'бор'; else { const h = c.x.hol && c.x.hol[x.k], y = c.x.yangi && c.x.yangi[x.k]; t = h ? SYM[h] : y ? (x.qachon === c.s ? 'янги: ' : 'қайтди: ') + lb(D.daraja, y.d).toLowerCase() : '' }
+        return C([P([R(t || '', { b: /ЁМОН|янги|қайтди/.test(t), c: /ЁМОН/.test(t) ? 'C00000' : /йўқолди/.test(t) ? '1E6B52' : undefined })])], wc) })) })))));
+      const cnt = { yoqoldi: 0, yaxshi: 0, ozgarmadi: 0, yomon: 0 }; Object.values(v.hol).forEach(h => cnt[h]++);
+      ch.push(P([R('Бугунги кўрик: ', { b: true }), R(`йўқолди ${cnt.yoqoldi}, яхшиланди ${cnt.yaxshi}, ўзгармади ${cnt.ozgarmadi}, ёмонлашди ${cnt.yomon}; янги шикоят ${Object.keys(v.yangi).length}.`)], { before: 80 }));
+      ch.push(P([R('Келиш сабаби: ', { b: true }), R(v.muammo.map(k => lb(D.muammo, k)).concat((v.muammo_matn || '').trim() ? [v.muammo_matn.trim()] : []).join('; ') || '—')]));
+      ch.push(P([R('Саволлар: ', { b: true }), R(SAV.map(([k, t]) => `${t} — ${v.sav[k] === 'ha' ? 'ҲА' : 'йўқ'}`).join('; ') + '.')]));
+      if ((v.dori_ozg || '').trim()) ch.push(P([R('Дори ўзгариши: ', { b: true }), R(v.dori_ozg)])); if ((v.tashxis_matn || '').trim()) ch.push(P([R('Янги ташхис: ', { b: true }), R(v.tashxis_matn)]));
+      const DUE = muddat(r); if (DUE.length) { ch.push(H2('Муддати келган текширувлар')); DUE.forEach(d => { if (d.k === 'hba1c' && num(v.v.hba1c)) v.tek.hba1c = v.v.hba1c }); DUE.forEach(d => ch.push(P(`${v.tek[d.k] ? '☑' : '☐'} ${d.t} — ${v.tek[d.k] ? 'натижа: ' + (d.k === 'mono' ? lb([['norma', 'сезади'], ['past', 'пасайган'], ['yoq', 'сезмайди']], v.tek.mono) : d.k === 'kuz' ? lb([['yoq', 'ретинопатия йўқ'], ['npdr', 'НПДР'], ['ppdr', 'ППДР'], ['makula', 'макуляр шиш']], v.tek.kuz) : v.tek[d.k]) : 'ҚИЛИНМАДИ (' + d.sabab + ')'}`))) }
+      if ((v.izoh || '').trim()) ch.push(P([R('Изоҳ: ', { b: true }), R(v.izoh)]));
+      ch.push(H2('Шифокор хулосаси ва тавсия')); for (let i = 0; i < 3; i++) ch.push(P('______________________________________________________________________________'));
+      ch.push(P([R('Ҳамшира: ', { b: true }), R(v.hamshira + '  имзо ______'), R('      Шифокор: ', { b: true }), R('______________  имзо ______')], { before: 160 }));
+    }
+    const doc = new Document({ sections: [{ properties: { page: { margin: { top: 700, bottom: 700, left: 850, right: 700 } } }, children: ch }] });
+    Packer.toBlob(doc).then(async b => { window.__hmLastDocx = b; MSG = (await saqla(fn, b)) ? '✓ Word тайёр: ' + esc(fn) : 'Сақланмади'; render() }).catch(e => { MSG = '⚠ ' + esc(e.message); render() })
+  }
+  function yubor(pl) { const js = () => saqla(`${pl.tur}_${(pl.bemor.fio || 'bemor').split(' ')[0]}_${pl.id}.json`, new Blob([JSON.stringify(pl, null, 1)], { type: 'application/json' }));
+    if (typeof window.HAMSHIRA_YUBOR === 'function') Promise.resolve().then(() => window.HAMSHIRA_YUBOR(pl)).then(() => { MSG = '✓ Шифокорга юборилди'; render() }).catch(e => { MSG = '⚠ Юборилмади: ' + esc(e && e.message || e) + ' — JSON сақланди'; js(); render() });
+    else { js(); MSG = '✓ Сервер уланмаган (синов): JSON файл сақланди'; render() } }
+  // ================= ҲОДИСАЛАР =================
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button,[data-pick],a[data-step]'); if (!b) return; const ds = b.dataset; if (b.tagName === 'A') e.preventDefault(); MSG = '';
+    if (ds.mode) { MODE = ds.mode; CH = null; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === MODE)) }
+    else if (ds.step) { STEP = Math.min(6, Math.max(1, +ds.step)); render(); window.scrollTo(0, 0); return }
+    else if (ds.one) set(ds.one, get(ds.one) === ds.v ? '' : ds.v);
+    else if (ds.tog) set(ds.tog, !get(ds.tog));
+    else if (ds.arr) { let a = get(ds.arr) || []; a = a.includes(ds.v) ? a.filter(x => x !== ds.v) : a.concat(ds.v); if (ds.v === 'yoq') a = a.includes('yoq') ? ['yoq'] : a; else a = a.filter(x => x !== 'yoq'); set(ds.arr, a) }
+    else if (ds.sh) { if (S.sh[ds.sh]) delete S.sh[ds.sh]; else S.sh[ds.sh] = { d: '' } }
+    else if (ds.shd) S.sh[ds.shd].d = ds.v;
+    else if (ds.dx != null) S.dori.splice(+ds.dx, 1);
+    else if (ds.dtog != null) S.dori[+ds.dtog].tashlagan = !S.dori[+ds.dtog].tashlagan;
+    else if (ds.dset) { const [i, k] = ds.dset.split('.'); S.dori[+i][k] = S.dori[+i][k] === ds.v ? '' : ds.v }
+    else if (ds.dadd != null) { const d = D.dori[+ds.dadd]; S.dori.push({ nom: d[0], gr: d[1], dozalar: d[2], doza: d[2].length === 1 ? d[2][0] : '', marta: '' }) }
+    else if (ds.dfree) S.dori.push({ nom: ds.dfree, gr: '', dozalar: [], doza: '', marta: '' });
+    else if (ds.kpick) { const r = bem.all().find(x => x.pid === ds.kpick); if (r) { CH = { r, v: vYangi(r) }; KY = false } }
+    else if (ds.kv) CH.v[ds.kv] = CH.v[ds.kv] === ds.v ? '' : ds.v;
+    else if (ds.karr) { const a = CH.v[ds.karr]; CH.v[ds.karr] = a.includes(ds.v) ? a.filter(x => x !== ds.v) : a.concat(ds.v) }
+    else if (ds.khol) CH.v.hol[ds.khol] = CH.v.hol[ds.khol] === ds.v ? '' : ds.v;
+    else if (ds.kyangi) KY = !KY;
+    else if (ds.ky) { if (CH.v.yangi[ds.ky]) delete CH.v.yangi[ds.ky]; else CH.v.yangi[ds.ky] = { d: '' } }
+    else if (ds.kyd) CH.v.yangi[ds.kyd].d = ds.v;
+    else if (ds.ksav) CH.v.sav[ds.ksav] = CH.v.sav[ds.ksav] === ds.v ? '' : ds.v;
+    else if (ds.ktek) CH.v.tek[ds.ktek] = CH.v.tek[ds.ktek] === ds.v ? '' : ds.v;
+    else if (ds.act === 'word') { store.save(S); bem.qabul(S); word('qabul'); return } else if (ds.act === 'yubor') { store.save(S); bem.qabul(S); yubor(payload()); return }
+    else if (ds.act === 'yangi') { if ((S.p.fio || '').trim()) store.save(S); S = yangi(); STEP = 1; MSG = 'Олдинги бемор сақланди.' }
+    else if (ds.act === 'kword') { bem.visit(CH.r.pid, CH.v); word('kuzatuv'); return } else if (ds.act === 'kyubor') { bem.visit(CH.r.pid, CH.v); yubor(kPayload()); return } else if (ds.act === 'korqaga') CH = null;
+    else return;
+    const y = window.scrollY; render(); window.scrollTo(0, y)
+  });
+  const later = t => { clearTimeout(window.__hmT); window.__hmT = setTimeout(() => { const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && ae !== t) { bayroq(); return } const y = window.scrollY; render(); window.scrollTo(0, y) }, 0) };
+  document.addEventListener('input', e => { const t = e.target, ds = t.dataset;
+    if (ds.inp) { set(ds.inp, t.value); bayroq() } else if (ds.dinp) { const [i, k] = ds.dinp.split('.'); S.dori[+i][k] = t.value }
+    else if (ds.kinp) { const p = ds.kinp.split('.'); if (p.length === 2) CH.v[p[0]][p[1]] = t.value; else CH.v[p[0]] = t.value }
+    else if (t.id === 'dq') { const q = t.value.trim().toLowerCase(), L = $('#dlist'); if (!q) { L.innerHTML = ''; return } L.innerHTML = D.dori.map((d, i) => [d, i]).filter(([d]) => d[0].toLowerCase().includes(q)).slice(0, 12).map(([d, i]) => `<button type="button" class="ch" data-dadd="${i}">${esc(d[0])}</button>`).join('') + (q.length >= 3 ? `<button type="button" class="ch ghost" data-dfree="${esc(t.value.trim())}">＋ «${esc(t.value.trim())}»</button>` : '') }
+    else if (t.id === 'kq') { KQ = t.value; clearTimeout(window.__kq); window.__kq = setTimeout(() => { render(); const e = $('#kq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length) } }, 250) } });
+  document.addEventListener('change', e => { const t = e.target; if (t.dataset.inp || t.dataset.dinp || t.dataset.kinp) later(t);
+    if (t.id === 'kf' && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { let a = JSON.parse(fr.result); if (a.xom) a = a.xom; if (a.baseline) { const L = bem.all().filter(x => x.pid !== a.pid); L.unshift(a); bem.put(L); CH = { r: a, v: vYangi(a) } } else if (a.p && a.sh) { bem.qabul(a); const r = bem.all().find(x => x.pid === bem.pid(a)); CH = { r, v: vYangi(r) } } else throw new Error('қабул листи эмас') } catch (er) { MSG = '⚠ ' + esc(er.message) } render() }; fr.readAsText(t.files[0]) } });
+  window.HM = { bem, muammolar, muddat, ch: () => CH, kPayload, state: () => S, setState: x => { S = x; render() }, payload, hisob, etish: () => etish(hisob()), step: n => { STEP = n; render() }, VER };
+  render();
+})();
+</script>
+</body></html>
