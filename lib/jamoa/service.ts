@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as repo from '@/lib/jamoa/repository';
 import {
-  SERIOUS, addDays, advice, branchVerdict, colorOfPct, evaluateDay, evaluateWeek, fallbackAction, firstName, focusBranch,
+  SERIOUS, addDays, advice, branchVerdict, colorOfPct, evaluateDay, evaluateWeek, fallbackAction, firstName, focusBranch, senderName,
   goesToDirector, isExternalCause, isProblem, isWorkday, issueOwner, leaderLadder, liveStatus, minutes, mondayOf, phrase,
   promiseFromText, severity, shortDate, shortTitle, slaHours, tashkentNow, tashkentToDate, weekday, type DayEval,
   type LiveStatus, type Settings, type TaskLite, type WeekEval,
@@ -471,7 +471,7 @@ export async function sendTask(ctx: Ctx, opts: { toId: string; text: string; due
   });
   const q = await repo.createQuestion({ toId: emp.id, fromId, kind: 'TASK', text: opts.text, taskId: task.id });
   const chat = await repo.employeeChatId(emp.id);
-  const mid = await sendTo(chat, T.task(firstName(from), opts.text, opts.dueDate, opts.dueTime), taskKb(task.id));
+  const mid = await sendTo(chat, T.task(senderName(from), opts.text, opts.dueDate, opts.dueTime), taskKb(task.id));
   await repo.logAction({ actor: actorName(ctx), action: 'task', entity: 'task_create', entityId: task.id, label: `Топшириқ: ${firstName(emp.fullName)} — ${opts.text} (${shortDate(opts.dueDate)} ${opts.dueTime}).`, before: { taskId: task.id, questionId: q.id } });
   return { task, question: q, delivered: !!mid };
 }
