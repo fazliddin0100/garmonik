@@ -24,7 +24,7 @@ export const T = {
   leaderWeeklyPlan: 'Келаси ҳафта учун 3 мақсадингизни ёзинг (ҳар бирини янги қатордан).',
   question: (from: string, text: string) => `❓ ${from} сўраяпти:\n${text}\n\nЖавобни шу хабарга «Reply» қилиб ёзинг.`,
   questionRemind: (from: string, text: string) => `⏰ ${from}нинг саволи ҳали жавобсиз:\n${text}`,
-  task: (from: string, text: string, due: string, time: string) => `📌 Янги топшириқ (${from}):\n${text}\nМуддат: ${humanDate(due)}, ${time}`,
+  task: (from: string, text: string, due: string, time: string) => `📌 ${from}дан хабар келди (топшириқ):\n${text}\nМуддат: ${humanDate(due)}, ${time}`,
   issue: (who: string, what: string, due: string) => `⚠️ Масала: ${who} — ${what}\nЁпиш муддати: ${due}`,
   promiseCheck: (text: string) => `🤝 Ваъда муддати келди: «${text}». Бажарилдими?`,
   assignWho: 'Кимга топшириқ? Исмини ёзинг (масалан: Аъзам).',

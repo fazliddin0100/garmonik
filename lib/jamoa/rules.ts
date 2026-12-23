@@ -284,6 +284,8 @@ export function promiseFromText(text: string, today: string): { dueDate: string;
 
 /** «Исм Фамилия» эмас, «Фамилия Исм» ёзилган — исмни оламиз */
 export const firstName = (full: string): string => full.trim().split(/\s+/)[1] ?? full;
+/** Хабар сарлавҳаси учун: «Фамилия Исм Отаси исми» → «Исм Отаси исми» (масалан, Бобир Умарович) */
+export const senderName = (full: string): string => full.trim().split(/\s+/).slice(1, 3).join(' ') || full;
 export const initials = (full: string): string =>
   full.trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase() || '?';
 
