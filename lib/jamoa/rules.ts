@@ -163,6 +163,16 @@ export function evaluateWeek(days: DayEval[]): WeekEval {
   };
 }
 
+/** Ходим ҳақида хулоса чиқаришга маълумот етарлими. answered — камида битта вазифа белгиланган ёки ҳисобот берилган. */
+export interface TrackRecord { avg: number | null; days: number; level: 'none' | 'normal' | 'reliable' }
+export const RELIABLE_MIN_DAYS = 5;
+export function trackRecord(days: DayEval[], answered: boolean): TrackRecord {
+  const c = days.filter((d) => d.pct !== null && d.color !== 'off' && d.color !== 'wait');
+  if (!answered || !c.length) return { avg: null, days: 0, level: 'none' };
+  const avg = c.reduce((a, d) => a + (d.pct ?? 0), 0) / c.length;
+  return { avg, days: c.length, level: avg >= 0.9 && c.length >= RELIABLE_MIN_DAYS ? 'reliable' : 'normal' };
+}
+
 export type Recommendation = 'NONE' | 'BONUS' | 'TALK' | 'PLAN' | 'REPLACE';
 /** Раҳбарлар зинапояси. weeks — эскидан янгига (охиргиси жорий ҳафта). */
 export function leaderLadder(

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import {
   addDays, branchVerdict, canNotifyNow, evaluateDay, evaluateWeek, focusBranch, goesToDirector, inQuietHours,
-  isExternalCause, issueOwner, leaderLadder, liveStatus, planApplies, promiseFromText, severity, tashkentNow, weekday, type TaskLite,
+  isExternalCause, issueOwner, leaderLadder, liveStatus, planApplies, promiseFromText, severity, tashkentNow, trackRecord, weekday, type TaskLite,
 } from '../../lib/jamoa/rules';
 
 const T = (o: Partial<TaskLite>): TaskLite => ({
@@ -97,6 +97,15 @@ it('тинч соатлар', () => {
   eq(inQuietHours('06:59'), true);
   eq(inQuietHours('07:00'), false);
   eq(canNotifyNow('23:00', 4), true);
+});
+it('ходим хулосаси: маълумотсиз баҳо берилмайди', () => {
+  const day = (pct: number | null, color: 'green' | 'red' | 'off') => ({ color, pct, submitted: true, late: false, critFail: false, counted: 1 });
+  eq(trackRecord([], false).level, 'none');
+  eq(trackRecord([day(null, 'off')], true).level, 'none');
+  eq(trackRecord([day(0, 'red'), day(0, 'red')], false), { avg: null, days: 0, level: 'none' });
+  eq(trackRecord([day(1, 'green'), day(null, 'off')], true), { avg: 1, days: 1, level: 'normal' });
+  eq(trackRecord(Array(5).fill(day(1, 'green')), true).level, 'reliable');
+  eq(trackRecord(Array(5).fill(day(0.5, 'red')), true).level, 'normal');
 });
 it('addDays', () => eq(addDays('2026-12-31', 1), '2027-01-01'));
 it('ваъда матни', () => {
