@@ -4,6 +4,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
 import { verifySessionToken } from "@/lib/auth/session-jwt";
 import { getMainDatabaseUrl } from "@/lib/db/pool";
 import { query, queryOne } from "@/lib/db/query";
+import { getClinicAddress } from "./receipt-branding";
 import { getActiveDatabaseName, runWithDatabase } from "@/lib/db/request-context";
 import {
   DEFAULT_RECEIPT_PAPER_WIDTH,
@@ -27,10 +28,23 @@ async function ensureTable(): Promise<void> {
     tableReady = query(
       `create table if not exists public.kassa_receipt_settings (
          branch_key text primary key,
-         paper_width integer not null check (paper_width in (58, 80)),
+         paper_width integer check (paper_width in (58, 80)),
+         address text,
          updated_at timestamptz not null default now()
        )`,
-    ).then(() => undefined);
+    )
+      .then(() =>
+        query(
+          `alter table public.kassa_receipt_settings
+             add column if not exists address text,
+             alter column paper_width drop not null`,
+        ),
+      )
+      .then(() => undefined)
+      .catch((error) => {
+        tableReady = null;
+        throw error;
+      });
   }
   await tableReady;
 }
@@ -60,7 +74,7 @@ export async function getReceiptPaperSetting(branchKey: string): Promise<Receipt
   try {
     return await runWithDatabase(getMainDatabaseUrl(), async () => {
       await ensureTable();
-      const row = await queryOne<{ paper_width: number }>(
+      const row = await queryOne<{ paper_width: number | null }>(
         `select paper_width from public.kassa_receipt_settings where branch_key = $1`,
         [branchKey],
       );
@@ -77,10 +91,6 @@ export async function setReceiptPaperSetting(
 ): Promise<void> {
   await runWithDatabase(getMainDatabaseUrl(), async () => {
     await ensureTable();
-    if (width === null) {
-      await query(`delete from public.kassa_receipt_settings where branch_key = $1`, [branchKey]);
-      return;
-    }
     await query(
       `insert into public.kassa_receipt_settings (branch_key, paper_width, updated_at)
        values ($1, $2, now())
@@ -89,6 +99,49 @@ export async function setReceiptPaperSetting(
       [branchKey, width],
     );
   });
+}
+
+/** Filial uchun saqlangan chek manzili; yozilmagan bo'lsa `null`. */
+export async function getReceiptAddressSetting(branchKey: string): Promise<string | null> {
+  try {
+    return await runWithDatabase(getMainDatabaseUrl(), async () => {
+      await ensureTable();
+      const row = await queryOne<{ address: string | null }>(
+        `select address from public.kassa_receipt_settings where branch_key = $1`,
+        [branchKey],
+      );
+      return row?.address?.trim() || null;
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function setReceiptAddressSetting(branchKey: string, address: string | null): Promise<void> {
+  await runWithDatabase(getMainDatabaseUrl(), async () => {
+    await ensureTable();
+    await query(
+      `insert into public.kassa_receipt_settings (branch_key, address, updated_at)
+       values ($1, $2, now())
+       on conflict (branch_key) do update
+         set address = excluded.address, updated_at = now()`,
+      [branchKey, address],
+    );
+  });
+}
+
+/**
+ * Chekdagi manzil. .env dagi umumiy manzil faqat asosiy bazaga tegishli —
+ * boshqa filial chekiga begona manzil chiqmasligi uchun u yerda faqat o'z sozlamasi ishlatiladi.
+ */
+export async function receiptAddressFor(branchKey: string): Promise<string> {
+  const saved = await getReceiptAddressSetting(branchKey);
+  return saved ?? (branchKey === MAIN_BRANCH_KEY ? getClinicAddress() : "");
+}
+
+/** Joriy sessiya filialining chek manzili (cookie orqali, layoutlar uchun). */
+export async function activeReceiptAddress(): Promise<string> {
+  return receiptAddressFor(await branchKeyFromCookie());
 }
 
 /** Sozlama yoki standart 80 mm — joriy sessiya filiali uchun (cookie orqali, layoutlar uchun). */

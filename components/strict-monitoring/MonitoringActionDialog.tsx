@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import AssistantTask from './AssistantTask';
 import { monitoringApi } from '@/lib/strict-monitoring/api-client';
 import {
   addDays, addMonths, CONTACT_LABEL, CONTACT_RESULTS, dateUz, REMIND_OPTIONS, tashkentDate,
@@ -79,7 +80,7 @@ export default function MonitoringActionDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v && !busy) onClose(); }}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         {item && mode && (
           <>
             <DialogHeader>
@@ -91,6 +92,7 @@ export default function MonitoringActionDialog({
             </DialogHeader>
 
             <div className="grid gap-3">
+              {mode === 'contact' && <AssistantTask item={item} />}
               {mode === 'contact' && (
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Алоқа натижаси">
                   {CONTACT_RESULTS.map((c) => (

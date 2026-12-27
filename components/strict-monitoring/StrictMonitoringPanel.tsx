@@ -17,9 +17,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { monitoringApi, type ListResponse } from '@/lib/strict-monitoring/api-client';
 import {
-  BRANCH_LABEL, CONTACT_LABEL, dateUz, daysLeftText, RISK_LABEL, statusTone,
+  BRANCH_CAPS, BRANCH_LABEL, callDue, CONTACT_LABEL, dateUz, daysLeftText, RISK_LABEL, statusTone,
   type ContactResult, type MonitoringItem, type MonitoringNotification,
 } from '@/lib/strict-monitoring/types';
+import AssistantTask from './AssistantTask';
 import { ROW_ACCENT, RiskBadge, StatusBadge } from './badges';
 import MonitoringActionDialog, { type ActionMode } from './MonitoringActionDialog';
 import MonitoringFormDialog from './MonitoringFormDialog';
@@ -35,6 +36,7 @@ type Props = {
 
 const STATUS_FILTERS: { id: string; label: string }[] = [
   { id: 'active', label: 'Фаол (барчаси)' },
+  { id: 'calls', label: 'Қўнғироқ қилиш керак' },
   { id: 'overdue', label: 'Кечиккан' },
   { id: 'today', label: 'Бугун қабул' },
   { id: 'approaching', label: 'Яқинлашмоқда' },
@@ -110,7 +112,7 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
       remindBeforeDays: 1, startedVisitId: null, riskLevel: n.riskLevel, status: n.status,
     } as MonitoringItem);
 
-  const stat = (key: 'active' | 'overdue' | 'today' | 'approaching' | 'high', label: string, icon: ReactNode, tone: string, onClick: () => void, on: boolean) => (
+  const stat = (key: 'active' | 'calls' | 'overdue' | 'today' | 'approaching' | 'high', label: string, icon: ReactNode, tone: string, onClick: () => void, on: boolean) => (
     <button type="button" onClick={onClick}
       className={`flex min-w-[150px] flex-1 items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left shadow-sm transition hover:shadow ${on ? 'ring-2 ring-[var(--role)]' : ''}`}>
       <span className={`grid size-10 place-items-center rounded-xl ${tone}`}>{icon}</span>
@@ -171,6 +173,7 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
 
       <div className="flex flex-wrap gap-3">
         {stat('active', 'Фаол назоратда', <ShieldAlert className="size-5" />, 'bg-[var(--role-100)] text-[var(--role-700)]', () => setStatus('active'), status === 'active' && !risk)}
+        {stat('calls', 'Қўнғироқ қилиш керак', <Phone className="size-5" />, 'bg-sky-100 text-sky-700', () => setStatus('calls'), status === 'calls')}
         {stat('overdue', 'Кечиккан', <AlertTriangle className="size-5" />, 'bg-red-100 text-red-700', () => setStatus('overdue'), status === 'overdue')}
         {stat('today', 'Бугун қабул', <CalendarDays className="size-5" />, 'bg-amber-100 text-amber-700', () => setStatus('today'), status === 'today')}
         {stat('approaching', 'Яқинлашмоқда', <BellRing className="size-5" />, 'bg-amber-100 text-amber-700', () => setStatus('approaching'), status === 'approaching')}
@@ -197,7 +200,8 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
           </select>
         )}
         <select className={input} value={branch} onChange={(e) => setBranch(e.target.value)} aria-label="Филиал">
-          <option value="">Филиал: барчаси</option>
+          {scope === 'reception' && <option value="">Филиал: ўзимизники</option>}
+          <option value={scope === 'reception' ? 'all' : ''}>Филиал: барчаси</option>
           {Object.entries(BRANCH_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         <label className="flex items-center gap-1 text-xs text-slate-500">
@@ -247,7 +251,8 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
                     {onOpenPatient ?
                       <button type="button" className="text-left font-semibold text-slate-900 hover:text-[var(--role-700)] hover:underline" onClick={() => onOpenPatient(m.patientId)}>{m.patientName}</button>
                     : <span className="font-semibold text-slate-900">{m.patientName}</span>}
-                    <div className="text-xs text-slate-500">{m.cardNo}{m.byear ? ` · ${m.byear}` : ''}{m.branchId ? ` · ${BRANCH_LABEL[m.branchId] ?? m.branchId}` : ''}</div>
+                    <div className="text-xs text-slate-500">{m.cardNo}{m.byear ? ` · ${m.byear}` : ''}</div>
+                    {m.branchId && <span className="mt-0.5 inline-block rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-bold text-white">{BRANCH_CAPS[m.branchId] ?? m.branchId}</span>}
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     {m.phone ? <a className="text-[var(--role-700)] hover:underline" href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>{m.phone}</a> : <span className="text-slate-400">—</span>}
@@ -256,6 +261,17 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
                   <td className="max-w-[320px] px-3 py-2.5">
                     <div className="font-medium text-slate-800">{m.diagnosis}</div>
                     <div className="text-xs text-slate-500">{m.reason}</div>
+                    {!closed && m.callDate && (
+                      <div className={`mt-1 flex items-center gap-1 text-xs font-semibold ${callDue(m) ? 'text-red-600' : 'text-slate-600'}`}>
+                        <Phone className="size-3" /> Қўнғироқ: {dateUz(m.callDate)}
+                      </div>
+                    )}
+                    {!closed && m.assistantTask && (
+                      <details className="mt-1" open={scope === 'reception'}>
+                        <summary className="cursor-pointer text-xs font-medium text-[var(--role-700)]">Ассистентга топшириқ</summary>
+                        <AssistantTask item={m} />
+                      </details>
+                    )}
                   </td>
                   <td className="px-3 py-2.5"><RiskBadge risk={m.riskLevel} /></td>
                   <td className="px-3 py-2.5 text-slate-700">{m.responsibleDoctorName || '—'}</td>
@@ -306,7 +322,7 @@ export default function StrictMonitoringPanel({ onOpenPatient }: Props) {
         onClose={() => setAction(null)} onDone={afterChange} />
       {data && (
         <MonitoringFormDialog open={!!editItem} onOpenChange={(v) => { if (!v) setEditItem(null); }} item={editItem}
-          doctors={data.doctors} me={{ id: data.me.id, name: data.me.name }} onSaved={afterChange} />
+          doctors={data.doctors} me={{ id: data.me.id, name: data.me.name, branchId: data.me.branchId }} onSaved={afterChange} />
       )}
       <MonitoringHistoryDialog id={historyId} onClose={() => setHistoryId(null)} />
     </div>

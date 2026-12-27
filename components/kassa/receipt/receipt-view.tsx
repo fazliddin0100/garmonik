@@ -1,9 +1,9 @@
 "use client";
 
-import { useBranchName } from "@/components/kassa/branch-name";
+import { useBranchName, useClinicAddress } from "@/components/kassa/branch-name";
 import { formatDate, formatDateCompact, formatMoney, toNumber } from "@/lib/kassa/utils";
 import { useReceiptPaperWidth } from "@/components/kassa/receipt/receipt-paper";
-import { getClinicAddress, getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
+import { getClinicName, getReceiptQrValue } from "@/lib/kassa/receipt-branding";
 import { getInvoiceItemLabel } from "@/lib/kassa/custom-service";
 import { ReceiptQrCode } from "@/components/kassa/receipt/receipt-qr";
 import { ReceiptLogo } from "@/components/kassa/receipt/receipt-logo";
@@ -50,7 +50,7 @@ export function ReceiptView({
   const paperWidth = useReceiptPaperWidth();
   const narrow = paperWidth === 58;
   const dateText = narrow ? formatDateCompact(invoice.createdAt) : formatDate(invoice.createdAt);
-  const address = getClinicAddress();
+  const address = useClinicAddress();
   const isRefunded = invoice.status === "REFUNDED";
   const isCancelled = invoice.status === "CANCELLED";
   const refundSummary = invoice.referralNote?.includes("Pul qaytarildi")

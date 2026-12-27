@@ -51,7 +51,7 @@ export type TashxisBranch = 'tash' | 'bux';
  * Filial bazasida ishlayotgan xodim — `clinic_branches` dagi nomdan; asosiy baza — NEXT_PUBLIC_CLINIC_BRANCH,
  * u ham bo‘lmasa Toshkent. Oddiy shifokor buni o‘zgartira olmaydi; bosh shifokor (muharrir) filialni tanlay oladi.
  */
-export async function sessionBranch(session: DoctorToolsSession): Promise<TashxisBranch> {
+export async function sessionBranch(session: { databaseName?: string }): Promise<TashxisBranch> {
   const isBux = (name: string) => /бухоро|buxoro|bukhara/i.test(name);
   try {
     if (session.databaseName) {

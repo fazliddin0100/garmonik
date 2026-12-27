@@ -4,6 +4,14 @@ import { getActiveDatabaseUrl } from '@/lib/db/request-context';
 import { ensureEpisodesSchema } from '@/lib/gormonik-tashxis/episodes-schema';
 
 const MIGRATION_FILE = '20261105120000_create_strict_monitoring.sql';
+const TASK_MIGRATION_FILE = '20261227120000_monitoring_assistant_task.sql';
+/** supabase/migrations/20261227120000_monitoring_assistant_task.sql bilan bir xil. */
+const TASK_MIGRATION_SQL = `
+alter table public.strict_monitoring add column if not exists assistant_task_enc text;
+alter table public.strict_monitoring add column if not exists call_date date;
+create index if not exists strict_monitoring_call_idx
+  on public.strict_monitoring (clinic_id, call_date) where status not in ('completed', 'cancelled');
+`;
 const ensuredUrls = new Set<string>();
 
 /** supabase/migrations/20261105120000_create_strict_monitoring.sql bilan bir xil (standalone build uchun ichiga joylangan). */
@@ -106,17 +114,22 @@ export async function ensureMonitoringSchema(): Promise<void> {
     const check = await client.query(
       `select to_regclass('public.strict_monitoring') as m,
               to_regclass('public.strict_monitoring_events') as e,
-              to_regclass('public.monitoring_notifications') as n`,
+              to_regclass('public.monitoring_notifications') as n,
+              (select count(*)::int from information_schema.columns
+               where table_schema = 'public' and table_name = 'strict_monitoring'
+                 and column_name in ('assistant_task_enc', 'call_date')) as task_cols`,
     );
     const row = check.rows[0] ?? {};
-    if (row.m && row.e && row.n) {
+    const base = !!(row.m && row.e && row.n);
+    if (base && row.task_cols === 2) {
       ensuredUrls.add(url);
       return;
     }
     await client.query('begin');
     try {
       await client.query(`select pg_advisory_xact_lock(hashtext('ensure-strict-monitoring'), hashtext($1))`, [url]);
-      await client.query(MIGRATION_SQL);
+      if (!base) await client.query(MIGRATION_SQL);
+      await client.query(TASK_MIGRATION_SQL);
       await client.query(`
         create table if not exists public._schema_migrations (
           filename text primary key,
@@ -124,8 +137,8 @@ export async function ensureMonitoringSchema(): Promise<void> {
         );
       `);
       await client.query(
-        `insert into public._schema_migrations (filename) values ($1) on conflict (filename) do nothing`,
-        [MIGRATION_FILE],
+        `insert into public._schema_migrations (filename) values ($1), ($2) on conflict (filename) do nothing`,
+        [MIGRATION_FILE, TASK_MIGRATION_FILE],
       );
       await client.query('commit');
     } catch (error) {

@@ -5,8 +5,8 @@ import * as repo from '@/lib/jamoa/repository';
 import {
   SERIOUS, addDays, advice, branchVerdict, colorOfPct, evaluateDay, evaluateWeek, fallbackAction, firstName, focusBranch, senderName,
   goesToDirector, isExternalCause, isProblem, isWorkday, issueOwner, leaderLadder, liveStatus, minutes, mondayOf, phrase,
-  promiseFromText, severity, shortDate, shortTitle, slaHours, tashkentNow, tashkentToDate, weekday, type DayEval,
-  type LiveStatus, type Settings, type TaskLite, type WeekEval,
+  promiseFromText, severity, shortDate, shortTitle, slaHours, tashkentNow, tashkentToDate, trackRecord, weekday, type DayEval,
+  type LiveStatus, type Settings, type TaskLite, type TrackRecord, type WeekEval,
 } from '@/lib/jamoa/rules';
 import { aiBranchVerdict, aiEnabled, aiPersonNote, type ParsedReport, type PersonNote, type VerdictItems } from '@/lib/jamoa/ai';
 import { issueKb, sendTo, taskKb } from '@/lib/jamoa/notify';
@@ -244,15 +244,14 @@ async function dayEvals(ctx: Ctx, emp: Employee, from: string, to: string): Prom
   return out;
 }
 
-function fallbackNote(emp: Employee, hist: DayEval[], pastTasks: repo.TaskRecord[]): string {
-  const c = hist.filter((v) => v.pct != null && v.color !== 'off' && v.color !== 'wait');
-  const avg = c.length ? c.reduce((a, x) => a + (x.pct ?? 0), 0) / c.length : null;
+function fallbackNote(emp: Employee, record: TrackRecord, pastTasks: repo.TaskRecord[]): string {
+  if (record.level === 'none' || record.avg === null) return `${firstName(emp.fullName)} ҳақида ҳали маълумот йўқ — вазифаларга жавоб бера бошлагач хулоса чиқади.`;
   const fails = new Map<string, repo.TaskRecord[]>();
   for (const t of pastTasks) if (t.status !== 'DONE') fails.set(t.title, [...(fails.get(t.title) ?? []), t]);
   const top = [...fails.entries()].sort((a, b) => b[1].length - a[1].length)[0];
   const coms = top ? [...new Set(top[1].map((t) => t.comment).filter(Boolean))].slice(0, 2) as string[] : [];
-  let s = `${firstName(emp.fullName)} охирги 30 кунда ўртача ${avg == null ? '—' : Math.round(avg * 100) + '%'} бажарган. `;
-  if (!top || top[1].length < 2) return s + 'Такрорланадиган муаммо йўқ — ишончли ходим.';
+  let s = `${firstName(emp.fullName)} охирги 30 кунда ўртача ${Math.round(record.avg * 100)}% бажарган. `;
+  if (!top || top[1].length < 2) return s + (record.level === 'reliable' ? 'Такрорланадиган муаммо йўқ — ишончли ходим.' : 'Такрорланадиган муаммо йўқ.');
   s += `Такрорланадиган муаммо: «${shortTitle(top[0])}» — 2 ҳафтада ${top[1].length} марта бажарилмади ёки чала қолди.` + (coms.length ? ` Сабаблари: ${coms.map((x) => '«' + x + '»').join(', ')}.` : '');
   const cj = coms.join(' ').toLowerCase();
   return s + (/вақт|кўп|етмади/.test(cj) ? ' Дангасалик эмас, юк кўп — ёрдамчи бериш ёки режани енгиллатиш керак.' : isExternalCause(cj) ? ' Сабаб ташқи — шароитни тузатиш керак.' : ' Бир марта жиддий гаплашиш керак.');
@@ -296,16 +295,19 @@ export async function personPage(ctx: Ctx, id: string): Promise<PersonPage | nul
   const pastTasks = [...evals.entries()].filter(([d]) => d < ctx.today && d >= addDays(ctx.today, -14)).flatMap(([, v]) => v.tasks);
   const problems = todayTasks.filter((t) => isProblem(t.live));
   // AI кузатуви (кунига бир марта кешланади), бўлмаса fallback
-  let note = fallbackNote(emp, hist, pastTasks);
+  const record = trackRecord(hist, hist.some((v) => v.submitted || v.tasks.some((t) => t.status !== 'PENDING')));
+  let note = fallbackNote(emp, record, pastTasks);
   let suggestions: Suggestion[] = [];
-  const cachedNote = await repo.getSummary<PersonNote>('PERSON_NOTE', ctx.today, emp.id);
+  // Маълумот йўқ бўлса AI дан ҳам, кешдан ҳам баҳо олинмайди
+  const hasRecord = record.level !== 'none';
+  const cachedNote = hasRecord ? await repo.getSummary<PersonNote>('PERSON_NOTE', ctx.today, emp.id) : null;
   if (cachedNote?.data) {
     note = cachedNote.data.note;
     suggestions = cachedNote.data.suggestions;
-  } else if (aiEnabled()) {
+  } else if (hasRecord && aiEnabled()) {
     const r = await aiPersonNote({
       employee: { name: emp.fullName, role: emp.role, isLeader: emp.isLeader }, today: ctx.today,
-      avg30: hist.length ? hist.reduce((a, x) => a + (x.pct ?? 0), 0) / hist.length : null,
+      avg30: record.avg,
       todayProblems: problems.map((t) => ({ title: t.title, status: t.live, value: t.value, comment: t.comment })),
       failed14: pastTasks.filter((t) => t.status !== 'DONE').map((t) => ({ date: t.date, title: t.title, status: t.status, comment: t.comment })),
       recentAnswers: questions.slice(0, 5).map((q) => ({ q: q.text, a: q.answer })),
@@ -323,7 +325,7 @@ export async function personPage(ctx: Ctx, id: string): Promise<PersonPage | nul
   }
   const say = (problems.length
     ? `Бугун: ${problems.map((t) => phrase(firstName(emp.fullName), toLite(t), t.live, t.kind === 'PLAN' ? fails.get(repo.failKey(t)) ?? 0 : 0).replace(/^[^:]*: /, '')).join(' ')} `
-    : 'Бугун ҳаммаси вақтида. ') + note;
+    : todayEv.pct === null ? 'Бугун ҳали баҳоланадиган вазифа йўқ. ' : 'Бугун ҳаммаси вақтида. ') + note;
   const manager = emp.managerId ? ctx.byId.get(emp.managerId) ?? null : null;
   const teamFaces: TeamFace[] = [];
   if (emp.isLeader) {

@@ -63,6 +63,8 @@ export const REMIND_OPTIONS: { days: RemindBeforeDays; label: string }[] = [
 ];
 
 export const BRANCH_LABEL: Record<string, string> = { tash: 'Тошкент филиали', bux: 'Бухоро филиали' };
+/** Ассистент топшириғи сарлавҳасида филиал катта ҳарфда. */
+export const BRANCH_CAPS: Record<string, string> = { tash: 'ТОШКЕНТ', bux: 'БУХОРО' };
 
 /* ------------------------------- саналар ------------------------------- */
 
@@ -166,6 +168,10 @@ export type MonitoringItem = {
   reason: string;
   diagnosis: string;
   note: string;
+  /** «Ассистентга топшириқ» матни (эски ёзувларда бўш). */
+  assistantTask: string;
+  /** Қўнғироқ санаси YYYY-MM-DD (эски ёзувларда null). */
+  callDate: string | null;
   riskLevel: RiskLevel;
   followUpAt: string;
   remindBeforeDays: RemindBeforeDays;
@@ -210,7 +216,13 @@ export const EVENT_LABEL: Record<string, string> = {
   cancelled: 'Назорат бекор қилинди',
 };
 
-export type MonitoringCounts = Record<'all' | 'overdue' | 'today' | 'approaching' | 'high' | 'active', number>;
+export type MonitoringCounts = Record<'all' | 'overdue' | 'today' | 'approaching' | 'high' | 'active' | 'calls', number>;
+
+/** Қўнғироқ вақти келган ва ўша кундан бери ҳали боғланилмаган. */
+export function callDue(m: Pick<MonitoringItem, 'callDate' | 'contactedAt' | 'status'>, today: string = tashkentDate()): boolean {
+  if (!m.callDate || m.callDate > today || m.status === 'completed' || m.status === 'cancelled') return false;
+  return !m.contactedAt || tashkentDate(m.contactedAt) < m.callDate;
+}
 
 export type MonitoringNotification = {
   id: string;
@@ -223,6 +235,7 @@ export type MonitoringNotification = {
   phone: string;
   reason: string;
   diagnosis: string;
+  branchId: string;
   responsibleDoctorName: string;
   followUpAt: string;
   status: MonitoringStatus;
@@ -232,7 +245,7 @@ export type MonitoringNotification = {
 
 /** Эслатма матни (спецификациядаги намуна бўйича). */
 export function notificationText(n: {
-  kind: 'reminder' | 'overdue'; patientName: string; reason: string; responsibleDoctorName: string; phone: string; followUpAt: string;
+  kind: 'reminder' | 'overdue'; patientName: string; reason: string; responsibleDoctorName: string; phone: string; followUpAt: string; branchId?: string;
 }): string {
   const when = daysLeftText(n.followUpAt);
   const head = n.kind === 'overdue' ?
@@ -241,7 +254,7 @@ export function notificationText(n: {
   : when.days === 1 ? `Эртага ${n.patientName} қайта кўрикка келиши керак.`
   : `${dateUz(n.followUpAt)} да (${when.text}) ${n.patientName} қайта кўрикка келиши керак.`;
   return [
-    head,
+    n.branchId && BRANCH_CAPS[n.branchId] ? `${BRANCH_CAPS[n.branchId]}: ${head}` : head,
     n.reason && `Сабаб: ${n.reason}.`,
     n.responsibleDoctorName && `Масъул шифокор: ${n.responsibleDoctorName}.`,
     n.phone && `Телефон: ${n.phone}.`,

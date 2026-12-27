@@ -14,6 +14,7 @@
  */
 import type { TashxisClaude } from './client-adapter';
 import type { LegacyBridge } from './bridge';
+import { loadTashxisLibs } from './load-libs';
 
 export type LabOrderPayload = {
   patient_name: string; patient_byear: string; complaint: string; objective: string;
@@ -2379,11 +2380,16 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       {let qd=null,qt=null;const qPut=v=>{clearTimeout(qt);qt=setTimeout(()=>{fetch('/api/user-store/tashxis-qabul-draft',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).catch(()=>{})},400)};
         fetch('/api/user-store/tashxis-qabul-draft',{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.data&&typeof j.data==='object')qd=j.data}).catch(()=>{});
         window.QABUL_DRAFT={get:()=>qd,set:d=>{qd=d;qPut(d)},del:()=>{qd=null;qPut(null)}}}
-      /* 5.22.1: QABUL_SAVE(blob, filename, data) — Word ва JSON «Стационар» варақалари жадвалида (kind=qabul), беморга боғлаб, шифрланган ҳолда */
-      window.QABUL_SAVE=async(blob,fn,data)=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');
-        const b64=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(blob)});
-        const pt=stPatient(),v=(data&&data.v)||{};const body={kind:'qabul',protocolKey:'qabul',status:'issued',title:'Қабул листи — қандли диабет',patientName:String(v.name||''),data:{qabul:data||{},docx:{name:String(fn||'Qabul_listi.docx'),b64}}};
-        if(pt)body.patientId=pt.id;await api.create(body);try{window.dispatchEvent(new CustomEvent('gt-qabul-saved'))}catch(e){}};
+      /* QABUL_SAVE(blob|null, filename, data, id?) — «Сақлаш»: Word ва JSON «Стационар» варақалари жадвалида (kind=qabul), шифрланган ҳолда; id берилса — ўша ёзув янгиланади.
+         Очиқ бемор карточкасига фақат исми бир хил бўлса боғланади (навбатдаги бемор бошқа одам бўлиши мумкин). */
+      window.QABUL_SAVE=async(blob,fn,data,id)=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');
+        const b64=blob?await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)}):'';
+        const nm=s=>String(s||'').toLowerCase().replace(/[ʻʼ‘’'`]/g,'').replace(/\s+/g,' ').trim();
+        const pt=stPatient(),v=(data&&data.v)||{};const body={kind:'qabul',protocolKey:'qabul',status:'issued',title:'Қабул листи — қандли диабет',patientName:String(v.name||''),data:{qabul:data||{},docx:b64?{name:String(fn||'Qabul_listi.docx'),b64}:null}};
+        if(pt&&nm(pt.name)===nm(v.name))body.patientId=pt.id;const doc=id?await api.update(id,body):await api.create(body);try{window.dispatchEvent(new CustomEvent('gt-qabul-saved'))}catch(e){}return doc};
+      window.QABUL_NAVBAT=async()=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.navbat()};
+      window.QABUL_ARXIV={list:async()=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.list({kind:'qabul',limit:200})},get:async id=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.get(id)}};
+      window.QABUL_DOCX=()=>loadTashxisLibs();window.QABUL_YANGI_KURS=()=>stReset();
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{const d=(typeof window.__tzDbg==='function'&&window.__tzDbg())||{};const og=R.ogoh||[],q=og.filter(x=>/^(⛔|🔴)/.test(String(x))).length;

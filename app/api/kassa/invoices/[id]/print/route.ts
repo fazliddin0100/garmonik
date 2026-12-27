@@ -6,43 +6,36 @@ import { getReceiptPrinterConfig } from "@/lib/kassa/receipt-print-config";
 import { sendEscPosToNetworkPrinter } from "@/lib/kassa/receipt-printer";
 import { getClinicName } from "@/lib/kassa/receipt-branding";
 import { kassaErrorResponse } from "@/lib/kassa/errors";
-import { activeBranchKey, getReceiptPaperSetting } from "@/lib/kassa/receipt-paper";
-import { charWidthForPaper } from "@/lib/kassa/receipt-paper-shared";
+import { activeBranchName } from "@/lib/kassa/active-branch";
+import { activeBranchKey, getReceiptPaperSetting, receiptAddressFor } from "@/lib/kassa/receipt-paper";
+import { resolveReceiptCharWidth } from "@/lib/kassa/receipt-paper-shared";
 
-/**
- * Chek kengligi (belgi soni). Ustuvorlik:
- * 1) filial uchun bazadagi "chek qog'ozi" sozlamasi (58 → 32, 80 → 40) — agent nimani aytsa ham;
- * 2) print agent yuborgan `width` / `printer` parametrlari;
- * 3) .env dagi standart qiymat (40).
- */
-async function resolveReceiptWidth(
-  searchParams: URLSearchParams,
-  configuredWidth: number,
-  configuredPrinter: string
-): Promise<number> {
-  const branchSetting = await getReceiptPaperSetting(activeBranchKey());
-  if (branchSetting) return charWidthForPaper(branchSetting);
-
-  const widthParam = searchParams.get("width");
-  if (widthParam) {
-    const parsed = parseInt(widthParam, 10);
-    if (!isNaN(parsed) && parsed >= 24 && parsed <= 64) {
-      return parsed;
-    }
-  }
-
-  const printerParam = searchParams.get("printer") || configuredPrinter;
-  if (printerParam) {
-    const p = printerParam.toLowerCase();
-    if (p.includes("58") || p.includes("e200") || p.includes("zj-58") || p.includes("pos58")) {
-      return 32;
-    }
-    if (p.includes("80") || p.includes("xp-80") || p.includes("pos80")) {
-      return 40;
-    }
-  }
-
-  return configuredWidth || 40;
+/** Joriy filial uchun chek: qog'oz kengligi, filial nomi va manzili shu sessiya filialidan olinadi. */
+async function buildBranchReceipt(
+  invoice: NonNullable<Awaited<ReturnType<typeof getInvoiceForReceipt>>>,
+  searchParams: URLSearchParams
+) {
+  const config = getReceiptPrinterConfig();
+  const key = activeBranchKey();
+  const [branchPaper, branchName, clinicAddress] = await Promise.all([
+    getReceiptPaperSetting(key),
+    activeBranchName(),
+    receiptAddressFor(key),
+  ]);
+  const width = resolveReceiptCharWidth({
+    branchPaper,
+    agentWidth: searchParams.get("width"),
+    agentPrinter: searchParams.get("printer"),
+    configuredPrinter: config.printerName,
+    configuredWidth: config.width,
+  });
+  const buffer = await buildReceiptEscPos(invoice, {
+    width,
+    clinicName: getClinicName(),
+    branchName,
+    clinicAddress,
+  });
+  return { buffer, width };
 }
 
 export async function GET(
@@ -60,19 +53,12 @@ export async function GET(
     return NextResponse.json({ error: "Chek topilmadi" }, { status: 404 });
   }
 
-  const config = getReceiptPrinterConfig();
-  const searchParams = request.nextUrl.searchParams;
-  const effectiveWidth = await resolveReceiptWidth(searchParams, config.width, config.printerName);
-
-  const buffer = await buildReceiptEscPos(invoice, {
-    width: effectiveWidth,
-    clinicName: getClinicName(),
-  });
+  const { buffer, width } = await buildBranchReceipt(invoice, request.nextUrl.searchParams);
 
   return NextResponse.json({
     data: buffer.toString("base64"),
     bytes: buffer.length,
-    width: effectiveWidth,
+    width,
   });
 }
 
@@ -112,13 +98,7 @@ export async function POST(
   }
 
   try {
-    const searchParams = request.nextUrl.searchParams;
-    const effectiveWidth = await resolveReceiptWidth(searchParams, config.width, config.printerName);
-
-    const buffer = await buildReceiptEscPos(invoice, {
-      width: effectiveWidth,
-      clinicName: getClinicName(),
-    });
+    const { buffer, width } = await buildBranchReceipt(invoice, request.nextUrl.searchParams);
     const result = await sendEscPosToNetworkPrinter(buffer, {
       host: config.host,
       port: config.port,
@@ -130,7 +110,7 @@ export async function POST(
       message: "Chek printerga yuborildi",
       printer: result.target,
       mode: result.mode,
-      width: effectiveWidth,
+      width,
     });
   } catch (error) {
     return kassaErrorResponse(

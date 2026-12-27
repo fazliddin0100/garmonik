@@ -515,4 +515,4 @@ window.memoWord=function(m,run,P,W){if(!m)return [];const {Table,TableRow,TableC
 const _r=render;render=function(){_r.apply(this,arguments);try{const m=buildMemo(R);if(m)$('#out').insertAdjacentHTML('beforeend',memoHtml(m))}catch(e){}};
 })();
 
-/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.24';
+/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.25';

@@ -98,19 +98,46 @@ function dChips(){const has=new Set(S.dori.map(r=>r[0]));return DDB.map(([g,L])=
 
 /* ---------- 2. Ҳолат ---------- */
 const S={on:false,v:{},c:{},dori:[['','','']],xul:{},xulTouched:{},sig:'',dEd:{}};
-/* garmonik: қоралама браузерда (localStorage) эмас — window.QABUL_DRAFT {get,set,del} орқали серверда (ҳар шифокорга алоҳида); hook бўлмаса қоралама сақланмайди */const QD=()=>window.QABUL_DRAFT&&typeof window.QABUL_DRAFT==='object'?window.QABUL_DRAFT:null;
-  function dSave(){try{const q=QD();if(q&&q.set)q.set({v:S.v,c:S.c,dori:S.dori,xul:S.xul,xulTouched:S.xulTouched,at:Date.now()})}catch(e){}}
-function dLoad(){try{const q=QD();const d=q&&q.get?q.get():null;if(d&&d.v&&Date.now()-d.at<7*864e5){Object.assign(S,{v:d.v,c:d.c||{},dori:d.dori&&d.dori.length?d.dori:[['','','']],xul:d.xul||{},xulTouched:d.xulTouched||{}});return true}}catch(e){}return false}
-function dDel(){try{const q=QD();if(q&&q.del)q.del()}catch(e){}}
+/* garmonik: ҳар босишда навбатдаги бемор чиқади. Қоралама браузерда эмас, серверда (window.QABUL_DRAFT {get,set,del}) ва ҲАР БЕМОР УЧУН АЛОҲИДА:
+   {m:{калит:{v,c,dori,xul,xulTouched,at}}}. Калит: 'n:<навбат id>' | 'f:<исм>' (асосий формадаги бемор) | 'a:<архив id>' | 'bosh' (қўлда ёзилган). */
+Object.assign(S,{key:'bosh',manba:'bosh',navbatId:null,id:null,tegdi:false,yozilmoqda:false});
+let NAVBAT=[],NAV_ERR='';
+const QD=()=>window.QABUL_DRAFT&&typeof window.QABUL_DRAFT==='object'?window.QABUL_DRAFT:null;
+function dAll(){let d=null;try{const q=QD();d=q&&q.get?q.get():null}catch(e){}const m={};if(d&&d.m)Object.keys(d.m).forEach(k=>{if(d.m[k]&&Date.now()-d.m[k].at<7*864e5)m[k]=d.m[k]});else if(d&&d.v&&Date.now()-d.at<7*864e5)m.bosh=d;/* эски (битта) қоралама */return m}
+function dPut(m){try{const q=QD();if(!q)return;const ks=Object.keys(m).sort((a,b)=>m[b].at-m[a].at).slice(0,20);if(!ks.length){if(q.del)q.del();return}const o={};ks.forEach(k=>o[k]=m[k]);if(q.set)q.set({m:o})}catch(e){}}
+function dSave(){if(!S.tegdi)return;/* шифокор ҳеч нарса ўзгартирмаган бўлса қоралама ёзилмайди */const m=dAll();m[S.key]={v:S.v,c:S.c,dori:S.dori,xul:S.xul,xulTouched:S.xulTouched,at:Date.now()};dPut(m)}
+function dDel(k){const m=dAll();if(m[k||S.key]){delete m[k||S.key];dPut(m)}}
 const VAL=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
 const FV=k=>{const e=document.querySelector(`#f [name="${k}"]`);return e?String(e.value||'').trim():''};
-function prefill(){const v=S.v,set=(k,x)=>{if((v[k]==null||v[k]==='')&&x)v[k]=x};
-  set('name',VAL('st_name')||FV('name'));set('byear',FV('byear'));const ag=nf(VAL('st_age'));if(!v.byear&&ag)v.byear=String(new Date().getFullYear()-ag);
-  const sx=VAL('st_sex')||FV('sex');set('sex',/^f|аёл/i.test(sx)?'аёл':/^m|эркак/i.test(sx)?'эркак':'');
-  set('weight',VAL('st_w')||FV('weight'));set('height',FV('height'));set('bp',VAL('st_bp')||FV('bp'));set('pulse',VAL('st_hr'));set('glu',VAL('st_glu')||FV('glu'));set('hba1c',FV('hba1c'));
-  set('alg',VAL('ku_alg'));if(!S.dori.some(r=>r[0])&&VAL('ku_home'))S.dori=VAL('ku_home').split(/[;,]\s*/).filter(Boolean).map(x=>[x,'','']).concat([['','','']]);
-  if(!v.sana)v.sana=new Date().toISOString().slice(0,10)}
-function sigNow(){return [VAL('st_name')||FV('name'),FV('byear')].join('|')}
+const NM=s=>String(s||'').toLowerCase().replace(/[ʻʼ‘’'`]/g,'').replace(/\s+/g,' ').trim();
+/* Асосий форма / «Бемор» блокидан фақат ШУ беморники олинади — бошқа беморнинг вазни, босими, дориси аралашмайди */
+function prefill(){const v=S.v,set=(k,x)=>{if((v[k]==null||v[k]==='')&&x)v[k]=x};if(!v.sana)v.sana=new Date().toISOString().slice(0,10);
+  const T=NM(v.name);if(!T||S.manba==='arxiv')return;const st=NM(VAL('st_name'))===T,fy=nf(FV('byear')),fo=NM(FV('name'))===T&&!(fy&&nf(v.byear)&&fy!==nf(v.byear));if(!st&&!fo)return;
+  const A=id=>st?VAL(id):'',B=k=>fo?FV(k):'';
+  set('byear',B('byear'));const ag=nf(A('st_age'));if(!v.byear&&ag)v.byear=String(new Date().getFullYear()-ag);
+  const sx=B('sex')||A('st_sex');set('sex',/^f|аёл/i.test(sx)?'аёл':/^m|эркак/i.test(sx)?'эркак':'');
+  set('weight',A('st_w')||B('weight'));set('height',B('height'));set('bp',A('st_bp')||B('bp'));set('pulse',A('st_hr'));set('glu',A('st_glu')||B('glu'));set('hba1c',B('hba1c'));
+  set('alg',A('ku_alg'));if(!S.dori.some(r=>r[0])&&A('ku_home'))S.dori=A('ku_home').split(/[;,]\s*/).filter(Boolean).map(x=>[x,'','']).concat([['','','']])}
+const bosh=()=>({v:{},c:{},dori:[['','','']],xul:{},xulTouched:{},dEd:{}});
+function yukla(x,meta){Object.assign(S,bosh(),{navbatId:null,id:null,tegdi:false},meta,JSON.parse(JSON.stringify(x||{})));if(!Array.isArray(S.dori)||!S.dori.length)S.dori=[['','','']]}
+/* навбатдаги беморни варақага қўйиш; шу беморнинг тугалланмаган қораламаси бўлса — ўша давом этади */
+function navQoy(p){const d=dAll()['n:'+p.id];const v={name:p.name,byear:p.birthYear,sex:p.sex,manzil:p.address,tel:p.phone,pasport:p.passport,muammo:p.note};Object.keys(v).forEach(k=>{if(!v[k])delete v[k]});
+  yukla(d?{v:Object.assign({},v,d.v),c:d.c,dori:d.dori,xul:d.xul,xulTouched:d.xulTouched}:{v},{key:'n:'+p.id,manba:'navbat',navbatId:p.id});return !!d}
+const formaNom=()=>FV('name')||VAL('st_name');
+function formaQoy(){const n=formaNom(),k='f:'+NM(n),d=dAll()[k];yukla(d?{v:d.v,c:d.c,dori:d.dori,xul:d.xul,xulTouched:d.xulTouched}:{v:{name:n}},{key:k,manba:'forma'});return !!d}
+/* архив ёзуви (data() натижаси) → ҳолат */
+function yozuvdan(q){const c={},xul={},xt={};(q.belgilar||[]).forEach(k=>c[k]=true);S_XK.forEach(k=>{xul[k]=false;xt[k]=true});(q.xulosa||[]).forEach(x=>{xul[x.k]=true});return {v:q.v||{},c,dori:(q.dorilar||[]).length?q.dorilar:[['','','']],xul,xulTouched:xt}}
+const S_XK=['dekomp','tovon','ney','pad','yurak','buyrak','koz','avt','gipo','ruhiy','apnoe','shosh'];
+async function navOl(){NAV_ERR='';try{NAVBAT=typeof window.QABUL_NAVBAT==='function'?(await window.QABUL_NAVBAT())||[]:[]}catch(e){NAVBAT=[];NAV_ERR='Навбат юкланмади: '+((e&&e.message)||'хато')}}
+async function navOch(){await navOl();const p=NAVBAT.find(x=>!x.saved);if(p)return navQoy(p)?'Бу беморнинг тугалланмаган варағи давом эттирилди':'Навбатдаги бемор қўйилди: '+p.name;
+  yukla({},{key:'bosh',manba:'bosh'});return NAV_ERR||(NAVBAT.length?'Навбатдаги ҳамма беморларнинг варағи сақланган':'Стационарга ўтказиш навбатида бемор йўқ')}
+function navHtml(){const d=dAll().bosh,fn=formaNom(),cur=S.manba==='navbat'?S.key:S.manba==='forma'?'forma':S.manba==='arxiv'?'arxiv':'bosh';const o=(v,t)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`;
+  const n=NAVBAT.filter(p=>!p.saved).length;
+  return `<label style="font-size:12px;display:flex;flex-direction:column;margin:8px 0;max-width:640px">Стационарга ўтказиш навбати (${n} та бемор кутмоқда)<select id="qlNav" style="padding:6px">${NAVBAT.map((p,i)=>o('n:'+p.id,`${i+1}. ${p.name}${p.birthYear?', '+p.birthYear:''} · ${p.paid?'хона тўланган':'хона тўлови кутилмоқда'}${p.requestedBy?' · '+p.requestedBy:''}${p.saved?' · варағи сақланган':''}`)).join('')}${S.manba==='arxiv'?o('arxiv','Архивдан очилган: '+(S.v.name||'—')):''}${fn?o('forma','Асосий формадаги бемор: '+fn):''}${o('bosh','Бўш варақ (қўлда ёзиш)')}${d&&cur!=='qoralama'&&d.v&&d.v.name&&S.key!=='bosh'?o('qoralama','Сақланмаган қоралама: '+d.v.name):''}</select></label>`}
+function navTanla(x){let m='';if(x.startsWith('n:')){const p=NAVBAT.find(q=>'n:'+q.id===x);if(!p)return;m=navQoy(p)?'Тугалланмаган варақ давом эттирилди':''}else if(x==='forma'){if(formaQoy())m='Тугалланмаган варақ давом эттирилди'}
+  else if(x==='qoralama'){const d=dAll().bosh;yukla({v:d.v,c:d.c,dori:d.dori,xul:d.xul,xulTouched:d.xulTouched},{key:'bosh',manba:'bosh'})}else if(x==='bosh')yukla({},{key:'bosh',manba:'bosh'});else return;draw();msgEl().textContent=m}
+let XABAR=null;/* архив жадвалидан чақирилганда хабар жадвал тагига ёзилади */
+const msgEl=()=>document.getElementById(XABAR||'qlMsg')||{};
 
 /* ---------- 3. Хулоса (автоматик таклиф — шифокор ўзгартиради) ---------- */
 function hisob(){const c=S.c,v=S.v,on=k=>!!c[k];const yosh=nf(v.byear)?new Date().getFullYear()-nf(v.byear):null;
@@ -169,7 +196,8 @@ const cb=(k,t)=>`<label class="qch"><input type="checkbox" data-qc="${k}" ${S.c[
 function draw(){const b=box();if(!b)return;if(!S.on){b.innerHTML='';return}prefill();if(!document.getElementById('qlCss')){const st=document.createElement('style');st.id='qlCss';st.textContent=QCSS;document.head.appendChild(st)}
   const G=(t,inner)=>`<div style="border-top:1px solid var(--line,#e5e7eb);padding:8px 0"><div style="font-weight:700;font-size:13px;margin-bottom:4px">${t}</div>${inner}</div>`;
   b.innerHTML=`<div class="card" style="padding:14px 16px;margin-bottom:16px;border:1.5px solid var(--brand,#0B6B4A)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">📝 Қандли диабетли бемор учун қабул листи</h3><span class="hint">v${VER} · бемор оғзидан белгиланг → Word (архив)</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">📝 Қандли диабетли бемор учун қабул листи</h3><span class="hint">v${VER} · бемор оғзидан белгиланг → «Сақлаш» (архив) ёки Word</span></div>
+  ${navHtml()}
   ${G('Бемор',`<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${inp('name','Ф.И.Ш.','',2)}${inp('sana','Сана','йййй-оо-кк')}${inp('byear','Туғилган йили','1960')}
     <label style="font-size:12px;display:flex;flex-direction:column">Жинси<select data-qv="sex" style="padding:4px"><option value=""></option><option ${S.v.sex==='эркак'?'selected':''}>эркак</option><option ${S.v.sex==='аёл'?'selected':''}>аёл</option></select></label>
     ${inp('manzil','Яшаш манзили','',2)}${inp('tel','Телефон')}${inp('pasport','Паспорт')}
@@ -185,7 +213,7 @@ function draw(){const b=box();if(!b)return;if(!S.on){b.innerHTML='';return}prefi
   ${G('Ичаётган дорилари',`<div style="font-size:12px;color:#555;margin-bottom:2px">Бир босинг — дори қўшилади (яна босинг — олиб ташланади). Доза ва қабулни рўйхатдан сичқонча ғилдираги билан танланг.</div>${dChips()}<datalist id="qlDL">${Object.keys(DMAP).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><table class="qdt" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr><th style="text-align:left;width:42%">Номи</th><th style="text-align:left;width:20%">Доза</th><th style="text-align:left">Қабул</th><th></th></tr>${S.dori.map((r,i)=>`<tr><td>${dCell(i,0,r)}</td><td>${dCell(i,1,r)}</td><td>${dCell(i,2,r)}</td><td><button type="button" data-qdel="${i}" title="ўчириш" style="padding:4px 9px">×</button></td></tr>`).join('')}</table><button type="button" id="qlAddDori" style="margin-top:4px">+ бошқа дори (қўлда ёзиш)</button>`)}
   ${G('Ҳозирча берилди / тавсия',`<textarea data-qv="berildi" rows="2" style="width:100%">${esc(S.v.berildi??'')}</textarea>`)}
   <div id="qlXul"></div>
-  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="primary" id="qlWord">📄 Қабул листи (Word)</button><button type="button" id="qlPrint">🖨 Чоп этиш</button><button type="button" class="primary" id="qlKu" title="Касалликлар, бемор маълумотлари, аллергия, дорилар ва шикоятлар пастдаги «Стационар курси» га ўтади (бўш майдонларгагина ёзилади)">➜ Стационар даволаш режасига ўтказиш</button><button type="button" id="qlToForm" title="Белгиланган шикоятлар асосий формадаги «Шикоят» майдонига ҚЎШИЛАДИ (ўчирилмайди)">➜ Шикоятларни асосий формага қўшиш</button><button type="button" id="qlClear">↺ Янги бемор (тозалаш)</button><span class="hint" id="qlMsg"></span></div></div>`;
+  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="primary" id="qlWord">📄 Қабул листи (Word)</button><button type="button" class="primary" id="qlSave">💾 Сақлаш</button><button type="button" id="qlPrint">🖨 Чоп этиш</button><button type="button" id="qlClear">↺ Тозалаш</button><span class="hint" id="qlMsg" role="status"></span></div></div>`;
   b.querySelectorAll('[data-qv]').forEach(e=>e.addEventListener('input',()=>{S.v[e.dataset.qv]=e.value;drawXul()}));
   b.querySelectorAll('select[data-qv]').forEach(e=>e.addEventListener('change',()=>{S.v[e.dataset.qv]=e.value;drawXul()}));
   b.querySelectorAll('[data-qc]').forEach(e=>e.addEventListener('change',()=>{S.c[e.dataset.qc]=e.checked;drawXul()}));
@@ -198,7 +226,9 @@ function draw(){const b=box();if(!b)return;if(!S.on){b.innerHTML='';return}prefi
   b.querySelectorAll('input[data-qd$=",0"]').forEach(e=>e.addEventListener('change',()=>{const i=+e.dataset.qd.split(',')[0],d=DMAP[e.value];if(d&&!S.dori[i][1]&&!S.dori[i][2]){S.dori[i]=[d[0],d[1][d[3]],d[2][d[4]]];draw()}}));
   document.getElementById('qlAddDori').onclick=()=>{S.dori.push(['','','']);draw()};
   document.getElementById('qlWord').onclick=()=>wordSave();document.getElementById('qlPrint').onclick=()=>chop();
-  document.getElementById('qlToForm').onclick=toForm;document.getElementById('qlClear').onclick=()=>{S.v={};S.c={};S.dori=[['','','']];S.xul={};S.xulTouched={};dDel();draw()};document.getElementById('qlKu').onclick=toKurs;
+  document.getElementById('qlSave').onclick=()=>saqla();document.getElementById('qlNav').onchange=e=>navTanla(e.target.value);
+  /* garmonik: белгиларни тозалаш — навбатдаги беморнинг ўзи (исми, йили…) қолади */
+  document.getElementById('qlClear').onclick=()=>{dDel();const p=S.manba==='navbat'&&NAVBAT.find(x=>x.id===S.navbatId);const id=S.id;if(p){navQoy(p);S.id=id}else yukla({},{key:'bosh',manba:'bosh'});draw()};
   drawXul()}
 function drawXul(){const el=document.getElementById('qlXul');if(!el)return;dSave();const H=hisob();
   H.X.forEach(x=>{if(!S.xulTouched[x.k])S.xul[x.k]=true});
@@ -210,10 +240,10 @@ function drawXul(){const el=document.getElementById('qlXul');if(!el)return;dSave
   el.querySelectorAll('[data-qx]').forEach(e=>e.addEventListener('change',()=>{S.xul[e.dataset.qx]=e.checked;S.xulTouched[e.dataset.qx]=true}))}
 
 /* ---------- 5. Маълумот (JSON) ---------- */
-function data(){const H=hisob();return {ver:VER,v:Object.assign({},S.v),belgilar:Object.keys(S.c).filter(k=>S.c[k]),dorilar:S.dori.filter(r=>r[0]),
+function data(){const H=hisob();return {ver:VER,navbatId:S.navbatId||undefined,v:Object.assign({},S.v),belgilar:Object.keys(S.c).filter(k=>S.c[k]),dorilar:S.dori.filter(r=>r[0]),
   xulosa:H.X.filter(x=>S.xul[x.k]).map(x=>({k:x.k,t:x.t,why:x.why})),shoshilinch:H.Q,tekshiruv:H.T,bmi:H.bmi,iwgdf:H.iw,yosh:H.yosh}}
 function shTxt(){const out=[];SH.forEach(([g,t,L])=>{const a=L.filter(([k])=>S.c[k]).map(([,tt])=>tt.toLowerCase());if(S.v['b_'+g])a.push(S.v['b_'+g]);if(a.length)out.push(a.join(', '))});return out.join('; ')}
-function toForm(){const e=document.querySelector('#f [name="complaint"]');const m=document.getElementById('qlMsg');const t=shTxt();if(!e||!t){if(m)m.textContent=!t?'Шикоят белгиланмаган':'Асосий формада «Шикоят» майдони топилмади';return}
+function toForm(){const e=document.querySelector('#f [name="complaint"]');const m=msgEl();const t=shTxt();if(!e||!t){if(m)m.textContent=!t?'Шикоят белгиланмаган':'Асосий формада «Шикоят» майдони топилмади';return}
   const cur=String(e.value||'').trim();if(cur.includes(t)){if(m)m.textContent='Аллақачон қўшилган';return}const nv=(cur?cur+(/[.;]$/.test(cur)?' ':'; '):'')+'Шикоятлари: '+t+'.';
   if(typeof window.tzSetVal==='function')window.tzSetVal(e,nv);else{e.value=nv;e.dispatchEvent(new Event('input',{bubbles:true}))}if(m)m.textContent='✓ Асосий формага қўшилди'}
 
@@ -223,8 +253,8 @@ function kursDx(){const H=hisob(),k=H.X.filter(x=>S.xul[x.k]).map(x=>x.k),c=S.c,
   if(k.includes('dekomp')||(nf(S.v.hba1c)>=9))L.push('Декомпенсацияланган қандли диабет');if(k.includes('buyrak')||c.sbk)L.push('Диабетик нефропатия / СБК');if(k.includes('ney'))L.push('Диабетик полинейропатия');
   if(c.yara)L.push('Диабетик тўпиқ / тери яраси');if(c.ye)L.push('Диабетик кардиомиопатия / юрак етишмовчилиги');if(c.ag||(bp&&(+bp[1]>=140||+bp[2]>=90)))L.push('Артериал гипертензия');
   if(c.jigar)L.push('Жигар ёғли гепатози');if(H.bmi&&H.bmi>=30)L.push('Семизлик');if(c.anemiya)L.push('Анемия');if(k.includes('koz'))L.push('Диабетик ретинопатия');return L}
-function toKurs(){const m=document.getElementById('qlMsg');const dx=document.getElementById('ku_dx');if(!dx){if(m)m.textContent='«Стационар курси» бўлими топилмади';return}
-  const want=kursDx();let n=0;const cnt=dx.querySelectorAll('button[data-ku]').length;for(let i=0;i<cnt;i++){const bt=document.querySelector(`#ku_dx button[data-ku="${i}"]`);/* чиплар ҳар босишда қайта чизилади — ҳар сафар янгидан топилади */if(!bt)continue;const t=bt.textContent.trim();const sel=/var\(--brand\)/.test(bt.getAttribute('style')||'');if(!sel&&want.some(w=>t.startsWith(w))){bt.click();n++}}
+function toKurs(){const m=msgEl();const dx=document.getElementById('ku_dx');if(!dx){if(m)m.textContent='«Стационар курси» бўлими топилмади';return}
+  const want=kursDx();let n=0;const cnt=dx.querySelectorAll('button[data-ku]').length;for(let i=0;i<cnt;i++){const bt=document.querySelector(`#ku_dx button[data-ku="${i}"]`);/* чиплар ҳар босишда қайта чизилади — ҳар сафар янгидан топилади */if(!bt)continue;const t=bt.textContent.trim();const sel=bt.getAttribute('aria-pressed')==='true'||/var\(--brand\)/.test(bt.getAttribute('style')||'');if(!sel&&want.some(w=>t.startsWith(w))){bt.click();n++}}
   const v=S.v,H=hisob();const yosh=H.yosh;let f=0;
   f+=setIf('st_name',v.name);f+=setIf('st_age',yosh);f+=setIf('st_w',v.weight);f+=setIf('st_glu',v.glu);f+=setIf('st_bp',v.bp);f+=setIf('st_hr',v.pulse);
   const sx=document.getElementById('st_sex');if(sx&&v.sex&&!sx.dataset.qlSet){const nv=v.sex==='аёл'?'f':'m';if(sx.value!==nv){if(typeof window.tzSetVal==='function')window.tzSetVal(sx,nv);else{sx.value=nv;sx.dispatchEvent(new Event('change',{bubbles:true}))}}sx.dataset.qlSet='1'}
@@ -287,15 +317,49 @@ async function word(){const X=window.docx;if(!X)throw new Error('docx');const {D
     if(s.dori)K.push(T([[cell('Номи',{b:true,fill:'F2F2F2',w:45,grid:true}),cell('Доза',{b:true,fill:'F2F2F2',w:22,grid:true}),cell('Қабул',{b:true,fill:'F2F2F2',w:33,grid:true})]].concat(s.dori.map(r=>[cell(r[0],{b:true,grid:true}),cell(r[1],{grid:true}),cell(r[2],{grid:true})]))))});
   K.push(P('Шифокор: ____________________ (имзо)          Бемор маълумотлари тўғри: ____________',{before:10}));
   return Packer.toBlob(new Document({sections:[{properties:{page:{margin:{top:500,bottom:450,left:680,right:600}}},children:K}]}))}
-async function wordSave(){const m=document.getElementById('qlMsg');try{const b=await word();const nm=String(S.v.name||'bemor').replace(/[^\wа-яёўқғҳА-ЯЁЎҚҒҲ]+/g,'_');const fn=`Qabul_listi_${nm}_${String(S.v.sana||new Date().toISOString().slice(0,10))}.docx`;
-  if(typeof window.QABUL_SAVE==='function'){await window.QABUL_SAVE(b,fn,data());if(m)m.textContent='✓ Архивга сақланди'}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);if(m)m.textContent='✓ Word юклаб олинди'}}
-  catch(e){if(m)m.textContent='Word тузилмади (docx кутубхонаси юкланмаган) — «Чоп этиш» дан фойдаланинг'}}
+/* garmonik: Word доим компьютерга юклаб олинади; архивга сақлаш — алоҳида «Сақлаш» тугмаси. Хато сабаби яширилмайди. */
+async function docxTayyor(){if(!window.docx&&typeof window.QABUL_DOCX==='function')await window.QABUL_DOCX();if(!window.docx)throw new Error('Word кутубхонаси юкланмади — интернетни текшириб, қайта босинг')}
+const wordNom=()=>`Qabul_listi_${String(S.v.name||'bemor').replace(/[^\wа-яёўқғҳА-ЯЁЎҚҒҲ]+/g,'_')}_${String(S.v.sana||new Date().toISOString().slice(0,10))}.docx`;
+async function wordSave(){const m=msgEl(),bt=document.getElementById('qlWord');bt.disabled=true;m.textContent='Word тайёрланмоқда…';try{await docxTayyor();const b=await word();
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=wordNom();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);m.textContent='✓ Word юклаб олинди'}
+  catch(e){m.textContent='Word тузилмади: '+((e&&e.message)||'хато')}finally{bt.disabled=false}}
+async function saqla(){const m=msgEl(),bt=document.getElementById('qlSave');if(S.yozilmoqda)return;if(!String(S.v.name||'').trim()){m.textContent='Аввал бемор Ф.И.Ш. ни ёзинг';return}
+  if(typeof window.QABUL_SAVE!=='function'){m.textContent='Серверга уланмаган — сақланмади';return}
+  S.yozilmoqda=true;bt.disabled=true;m.textContent='Сақланмоқда…';const key=S.key,nav=S.navbatId;
+  try{let b=null;try{await docxTayyor();b=await word()}catch(e){}/* Word тузилмаса ҳам маълумот сақланади */
+    const r=await window.QABUL_SAVE(b,wordNom(),data(),S.id);dDel(key);if(S.key===key){S.id=(r&&r.id)||S.id;S.tegdi=false}
+    const p=NAVBAT.find(x=>x.id===nav);if(p)p.saved=true;m.textContent='✓ Сақланди — «АРХИВ» да кўринади';if(ARX)arxiv()}
+  catch(e){m.textContent='Сақланмади: '+((e&&e.message)||'хато')}finally{S.yozilmoqda=false;bt.disabled=false}}
+
+/* ---------- 6б. АРХИВ — сақланган беморлар жадвали ---------- */
+let ARX=false,ARX_SEQ=0;
+async function arxiv(){const b=document.getElementById('qlArx');if(!b)return;if(!ARX){b.innerHTML='';return}const seq=++ARX_SEQ;if(!b.firstChild)b.innerHTML='<div class="hint">Юкланмоқда…</div>';
+  let L;try{L=await window.QABUL_ARXIV.list()}catch(e){if(seq===ARX_SEQ)b.innerHTML=`<div class="err">Архив юкланмади: ${esc((e&&e.message)||'хато')}</div>`;return}if(seq!==ARX_SEQ||!ARX)return;
+  const Y=new Date().getFullYear();const td='padding:7px 6px;border-bottom:1px solid var(--line,#e5e7eb);vertical-align:top;text-align:left';
+  b.innerHTML=`<div class="card" style="padding:14px 16px;margin-bottom:16px"><h3 style="margin:0 0 8px">🗂 АРХИВ — сақланган қабул листлари (${L.length})</h3>${L.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr>${['№','Бемор','Туғилган йили','Телефон','Диабет / асосий муаммо','Кўрсаткичлар','Сақланган','Амалиёт'].map(h=>`<th style="${td}">${h}</th>`).join('')}</tr></thead><tbody>${L.map((d,i)=>{const q=d.brief||{};const k=[q.bp&&'А/Б '+q.bp,q.glu&&'қанд '+q.glu,q.hba1c&&'HbA1c '+q.hba1c+'%',q.weight&&q.weight+' кг'].filter(Boolean).join(', ');
+    return `<tr data-arx="${esc(d.id)}"><td style="${td}">${i+1}</td><td style="${td}">${d.unreadable?'(ўқиб бўлмади — шифрлаш калити ўзгарган)':`<button type="button" data-arxop="och" title="Варақни очиш" style="text-align:left;font-weight:700;padding:0;min-height:0;border:0;background:none;box-shadow:none;color:var(--brand,#0B6B4A);text-decoration:underline">${esc(d.patientName||'—')}</button>`}</td><td style="${td}">${esc(q.byear||'—')}${nf(q.byear)?` (${Y-nf(q.byear)} ёш)`:''}${q.sex?', '+esc(q.sex):''}</td><td style="${td};white-space:nowrap">${esc(q.tel||'—')}</td><td style="${td}">${esc([q.tur,q.muammo].filter(Boolean).join(' · ')||'—')}</td><td style="${td}">${esc(k||'—')}</td><td style="${td}">${d.updatedAt?esc(new Date(d.updatedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})):''}<br><span class="hint">${esc(d.doctorName||'')}</span></td><td style="${td}">${d.unreadable?'':`<div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center"><button type="button" class="primary" data-arxop="kurs" title="Стационар даволаш режасига ўтказиш" aria-label="Стационар даволаш режасига ўтказиш" style="padding:4px 8px;font-size:12px;line-height:1.3;min-height:0;border-radius:8px;white-space:nowrap;box-shadow:none">➜ Даволаш режаси</button><button type="button" data-arxop="forma" title="Шикоятларни асосий формага қўшиш" aria-label="Шикоятларни асосий формага қўшиш" style="padding:4px 8px;font-size:12px;line-height:1.3;min-height:0;border-radius:8px;white-space:nowrap;box-shadow:none">➜ Шикоятлар</button></div>`}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="hint">Ҳали сақланган бемор йўқ. Қабул листини тўлдириб, «Сақлаш» ни босинг.</div>'}<div class="hint" id="qlArxMsg" role="status" style="margin-top:8px"></div></div>`}
+/* бошқа бемор устига ёзиб юбормаслик: 1-босиш огоҳлантиради, 2-босиш бажаради */
+let TASDIQ='';
+function tasdiq(k,matn){if(TASDIQ===k){TASDIQ='';return true}TASDIQ=k;setTimeout(()=>{if(TASDIQ===k)TASDIQ=''},6000);msgEl().textContent=matn+' Давом этиш учун яна бир марта босинг.';return false}
+async function arxAmal(id,op){XABAR='qlArxMsg';let d;try{d=await window.QABUL_ARXIV.get(id)}catch(e){msgEl().textContent='Очилмади: '+((e&&e.message)||'хато');XABAR=null;return}
+  const q=d&&d.data&&d.data.qabul;if(!q||d.unreadable){msgEl().textContent='Бу ёзувда маълумот йўқ';XABAR=null;return}
+  if(op==='och'){XABAR=null;await navOl();yukla(yozuvdan(q),{key:'a:'+id,manba:'arxiv',id,navbatId:q.navbatId||null});S.on=true;draw();msgEl().textContent='Архивдан очилди — ўзгартирсангиз «Сақлаш» ни босинг';box().scrollIntoView({behavior:'smooth',block:'start'});return}
+  /* амал пайтида очиқ варақ ҳолати ўзгармайди: вақтинча архив ёзуви қўйилади, кейин қайтарилади (ҳаммаси синхрон) */
+  const keep=Object.assign({},S);try{Object.assign(S,bosh(),JSON.parse(JSON.stringify(yozuvdan(q))));const n=S.v.name||'';
+    if(op==='kurs'){const cur=VAL('st_name'),bor=cur||VAL('st_w')||VAL('st_age')||VAL('ku_note');if(NM(cur)!==NM(n)&&bor){if(!tasdiq('k'+id,`Стационар бўлимида бошқа варақ очиқ${cur?' ('+cur+')':''} — у тозаланади.`))return;if(typeof window.QABUL_YANGI_KURS==='function')window.QABUL_YANGI_KURS();const sx=document.getElementById('st_sex');if(sx)delete sx.dataset.qlSet}toKurs()}
+    else{const cur=FV('name');if(cur&&NM(cur)!==NM(n)&&!tasdiq('f'+id,`Асосий формада бошқа бемор: ${cur}. Шикоятлар ${n} дан олинади.`))return;toForm()}}
+  finally{Object.assign(S,keep);XABAR=null}}
 
 /* ---------- 7. Ўрнатиш ---------- */
 function mount(){if(document.getElementById('qlBtn'))return;let host=null,before=null;
   if(window.QABUL_MOUNT){host=document.querySelector(window.QABUL_MOUNT);if(!host)return}else{host=document.getElementById('stat');if(!host)return;before=host.firstElementChild}
-  const w=document.createElement('div');w.id='qlWrap';w.innerHTML=`<button type="button" id="qlBtn" style="margin-bottom:10px;border-color:var(--brand,#0B6B4A);color:var(--brand,#0B6B4A);font-weight:700">📝 Қандли диабет — қабул листи</button><div id="qlBox"></div>`;
-  host.insertBefore(w,before);document.getElementById('qlBtn').onclick=()=>{S.on=!S.on;const sg=sigNow();if(S.on&&S.sig&&sg!==S.sig&&sg!=='|'){S.v={};S.c={};S.dori=[['','','']];S.xul={};S.xulTouched={};dDel()}if(S.on&&!S.sig&&!Object.keys(S.v).length&&dLoad())S._tiklandi=true;S.sig=sg;draw();if(S._tiklandi){const m=document.getElementById('qlMsg');if(m)m.textContent='Олдинги тўлдирилган варақ тикланди (янги бемор бўлса — «Янги бемор» тугмаси)';S._tiklandi=false}}}
+  const w=document.createElement('div');w.id='qlWrap';w.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" id="qlBtn" aria-expanded="false" style="border-color:var(--brand,#0B6B4A);color:var(--brand,#0B6B4A);font-weight:700">📝 Қандли диабет — қабул листи</button><button type="button" id="qlArxBtn" aria-expanded="false" style="border-color:var(--brand,#0B6B4A);color:var(--brand,#0B6B4A);font-weight:700">🗂 АРХИВ</button></div><div id="qlArx"></div><div id="qlBox"></div>`;
+  host.insertBefore(w,before);const bt=document.getElementById('qlBtn'),ab=document.getElementById('qlArxBtn');
+  bt.onclick=async()=>{if(S.on){S.on=false;bt.setAttribute('aria-expanded','false');draw();return}bt.disabled=true;try{const t=await navOch();S.on=true;bt.setAttribute('aria-expanded','true');draw();msgEl().textContent=t}finally{bt.disabled=false}};
+  ab.onclick=()=>{ARX=!ARX;ab.setAttribute('aria-expanded',String(ARX));arxiv()};
+  document.getElementById('qlArx').addEventListener('click',e=>{const x=e.target.closest('[data-arxop]');if(!x)return;const r=x.closest('[data-arx]');x.disabled=true;arxAmal(r.dataset.arx,x.dataset.arxop).finally(()=>{x.disabled=false})});
+  /* шифокор тегинганини белгилаш (қоралама фақат шунда ёзилади); навбат танлаш бундан мустасно */
+  const teg=e=>{if(e.target&&e.target.id!=='qlNav')S.tegdi=true},qb=document.getElementById('qlBox');qb.addEventListener('input',teg,true);qb.addEventListener('change',teg,true);qb.addEventListener('click',e=>{if(e.target.closest('[data-qadd],[data-qdel]'))S.tegdi=true},true)}
 const go=()=>{try{mount()}catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
-window.QabulListi={ver:VER,toKurs,kursDx,data,model,blankHtml,word,hisob,mount,open(){S.on=true;mount();draw()},state:S,SH,DN};
+window.QabulListi={ver:VER,toKurs,kursDx,data,model,blankHtml,word,hisob,mount,open(){S.on=true;mount();draw()},saqla,arxiv,arxAmal,navOch,state:S,SH,DN};
 })();
