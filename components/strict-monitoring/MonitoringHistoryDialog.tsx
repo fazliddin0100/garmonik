@@ -7,6 +7,7 @@ import {
   BRANCH_LABEL, CONTACT_LABEL, dateTimeUz, dateUz, EVENT_LABEL, STATUS_LABEL,
   type MonitoringEvent, type MonitoringItem,
 } from '@/lib/strict-monitoring/types';
+import AssistantTask from './AssistantTask';
 import { RiskBadge, StatusBadge } from './badges';
 
 export default function MonitoringHistoryDialog({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -45,6 +46,7 @@ export default function MonitoringHistoryDialog({ id, onClose }: { id: string | 
               {m.note && <div className="sm:col-span-2"><span className="text-slate-500">Шифокор изоҳи:</span> {m.note}</div>}
               {m.result && <div className="sm:col-span-2"><span className="text-slate-500">Натижа:</span> {m.result}{m.completedByName ? ` · ${m.completedByName}, ${dateTimeUz(m.completedAt)}` : ''}</div>}
             </div>
+            <AssistantTask item={m} />
             <ol className="relative grid gap-3 border-l-2 border-slate-200 pl-4">
               {data!.events.map((e) => (
                 <li key={e.id} className="relative">

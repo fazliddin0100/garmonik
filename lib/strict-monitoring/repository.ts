@@ -7,7 +7,7 @@ import { cardLabel } from '@/lib/gormonik-tashxis/episode-types';
 import { HttpError } from '@/lib/gormonik-tashxis/repository';
 import { RECEPTION_RECIPIENT, type MonitoringContext } from './access';
 import {
-  addDays, ALL_STATUSES, CONTACT_LABEL, CONTACT_RESULTS, isYmd, notificationText, RISK_LEVELS, tashkentAt, tashkentDate,
+  addDays, ALL_STATUSES, BRANCH_CAPS, CONTACT_LABEL, CONTACT_RESULTS, dateUz, isYmd, notificationText, RISK_LEVELS, tashkentAt, tashkentDate,
   type ContactResult, type MonitoringCounts, type MonitoringEvent, type MonitoringItem, type MonitoringNotification,
   type MonitoringStatus, type RemindBeforeDays, type RiskLevel,
 } from './types';
@@ -17,6 +17,9 @@ const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v : v == null ?
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : v ? String(v) : null);
 const TODAY_SQL = `(now() at time zone 'Asia/Tashkent')::date`;
 const FDATE_SQL = `(m.follow_up_at at time zone 'Asia/Tashkent')::date`;
+/** Қўнғироқ вақти келган, лекин ўша кундан бери боғланилмаган (types.ts callDue билан бир хил). */
+const CALL_DUE_SQL = `(m.call_date is not null and m.call_date <= ${TODAY_SQL} and m.status not in ('completed', 'cancelled')
+  and (m.contacted_at is null or (m.contacted_at at time zone 'Asia/Tashkent')::date < m.call_date))`;
 const SYSTEM = 'Тизим (автоматик)';
 
 function dec(enc: string | null | undefined): string {
@@ -40,10 +43,11 @@ type Row = {
   created_by: string; created_by_name: string; completed_by_name: string | null;
   created_at: Date; updated_at: Date; completed_at: Date | null;
   card_no: string; identity_enc: string; last_visit_at: Date | null;
+  assistant_task_enc: string | null; call_ymd?: string | null;
 };
 
 const SELECT = `
-  select m.*, p.card_no, p.identity_enc,
+  select m.*, to_char(m.call_date, 'YYYY-MM-DD') as call_ymd, p.card_no, p.identity_enc,
          (select max(e.created_at) from public.gormonik_tashxis_episodes e where e.patient_id = m.patient_id) as last_visit_at
   from public.strict_monitoring m
   join public.gormonik_tashxis_patients p on p.id = m.patient_id`;
@@ -74,6 +78,8 @@ function mapRow(r: Row): MonitoringItem {
     reason: dec(r.reason_enc),
     diagnosis: dec(r.diagnosis_enc),
     note: dec(r.note_enc),
+    assistantTask: dec(r.assistant_task_enc),
+    callDate: r.call_ymd ?? null,
     riskLevel: r.risk_level as RiskLevel,
     followUpAt: iso(r.follow_up_at)!,
     remindBeforeDays: (Math.round(r.remind_before_hours / 24) || 1) as RemindBeforeDays,
@@ -189,11 +195,18 @@ export async function listMonitoring(ctx: MonitoringContext, f: ListFilter): Pro
   await sweep(ctx.clinicId);
   const params: unknown[] = [ctx.clinicId];
   let where = ` where m.clinic_id = $1` + scopeSql(ctx, params);
+  // Регистратура одатда ўз филиали беморларини кўради (филиали ёзилмаган эски ёзувлар ҳам — йўқолиб қолмасин).
+  // Бошқа филиал ёки «барчаси» фақат аниқ танланганда.
+  if (ctx.scope === 'reception' && !f.branch) {
+    params.push(ctx.branchId);
+    where += ` and m.branch_id in ('', $${params.length})`;
+  }
   const scopeWhere = where;
   const scopeParams = [...params];
   const st = f.status || 'active';
   if (st === 'active') where += ` and m.status not in ('completed', 'cancelled')`;
   else if (st === 'closed') where += ` and m.status in ('completed', 'cancelled')`;
+  else if (st === 'calls') where += ` and ${CALL_DUE_SQL}`;
   else if (st !== 'all') {
     if (!ALL_STATUSES.includes(st as MonitoringStatus)) throw new HttpError(400, 'Ҳолат нотўғри');
     params.push(st);
@@ -207,7 +220,7 @@ export async function listMonitoring(ctx: MonitoringContext, f: ListFilter): Pro
     params.push(f.doctorId);
     where += ` and m.responsible_doctor_id = $${params.length}`;
   }
-  if (f.branch) {
+  if (f.branch && f.branch !== 'all') {
     params.push(f.branch);
     where += ` and m.branch_id = $${params.length}`;
   }
@@ -227,6 +240,7 @@ export async function listMonitoring(ctx: MonitoringContext, f: ListFilter): Pro
     `case m.risk_level when 'high' then 0 when 'medium' then 1 else 2 end, m.follow_up_at`
   : f.sort === 'recent' ? `m.updated_at desc`
   : st === 'closed' ? `coalesce(m.completed_at, m.updated_at) desc`
+  : st === 'calls' ? `m.call_date, m.follow_up_at`
   : `case when m.status = 'overdue' then 0 else 1 end, m.follow_up_at`;
   const rows = (await query<Row>(`${SELECT}${where} order by ${order} limit 500`, params)).rows;
   let items = rows.map(mapRow);
@@ -244,12 +258,13 @@ export async function listMonitoring(ctx: MonitoringContext, f: ListFilter): Pro
             count(*) filter (where m.status = 'today') as today,
             count(*) filter (where m.status = 'approaching') as approaching,
             count(*) filter (where m.status not in ('completed', 'cancelled') and m.risk_level = 'high') as high,
+            count(*) filter (where ${CALL_DUE_SQL}) as calls,
             count(*) as total
      from public.strict_monitoring m${scopeWhere}`,
     scopeParams,
   );
   const n = (k: string) => Number(c?.[k] ?? 0);
-  return { items, counts: { all: n('total'), active: n('active'), overdue: n('overdue'), today: n('today'), approaching: n('approaching'), high: n('high') } };
+  return { items, counts: { all: n('total'), active: n('active'), overdue: n('overdue'), today: n('today'), approaching: n('approaching'), high: n('high'), calls: n('calls') } };
 }
 
 async function loadRow(ctx: MonitoringContext, id: string, db: Db = { query } as unknown as Db): Promise<Row> {
@@ -283,7 +298,8 @@ export async function getMonitoring(ctx: MonitoringContext, id: string): Promise
   };
 }
 
-export type DoctorOption = { id: string; name: string };
+/** branchId — шифокор ишлайдиган филиал: ҳар бир филиал ўз базасида, шунинг учун рўйхатдагилар сессия филиалидан. */
+export type DoctorOption = { id: string; name: string; branchId?: string };
 
 export async function listDoctors(ctx: MonitoringContext): Promise<DoctorOption[]> {
   let list: DoctorOption[] = [];
@@ -306,7 +322,7 @@ export async function listDoctors(ctx: MonitoringContext): Promise<DoctorOption[
   const map = new Map(list.map((d) => [d.id, d]));
   for (const d of used.rows) if (!map.has(d.id)) map.set(d.id, d);
   if (ctx.scope !== 'reception' && !map.has(ctx.userId)) map.set(ctx.userId, { id: ctx.userId, name: ctx.name });
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  return [...map.values()].map((d) => ({ ...d, branchId: ctx.branchId })).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 }
 
 /* ------------------------------ ёзиш ------------------------------ */
@@ -324,6 +340,23 @@ function remindDays(raw: unknown): RemindBeforeDays {
   return n;
 }
 const reminderAt = (followUpAt: string, days: number) => new Date(new Date(followUpAt).getTime() - days * 86_400_000).toISOString();
+
+function branchInput(raw: unknown): string {
+  const v = str(raw, 10);
+  if (v !== 'tash' && v !== 'bux') throw new HttpError(400, 'Филиални танланг');
+  return v;
+}
+/** Қўнғироқ санаси: бўш бўлиши мумкин; keep — ўзгармаган эски сана (ўтган бўлса ҳам қолади). */
+function callInput(raw: unknown, keep: string | null = null): string | null {
+  const v = str(raw, 10);
+  if (!v) return null;
+  if (!isYmd(v)) throw new HttpError(400, 'Қўнғироқ санаси нотўғри');
+  if (v === keep) return v;
+  const today = tashkentDate();
+  if (v < today) throw new HttpError(400, 'Қўнғироқ санаси ўтиб кетган бўлмасин');
+  if (v > addDays(today, 730)) throw new HttpError(400, 'Қўнғироқ санаси 2 йилдан узоқ бўлмасин');
+  return v;
+}
 
 async function resolveDoctor(ctx: MonitoringContext, raw: unknown): Promise<DoctorOption> {
   const id = str(raw, 80);
@@ -354,7 +387,9 @@ export async function createMonitoring(ctx: MonitoringContext, b: CreateInput): 
   const fu = followUpFromInput(b.followUpDate);
   const days = remindDays(b.remindBeforeDays);
   const doctor = await resolveDoctor(ctx, b.responsibleDoctorId);
-  const branch = ['tash', 'bux'].includes(str(b.branchId, 10)) ? str(b.branchId, 10) : '';
+  const branch = branchInput(b.branchId);
+  const task = str(b.assistantTask, 4000);
+  const callDate = callInput(b.callDate);
   const note = str(b.note, 2000);
   const preset = str(b.preset, 10);
 
@@ -365,14 +400,15 @@ export async function createMonitoring(ctx: MonitoringContext, b: CreateInput): 
       `insert into public.strict_monitoring
          (clinic_id, patient_id, source_visit_id, responsible_doctor_id, responsible_doctor_name, branch_id,
           reason_enc, diagnosis_enc, note_enc, risk_level, follow_up_at, remind_before_hours, reminder_at,
-          created_by, created_by_name)
-       values ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) returning id`,
+          created_by, created_by_name, assistant_task_enc, call_date)
+       values ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::date) returning id`,
       [ctx.clinicId, patientId, sourceVisitId, doctor.id, doctor.name, branch, enc(reason), enc(diagnosis),
-        note ? enc(note) : null, risk, fu.at, days * 24, reminderAt(fu.at, days), ctx.userId, ctx.name],
+        note ? enc(note) : null, risk, fu.at, days * 24, reminderAt(fu.at, days), ctx.userId, ctx.name,
+        task ? enc(task) : null, callDate],
     );
     await logEvent(db, ctx.clinicId, r.rows[0].id, 'created', {
       to: 'scheduled', toAt: fu.at, actorId: ctx.userId, actorName: ctx.name,
-      note: [`Масъул: ${doctor.name}`, preset && preset !== 'date' ? `муддат: ${preset}` : '', `эслатма: ${days} кун олдин`].filter(Boolean).join('; '),
+      note: [`Масъул: ${doctor.name}`, preset && preset !== 'date' ? `муддат: ${preset}` : '', `эслатма: ${days} кун олдин`, callDate ? `қўнғироқ: ${dateUz(callDate)}` : ''].filter(Boolean).join('; '),
     });
     return r.rows[0].id;
   });
@@ -455,7 +491,18 @@ export async function actOnMonitoring(ctx: MonitoringContext, id: string, b: Rec
         set('responsible_doctor_id', d.id, `масъул: ${d.name}`);
         params.push(d.name); sets.push(`responsible_doctor_name = $${params.length}`);
       }
-      if (b.branchId !== undefined) set('branch_id', ['tash', 'bux'].includes(str(b.branchId, 10)) ? str(b.branchId, 10) : '', 'филиал');
+      if (b.branchId !== undefined) {
+        const v = branchInput(b.branchId);
+        if (v !== row.branch_id) set('branch_id', v, `филиал: ${BRANCH_CAPS[v]}`);
+      }
+      if (b.assistantTask !== undefined) {
+        const v = str(b.assistantTask, 4000);
+        if (v !== dec(row.assistant_task_enc)) set('assistant_task_enc', v ? enc(v) : null, 'ассистентга топшириқ');
+      }
+      if (b.callDate !== undefined) {
+        const v = callInput(b.callDate, row.call_ymd ?? null);
+        if (v !== (row.call_ymd ?? null)) set('call_date', v, v ? `қўнғироқ: ${dateUz(v)}` : 'қўнғироқ санаси олиб ташланди');
+      }
       if (b.remindBeforeDays !== undefined) {
         const d = remindDays(b.remindBeforeDays);
         if (d * 24 !== row.remind_before_hours) {
@@ -550,7 +597,7 @@ export async function listNotifications(ctx: MonitoringContext, includeRead = fa
     const m = mapRow(x);
     const base = {
       id: x.n_id, monitoringId: m.id, kind: x.n_kind, scheduledAt: iso(x.n_scheduled_at)!, readAt: iso(x.n_read_at),
-      patientId: m.patientId, patientName: m.patientName, phone: m.phone, reason: m.reason, diagnosis: m.diagnosis,
+      patientId: m.patientId, patientName: m.patientName, phone: m.phone, reason: m.reason, diagnosis: m.diagnosis, branchId: m.branchId,
       responsibleDoctorName: m.responsibleDoctorName, followUpAt: m.followUpAt, status: m.status, riskLevel: m.riskLevel,
     };
     return { ...base, text: notificationText(base) };

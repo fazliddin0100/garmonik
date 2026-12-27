@@ -26,23 +26,23 @@ const json = (method: string, data: unknown): RequestInit => ({
   method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data),
 });
 
-export type DoctorOption = { id: string; name: string };
+export type DoctorOption = { id: string; name: string; branchId?: string };
 export type ListResponse = {
   items: MonitoringItem[];
   counts: MonitoringCounts;
   doctors: DoctorOption[];
-  me: { id: string; name: string; scope: MonitoringScope };
+  me: { id: string; name: string; scope: MonitoringScope; branchId: string };
 };
 export type CreateBody = {
   patientId: string; sourceVisitId?: string | null; reason: string; diagnosis: string; riskLevel: RiskLevel;
-  responsibleDoctorId?: string; branchId?: string; preset?: string; followUpDate: string; remindBeforeDays: RemindBeforeDays; note?: string;
+  responsibleDoctorId?: string; branchId: string; assistantTask?: string; callDate?: string | null; preset?: string; followUpDate: string; remindBeforeDays: RemindBeforeDays; note?: string;
 };
 export type ActionBody =
   | { action: 'contact'; result: ContactResult; note?: string }
   | { action: 'reschedule'; followUpDate: string; note: string; remindBeforeDays?: RemindBeforeDays }
   | { action: 'complete'; visitId?: string; result?: string }
   | { action: 'cancel'; note: string }
-  | ({ action: 'update' } & Partial<Pick<CreateBody, 'reason' | 'diagnosis' | 'note' | 'riskLevel' | 'responsibleDoctorId' | 'branchId' | 'remindBeforeDays'>>);
+  | ({ action: 'update' } & Partial<Pick<CreateBody, 'reason' | 'diagnosis' | 'note' | 'riskLevel' | 'responsibleDoctorId' | 'branchId' | 'assistantTask' | 'callDate' | 'remindBeforeDays'>>);
 
 export const monitoringApi = {
   list: (filter: Record<string, string | undefined> = {}) => {

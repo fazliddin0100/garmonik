@@ -6,8 +6,9 @@ export const runtime = 'nodejs';
 
 /**
  * GET «Қатъий назорат» рўйхати.
- *   ?status=active|closed|all|overdue|today|approaching|scheduled|contacted|rescheduled|completed|cancelled
- *   &risk=high|medium|planned &doctor=<id> &branch=tash|bux &from=YYYY-MM-DD &to=YYYY-MM-DD
+ *   ?status=active|closed|all|overdue|today|approaching|scheduled|contacted|rescheduled|completed|cancelled|calls
+ *   (calls — бугун ёки олдин қўнғироқ қилиниши керак бўлганлар)
+ *   &risk=high|medium|planned &doctor=<id> &branch=tash|bux|all (регистратурада одатий — ўз филиали) &from=YYYY-MM-DD &to=YYYY-MM-DD
  *   &q=<исм/телефон/ташхис> &patientId=<uuid> &sort=date|risk|recent
  * Шифокор — фақат ўзининг назоратидаги беморлар; бош шифокор ва регистратура — барчаси.
  */
@@ -26,14 +27,14 @@ export async function GET(request: NextRequest) {
       sort: p.get('sort') ?? undefined,
     });
     const doctors = p.get('doctors') === '0' ? [] : await listDoctors(ctx);
-    return NextResponse.json({ items, counts, doctors, me: { id: ctx.userId, name: ctx.name, scope: ctx.scope } });
+    return NextResponse.json({ items, counts, doctors, me: { id: ctx.userId, name: ctx.name, scope: ctx.scope, branchId: ctx.branchId } });
   });
 }
 
 /**
  * POST — беморни «Қатъий назорат» га олиш (фақат шифокор / бош шифокор).
- * { patientId, sourceVisitId?, reason, diagnosis, riskLevel, responsibleDoctorId?, branchId?,
- *   preset?, followUpDate: 'YYYY-MM-DD', remindBeforeDays: 1|3|7, note? }
+ * { patientId, sourceVisitId?, reason, diagnosis, riskLevel, responsibleDoctorId?, branchId,
+ *   assistantTask?, callDate?: 'YYYY-MM-DD', preset?, followUpDate: 'YYYY-MM-DD', remindBeforeDays: 1|3|7, note? }
  */
 export async function POST(request: NextRequest) {
   return withMonitoring(request, async (ctx) => {

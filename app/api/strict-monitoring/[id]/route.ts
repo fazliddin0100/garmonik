@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
  *  { action: 'reschedule', followUpDate: 'YYYY-MM-DD', note, remindBeforeDays? } — шифокор ва регистратура
  *  { action: 'complete', visitId?, result? }                                  — шифокор
  *  { action: 'cancel', note }                                                 — шифокор
- *  { action: 'update', reason?, diagnosis?, note?, riskLevel?, responsibleDoctorId?, branchId?, remindBeforeDays? } — шифокор
+ *  { action: 'update', reason?, diagnosis?, note?, riskLevel?, responsibleDoctorId?, branchId?, assistantTask?, callDate?, remindBeforeDays? } — шифокор
  */
 export async function PATCH(request: NextRequest, { params }: Ctx) {
   const { id } = await params;

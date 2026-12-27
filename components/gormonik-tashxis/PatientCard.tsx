@@ -228,8 +228,8 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [corrTick, setCorrTick] = useState(0);
   /* «Қатъий назорат»: беморнинг фаол назорати, шифокорлар рўйхати ва ойналар */
   const [monitoring, setMonitoring] = useState<MonitoringItem | null>(null);
-  const [monMeta, setMonMeta] = useState<{ doctors: DoctorOption[]; me: { id: string; name: string } } | null>(null);
-  const [monForm, setMonForm] = useState<{ defaults?: MonitoringFormDefaults; item?: MonitoringItem } | null>(null);
+  const [monMeta, setMonMeta] = useState<{ doctors: DoctorOption[]; me: { id: string; name: string; branchId?: string } } | null>(null);
+  const [monForm, setMonForm] = useState<{ defaults?: MonitoringFormDefaults; item?: MonitoringItem; diagnoses?: string[] } | null>(null);
   const [monReschedule, setMonReschedule] = useState(false);
 
   const patientRef = useRef<TashxisPatient | null>(null);
@@ -560,7 +560,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       const r = await monitoringApi.forPatient(patientId);
       if (patientRef.current?.id !== patientId) return;
       setMonitoring(r.items[0] ?? null);
-      setMonMeta({ doctors: r.doctors, me: { id: r.me.id, name: r.me.name } });
+      setMonMeta({ doctors: r.doctors, me: { id: r.me.id, name: r.me.name, branchId: r.me.branchId } });
     } catch {
       setMonitoring(null);
     }
@@ -568,25 +568,35 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
 
   useEffect(() => { void loadMonitoring(patient?.id ?? null); }, [patient?.id, loadMonitoring]);
 
+  /** Назорат ойнаси учун беморнинг барча ташхислари (асосий — биринчи). */
+  const monitoringPlan = useCallback(() => {
+    const ep = currentRef.current ?? [...episodes].reverse().find((e) => e.status === 'approved') ?? episodes[episodes.length - 1] ?? null;
+    const r = hub.bridge?.getR() ?? ep?.payload?.approvedPlan ?? ep?.payload?.snapshot?.R ?? null;
+    const diagnoses = [r?.asosiy, ...(r?.asorat ?? []), ...(r?.yondosh ?? [])]
+      .filter((d): d is NonNullable<typeof d> => !!d?.t)
+      .map((d) => `${d.t}${d.icd ? ` (${d.icd})` : ''}`);
+    return { ep, r, diagnoses };
+  }, [episodes, hub]);
+
   /** Назоратга олиш ойнаси: ташхис, муддат ва филиал режадан олинади. */
   const monitoringDefaults = useCallback((extra?: { reason?: string; riskLevel?: RiskLevel }): MonitoringFormDefaults | null => {
     const p = patientRef.current;
     if (!p) return null;
-    const ep = currentRef.current ?? [...episodes].reverse().find((e) => e.status === 'approved') ?? episodes[episodes.length - 1] ?? null;
-    const r = hub.bridge?.getR() ?? ep?.payload?.approvedPlan ?? ep?.payload?.snapshot?.R ?? null;
-    const dx = r?.asosiy?.t ? `${r.asosiy.t}${r.asosiy.icd ? ` (${r.asosiy.icd})` : ''}` : '';
+    const { ep, r, diagnoses } = monitoringPlan();
     return {
       patientId: p.id,
       patientName: p.fullName,
+      phone: p.phone,
       sourceVisitId: ep?.id ?? null,
-      diagnosis: dx,
+      diagnosis: diagnoses[0] ?? '',
+      diagnoses,
       reason: extra?.reason ?? '',
       riskLevel: extra?.riskLevel,
       preset: presetFromText(r?.korik),
       baseDate: ep?.approvedAt ? tashkentDate(ep.approvedAt) : null,
       branchId: hub.bridge?.snapshot().branch || ep?.payload?.snapshot?.branch || '',
     };
-  }, [episodes, hub]);
+  }, [monitoringPlan, hub]);
 
   const openMonitoringForm = useCallback((extra?: { reason?: string; riskLevel?: RiskLevel }) => {
     const d = monitoringDefaults(extra);
@@ -1183,7 +1193,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
               </span>
               <span className="hint w-full">Сабаб: {monitoring.reason}{monitoring.startedVisitId ? ' · қайта кўрик қабули очилган — режа тасдиқланганда назорат ўзи якунланади' : ''}</span>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setMonForm({ item: monitoring })}>Назоратни ўзгартириш</button>
+                <button type="button" onClick={() => setMonForm({ item: monitoring, diagnoses: monitoringPlan().diagnoses })}>Назоратни ўзгартириш</button>
                 <button type="button" onClick={() => setMonReschedule(true)}>Санани ўзгартириш</button>
               </div>
             </div>
@@ -1358,6 +1368,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
           onOpenChange={(v) => { if (!v) setMonForm(null); }}
           defaults={monForm.defaults ?? null}
           item={monForm.item ?? null}
+          diagnoses={monForm.diagnoses}
           doctors={monMeta.doctors}
           me={monMeta.me}
           onSaved={(item) => {
