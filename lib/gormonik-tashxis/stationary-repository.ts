@@ -36,6 +36,8 @@ export type StationarySheetSummary = {
   updatedAt: string;
   /** Шифрлаш калити ўзгарган бўлса — варақани ўқиб бўлмайди. */
   unreadable?: boolean;
+  /** Фақат kind = 'qabul': «АРХИВ» жадвали учун қисқа маълумот. */
+  brief?: Record<string, string>;
 };
 
 export type StationarySheet = StationarySheetSummary & { data: Record<string, unknown> };
@@ -54,6 +56,19 @@ const str = (v: unknown, max = 300) => (typeof v === 'string' ? v : v == null ? 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
+
+const BRIEF_KEYS = ['byear', 'sex', 'tel', 'tur', 'muammo', 'bp', 'glu', 'hba1c', 'weight'];
+
+function qabulOf(data: Record<string, unknown> | undefined): Record<string, unknown> {
+  const q = data?.qabul;
+  return q && typeof q === 'object' ? (q as Record<string, unknown>) : {};
+}
+
+function qabulBrief(data: Record<string, unknown> | undefined): Record<string, string> {
+  const v = qabulOf(data).v;
+  const src = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+  return Object.fromEntries(BRIEF_KEYS.map((k) => [k, str(src[k], 200)]).filter(([, x]) => x));
+}
 
 function decode(row: Row, withData: boolean): StationarySheet | StationarySheetSummary {
   const base: StationarySheetSummary = {
@@ -75,6 +90,7 @@ function decode(row: Row, withData: boolean): StationarySheet | StationarySheetS
     const p = decryptJson<StationaryPayload>(row.payload_enc);
     base.title = p.title ?? '';
     base.patientName = p.patientName ?? '';
+    if (row.kind === 'qabul') base.brief = qabulBrief(p.data);
     return withData ? { ...base, data: p.data ?? {} } : base;
   } catch (error) {
     if (!(error instanceof CardKeyError)) console.error('stationary decrypt:', error instanceof Error ? error.message : error);
@@ -143,6 +159,24 @@ export async function listStationary(
     params,
   );
   return rows.map((r) => decode(r, false));
+}
+
+/** Навбатдаги бемор id → шу бемор учун охирги сақланган қабул листи вақти (ms). */
+export async function savedAdmissionSheets(clinicId: string): Promise<Map<string, number>> {
+  const { rows } = await query<{ payload_enc: string; created_at: Date }>(
+    `select payload_enc, created_at from public.gormonik_stationary_sheets
+     where clinic_id = $1 and kind = 'qabul' order by created_at desc limit 500`, [clinicId],
+  );
+  const out = new Map<string, number>();
+  for (const row of rows) {
+    try {
+      const id = qabulOf(decryptJson<StationaryPayload>(row.payload_enc).data).navbatId;
+      if (typeof id === 'string' && !out.has(id)) out.set(id, new Date(row.created_at).getTime());
+    } catch {
+      /* калити ўзгарган ёзув — навбатга таъсир қилмайди */
+    }
+  }
+  return out;
 }
 
 export async function getStationary(clinicId: string, id: string): Promise<StationarySheet | null> {

@@ -25,7 +25,10 @@ function loadScript(global: string, src: string): Promise<void> {
       el.src = src;
       el.async = true;
       el.dataset.gormonikTashxis = global;
-      el.onload = () => resolve();
+      el.onload = () => {
+        if (!w[global]) pending.delete(src);
+        resolve();
+      };
       el.onerror = () => {
         pending.delete(src);
         resolve(); // asl dasturdagidek: kutubxona bo‘lmasa, tegishli tugma o‘chiq qoladi

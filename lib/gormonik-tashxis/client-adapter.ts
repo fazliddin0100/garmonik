@@ -201,6 +201,10 @@ export function createTashxisClaude(me: TashxisMe | null, hooks: TashxisHooks = 
         const r = await request<{ docs: Data[] }>(`/stationary${sp.size ? `?${sp}` : ''}`, { signal: life.signal });
         return r.docs ?? [];
       },
+      /** Стационарга ётқизишни кутаётган беморлар («Қабул листи» шулардан бошланади) */
+      async navbat() {
+        return (await request<{ docs: Data[] }>('/stationary/navbat', { signal: life.signal })).docs ?? [];
+      },
       async get(id: string) {
         return (await request<{ doc: Data }>(`/stationary/${encodeURIComponent(id)}`, { signal: life.signal })).doc;
       },
