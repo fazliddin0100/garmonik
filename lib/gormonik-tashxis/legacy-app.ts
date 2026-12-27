@@ -94,6 +94,7 @@ let CTX={mode:'first',history:''},RESTORING=false;
 function changed(why){if(RESTORING)return;try{ENV.onChange&&ENV.onChange(why||'form')}catch(e){}}
 const SIGNS=[['sg_eye','кўз остида шиш'],['sg_face','юзда шиш'],['sg_hands','қўлларда шиш'],['sg_legs','оёқларда шиш'],['sg_skin','теридаги ўзгаришлар'],['sg_thyroid','қалқонсимон бездаги ўзгаришлар']];
 const signsOn=()=>SIGNS.filter(([n])=>F.elements[n]&&F.elements[n].checked).map(x=>x[1]);
+let STAT_API=null; /* «Стационар» блокидан ташқарига чиқарилган функциялар: {stDb,stPatient,stReset} — қабул листи (qabul.js) шулар орқали ишлайди */
 let STAT_SHOW=null; /* «Стационар» таби очилганда сақланган варақаларни янгилайди */
 let user=null, VIDEOS={}, sample=null, dl=null, db=null, maxImgs=5, DRUGS=[], R=null, busy=false, ctl=null;
 const EMPTY='<div class="empty"><b>Бланка шу ерда тайёрланади</b>Таҳлилни юкланг ёки маълумотни киритиб, «Ташхис ва давони тузиш» ни босинг.</div>';
@@ -2271,7 +2272,7 @@ $('#st_hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){if(!armed(b,'Ростдан?'))return;
     try{await stDb().remove(b.dataset.del);if(b.dataset.del===ST_ID)ST_ID=null;if(b.dataset.del===KU_ID)KU_ID=null;stHistLoad()}catch(err){$('#st_histMsg').textContent=errText(err)}}};
 $('#st_histMine').onchange=stHistLoad;$('#st_histRefresh').onclick=stHistLoad;
-STAT_SHOW=stHistLoad;window.addEventListener('gt-qabul-saved',()=>{try{stHistLoad()}catch(e){}});
+STAT_API={stDb,stPatient,stReset};STAT_SHOW=stHistLoad;window.addEventListener('gt-qabul-saved',()=>{try{stHistLoad()}catch(e){}});
 
 /* ---------- ҳодисалар ---------- */
 function stInput(){stCalc();if(ST_SEL)stRender(ST_SEL);icCalc()}
@@ -2380,16 +2381,17 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       {let qd=null,qt=null;const qPut=v=>{clearTimeout(qt);qt=setTimeout(()=>{fetch('/api/user-store/tashxis-qabul-draft',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).catch(()=>{})},400)};
         fetch('/api/user-store/tashxis-qabul-draft',{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.data&&typeof j.data==='object')qd=j.data}).catch(()=>{});
         window.QABUL_DRAFT={get:()=>qd,set:d=>{qd=d;qPut(d)},del:()=>{qd=null;qPut(null)}}}
+      const qApi=()=>{const api=STAT_API&&STAT_API.stDb();if(!api)throw new Error('Серверга уланмаган');return api};
       /* QABUL_SAVE(blob|null, filename, data, id?) — «Сақлаш»: Word ва JSON «Стационар» варақалари жадвалида (kind=qabul), шифрланган ҳолда; id берилса — ўша ёзув янгиланади.
          Очиқ бемор карточкасига фақат исми бир хил бўлса боғланади (навбатдаги бемор бошқа одам бўлиши мумкин). */
-      window.QABUL_SAVE=async(blob,fn,data,id)=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');
+      window.QABUL_SAVE=async(blob,fn,data,id)=>{const api=qApi();
         const b64=blob?await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)}):'';
         const nm=s=>String(s||'').toLowerCase().replace(/[ʻʼ‘’'`]/g,'').replace(/\s+/g,' ').trim();
-        const pt=stPatient(),v=(data&&data.v)||{};const body={kind:'qabul',protocolKey:'qabul',status:'issued',title:'Қабул листи — қандли диабет',patientName:String(v.name||''),data:{qabul:data||{},docx:b64?{name:String(fn||'Qabul_listi.docx'),b64}:null}};
+        const pt=STAT_API.stPatient(),v=(data&&data.v)||{};const body={kind:'qabul',protocolKey:'qabul',status:'issued',title:'Қабул листи — қандли диабет',patientName:String(v.name||''),data:{qabul:data||{},docx:b64?{name:String(fn||'Qabul_listi.docx'),b64}:null}};
         if(pt&&nm(pt.name)===nm(v.name))body.patientId=pt.id;const doc=id?await api.update(id,body):await api.create(body);try{window.dispatchEvent(new CustomEvent('gt-qabul-saved'))}catch(e){}return doc};
-      window.QABUL_NAVBAT=async()=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.navbat()};
-      window.QABUL_ARXIV={list:async()=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.list({kind:'qabul',limit:200})},get:async id=>{const api=stDb();if(!api)throw new Error('Серверга уланмаган');return api.get(id)}};
-      window.QABUL_DOCX=()=>loadTashxisLibs();window.QABUL_YANGI_KURS=()=>stReset();
+      window.QABUL_NAVBAT=async()=>{const api=qApi();return api.navbat()};
+      window.QABUL_ARXIV={list:async()=>{const api=qApi();return api.list({kind:'qabul',limit:200})},get:async id=>{const api=qApi();return api.get(id)}};
+      window.QABUL_DOCX=()=>loadTashxisLibs();window.QABUL_YANGI_KURS=()=>STAT_API.stReset();
       TEZ_ERR='';for(let i=0;i<TEZ_FILES.length;i++)if(!tezRun(TEZ_FILES[i],codes[i])&&i<2)return false;
       const _r=render;render=function(){_r.apply(this,arguments);if(!TEZ_ARMED||!R||!R.tezkor)return;TEZ_ARMED=false;
         try{const d=(typeof window.__tzDbg==='function'&&window.__tzDbg())||{};const og=R.ogoh||[],q=og.filter(x=>/^(⛔|🔴)/.test(String(x))).length;

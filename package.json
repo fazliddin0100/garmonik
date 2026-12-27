@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "jamoa:test": "tsx scripts/jamoa/rules-test.ts",
-    "tezkor:check": "node scripts/gormonik-tashxis/tezkor-validate.cjs && node scripts/gormonik-tashxis/tezkor-test.cjs",
+    "tezkor:check": "node scripts/gormonik-tashxis/legacy-scope-check.cjs && node scripts/gormonik-tashxis/tezkor-validate.cjs && node scripts/gormonik-tashxis/tezkor-test.cjs",
     "db:migrate": "tsx scripts/apply-supabase-migrations.ts",
     "db:check": "tsx scripts/check-db-connection.ts",
     "db:seed": "tsx scripts/seed-postgres.ts",
