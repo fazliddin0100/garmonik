@@ -11,7 +11,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fv, type LegacySnapshot, type PlanResult, type TashxisHub } from '@/lib/gormonik-tashxis/bridge';
-import { RowsScroll } from './RowsScroll';
 import { cardApi, CardApiError } from '@/lib/gormonik-tashxis/card-api';
 import { fetchUserStore, saveUserStore } from '@/lib/user-store/client';
 import {
@@ -48,10 +47,20 @@ const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 
 const digits = (s: string) => s.replace(/\D/g, '');
 /** «Архив» саҳифасидаги беморлар сони (сервердаги чегара билан бир хил). */
 const ARCHIVE_PAGE = 50;
-/** «Тугалланмаган қабуллар»: бир вақтда кўринадиган қаторлар сони (қолгани жадвал ичида сурилади). */
+/** «Тугалланмаган қабуллар»: бир саҳифадаги қаторлар сони. */
 const OPEN_ROWS = [10, 20] as const;
-/** Бир марта юкланадиган қабуллар; пастга сурилганда кейингиси ўзи юкланади. */
-const OPEN_PAGE = 100;
+
+/** Саҳифа рақамлари: 1 … 4 5 6 … 200 (null — «…»). */
+function pageNumbers(page: number, last: number): (number | null)[] {
+  const near = [1, page - 1, page, page + 1, last];
+  if (page <= 3) near.push(2, 3, 4);
+  if (page >= last - 2) near.push(last - 1, last - 2, last - 3);
+  const nums = [...new Set(near)].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+  return nums.flatMap((n, i) => {
+    const gap = i ? n - nums[i - 1] : 1;
+    return gap === 2 ? [n - 1, n] : gap > 2 ? [null, n] : [n];
+  });
+}
 
 /** Қайта кўрикда «Мавжуд касалликлар ва дорилар» га қўшиладиган аввалги қабул хулосаси белгиси. */
 const PREV_MARK = 'Аввалги қабулда';
@@ -205,11 +214,12 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<TashxisPatient[] | null>(null);
   const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
-  const [openRows, setOpenRows] = useState<number>(OPEN_ROWS[0]);
   const [openTotal, setOpenTotal] = useState(0);
-  const [openMore, setOpenMore] = useState<'idle' | 'loading' | 'error'>('idle');
-  /** Юкланган қаторлар сони ва сўров рақами — эскирган жавоб янги рўйхатни бузмаслиги учун. */
-  const openLoadRef = useRef({ seq: 0, count: 0, busy: false });
+  /** Экрандаги саҳифа ва ундаги қаторлар сони. */
+  const [openView, setOpenView] = useState<{ page: number; size: number }>({ page: 1, size: OPEN_ROWS[0] });
+  const [openState, setOpenState] = useState<'idle' | 'loading' | 'error'>('idle');
+  /** Сўралган саҳифа; seq — эскирган жавоб янги саҳифани бузмаслиги учун. */
+  const openPageRef = useRef<{ seq: number; page: number; size: number }>({ seq: 0, page: 1, size: OPEN_ROWS[0] });
   const [showOpen, setShowOpen] = useState(false);
   /** «Архив»: барча беморлар рўйхати (саҳифалаб). */
   const [showArchive, setShowArchive] = useState(false);
@@ -267,52 +277,31 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   }, [current, hub]);
   const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };
 
-  const refreshOpen = useCallback(async (reset = false) => {
-    const load = openLoadRef.current;
-    const seq = ++load.seq;
-    load.busy = false;
-    setOpenMore('idle');
+  /** Кўрсатилган саҳифани юклаш; аргументсиз — ҳозирги саҳифани янгилаш. */
+  const refreshOpen = useCallback(async (next: { page?: number; size?: number } = {}) => {
+    const req = openPageRef.current;
+    const seq = ++req.seq;
+    Object.assign(req, next);
+    const { size } = req;
+    setOpenState('loading');
     try {
-      // Рўйхат очиқ бўлса сурилган жойи йўқолмасин — юклангани қанча бўлса, шунча қайта ўқилади.
-      const r = await cardApi.open(reset ? OPEN_PAGE : Math.max(OPEN_PAGE, load.count));
-      if (seq !== load.seq) return;
-      load.count = r.open.length;
+      let r = await cardApi.open(size, (req.page - 1) * size);
+      const last = Math.max(1, Math.ceil(r.total / size));
+      // Охирги саҳифадаги қабуллар тугаган бўлса — бор саҳифага қайтилади
+      if (seq === req.seq && req.page > last) {
+        req.page = last;
+        r = await cardApi.open(size, (last - 1) * size);
+      }
+      if (seq !== req.seq) return;
       setOpen(r.open);
       setOpenTotal(r.total);
+      setOpenView({ page: req.page, size });
+      setOpenState('idle');
     } catch {
-      if (seq !== load.seq) return;
-      load.count = 0;
-      setOpen([]);
-      setOpenTotal(0);
+      if (seq === req.seq) setOpenState('error');
     }
   }, []);
-
-  /** Жадвал охирига сурилганда кейинги қабулларни қўшиш. */
-  const loadMoreOpen = useCallback(async () => {
-    const load = openLoadRef.current;
-    if (load.busy) return;
-    const seq = load.seq;
-    load.busy = true;
-    setOpenMore('loading');
-    try {
-      const r = await cardApi.open(OPEN_PAGE, load.count);
-      if (seq !== load.seq) return;
-      load.count += r.open.length;
-      // Орада рўйхат силжиган бўлса, бир қабул икки марта келиши мумкин
-      setOpen((list) => {
-        const seen = new Set((list ?? []).map((x) => x.episodeId));
-        return [...(list ?? []), ...r.open.filter((x) => !seen.has(x.episodeId))];
-      });
-      // Бўш жавоб — охирига етилди
-      setOpenTotal(r.open.length ? r.total : load.count);
-      setOpenMore('idle');
-    } catch {
-      if (seq === load.seq) setOpenMore('error');
-    } finally {
-      if (seq === load.seq) load.busy = false;
-    }
-  }, []);
-  const openHasMore = openLoadRef.current.count < openTotal;
+  const openLast = Math.max(1, Math.ceil(openTotal / openView.size));
 
   const reloadCard = useCallback(async (patientId: string) => {
     const card = await cardApi.card(patientId);
@@ -1075,7 +1064,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         </div>
         <div className="flex flex-wrap items-end gap-2 self-end">
           <button type="button" className="gt-ico-btn gt-new-patient" onClick={() => void newPatient()}><UserRoundPlus aria-hidden />Янги бемор</button>
-          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); setShowArchive(false); void refreshOpen(true); }} aria-expanded={showOpen}>
+          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); setShowArchive(false); void refreshOpen({ page: 1 }); }} aria-expanded={showOpen}>
             <FolderClock aria-hidden />
             Тугалланмаган қабуллар{openTotal ? ` (${openTotal})` : ''}
           </button>
@@ -1144,18 +1133,26 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       {showOpen && (
         <div className="mt-3">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="hint">Экранда кўринадиган қаторлар:</span>
+            <span className="hint">Саҳифада:</span>
             {OPEN_ROWS.map((n) => (
-              <button key={n} type="button" className="gt-rows-btn" aria-pressed={openRows === n} onClick={() => setOpenRows(n)}>{n}</button>
+              <button key={n} type="button" className="gt-rows-btn" aria-pressed={openView.size === n} onClick={() => void refreshOpen({ page: 1, size: n })}>{n}</button>
             ))}
-            <span className="hint" role="status">Жами: {openTotal} та{openHasMore ? ` · юклангани: ${open?.length ?? 0}, пастга сурсангиз давоми чиқади` : ''}</span>
+            <span className="hint" role="status">
+              {openTotal > 0 && `${(openView.page - 1) * openView.size + 1}–${Math.min(openView.page * openView.size, openTotal)} / `}Жами: {openTotal} та
+              {openState === 'loading' && ' · юкланмоқда…'}
+            </span>
           </div>
-          <RowsScroll rows={openRows} label="Тугалланмаган қабуллар рўйхати" onEnd={openHasMore && openMore === 'idle' ? loadMoreOpen : undefined}>
+          {openState === 'error' && (
+            <div className="al amber mb-2" role="alert">
+              Рўйхат юкланмади. <button type="button" onClick={() => void refreshOpen()}>Қайта уриниш</button>
+            </div>
+          )}
+          <div key={`${openView.page}-${openView.size}`} className="tw gt-rows-scroll" role="region" aria-label="Тугалланмаган қабуллар рўйхати" tabIndex={0}>
           <table className="t">
             <thead><tr><th>Бемор</th><th>Қабул</th><th>Ҳолати</th><th>Тўлов</th><th>Шифокор</th><th>Охирги ўзгариш</th><th /></tr></thead>
             <tbody>
               {(open ?? []).length === 0 ?
-                <tr><td colSpan={7} className="hint">Тугалланмаган қабул йўқ.</td></tr>
+                <tr><td colSpan={7} className="hint">{open ? 'Тугалланмаган қабул йўқ.' : openState === 'error' ? '—' : 'Юкланмоқда…'}</td></tr>
               : open!.map((o) => (
                   <tr key={o.episodeId}>
                     <td><b>{o.fullName}</b> <span className="hint">{o.cardNo}{o.byear ? ` · ${o.byear}` : ''}</span></td>
@@ -1176,13 +1173,19 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
                     </td>
                   </tr>
                 ))}
-              {openMore === 'loading' && <tr><td colSpan={7} className="hint">Юкланмоқда…</td></tr>}
-              {openMore === 'error' && (
-                <tr><td colSpan={7}>Давоми юкланмади. <button type="button" onClick={() => void loadMoreOpen()}>Қайта уриниш</button></td></tr>
-              )}
             </tbody>
           </table>
-          </RowsScroll>
+          </div>
+          {openLast > 1 && (
+            <nav className="gt-pages" aria-label="Саҳифалар">
+              <button type="button" className="gt-rows-btn" disabled={openView.page === 1} onClick={() => void refreshOpen({ page: openView.page - 1 })}>← Олдинги</button>
+              {pageNumbers(openView.page, openLast).map((n, i) =>
+                n === null ?
+                  <span key={`gap-${i}`} className="hint" aria-hidden>…</span>
+                : <button key={n} type="button" className="gt-rows-btn" aria-label={`${n}-саҳифа`} aria-current={n === openView.page ? 'page' : undefined} onClick={() => void refreshOpen({ page: n })}>{n}</button>)}
+              <button type="button" className="gt-rows-btn" disabled={openView.page === openLast} onClick={() => void refreshOpen({ page: openView.page + 1 })}>Кейинги →</button>
+            </nav>
+          )}
         </div>
       )}
 
