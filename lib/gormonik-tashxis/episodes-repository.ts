@@ -346,10 +346,12 @@ export async function listOpenEpisodes(clinicId: string, doctorUserId?: string):
     extra = ` and e.doctor_user_id = $2`;
   }
   const r = await query<EpisodeDbRow & { card_no: string; identity_enc: string }>(
-    `select e.*, p.card_no, p.identity_enc from public.gormonik_tashxis_episodes e
+    `select e.id, e.patient_id, e.seq, e.kind, e.status, e.payment_status, e.doctor_name, e.updated_at,
+            p.card_no, p.identity_enc
+       from public.gormonik_tashxis_episodes e
        join public.gormonik_tashxis_patients p on p.id = e.patient_id
      where e.clinic_id = $1 and e.status <> 'approved'${extra}
-     order by e.updated_at desc limit 60`,
+     order by e.updated_at desc limit 300`,
     params,
   );
   return r.rows.map((row) => {

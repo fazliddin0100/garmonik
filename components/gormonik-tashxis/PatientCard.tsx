@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fv, type LegacySnapshot, type PlanResult, type TashxisHub } from '@/lib/gormonik-tashxis/bridge';
+import { RowsScroll } from './RowsScroll';
 import { cardApi, CardApiError } from '@/lib/gormonik-tashxis/card-api';
 import { fetchUserStore, saveUserStore } from '@/lib/user-store/client';
 import {
@@ -47,6 +48,8 @@ const KEEP_ON_REVISIT = ['name', 'byear', 'address', 'sex', 'phone', 'jshshir', 
 const digits = (s: string) => s.replace(/\D/g, '');
 /** «Архив» саҳифасидаги беморлар сони (сервердаги чегара билан бир хил). */
 const ARCHIVE_PAGE = 50;
+/** «Тугалланмаган қабуллар»: бир вақтда кўринадиган қаторлар сони (қолгани жадвал ичида сурилади). */
+const OPEN_ROWS = [10, 20] as const;
 
 /** Қайта кўрикда «Мавжуд касалликлар ва дорилар» га қўшиладиган аввалги қабул хулосаси белгиси. */
 const PREV_MARK = 'Аввалги қабулда';
@@ -200,6 +203,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<TashxisPatient[] | null>(null);
   const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
+  const [openRows, setOpenRows] = useState<number>(OPEN_ROWS[0]);
   const [showOpen, setShowOpen] = useState(false);
   /** «Архив»: барча беморлар рўйхати (саҳифалаб). */
   const [showArchive, setShowArchive] = useState(false);
@@ -1093,7 +1097,15 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
       )}
 
       {showOpen && (
-        <div className="mt-3 tw">
+        <div className="mt-3">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="hint">Экранда кўринадиган қаторлар:</span>
+            {OPEN_ROWS.map((n) => (
+              <button key={n} type="button" className="gt-rows-btn" aria-pressed={openRows === n} onClick={() => setOpenRows(n)}>{n}</button>
+            ))}
+            <span className="hint">Жами: {open?.length ?? 0} та</span>
+          </div>
+          <RowsScroll rows={openRows} label="Тугалланмаган қабуллар рўйхати">
           <table className="t">
             <thead><tr><th>Бемор</th><th>Қабул</th><th>Ҳолати</th><th>Тўлов</th><th>Шифокор</th><th>Охирги ўзгариш</th><th /></tr></thead>
             <tbody>
@@ -1121,6 +1133,7 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
                 ))}
             </tbody>
           </table>
+          </RowsScroll>
         </div>
       )}
 

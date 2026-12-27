@@ -1282,6 +1282,10 @@
   .gt-root .gt-open-actions > button { min-height: 2.1rem; padding: 0.3rem 0.7rem; font-size: 13px; white-space: nowrap; }
   .gt-root .gt-open-actions .gt-del-btn { color: #b42318; border-color: #f2b8b5; background: #ffffff; }
   .gt-root .gt-open-actions .gt-del-btn:hover:not(:disabled) { background: #fff5f5; border-color: #b42318; }
+  .gt-root .gt-rows-scroll { overflow-y: auto; overscroll-behavior: contain; }
+  .gt-root .gt-rows-scroll thead th { position: sticky; top: 0; z-index: 1; }
+  .gt-root .gt-rows-btn { min-height: 0; padding: 0.25rem 0.8rem; font-size: 13px; }
+  .gt-root .gt-rows-btn[aria-pressed='true'] { @apply border-gt-brand bg-gt-brand text-gt-brand-ink; }
 }
 
 /* =====================================================================
