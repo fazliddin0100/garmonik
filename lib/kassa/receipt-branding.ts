@@ -18,12 +18,20 @@ export function setRuntimeBranchName(name: string): void {
   if (typeof window !== "undefined") runtimeBranchName = name.trim() || null;
 }
 
+let runtimeClinicAddress: string | null = null;
+
+/** Faol filialning chek manzili (faqat brauzerda). Bo'sh satr — manzil ko'rsatilmaydi. */
+export function setRuntimeClinicAddress(address: string): void {
+  if (typeof window !== "undefined") runtimeClinicAddress = address.trim();
+}
+
 export function getBranchName(): string {
   if (typeof window !== "undefined" && runtimeBranchName) return runtimeBranchName;
   return (process.env.NEXT_PUBLIC_CLINIC_BRANCH || "").trim();
 }
 
 export function getClinicAddress(): string {
+  if (typeof window !== "undefined" && runtimeClinicAddress !== null) return runtimeClinicAddress;
   return (process.env.NEXT_PUBLIC_CLINIC_ADDRESS || CLINIC_ADDRESS).trim();
 }
 

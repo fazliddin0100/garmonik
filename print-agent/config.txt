@@ -6,8 +6,9 @@
 PRINTER_NAME=
 
 # Chek / qog'oz o'lchami: 80 yoki 58 (bo'sh qoldirilsa printer nomidan avtomatik aniqlanadi)
-# 80 = 80mm kenglik (48 ta belgi)
+# 80 = 80mm kenglik (40 ta belgi)
 # 58 = 58mm kenglik (32 ta belgi)
+# Boshqa printer: bir qatorga sig'adigan belgi sonini yozing (24 dan 56 gacha), masalan 42
 PAPER_WIDTH=
 
 # Agent porti

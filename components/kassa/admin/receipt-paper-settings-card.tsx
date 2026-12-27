@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { parseApiJson } from "@/lib/kassa/utils";
 import {
@@ -13,6 +14,7 @@ import {
 
 type SettingsPayload = {
   branchName?: string;
+  address?: string;
   paperWidth: ReceiptPaperWidth | null;
   effectivePaperWidth: ReceiptPaperWidth;
   error?: string;
@@ -27,13 +29,17 @@ const OPTIONS: { value: ReceiptPaperWidth; title: string; desc: string }[] = [
 export function ReceiptPaperSettingsCard() {
   const router = useRouter();
   const [data, setData] = useState<SettingsPayload | null>(null);
+  const [address, setAddress] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/kassa/admin/receipt-settings")
       .then((r) => parseApiJson<SettingsPayload>(r))
-      .then((payload) => setData(payload))
+      .then((payload) => {
+        setData(payload);
+        setAddress(payload.address ?? "");
+      })
       .catch((e) =>
         setMessage({ kind: "error", text: e instanceof Error ? e.message : "Sozlama yuklanmadi" }),
       );
@@ -41,19 +47,20 @@ export function ReceiptPaperSettingsCard() {
 
   const effective = data?.effectivePaperWidth ?? DEFAULT_RECEIPT_PAPER_WIDTH;
 
-  async function save(width: ReceiptPaperWidth) {
+  async function put(body: object, successText: string) {
     setSaving(true);
     setMessage(null);
     try {
       const res = await fetch("/api/kassa/admin/receipt-settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paperWidth: width }),
+        body: JSON.stringify(body),
       });
       const payload = await parseApiJson<SettingsPayload>(res);
       if (!res.ok) throw new Error(payload.error || "Saqlab bo'lmadi");
-      setData((prev) => ({ ...(prev ?? { paperWidth: null, effectivePaperWidth: width }), ...payload }));
-      setMessage({ kind: "ok", text: `Chek qog'ozi ${width} mm qilib saqlandi` });
+      setData((prev) => (prev ? { ...prev, ...payload } : payload));
+      if (payload.address !== undefined) setAddress(payload.address);
+      setMessage({ kind: "ok", text: successText });
       // Layout serverda qayta o'qisin — chek ko'rinishi va tugma yorlig'i yangilanadi
       router.refresh();
     } catch (e) {
@@ -88,7 +95,7 @@ export function ReceiptPaperSettingsCard() {
                 variant={active ? "default" : "outline"}
                 disabled={saving || !data}
                 className="h-auto justify-start rounded-xl px-4 py-3 text-left"
-                onClick={() => save(opt.value)}
+                onClick={() => put({ paperWidth: opt.value }, `Chek qog'ozi ${opt.value} mm qilib saqlandi`)}
               >
                 <span className="flex flex-col items-start">
                   <span className="font-semibold">{opt.title}</span>
@@ -105,6 +112,30 @@ export function ReceiptPaperSettingsCard() {
             Hali tanlanmagan — standart {DEFAULT_RECEIPT_PAPER_WIDTH} mm ishlatilmoqda.
           </p>
         ) : null}
+        <form
+          className="space-y-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void put({ address }, "Chekdagi manzil saqlandi");
+          }}
+        >
+          <label htmlFor="receipt-address" className="text-sm font-medium">
+            Chekdagi filial manzili
+          </label>
+          <div className="flex gap-2">
+            <Input
+              id="receipt-address"
+              value={address}
+              maxLength={200}
+              disabled={saving || !data}
+              placeholder="Masalan: Toshkent sh., ..."
+              onChange={(e) => setAddress(e.target.value)}
+            />
+            <Button type="submit" disabled={saving || !data}>
+              Saqlash
+            </Button>
+          </div>
+        </form>
         {message ? (
           <p className={`text-sm ${message.kind === "ok" ? "text-emerald-700" : "text-rose-700"}`}>
             {message.text}

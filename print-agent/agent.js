@@ -256,7 +256,45 @@ function detectWindowsPrinterName(preferredName) {
   });
 }
 
+// Nomida 58/80 yozilmagan printer uchun qog'oz eni (mm) Windows drayveridan olinadi
+const driverPaperCache = new Map();
+
+function queryDriverPaperMm(name) {
+  if (driverPaperCache.has(name)) {
+    return Promise.resolve(driverPaperCache.get(name));
+  }
+  const command =
+    'Add-Type -AssemblyName System.Drawing; ' +
+    '$s = New-Object System.Drawing.Printing.PrinterSettings; ' +
+    "$s.PrinterName = '" +
+    name.replace(/'/g, "''") +
+    "'; " +
+    '$mm = 0; if ($s.IsValid) { $mm = [math]::Round($s.DefaultPageSettings.PaperSize.Width * 0.254) }; ' +
+    '@{ mm = [int]$mm } | ConvertTo-Json -Compress';
+  return runPowerShellJson(command).then(function (payload) {
+    const mm = payload ? Number(payload.mm) || 0 : 0;
+    if (payload) driverPaperCache.set(name, mm);
+    return mm;
+  });
+}
+
+function hasPaperHint(name) {
+  return /58|80|e200/i.test(String(name || ''));
+}
+
 function resolveWindowsPrinter(cfg) {
+  return findWindowsPrinter(cfg).then(function (info) {
+    if (cfg.PAPER_WIDTH || !info || !info.name || hasPaperHint(info.name)) {
+      return info;
+    }
+    return queryDriverPaperMm(info.name).then(function (mm) {
+      info.driverPaperMm = mm;
+      return info;
+    });
+  });
+}
+
+function findWindowsPrinter(cfg) {
   if (cfg.PRINTER_NAME) {
     return queryWindowsPrinter(cfg.PRINTER_NAME).then(function (info) {
       if (info.exists) return info;
@@ -447,19 +485,20 @@ function dispatchPrint(data, cfg) {
   });
 }
 
-function deducePrinterDimensions(cfg, printerName) {
+function deducePrinterDimensions(cfg, printerName, driverPaperMm) {
+  // Avval mm (57/58, 80), keyin belgi soni: 58 — "58 ta belgi" emas, 58 mm qog'oz
+  if (cfg.PAPER_WIDTH === 57 || cfg.PAPER_WIDTH === 58) {
+    return { paperWidth: 58, charWidth: 32 };
+  }
+  if (cfg.PAPER_WIDTH === 80) {
+    return { paperWidth: 80, charWidth: 40 };
+  }
   if (cfg.PAPER_WIDTH >= 24 && cfg.PAPER_WIDTH <= 64) {
     const isNarrow = cfg.PAPER_WIDTH <= 36;
     return {
       paperWidth: isNarrow ? 58 : 80,
       charWidth: cfg.PAPER_WIDTH,
     };
-  }
-  if (cfg.PAPER_WIDTH === 58) {
-    return { paperWidth: 58, charWidth: 32 };
-  }
-  if (cfg.PAPER_WIDTH === 80) {
-    return { paperWidth: 80, charWidth: 40 };
   }
   const name = String(printerName || '').toLowerCase();
   if (
@@ -469,6 +508,9 @@ function deducePrinterDimensions(cfg, printerName) {
     name.includes('pos58') ||
     name.includes('58mm')
   ) {
+    return { paperWidth: 58, charWidth: 32 };
+  }
+  if (driverPaperMm >= 40 && driverPaperMm <= 62) {
     return { paperWidth: 58, charWidth: 32 };
   }
   return { paperWidth: 80, charWidth: 40 };
@@ -483,7 +525,11 @@ function buildHealthPayload(cfg, printerInfo) {
 
   const resolvedName =
     printerInfo ? printerInfo.name : cfg.PRINTER_NAME || null;
-  const dimensions = deducePrinterDimensions(cfg, resolvedName);
+  const dimensions = deducePrinterDimensions(
+    cfg,
+    resolvedName,
+    printerInfo ? printerInfo.driverPaperMm : 0,
+  );
 
   return {
     ok: true,

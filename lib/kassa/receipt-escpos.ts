@@ -1,6 +1,6 @@
 import { getInvoiceItemLabel } from "./custom-service";
 import { appendLogoToEscPos, getReceiptLogoEscPos } from "./receipt-logo-escpos";
-import { CLINIC_ADDRESS, getBranchName, getClinicAddress, getClinicName } from "./receipt-branding";
+import { getBranchName, getClinicAddress, getClinicName } from "./receipt-branding";
 import { isNarrowCharWidth } from "./receipt-paper-shared";
 import { formatDate, formatDateCompact, formatMoney, toNumber } from "./utils";
 
@@ -34,8 +34,28 @@ export type ReceiptPrintInvoice = {
 const ESC = 0x1b;
 const GS = 0x1d;
 
+const CYRILLIC: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", ғ: "g'", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y",
+  к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", ў: "o'", п: "p", р: "r", с: "s", т: "t", у: "u",
+  ф: "f", х: "x", ҳ: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "'", ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
+};
+
+/** Printerga faqat ASCII boradi — kirillcha matn bo'sh chiqmasligi uchun lotinchaga o'giriladi. */
+function cyrillicToLatin(text: string) {
+  return text.replace(/[\u0400-\u04FF]/g, (ch, index: number) => {
+    const lower = ch.toLowerCase();
+    const wordStart = index === 0 || !/[\p{L}'ʼ’]/u.test(text[index - 1]);
+    const latin = lower === "е" && wordStart ? "ye" : CYRILLIC[lower];
+    if (latin === undefined) return ch;
+    if (ch === lower) return latin;
+    const next = text[index + 1] ?? "";
+    const capsWord = next !== next.toLowerCase();
+    return capsWord ? latin.toUpperCase() : latin.charAt(0).toUpperCase() + latin.slice(1);
+  });
+}
+
 function normalizeText(text: string) {
-  return text
+  return cyrillicToLatin(text)
     .replace(/[ʻʼ`‘’]/g, "'")
     .replace(/№/g, "No.")
     .replace(/[–—]/g, "-")
@@ -57,16 +77,17 @@ function padLine(text: string, width: number, align: "left" | "center" | "right"
   return value;
 }
 
-function row(label: string, value: string, width: number) {
+/**
+ * "Yorliq ... qiymat" qatori. Sig'sa — bitta qator; sig'masa yorliq alohida qatorda,
+ * qiymat keyingi qatorda o'ngga tekislanadi. Hech bir qator `width` dan oshmaydi va matn kesilmaydi.
+ */
+function rowLines(label: string, value: string, width: number): string[] {
   const left = normalizeText(label);
   const right = normalizeText(value);
-  if (left.length + right.length + 1 > width) {
-    const maxLeft = Math.max(3, width - right.length - 1);
-    const shortLeft = left.slice(0, maxLeft);
-    return `${shortLeft} ${right}`;
+  if (left.length + right.length + 1 <= width) {
+    return [`${left}${" ".repeat(width - left.length - right.length)}${right}`];
   }
-  const space = Math.max(1, width - left.length - right.length);
-  return `${left}${" ".repeat(space)}${right}`;
+  return [...wrapText(left, width), ...wrapText(right, width).map((part) => padLine(part, width, "right"))];
 }
 
 function separator(width: number, char = "-") {
@@ -84,25 +105,15 @@ function wrapText(text: string, width: number) {
       continue;
     }
     if (current) lines.push(current);
-    current = word.length > width ? word.slice(0, width) : word;
+    // Qatordan uzun so'z kesib tashlanmaydi — bo'laklab keyingi qatorlarga o'tadi
+    current = word;
+    while (current.length > width) {
+      lines.push(current.slice(0, width));
+      current = current.slice(width);
+    }
   }
   if (current) lines.push(current);
   return lines.length > 0 ? lines : [""];
-}
-
-/**
- * 58 mm (32 belgi) uchun qator: "Yorliq: qiymat" chap-o'ng tekislangan.
- * Sig'masa — yorliq alohida qatorda, qiymat keyingi qatorda o'ngga tekislanadi (so'z o'rtasidan sinmaydi).
- */
-function rowNarrow(label: string, value: string, width: number): string[] {
-  const left = normalizeText(`${label}:`);
-  const right = normalizeText(value);
-  if (left.length + right.length + 1 <= width) {
-    return [`${left}${" ".repeat(width - left.length - right.length)}${right}`];
-  }
-  const lines = [left];
-  for (const part of wrapText(right, width)) lines.push(padLine(part, width, "right"));
-  return lines;
 }
 
 /** "Nurmuhammedova Dilshoda" → "Nurmuhammedova D." (uzun ism bitta qatorga sig'ishi uchun). */
@@ -183,40 +194,33 @@ export async function buildReceiptEscPos(
 
   chunks.push(Buffer.from([ESC, 0x40]));
   chunks.push(Buffer.from([ESC, 0x74, 0x10]));
+  // Tor qog'oz: Font A aniq tanlanadi (384 nuqta / 12 = 32 belgi), printerning o'z standartiga qaram emas
+  if (narrow) chunks.push(Buffer.from([ESC, 0x4d, 0x00]));
 
   appendLogoToEscPos(chunks, logoRaster);
 
   align(1);
   bold(true);
-  pushText(padLine(clinicName.toUpperCase(), width, "center"));
+  const pushCentered = (text: string) => {
+    for (const line of wrapText(text, width)) pushText(padLine(line, width, "center"));
+  };
+  pushCentered(clinicName.toUpperCase());
   bold(false);
-  if (branchName) {
-    pushText(padLine(branchName.toUpperCase(), width, "center"));
-  }
-  if (clinicAddress) {
-    for (const line of wrapText(clinicAddress, width)) {
-      pushText(padLine(line, width, "center"));
-    }
-  }
+  if (branchName) pushCentered(branchName.toUpperCase());
+  if (clinicAddress) pushCentered(clinicAddress);
   pushText(padLine("Kvitansiya / Chek", width, "center"));
   align(0);
   pushText(separator(width));
 
-  if (narrow) {
-    // 58 mm: "Yorliq: qiymat", qisqa sana, uzun ism qisqartiriladi yoki keyingi qatorga o'tadi
-    const pushRows = (lines: string[]) => lines.forEach((line) => pushText(line));
-    pushRows(rowNarrow("Chek No.", String(invoice.invoiceNumber), width));
-    pushRows(rowNarrow("Sana", formatDateCompact(invoice.createdAt), width));
-    pushRows(rowNarrow("Kassir", shortenPersonName(invoice.cashier.fullName, width - "Kassir: ".length), width));
-    pushRows(rowNarrow("Bemor", invoice.patient.fullName, width));
-    if (invoice.patient.phone) pushRows(rowNarrow("Tel", invoice.patient.phone, width));
-  } else {
-    pushText(row("Chek No.", String(invoice.invoiceNumber), width));
-    pushText(row("Sana", formatDate(invoice.createdAt), width));
-    pushText(row("Kassir", invoice.cashier.fullName, width));
-    pushText(row("Bemor", invoice.patient.fullName, width));
-    if (invoice.patient.phone) pushText(row("Tel", invoice.patient.phone, width));
-  }
+  // Tor qog'ozda "Yorliq: qiymat" va qisqa sana; keng qog'ozda avvalgi ko'rinish
+  const pushRow = (label: string, value: string) => {
+    for (const line of rowLines(narrow ? `${label}:` : label, value, width)) pushText(line);
+  };
+  pushRow("Chek No.", String(invoice.invoiceNumber));
+  pushRow("Sana", narrow ? formatDateCompact(invoice.createdAt) : formatDate(invoice.createdAt));
+  pushRow("Kassir", shortenPersonName(invoice.cashier.fullName, width - "Kassir: ".length + (narrow ? 0 : 1)));
+  pushRow("Bemor", invoice.patient.fullName);
+  if (invoice.patient.phone) pushRow("Tel", invoice.patient.phone);
   if (invoice.referralNote) {
     for (const line of wrapText(`Yo'nalish: ${invoice.referralNote}`, width)) {
       pushText(line);
@@ -242,22 +246,14 @@ export async function buildReceiptEscPos(
         pushText(padLine(formatMoney(toNumber(item.subtotal)), width, "right"));
       }
     } else {
-      pushText(
-        row(
-          `${item.quantity} x ${formatMoney(toNumber(item.unitPrice))}`,
-          formatMoney(toNumber(item.subtotal)),
-          width
-        )
+      pushRow(
+        `${item.quantity} x ${formatMoney(toNumber(item.unitPrice))}`,
+        formatMoney(toNumber(item.subtotal))
       );
     }
   }
 
   pushText(separator(width));
-  // 58 mm da "Yorliq: qiymat" ko'rinishi va sig'masa qiymat keyingi qatorga; 80 mm da avvalgidek
-  const pushRow = (label: string, value: string) => {
-    if (narrow) rowNarrow(label, value, width).forEach((line) => pushText(line));
-    else pushText(row(label, value, width));
-  };
   pushRow("Jami", formatMoney(toNumber(invoice.subtotal)));
   if (toNumber(invoice.discount) > 0) {
     pushRow("Chegirma", `-${formatMoney(toNumber(invoice.discount))}`);
@@ -278,7 +274,7 @@ export async function buildReceiptEscPos(
 
   align(1);
   pushText("");
-  pushText("Rahmat! Sog'ligingiz uchun!");
+  for (const line of wrapText("Rahmat! Sog'ligingiz uchun!", width)) pushText(line);
   pushText("");
 
   align(1);
