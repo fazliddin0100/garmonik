@@ -338,7 +338,15 @@ export async function deleteOpenEpisode(
 }
 
 /** «Тугалланмаган қабуллар»: тасдиқланмаган барча қабуллар (энг янгиси биринчи). */
-export async function listOpenEpisodes(clinicId: string, doctorUserId?: string): Promise<OpenEpisodeRow[]> {
+export async function listOpenEpisodes(
+  clinicId: string,
+  opts: { doctorUserId?: string; limit?: number; offset?: number } = {},
+): Promise<{ open: OpenEpisodeRow[]; total: number }> {
+  const { doctorUserId } = opts;
+  const int = (v: number | undefined, min: number, max: number, def: number) =>
+    (Number.isInteger(v) ? Math.min(Math.max(v!, min), max) : def);
+  const limit = int(opts.limit, 1, 5000, 100);
+  const offset = int(opts.offset, 0, 1_000_000, 0);
   const params: unknown[] = [clinicId];
   let extra = '';
   if (doctorUserId) {
@@ -351,10 +359,15 @@ export async function listOpenEpisodes(clinicId: string, doctorUserId?: string):
        from public.gormonik_tashxis_episodes e
        join public.gormonik_tashxis_patients p on p.id = e.patient_id
      where e.clinic_id = $1 and e.status <> 'approved'${extra}
-     order by e.updated_at desc limit 300`,
+     order by e.updated_at desc, e.id limit ${limit} offset ${offset}`,
     params,
   );
-  return r.rows.map((row) => {
+  const count = await query<{ n: number }>(
+    `select count(*)::int as n from public.gormonik_tashxis_episodes e
+     where e.clinic_id = $1 and e.status <> 'approved'${extra}`,
+    params,
+  );
+  const open = r.rows.map((row) => {
     const id = readIdentity(row.identity_enc);
     return {
       episodeId: row.id,
@@ -370,6 +383,7 @@ export async function listOpenEpisodes(clinicId: string, doctorUserId?: string):
       updatedAt: iso(row.updated_at)!,
     };
   });
+  return { open, total: count.rows[0]?.n ?? open.length };
 }
 
 /* ---------------------------- hujjatlar ---------------------------- */

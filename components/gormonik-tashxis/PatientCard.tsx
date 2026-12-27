@@ -50,6 +50,8 @@ const digits = (s: string) => s.replace(/\D/g, '');
 const ARCHIVE_PAGE = 50;
 /** «Тугалланмаган қабуллар»: бир вақтда кўринадиган қаторлар сони (қолгани жадвал ичида сурилади). */
 const OPEN_ROWS = [10, 20] as const;
+/** Бир марта юкланадиган қабуллар; пастга сурилганда кейингиси ўзи юкланади. */
+const OPEN_PAGE = 100;
 
 /** Қайта кўрикда «Мавжуд касалликлар ва дорилар» га қўшиладиган аввалги қабул хулосаси белгиси. */
 const PREV_MARK = 'Аввалги қабулда';
@@ -204,6 +206,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   const [results, setResults] = useState<TashxisPatient[] | null>(null);
   const [open, setOpen] = useState<OpenEpisodeRow[] | null>(null);
   const [openRows, setOpenRows] = useState<number>(OPEN_ROWS[0]);
+  const [openTotal, setOpenTotal] = useState(0);
+  const [openMore, setOpenMore] = useState<'idle' | 'loading' | 'error'>('idle');
+  /** Юкланган қаторлар сони ва сўров рақами — эскирган жавоб янги рўйхатни бузмаслиги учун. */
+  const openLoadRef = useRef({ seq: 0, count: 0, busy: false });
   const [showOpen, setShowOpen] = useState(false);
   /** «Архив»: барча беморлар рўйхати (саҳифалаб). */
   const [showArchive, setShowArchive] = useState(false);
@@ -261,13 +267,52 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
   }, [current, hub]);
   const setMode = (m: SaveState) => { modeRef.current = m; setSave(m); };
 
-  const refreshOpen = useCallback(async () => {
+  const refreshOpen = useCallback(async (reset = false) => {
+    const load = openLoadRef.current;
+    const seq = ++load.seq;
+    load.busy = false;
+    setOpenMore('idle');
     try {
-      setOpen((await cardApi.open()).open);
+      // Рўйхат очиқ бўлса сурилган жойи йўқолмасин — юклангани қанча бўлса, шунча қайта ўқилади.
+      const r = await cardApi.open(reset ? OPEN_PAGE : Math.max(OPEN_PAGE, load.count));
+      if (seq !== load.seq) return;
+      load.count = r.open.length;
+      setOpen(r.open);
+      setOpenTotal(r.total);
     } catch {
+      if (seq !== load.seq) return;
+      load.count = 0;
       setOpen([]);
+      setOpenTotal(0);
     }
   }, []);
+
+  /** Жадвал охирига сурилганда кейинги қабулларни қўшиш. */
+  const loadMoreOpen = useCallback(async () => {
+    const load = openLoadRef.current;
+    if (load.busy) return;
+    const seq = load.seq;
+    load.busy = true;
+    setOpenMore('loading');
+    try {
+      const r = await cardApi.open(OPEN_PAGE, load.count);
+      if (seq !== load.seq) return;
+      load.count += r.open.length;
+      // Орада рўйхат силжиган бўлса, бир қабул икки марта келиши мумкин
+      setOpen((list) => {
+        const seen = new Set((list ?? []).map((x) => x.episodeId));
+        return [...(list ?? []), ...r.open.filter((x) => !seen.has(x.episodeId))];
+      });
+      // Бўш жавоб — охирига етилди
+      setOpenTotal(r.open.length ? r.total : load.count);
+      setOpenMore('idle');
+    } catch {
+      if (seq === load.seq) setOpenMore('error');
+    } finally {
+      if (seq === load.seq) load.busy = false;
+    }
+  }, []);
+  const openHasMore = openLoadRef.current.count < openTotal;
 
   const reloadCard = useCallback(async (patientId: string) => {
     const card = await cardApi.card(patientId);
@@ -1030,9 +1075,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
         </div>
         <div className="flex flex-wrap items-end gap-2 self-end">
           <button type="button" className="gt-ico-btn gt-new-patient" onClick={() => void newPatient()}><UserRoundPlus aria-hidden />Янги бемор</button>
-          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); setShowArchive(false); void refreshOpen(); }} aria-expanded={showOpen}>
+          <button type="button" className="gt-ico-btn" onClick={() => { setShowOpen((v) => !v); setShowArchive(false); void refreshOpen(true); }} aria-expanded={showOpen}>
             <FolderClock aria-hidden />
-            Тугалланмаган қабуллар{open?.length ? ` (${open.length})` : ''}
+            Тугалланмаган қабуллар{openTotal ? ` (${openTotal})` : ''}
           </button>
           <button
             type="button"
@@ -1103,9 +1148,9 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
             {OPEN_ROWS.map((n) => (
               <button key={n} type="button" className="gt-rows-btn" aria-pressed={openRows === n} onClick={() => setOpenRows(n)}>{n}</button>
             ))}
-            <span className="hint">Жами: {open?.length ?? 0} та</span>
+            <span className="hint" role="status">Жами: {openTotal} та{openHasMore ? ` · юклангани: ${open?.length ?? 0}, пастга сурсангиз давоми чиқади` : ''}</span>
           </div>
-          <RowsScroll rows={openRows} label="Тугалланмаган қабуллар рўйхати">
+          <RowsScroll rows={openRows} label="Тугалланмаган қабуллар рўйхати" onEnd={openHasMore && openMore === 'idle' ? loadMoreOpen : undefined}>
           <table className="t">
             <thead><tr><th>Бемор</th><th>Қабул</th><th>Ҳолати</th><th>Тўлов</th><th>Шифокор</th><th>Охирги ўзгариш</th><th /></tr></thead>
             <tbody>
@@ -1131,6 +1176,10 @@ export default function PatientCard({ hub }: { hub: TashxisHub }) {
                     </td>
                   </tr>
                 ))}
+              {openMore === 'loading' && <tr><td colSpan={7} className="hint">Юкланмоқда…</td></tr>}
+              {openMore === 'error' && (
+                <tr><td colSpan={7}>Давоми юкланмади. <button type="button" onClick={() => void loadMoreOpen()}>Қайта уриниш</button></td></tr>
+              )}
             </tbody>
           </table>
           </RowsScroll>

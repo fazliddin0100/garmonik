@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 
 /**
  * GET ?q=…            — qidiruv (Ф.И.Ш., telefon, JSHSHIR, karta raqami)
- * GET ?open=1[&mine=1] — «Тугалланмаган қабуллар»
+ * GET ?open=1[&mine=1][&limit=&offset=] — «Тугалланмаган қабуллар» (бўлиб юкланади, total — жами)
  * GET ?recent=1[&offset=] — «Архив»: барча беморлар (охирги ташриф бўйича, 50 тадан)
  * GET ?match=1&fullName=&byear=&phone=&jshshir= — yangi bemor ochishdan oldin mos bemorlar
  */
@@ -20,8 +20,11 @@ export async function GET(request: NextRequest) {
     await ensureEpisodesSchema();
     const sp = request.nextUrl.searchParams;
     if (sp.get('open') === '1') {
-      const open = await listOpenEpisodes(ctx.clinicId, sp.get('mine') === '1' ? ctx.userId : undefined);
-      return NextResponse.json({ open });
+      return NextResponse.json(await listOpenEpisodes(ctx.clinicId, {
+        doctorUserId: sp.get('mine') === '1' ? ctx.userId : undefined,
+        limit: Number(sp.get('limit') ?? 100),
+        offset: Number(sp.get('offset') ?? 0),
+      }));
     }
     if (sp.get('recent') === '1') {
       return NextResponse.json(await listRecentPatients(ctx.clinicId, Number(sp.get('offset') ?? 0)));

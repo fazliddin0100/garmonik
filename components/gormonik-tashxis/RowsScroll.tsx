@@ -6,7 +6,13 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
  * Jadval oynasi: bir vaqtda `rows` ta qator ko‘rinadi, qolgani shu oyna ichida suriladi.
  * Qatorlar balandligi har xil (uzun ism ikki qatorga tushadi), shuning uchun balandlik o‘lchab olinadi.
  */
-export function RowsScroll({ rows, label, children }: { rows: number; label: string; children: ReactNode }) {
+export function RowsScroll({ rows, label, onEnd, children }: {
+  rows: number;
+  label: string;
+  /** Oxiriga yaqinlashganda chaqiriladi (keyingi qismni yuklash); berilmasa — hammasi yuklangan. */
+  onEnd?: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -26,8 +32,13 @@ export function RowsScroll({ rows, label, children }: { rows: number; label: str
     return () => observer.disconnect();
   }, [rows]);
 
+  const onScroll = () => {
+    const box = ref.current;
+    if (box && box.scrollHeight - box.scrollTop - box.clientHeight < 600) onEnd?.();
+  };
+
   return (
-    <div ref={ref} className="tw gt-rows-scroll" role="region" aria-label={label} tabIndex={0}>
+    <div ref={ref} className="tw gt-rows-scroll" role="region" aria-label={label} tabIndex={0} onScroll={onScroll}>
       {children}
     </div>
   );
