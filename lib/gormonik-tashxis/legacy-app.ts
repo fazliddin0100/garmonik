@@ -227,7 +227,7 @@ function alertsList(){
     Object.values(grp).filter(g=>g.length>1).forEach(g=>add('amber',`${g[0].inn}: ${g.length} марта буюрилган (${g.map(d=>d.tur||d.doza).join(' + ')}) — бир вақтда икки шакл керак эмас.`));
     R.dori.forEach(d=>{if(/рух|цинк/i.test(d.inn)){const mg=parseFloat((String(d.doza).replace(',','.').match(/([\d.]+)\s*мг/)||[])[1]);if(mg>40)add('amber',`Рух ${mg} мг/кун — хавфсиз чегарадан (40 мг) юқори, мис етишмовчилиги хавфи.`)}});
     const t=num('testo');if(t!=null&&t>=12&&R.dori.some(d=>d.bad&&/тестостерон/i.test(d.nima||'')))add('amber',`Тестостерон ${t} нмоль/л — нормада; «тестостерон учун» БАД кераксиз.`);
-    if(R.dori.length>7)add('amber',`${R.dori.length} та препарат — полипрагмазия. Асосий давони қолдириб, қўшимчаларни қисқартиринг.`)}
+    /* Тезкор 5.32: «Пиёда сайр» дори қаторида туради, лекин препарат эмас */const nD=R.dori.filter(d=>!/^пиёда сайр/i.test(d.inn||'')).length;if(nD>7)add('amber',`${nD} та препарат — полипрагмазия. Асосий давони қолдириб, қўшимчаларни қисқартиринг.`)}
   const rem=remission();if(rem)add('amber',rem);
   /* анамнез: қатъий қоидалар (сунъий интеллектсиз) */
   const anTxt=(val('plan')+' '+(R?.dori||[]).map(d=>d.inn+' '+(d.savdo||'')).join(' ')).toLowerCase();

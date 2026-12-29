@@ -1,5 +1,5 @@
 /**
- * Tezkor 5.28–5.30 sinovi: «Ярим ўткир тиреоидит (де Кервен)» protokoli va fayllar versiyasi.
+ * Tezkor 5.28–5.33 sinovi: «Ярим ўткир тиреоидит (де Кервен)» protokoli va fayllar versiyasi.
  * Ishga tushirish: node scripts/gormonik-tashxis/tezkor-530-test.cjs   (npm run tezkor:check ichida ham bor)
  */
 const fs = require('fs');
@@ -20,7 +20,7 @@ const rx = (r) => r.dorilar.map((d) => d.dori || d.id || d.nomi).join(' | ');
 const has = (r, id) => { const d = D.dorilar.find((x) => x.id === id); return r.dorilar.some((x) => x.dori === id || x.id === id || x.nomi === d.nomi); };
 const dx = (r) => r.tashxislar.map((t) => t.matn).join(' | ');
 
-ok('33 protokol, 184 dori', P.protokollar.length === 33 && D.dorilar.length === 184, `${P.protokollar.length}/${D.dorilar.length}`);
+ok('33 protokol, 185 dori', P.protokollar.length === 33 && D.dorilar.length === 185, `${P.protokollar.length}/${D.dorilar.length}`);
 
 const mild = plan({ esr: 28, crp: 14, tsh: 1.2 });
 ok('yengil (СОЭ/СРБ <50): ibuprofen + omeprazol, prednizolonsiz', has(mild, 'ibuprofen_sat') && has(mild, 'omeprazole_gk') && !has(mild, 'prednisolone_sat'), rx(mild));
@@ -41,8 +41,18 @@ const ckd = plan({ esr: 20, egfr: 25 });
 ok('eGFR <30: ibuprofen yozilmaydi', !has(ckd, 'ibuprofen_sat'), rx(ckd));
 
 const ui = src('tezkor_ui.js'), memo = src('memo.js');
-ok('tezkor_ui.js 5.30, memo.js 5.30, siydik.js 2.13', /TEZKOR_VERSIYA='5\.30/.test(ui) && /MEMO_VERSIYA='5\.30'/.test(memo) && /VER='2\.13/.test(src('siydik.js')));
+ok('tezkor_ui.js 5.33, memo.js 5.32, siydik.js 2.15', /TEZKOR_VERSIYA='5\.33/.test(ui) && /MEMO_VERSIYA='5\.32'/.test(memo) && /VER='2\.15/.test(src('siydik.js')));
 ok('anamnez.js: de Kerven shikoyat guruhi', src('anamnez.js').includes('Ярим ўткир тиреоидит (де Кервен) шубҳаси'));
 
 if (bad) { console.log(`XATO: ${bad} ta`); process.exit(1); }
-console.log('5.30 — HAMMASI TO‘G‘RI');
+// 5.31–5.33
+const wip = JSON.stringify(P.protokollar.find((x) => x.id === 'anemia').yozilmaydi || []);
+ok('5.31: «икки хил темир» ogohlantirishi olib tashlangan', !wip.includes('Икки хил темир'));
+ok('5.32: «Пиёда сайр» — dori bazasida, muddati umrbod', D.dorilar.find((d) => d.id === 'sayr')?.bemor?.m === 'умрбод');
+const sy = src('siydik.js');
+const ins = new Function(`return ${sy.match(/\n ins:(\/.*\/)\}/)[1]}`)();
+ok('insulin: dori sifatida taniladi', ['инсулин олади', 'туджео 20 бирлик', 'инсулин 10 бирлик кечкурун', 'лантус'].every((t) => ins.test(t)));
+ok('insulin: rezistentlik va tahlil natijasi dori emas', ['инсулинорезистентлик', 'инсулин резистентлик', 'инсулинга боглик эмас', 'инсулин: 12 мкме/мл'].every((t) => !ins.test(t)));
+ok('garmonik: «1-тур» tuzatishi saqlangan', /T1\(dmt\)\|\|RX\.t1/.test(sy) && /ins:on\(RX\.ins\)/.test(sy));
+
+console.log('5.33 — HAMMASI TO‘G‘RI');
