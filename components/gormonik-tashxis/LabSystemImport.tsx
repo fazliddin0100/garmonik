@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import type { TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { fetchClinicResource } from '@/lib/clinic-data/client';
+import { buildUrineRows } from '@/lib/gormonik-tashxis/urine-rows';
 import { loadLabCatalog } from '@/lib/laboratory/catalog-storage';
 import { loadMergedClinicalPatients } from '@/lib/patients/merge-clinical-patients';
 import { resolveLabOrders } from '@/lib/patients/resolve-order-labels';
@@ -61,9 +62,12 @@ export default function LabSystemImport({ hub }: { hub: TashxisHub }) {
         const when = r.enteredAt ? ` [${new Date(r.enteredAt).toLocaleDateString('ru-RU')}]` : '';
         return `${o?.label ?? r.orderKey}: ${r.value}${o?.unit ? ' ' + o.unit : ''}${o?.norm ? ` (норма: ${o.norm})` : ''}${when}`;
       });
+      // Сийдик қаторлари AI дан ўтмайди: «-» / «manfiy» натижалар ҳам бланкага тушиши шарт
+      const urine = buildUrineRows(filled, orders);
       const text = `Лаборатория натижалари — ${found.fullName}\n${lines.join('\n')}`;
       setMsg(`${lines.length} та натижа топилди — майдонларга киритилмоқда…`);
       await b.processFiles([new File([text], 'laboratoriya-natijalari.txt', { type: 'text/plain' })]);
+      if (urine.length) b.setUrine(urine);
       setMsg(`${lines.length} та натижа лаборатория тизимидан олинди — сариқ майдонларни текширинг.`);
     } catch (error) {
       setMsg(`Лабораторияга уланиб бўлмади${error instanceof Error && error.message ? `: ${error.message}` : ''}.`);

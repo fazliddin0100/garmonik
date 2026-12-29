@@ -56,8 +56,11 @@ export type LegacySnapshot = {
   EXAMS: unknown[];
   branch: string;
   /** Forma maydonlaridan tashqaridagi holat: qalqonsimon bez UZI va «Тезкор» oynasidagi tanlovlar. */
-  X?: { usi?: unknown; /** 5.14: TiroidUSI натижаси (хулоса, тавсия, ҳажм, TI-RADS) — tiroid-uzi жадвалига. */ usiR?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null; tasdiq?: string[] | null } | null;
+  X?: { usi?: unknown; /** Siydik qatorlari (PDF/laboratoriya) va panelda qo‘lda kiritilganlari — qabul bilan bazada. */ siydik?: unknown; /** 5.14: TiroidUSI натижаси (хулоса, тавсия, ҳажм, TI-RADS) — tiroid-uzi жадвалига. */ usiR?: unknown; tz?: unknown; memoGuard?: { sec: string; t: string; s: string }[] | null; tasdiq?: string[] | null } | null;
 };
+/** lab_pdf.js / siydik.js qator shakli (window.SIYDIK_PDF.rows). */
+export type UrineRow = { nm: string; raw: string; norm: string; unit: string; nech: boolean };
+
 export type LegacyBridge = {
   snapshot(): LegacySnapshot;
   /** `keep` — formada qoldiriladigan maydonlar (masalan, shifokor F.I.Sh.). */
@@ -67,6 +70,8 @@ export type LegacyBridge = {
   getR(): PlanResult | null;
   setR(r: PlanResult | null): void;
   processFiles(files: File[]): Promise<void>;
+  /** Siydik tahlili qatorlari («-» va «manfiy» ham) — «Сийдик ва буйрак» moduliga to‘g‘ridan-to‘g‘ri. */
+  setUrine(rows: UrineRow[]): void;
   collect(): string[];
   val(name: string): string;
   isBusy(): boolean;

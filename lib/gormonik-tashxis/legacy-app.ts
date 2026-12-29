@@ -2459,6 +2459,22 @@ const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 /* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
 let X_LAST=null;
+/* Сийдик таҳлили қаторлари (лаборатория PDF и / клиника лабораторияси) ва «Сийдик ва буйрак» панелида қўлда киритилганлари.
+   Илгари фақат window.SIYDIK_PDF да турарди: қабул қайта очилганда йўқолар, бемор алмашганда эса эскиси қолиб кетарди.
+   Энди қабул билан бирга базада (snapshot.X.siydik), restore() эса ҳар доим алмаштиради ёки тозалайди. */
+const fio1=s=>String(s||'').trim().toLowerCase().replace(/ў/g,'у').replace(/қ/g,'к').replace(/ғ/g,'г').replace(/ҳ/g,'х').replace(/ё/g,'е').split(' ')[0];
+const empty=o=>!o||!Object.keys(o).length;
+function syGet(){const P=window.SIYDIK_PDF,nm=fio1(val('name'));
+  /* бошқа беморнинг PDF и (фамилия мос эмас) бу бемор қабулига ёзилмайди — siydik.js gather() қоидаси */
+  const pdf=P&&Array.isArray(P.rows)&&P.rows.length&&(!P.name||!nm||fio1(P.name).startsWith(nm))?{rows:clone(P.rows).slice(0,80),name:P.name||'',byear:P.byear||'',at:P.at||0}:null;
+  const S=window.SiydikBuyrak&&window.SiydikBuyrak.state;const o=S||(X_LAST&&X_LAST.siydik)||{};
+  const x={pdf,man:clone(o.man)||{},flag:clone(o.flag)||{},extra:clone(o.extra)||{}};
+  return pdf||!empty(x.man)||!empty(x.flag)||!empty(x.extra)?x:null}
+function syPdf(x){window.SIYDIK_PDF=x&&x.pdf&&Array.isArray(x.pdf.rows)?clone(x.pdf):null;window.SIYDIK_BUYRAK=null}
+function syApply(x){const B=window.SiydikBuyrak;if(!B||!B.state)return;B.reset();
+  Object.assign(B.state,{sig:'',man:clone(x&&x.man)||{},flag:clone(x&&x.flag)||{},extra:clone(x&&x.extra)||{}})}
+syPdf(null);
+document.addEventListener('siydik-pdf',()=>setTimeout(()=>changed('labs-filled'),600));
 const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},par:{str:'',exo:'',kont:'',qon:'',soxta:0},otkir:0,limfa:'',tug:[],ru:true});/* 5.16.0: par — паренхима (тузилиш, эхогенлик, контур, ЦДК, сохта тугунлар) *//* 5.15.5: УЗИ хулосаси Word да одатий — русча (танлов қабул билан базада) */
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
@@ -2470,8 +2486,10 @@ function xGet(){const x={usi:null,tz:null};
   /* Tezkor 5.9: «Тасдиқланган ташхис: …» қаторлари — қабулда аввалдан даволанаётган касалликлар рўйхати (базада алоҳида) */
   try{const v=String((F.elements.chronic&&F.elements.chronic.value)||'');x.tasdiq=v.split(/\r?\n/).map(l=>l.trim()).filter(l=>/^Тасдиқланган ташхис:/i.test(l)).slice(0,20).map(l=>l.replace(/^Тасдиқланган ташхис:\s*/i,'').slice(0,200));if(!x.tasdiq.length)x.tasdiq=null}catch(e){}
   try{const g=window.__memoGuard;x.memoGuard=R&&Array.isArray(g)&&g.length?clone(g).slice(0,50).map(i=>({sec:String(i.sec||'').slice(0,20),t:String(i.t||'').slice(0,300),s:String(i.s||'').slice(0,200)})):null}catch(e){}
+  try{x.siydik=syGet()}catch(e){}
   return x}
 function xApply(){const x=X_LAST||{};
+  try{syApply(x.siydik)}catch(e){}
   try{const U=window.TiroidUSI;if(U&&U.state){const s=Object.assign(USI_DEF(),x.usi&&typeof x.usi==='object'?clone(x.usi):{});
       /* 5.16.0 гача сақланган қабул: «АИТ белгилари» (ait) → «Паренхима» (par) */if(x.usi&&typeof x.usi==='object'&&!x.usi.par){const a=x.usi.ait||{};s.par={str:a.exo||a.soxta||a.qon?'notekis':'',exo:a.exo?'past':'',kont:'',qon:a.qon?'kuchli':'',soxta:a.soxta?1:0}}
       for(const k of Object.keys(USI_DEF()))if(k in s)U.state[k]=s[k];
@@ -2483,7 +2501,7 @@ function xApply(){const x=X_LAST||{};
   try{if(window.tezkorState)window.tezkorState.set(x.tz&&!R?x.tz:null)}catch(e){}}
 function snapshot(){const form={};for(const el of BKEYS()){const k=el.name||el.id;form[k]=el.type==='checkbox'?el.checked:el.value}
   return {form,R:clone(R),ORDER:clone(ORDER),LABSEL:{items:clone([...LABSEL]),tayyorlov:LABSEL.tayyorlov||'',yonalish:LABSEL.yonalish||''},EXAMS:clone(EXAMS),branch:BR,X:xGet()}}
-function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X&&typeof s.X==='object'?clone(s.X):{usi:null,tz:null};
+function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X&&typeof s.X==='object'?clone(s.X):{usi:null,tz:null};syPdf(X_LAST.siydik);
   try{for(const el of BKEYS()){const k=el.name||el.id;if(keep&&keep.includes(k)&&!(k in form))continue;const v=k in form?form[k]:DEF[k];
       if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';el.classList.remove('ff')}
     if(!BR_LOCK&&s.branch&&s.branch!==BR&&$('#branch')){$('#branch').value=s.branch;$('#branch').onchange()}
@@ -2501,6 +2519,7 @@ function setMode(m){CTX={mode:m&&m.mode==='revisit'?'revisit':'first',history:(m
   const box=$('#revisitBox');if(box)box.hidden=!rv}
 if(ENV.onReady)ENV.onReady({snapshot,restore,setMode,
   getR:()=>clone(R),setR:r=>{R=r?clone(r):null;if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true}renderAlerts();changed('plan-edit')},
+  setUrine:rows=>{window.SIYDIK_PDF={rows:clone(rows),name:val('name'),byear:val('byear'),at:Date.now()};document.dispatchEvent(new CustomEvent('siydik-pdf',{detail:window.SIYDIK_PDF}))},
   processFiles:list=>processFiles(list),collect:()=>collect(),val,isBusy:()=>busy,word:()=>$('#word').click()});
 
 /* ======================= asl kod tugashi ======================= */
