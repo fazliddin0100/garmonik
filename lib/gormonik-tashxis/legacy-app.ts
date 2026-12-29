@@ -15,6 +15,7 @@
 import type { TashxisClaude } from './client-adapter';
 import type { LegacyBridge } from './bridge';
 import { loadTashxisLibs } from './load-libs';
+import { samePerson } from './same-person';
 
 export type LabOrderPayload = {
   patient_name: string; patient_byear: string; complaint: string; objective: string;
@@ -2464,17 +2465,27 @@ let X_LAST=null;
    Энди қабул билан бирга базада (snapshot.X.siydik), restore() эса ҳар доим алмаштиради ёки тозалайди. */
 const fio1=s=>String(s||'').trim().toLowerCase().replace(/ў/g,'у').replace(/қ/g,'к').replace(/ғ/g,'г').replace(/ҳ/g,'х').replace(/ё/g,'е').split(' ')[0];
 const empty=o=>!o||!Object.keys(o).length;
+/* siydik.js PDF ни фақат форма ва PDF даги биринчи сўз айнан мос келса олади. Исм лотинча ёки «исм фамилия» тартибида
+   ёзилган бўлса, 17 қатор жимгина йўқолиб, фақат матндаги 6 таси қоларди. P.name — ҳисобланадиган майдон:
+   шахс бир хил бўлса (фамилия, исм ва йил) — формадаги ёзув, акс ҳолда PDF даги асл исм (P.fio). */
+const syOk=(P,nm)=>!P.name||!nm||fio1(P.name).startsWith(nm);
+function syName(P){if(!P||'fio' in P)return P;const fio=P.name||'';delete P.name;P.fio=fio;
+  Object.defineProperty(P,'name',{enumerable:true,configurable:true,get:()=>{const n=val('name');return n&&samePerson({name:fio,byear:P.byear},{name:n,byear:val('byear')})?n:fio}});return P}
+function syWarn(){const old=document.getElementById('syWarn');if(old)old.remove();
+  const P=window.SIYDIK_PDF,n=val('name'),box=$('#extractOut');if(!P||!box||syOk(P,fio1(n)))return;
+  box.insertAdjacentHTML('beforeend',`<div id="syWarn" class="al amber" style="margin-top:6px">⚠ Сийдик таҳлили бланкага тўлиқ тушмайди: PDF да <b>${esc(P.fio)}${P.byear?', '+esc(P.byear):''}</b>, формада <b>${esc(n)}${val('byear')?', '+esc(val('byear')):''}</b>. Шу бемор бўлса — исм ва туғилган йилни тўғриланг; бошқа бемор бўлса — файл адашган.</div>`)}
 function syGet(){const P=window.SIYDIK_PDF,nm=fio1(val('name'));
   /* бошқа беморнинг PDF и (фамилия мос эмас) бу бемор қабулига ёзилмайди — siydik.js gather() қоидаси */
-  const pdf=P&&Array.isArray(P.rows)&&P.rows.length&&(!P.name||!nm||fio1(P.name).startsWith(nm))?{rows:clone(P.rows).slice(0,80),name:P.name||'',byear:P.byear||'',at:P.at||0}:null;
+  const pdf=P&&Array.isArray(P.rows)&&P.rows.length&&syOk(P,nm)?{rows:clone(P.rows).slice(0,80),name:P.fio??P.name??'',byear:P.byear||'',at:P.at||0}:null;
   const S=window.SiydikBuyrak&&window.SiydikBuyrak.state;const o=S||(X_LAST&&X_LAST.siydik)||{};
   const x={pdf,man:clone(o.man)||{},flag:clone(o.flag)||{},extra:clone(o.extra)||{}};
   return pdf||!empty(x.man)||!empty(x.flag)||!empty(x.extra)?x:null}
-function syPdf(x){window.SIYDIK_PDF=x&&x.pdf&&Array.isArray(x.pdf.rows)?clone(x.pdf):null;window.SIYDIK_BUYRAK=null}
+function syPdf(x){window.SIYDIK_PDF=x&&x.pdf&&Array.isArray(x.pdf.rows)?syName(clone(x.pdf)):null;window.SIYDIK_BUYRAK=null}
 function syApply(x){const B=window.SiydikBuyrak;if(!B||!B.state)return;B.reset();
   Object.assign(B.state,{sig:'',man:clone(x&&x.man)||{},flag:clone(x&&x.flag)||{},extra:clone(x&&x.extra)||{}})}
 syPdf(null);
-document.addEventListener('siydik-pdf',()=>setTimeout(()=>changed('labs-filled'),600));
+document.addEventListener('siydik-pdf',()=>{syName(window.SIYDIK_PDF);setTimeout(()=>{syWarn();changed('labs-filled')},600)});
+document.addEventListener('input',e=>{if(window.SIYDIK_PDF&&e.target&&/^(name|byear)$/.test(e.target.name||''))syWarn()});
 const USI_DEF=()=>({on:false,o:['','',''],c:['','',''],b:'',ait:{exo:0,soxta:0,qon:0},par:{str:'',exo:'',kont:'',qon:'',soxta:0},otkir:0,limfa:'',tug:[],ru:true});/* 5.16.0: par — паренхима (тузилиш, эхогенлик, контур, ЦДК, сохта тугунлар) *//* 5.15.5: УЗИ хулосаси Word да одатий — русча (танлов қабул билан базада) */
 function xGet(){const x={usi:null,tz:null};
   try{const U=window.TiroidUSI;if(U&&U.state){const u=clone(U.state);x.usi=JSON.stringify(u)!==JSON.stringify(USI_DEF())?u:null}else x.usi=(X_LAST&&X_LAST.usi)||null}catch(e){}
