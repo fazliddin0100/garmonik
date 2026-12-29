@@ -19,7 +19,7 @@
    alert/confirm/prompt ишлатилмайди. Формадаги майдонларга ҳеч нарса ёзмайди. */
 (function(){
 'use strict';
-const VER='2.11 (26.12.2026)';
+const VER='2.13 (28.12.2026)';
 const nf=x=>{if(x==null||x==='')return null;const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v};
 const F=(x,d=1)=>{if(x==null||isNaN(x))return '—';const p=10**d;return String(Math.round(x*p)/p).replace('.',',')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -331,7 +331,7 @@ function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c
   // --- 5.10 назорат санаси ---
   const NZ=out.nazorat;if(A&&A!=='A1'&&dast)NZ.push({s:ddmm(addM(now,3)),t:L('А/К ни тасдиқлаш (2-марта)','Повторный ACR (подтверждение) — 2-е определение')});
   if(egU!=null&&egU<60&&dast)NZ.push({s:ddmm(addM(now,3)),t:L('Креатинин/eGFR қайта','Повтор креатинина/рСКФ')});
-  if(out.freq){const m=FMON[out.freq]||12;NZ.push({s:ddmm(addM(now,m)),t:L(`Режали назорат (йилига ${out.freq.replace('*','')} марта)`,`Плановый контроль ACR и рСКФ (${out.freq.replace('*','')} раз(а) в год по KDIGO)`)})}
+  if(out.freq){const m=FMON[out.freq]||12;NZ.push({s:ddmm(addM(now,m)),t:L(`Режали назорат (йилига ${out.freq.replace('*','')} марта)`,`Плановый контроль ACR и рСКФ (${RAZ(out.freq)} в год по KDIGO)`)})}
   else if(!A||!G)NZ.push({s:ddmm(addM(now,1)),t:L('Етишмаган таҳлиллар','Дообследование (недостающие показатели)')});
   if(ishJ.length&&A)NZ.unshift({s:ddmm(addM(now,ket>=1.5?1:0.5)),t:L('Таҳлилни қайта топшириш (натижа ишончсиз)','Пересдать анализ мочи (результат предварительный)')});
   if(out._atyp||nefrotik)NZ.unshift({s:ddmm(addM(now,0.23)),t:L('Шошилинч: нефролог; қонда альбумин ва умумий оқсил, миқдорий протеинурия','Срочно: консультация нефролога; альбумин и общий белок крови, количественная протеинурия')});
@@ -344,11 +344,11 @@ function hisob(D0,c0,lang){const D=Object.assign({},D0||{}),c=Object.assign({},c
   if(A==='A2')BP('Сийдик билан оз миқдорда альбумин чиқяпти — бу буйрак қон томирлари зарарланишининг эрта белгиси. Шу босқичда даво билан тўхтатиш мумкин.','С мочой теряется небольшое количество альбумина — это ранний признак повреждения сосудов почек. Именно на этой стадии изменения обратимы при правильном лечении.');
   if(A==='A3')BP('Сийдик билан кўп оқсил чиқяпти — нефролог назорати керак.','Значительная потеря белка с мочой — необходимо наблюдение нефролога.');
   if(ishJ.length&&A)BP('Таҳлил ҳозирги ҳолат таъсирида — қайта топшириш керак.','На результат могли временно повлиять внешние факторы — анализ нужно пересдать.');
-  if(out.risk)BP(`Хавф: ${RNM[out.risk]}.`,`Риск по KDIGO: ${RNMR[out.risk]}. Рекомендуемая частота контроля: ${out.freq.replace('*','')} раз(а) в год.`);
+  if(out.risk)BP(`Хавф: ${RNM[out.risk]}.`,`Риск по KDIGO: ${RNMR[out.risk]}. Рекомендуемая частота контроля: ${RAZ(out.freq)} в год.`);
   // --- 5.12 қисқа хулоса ---
   const hd=[];if(ckdM&&G&&A)hd.push(L(`СБК ${G} ${A}${dast?' (дастлабки)':''}`,`ХБП ${Gr} ${Ar}${dast?' (предварительно)':''}`));else if(G&&A)hd.push(L(`Буйрак функцияси сақланган (${G} ${A}${Ataxmin?', тахминий':''})`,`Функция почек сохранена (${Gr} ${Ar}${Ataxmin?', ориентировочно':''})`));else if(A)hd.push(L(`Альбуминурия ${A}${Ataxmin?' (тахминий)':''}; eGFR йўқ`,`Альбуминурия ${Ar}${Ataxmin?' (ориентировочно)':''}; рСКФ не рассчитана`));
   out.dx.filter(d=>!/СБК|ХБП|Буйрак функцияси|Функция почек|^Альбуминурия/.test(d.t)).forEach(d=>hd.push(d.t.split(/ — |\. |\(|: /)[0].trim()));
-  out.qisqa=hd.join('; ');if(out.risk&&(ckdM||out.risk!=='g'))out.qisqa+=L(`. Хавф: ${RNM[out.risk]}. Назорат: йилига ${out.freq.replace('*','')} марта`,`. Риск по KDIGO: ${RNMR[out.risk]}; контроль ${out.freq.replace('*','')} раз(а) в год`);
+  out.qisqa=hd.join('; ');if(out.risk&&(ckdM||out.risk!=='g'))out.qisqa+=L(`. Хавф: ${RNM[out.risk]}. Назорат: йилига ${out.freq.replace('*','')} марта`,`. Риск по KDIGO: ${RNMR[out.risk]}; контроль ${RAZ(out.freq)} в год`);
   if(ishJ.length&&A)out.qisqa+=L('. Ҳозирги натижа ишончсиз — қайта','. Результат предварительный — рекомендована пересдача');
   return out}
 
@@ -379,6 +379,7 @@ function resHtml(R){const o=[];const c=R.ctx;
 /* ---------- 7. Бемор бланкаси — РУС ТИЛИДА (чоп этиш, A4) ---------- */
 /* Филиаллар — шапка ўзбекча. Танлов: 1) window.SIYDIK_FILIAL_ID ('toshkent'|'buxoro') — сервер ходим/филиал бўйича;
    2) панелдаги «Филиал» танлови (шу компьютерда эслаб қолинади); 3) одатий — Тошкент. window.SIYDIK_FILIAL — майдонларни алмаштириш. */
+const RAZ=f=>{const n=parseInt(String(f||'').replace('*',''))||1;return n+(n===1?' раз':n<5?' раза':' раз')};/* 2.12 */
 const FILS={toshkent:{dastur:'программа «Здоровые почки»',nom:'GORMONIK PLUS',sub:'GORMON VA DIABET MARKAZI · TOSHKENT FILIALI',manzil:"Manzil: Toshkent shahri, Shayxontohur tumani, General Uzoqov ko'chasi, 145-uy",tel:'Murojaat uchun: +998 99 708-88-68, +998 55 550-80-80'},
  buxoro:{dastur:'программа «Здоровые почки»',nom:'GORMONIK PLUS',sub:'GORMON VA DIABET MARKAZI · BUXORO FILIALI',manzil:"Manzil: Buxoro shahri, Severniy mavzesi, G'azli shossesi, 4-uy (Sadaf to'yxonasi yonida)",tel:'Murojaat uchun: +998 99 708-88-68'}};
 function filialId(){if(window.SIYDIK_FILIAL_ID&&FILS[window.SIYDIK_FILIAL_ID])return window.SIYDIK_FILIAL_ID;if(window.__sbFil&&FILS[window.__sbFil])return window.__sbFil;/* garmonik: филиал серверда (window.SIYDIK_FILIAL_ID), localStorage ўқилмайди */return 'toshkent'}
@@ -394,8 +395,18 @@ function heatRu(R){const Gs=['G1','G2','G3a','G3b','G4','G5'],As=['A1','A2','A3'
   return `<table class="hm"><tr><th rowspan="2" style="width:30%">Категория рСКФ<br><span class="sm">мл/мин/1,73 м²</span></th><th colspan="3">Альбуминурия (ACR, мг/ммоль)</th></tr><tr>${As.map(a=>`<th>${a.replace('A','А')}<br><span class="sm">${a==='A1'?'<3':a==='A2'?'3–30':'>30'}</span></th>`).join('')}</tr>`+
   Gs.map(g=>`<tr><th style="text-align:left">${GRU[g]} <span class="sm">${rng[g]} · ${GNMR[g]}</span></th>${As.map((a,i)=>{const me=R.G===g&&R.A===a;return `<td style="background:${RCOLP[RISK[g][i]]};${me?'outline:2px solid #000;outline-offset:-2px;font-weight:700':''}">${me?'● ВЫ ЗДЕСЬ<br>':''}${FREQ[g][i]}</td>`}).join('')}</tr>`).join('')+'</table>'}
 /* 2.4: бемор бланкаси — анализатор/формула бўлимлари йўқ (улар шифокор экранида) */
+/* 2.13: БЕМОР БЛАНКАСИ — УЗИ/МРТ хулосаси каби: фақат аниқланган натижалар; этиология, тахмин, даво йўқ (шифокор ўзи хулоса қилади) */
+const TERM={prot:'Протеинурия',glu:'Глюкозурия',ket:'Кетонурия',ery:'Гематурия (тест-полоска)',m_ery:'Микрогематурия',nech_ery:'Эритроцитурия (по Нечипоренко)',leu:'Лейкоцитурия (тест-полоска)',m_leu:'Лейкоцитурия',nech_leu:'Лейкоцитурия (по Нечипоренко)',nit:'Нитриты',bil:'Билирубинурия',ubg:'Уробилиноген',cyl:'Цилиндрурия',m_cyl:'Цилиндрурия',nech_cyl:'Цилиндрурия (по Нечипоренко)',bac:'Бактериурия',m_bac:'Бактериурия',asc:'Аскорбиновая кислота'};
+function faktRu(R){const c=R.ctx||{},o=[],sk=new Set(['malb','ucr','acr','pcr']);
+  o.push(R.eg!=null?`рСКФ ${R.eg} мл/мин/1,73 м² (CKD-EPI 2021${c.cr?', креатинин крови '+F(c.cr,0)+' мкмоль/л':''}) — ${GRU[R.G]}, ${GNMR[R.G]}.`:'рСКФ не рассчитана: креатинин крови не исследован.');
+  if(R.A)o.push(`Альбуминурия ${R.A.replace('A','А')} — ${ANMR[R.A]}${R.acr!=null?': ACR '+F(R.acr)+' мг/ммоль':R.pcr!=null?': белок/креатинин '+F(R.pcr)+' мг/ммоль':''}${R.Ataxmin?' (полуколичественно, тест-полоска)':''}.`);
+  (R.rows||[]).filter(r=>(r.baho==='bad'||r.baho==='warn')&&!sk.has(r.k)).forEach(r=>{const v=r.natija+(r.birlik?' '+r.birlik:'');const t=TERM[r.k]||(/илиндр/i.test(r.nomi)?'Цилиндрурия':/ритроцит/i.test(r.nomi)?'Эритроцитурия':/ейкоцит/i.test(r.nomi)?'Лейкоцитурия':/актери/i.test(r.nomi)?'Бактериурия':'');
+    if(r.k==='sg'||r.k==='ph'||!t)o.push(`${r.nomi}: ${v} (референс: ${r.norma||'—'}).`);else o.push(`${t}: ${r.nomi.toLowerCase()} ${v}.`)});
+  if(R.eg!=null&&R.A)o.push(`Категория по KDIGO 2024: ${GRU[R.G]} ${R.A.replace('A','А')} (${R.G}${R.A})${R.risk?' — '+RNMR[R.risk]+' риск':''}.`);
+  if(!(R.rows||[]).some(r=>(r.baho==='bad'||r.baho==='warn')&&!sk.has(r.k))&&(!R.A||R.A==='A1'))o.push('Патологических изменений в общем анализе мочи не выявлено.');
+  return o}
 function pOgoh(R){return (R.ogoh||[]).filter(w=>!/анализатор|категори|границ/i.test(w.t))}
-function pIsh(R){if(!(R.ish||[]).length)return '';const f=[];const j=R.ish.join(' ');if(/гипергликеми|сахар/i.test(j))f.push('высокий уровень сахара крови');if(/инфекц|воспал/i.test(j))f.push('признаки воспаления мочевых путей');if(/нагруз|лихорад|менстру|кетоз|разведен/i.test(j))f.push('временные состояния (нагрузка, лихорадка, менструация, разведённая моча)');if(!f.length)return '';const nz=(R.nazorat||[])[0];return 'Результат предварительный: на показатели могли временно повлиять '+f.join(', ')+'. Рекомендуется пересдать анализ'+(nz&&/[Пп]ересдать/.test(nz.t)?' до '+nz.s:'')+'.'}
+function pIsh(R){if(!(R.ish||[]).length)return '';const f=[];const j=R.ish.join(' ');if(/гипергликеми|сахар/i.test(j))f.push('высокий уровень сахара крови');if(/инфекц|воспал/i.test(j))f.push('признаки воспаления мочевых путей');if(/нагруз|лихорад|менстру|кетоз|разведен/i.test(j))f.push('временные состояния (нагрузка, лихорадка, менструация, разведённая моча)');if(!f.length)return '';const nz=(R.nazorat||[]).find(z=>/[Пп]ересдать/.test(z.t));const pl=f.length>1||/^(признаки|временные)/.test(f[0]);return 'Результат предварительный: на показатели '+(pl?'могли':'мог')+' временно повлиять '+f.join(', ')+'. Рекомендуется пересдать анализ'+(nz&&/[Пп]ересдать/.test(nz.t)?' до '+nz.s:'')+'.'}
 function blankHtml(R0,P){const R=(R0&&R0.ru)||R0;P=P||R0.bemor||R.bemor||{};const c=R.ctx||{};const at=new Date(R.at||Date.now());const d=at.toLocaleDateString('ru-RU');const Fl=filial();const no=docNo(R,P);const qr=qrSvg(R,no);
   const bmi=nf(P.weight)&&nf(P.height)?nf(P.weight)/Math.pow(nf(P.height)/100,2):null;
   const sop=[c.dm?(c.cpLow&&!c.t1x?'сахарный диабет (C-пептид снижен — инсулинодефицит)':c.t1?'сахарный диабет 1 типа':'сахарный диабет 2 типа'):'',c.htn?'артериальная гипертензия':'',c.hf?'сердечная недостаточность':'',c.preg?'беременность':''].filter(Boolean).join(', ')||'не указаны';
@@ -417,19 +428,18 @@ function blankHtml(R0,P){const R=(R0&&R0.ru)||R0;P=P||R0.bemor||R.bemor||{};cons
   const tile=(k,v,s)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const egT=R.eg!=null?tile('рСКФ (CKD-EPI 2021)',R.eg,`мл/мин/1,73 м² · <b>${GRU[R.G]}</b> — ${GNMR[R.G]}`):tile('рСКФ','—','нет креатинина крови');
   const aT=R.A?tile('Альбуминурия',R.acr!=null?F(R.acr):R.pcr!=null?F(R.pcr):R.A.replace('A','А'),(R.acr!=null?'ACR, мг/ммоль':R.pcr!=null?'белок/креатинин, мг/ммоль':'тест-полоска')+` · <b>${R.A.replace('A','А')}</b>${R.Ataxmin?' (ориент.)':''}`):tile('Альбуминурия','—','не исследована');
-  const rT=R.risk?tile('Риск по KDIGO 2024',`<span style="display:inline-block;width:11px;height:11px;background:${RCOLP[R.risk]};border:1px solid #777;margin-right:5px;vertical-align:middle"></span>${RNMR[R.risk]}`,`контроль ${R.freq.replace('*','')} раз(а) в год`):tile('Риск по KDIGO','—','недостаточно данных');
-  const rows=R.rows.map(r=>`<tr><td>${esc(r.nomi)}</td><td class="${cl[r.baho]}" style="text-align:center;white-space:nowrap">${esc(r.natija)}${r.birlik?' '+esc(r.birlik):''}${ar(r)}</td><td style="text-align:center">${esc(r.norma)}</td><td class="${r.baho==='ok'?'mk':'mkb'}" style="text-align:center">${mk[r.baho]}</td><td>${esc(r.izoh)}</td></tr>`).join('');
+  const rT=R.risk?tile('Риск по KDIGO 2024',`<span style="display:inline-block;width:11px;height:11px;background:${RCOLP[R.risk]};border:1px solid #777;margin-right:5px;vertical-align:middle"></span>${RNMR[R.risk]}`,`контроль ${RAZ(R.freq)} в год`):tile('Риск по KDIGO','—','недостаточно данных');
+  const rows=R.rows.map(r=>`<tr><td>${esc(r.nomi)}</td><td class="${cl[r.baho]}" style="text-align:center;white-space:nowrap">${esc(r.natija)}${r.birlik?' '+esc(r.birlik):''}${ar(r)}</td><td style="text-align:center">${esc(r.norma)}</td><td class="${r.baho==='ok'?'mk':'mkb'}" style="text-align:center">${mk[r.baho]}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Комплексная оценка функции почек — ${esc(P.name||'')}</title><style>${css}</style></head><body>
 <div class="hd"><div><div class="br">${esc(Fl.nom)}</div><div class="bs">${esc(Fl.sub)}</div><div class="ad">${esc(Fl.manzil)} · ${esc(Fl.tel)}</div></div><div style="display:flex;gap:8px;align-items:center"><div class="no">Заключение <b>№ ${esc(no)}</b><br>от ${esc(d)}</div>${qr?`<div style="width:64px">${qr.replace('<svg','<svg style="width:64px;height:64px"')}</div>`:''}</div></div>
-<h1>КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК</h1><div class="st">Расшифровка общего анализа мочи · расчёт СКФ и альбуминурии · стратификация риска по KDIGO 2024${Fl.dastur?' · '+esc(Fl.dastur):''}</div>
+<h1>КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК</h1><div class="st">Общий анализ мочи · расчёт СКФ и альбуминурии · классификация KDIGO 2024${Fl.dastur?' · '+esc(Fl.dastur):''}</div>
 <table class="pt"><tr><td style="width:55%"><b>Пациент:</b> ${esc(P.name||'')}</td><td><b>Год рождения:</b> ${esc(P.byear||'')}${c.yosh?' ('+c.yosh+' лет)':''} · <b>Пол:</b> ${esc(sexRu(P.sex))}</td></tr>
 <tr><td><b>Рост / вес / ИМТ:</b> ${P.height?esc(P.height)+' см':'—'} / ${P.weight?esc(P.weight)+' кг':'—'} / ${bmi?F(bmi)+' кг/м²':'—'} · <b>АД:</b> ${esc(P.bp||'—')}</td><td><b>Креатинин крови:</b> ${c.cr?F(c.cr,0)+' мкмоль/л':'—'}${c.cys?' · цистатин С '+F(c.cys,2)+' мг/л':''}</td></tr>
 <tr><td><b>Сопутствующие состояния:</b> ${esc(sop)}</td><td><b>Принимает:</b> ${esc(pr)} · <b>Материал:</b> утренняя порция мочи</td></tr></table>
 <div class="tiles">${egT}${aT}${rT}</div>
-<div class="box"><b>ЗАКЛЮЧЕНИЕ:</b> ${esc(R.qisqa||'')}</div>
 ${pOgoh(R).map(w=>`<div class="warn"><b>Примечание.</b> ${esc(w.t)}</div>`).join('')}
-${R.rows.length?`<h2>1. Общий анализ мочи — расшифровка</h2><table class="t"><tr><th style="width:22%">Показатель</th><th style="width:13%">Результат</th><th style="width:14%">Референс</th><th style="width:9%">Оценка</th><th>Клиническое значение</th></tr>${rows}</table>${R.acr!=null?'<div class="sm" style="margin-top:2px">ACR (отношение альбумин/креатинин) рассчитан по альбумину и креатинину мочи.</div>':''}`:''}
-<h2>${R.rows.length?2:1}. Функция почек и риск (KDIGO 2024)</h2>
+${R.rows.length?`<h2>1. Общий анализ мочи</h2><table class="t"><tr><th style="width:40%">Показатель</th><th style="width:22%">Результат</th><th style="width:24%">Референс</th><th>Оценка</th></tr>${rows}</table>${R.acr!=null?'<div class="sm" style="margin-top:2px">ACR (отношение альбумин/креатинин) рассчитан по альбумину и креатинину мочи.</div>':''}`:''}
+<h2>${R.rows.length?2:1}. Функция почек (KDIGO 2024)</h2>
 <table class="av"><tr><td style="vertical-align:top;padding-right:8px;font-size:9.6pt">
 <div><b>рСКФ:</b> ${R.eg!=null?R.eg+' мл/мин/1,73 м² — <b>'+GRU[R.G]+'</b> ('+GNMR[R.G]+')':'не рассчитана (нет креатинина крови)'}<br><span class="sm">${esc(R.egSrc||'')}</span></div>
 <div style="margin-top:3px"><b>Альбуминурия:</b> ${R.A?'<b>'+R.A.replace('A','А')+'</b> — '+ANMR[R.A]+(R.Ataxmin?' (ориентировочно)':''):'не исследована'}<br><span class="sm">${esc(R.Asrc||'')}</span></div>
@@ -437,20 +447,9 @@ ${R.risk?`<div style="margin-top:3px"><b>Категория риска:</b> <b>$
 ${R.kfre?`<div style="margin-top:3px"><b>KFRE</b> — вероятность почечной недостаточности, требующей диализа: через 2 года — <b>${F(R.kfre.y2)}%</b>, через 5 лет — <b>${F(R.kfre.y5)}%</b>.</div>`:''}
 <div class="sm" style="margin-top:4px">Цифра в ячейке — рекомендуемое число контролей рСКФ и ACR в год. 1* — при наличии ХБП. Цвет ячейки — категория риска KDIGO: от низкого (зелёный) до очень высокого (красный).</div>
 </td><td style="vertical-align:top;width:300px">${heatRu(R)}</td></tr></table>
-${pIsh(R)?`<div class="warn av">${esc(pIsh(R))}</div>`:''}
-${R.dx.length?`<h2>${R.rows.length?3:2}. Заключение</h2><ol>${R.dx.map(x=>`<li>${x.d==='шошилинч'?'<b>':''}${esc(x.t)}${x.d==='шошилинч'?'</b>':''}${x.mkb?` <span class="sm">(МКБ-10: ${esc(x.mkb)})</span>`:''}</li>`).join('')}</ol>`:''}
-${R.nefro.length?`<div class="red"><b>Показана консультация нефролога (критерии KDIGO 2024):</b> ${R.nefro.map(esc).join('; ')}.</div>`:''}
-<h2>${R.rows.length?4:3}. Рекомендации</h2>
-${R.tekshir.length?`<div class="av"><b>Дообследование:</b><ul>${R.tekshir.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-${R.tavsiya.length?`<div class="av" style="margin-top:3px"><b>Лечение и профилактика</b> <span class="sm">(назначения и дозы определяет лечащий врач)</span>:<ul>${R.tavsiya.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-${R.nazorat.length?`<div class="av" style="margin-top:4px"><b>План контроля:</b><table class="t" style="margin-top:2px">${R.nazorat.map(x=>`<tr><td style="width:18%;text-align:center"><b>до ${esc(x.s)}</b></td><td>${esc(x.t)}</td></tr>`).join('')}</table></div>`:''}
-<h2>${R.rows.length?5:4}. Пациенту — простыми словами</h2>
-<div class="av">${R.bemorga.length?`<ul>${R.bemorga.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-<div style="margin-top:3px"><b>Как правильно сдать мочу на повторный анализ:</b> первая утренняя порция, средняя струя после гигиены наружных половых органов; накануне — без интенсивной нагрузки, алкоголя и витамина С; не во время менструации, лихорадки или обострения инфекции; доставить в лабораторию в течение 2 часов.</div>
-<div style="margin-top:3px"><b>Почему это важно:</b> на ранних стадиях болезнь почек не вызывает жалоб. Единственный способ выявить её вовремя — регулярно определять рСКФ и отношение альбумин/креатинин. Раннее лечение замедляет прогрессирование и снижает риск диализа, инфаркта и инсульта.</div></div>
+<h2>${R.rows.length?3:2}. Заключение</h2><ol style="font-size:10.2pt">${faktRu(R).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
 <div class="sg"><div>Врач: <b>${esc(P.doctor||'____________________')}</b></div><div>Подпись: ______________ &nbsp; М.П.</div></div>
-<div class="ft"><b>Примечание.</b> Заключение сформировано на основании представленных результатов и общепринятых международных критериев; однократное исследование не является основанием для окончательного диагноза — ХБП устанавливается при сохранении изменений более 3 месяцев (KDIGO 2024). рСКФ рассчитана по CKD-EPI 2021 без поправки на расу; результаты тест-полосок полуколичественные. Обозначения стадий: С1–С5/А1–А3 (Национальные рекомендации «Хроническая болезнь почек», 2021) соответствуют G1–G5/A1–A3 KDIGO.<br>
-<b>Основание:</b> KDIGO 2024 (ХБП); KDIGO 2022 (диабет и ХБП); CKD-EPI 2021 (Inker LA, NEJM 2021); EFLM European Urinalysis Guideline 2023; EAU 2024; ADA Standards of Care 2025.</div>
+<div class="ft"><b>Примечание.</b> Заключение отражает результаты однократного исследования и не является диагнозом; интерпретируется лечащим врачом в сочетании с клинико-лабораторными данными. рСКФ — CKD-EPI 2021 без поправки на расу; категории — KDIGO 2024; анализ мочи — EFLM 2023; результаты тест-полосок полуколичественные.</div>
 </body></html>`}
 function chop(R){const P=R.bemor||{};const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const d=f.contentWindow.document;d.open();d.write(blankHtml(R,P));d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},300)}
@@ -466,33 +465,25 @@ async function word(R0){const X=window.docx;if(!X)throw new Error('docx');const 
   const BCW={ok:'111111',warn:'111111',bad:'111111',info:'333333'},MK={ok:'норма',warn:'отклонение',bad:'патология',info:'ожидаемо'};const cf={g:'E3F1DF',y:'FBF3CF',o:'F8DDBA',r:'F2C6C6'};const K=[];let n=0;const sec=t=>H((++n)+'. '+t);
   K.push(tbl([TR([cell(Fl.nom,{b:true,size:15,color:'1F4D3A',font:'Arial',w:60}),cell('Заключение № '+no+' от '+new Date(R.at).toLocaleDateString('ru-RU'),{size:9,w:40,rs:3,center:true})]),TR([cell(Fl.sub,{b:true,size:8,color:'1F4D3A'})]),TR([cell(Fl.manzil+' · '+Fl.tel,{size:7.5})])]))/* 2.6: ўнгдаги бўш катаклар йўқ — рақам 3 қаторга бирлашган */;
   K.push(Pg('КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК',{b:true,size:14,center:true,before:6,font:'Arial'}));
-  K.push(Pg('Расшифровка общего анализа мочи · расчёт СКФ и альбуминурии · стратификация риска по KDIGO 2024'+(Fl.dastur?' · '+Fl.dastur:''),{size:8.5,center:true}));
+  K.push(Pg('Общий анализ мочи · расчёт СКФ и альбуминурии · классификация KDIGO 2024'+(Fl.dastur?' · '+Fl.dastur:''),{size:8.5,center:true}));
   const bmi=nf(P.weight)&&nf(P.height)?nf(P.weight)/Math.pow(nf(P.height)/100,2):null;
   K.push(tbl([TR([cell('Пациент: '+(P.name||''),{b:true}),cell('Год рождения: '+(P.byear||'')+(c.yosh?' ('+c.yosh+' лет)':'')+' · Пол: '+sexRu(P.sex))]),
    TR([cell('Рост/вес/ИМТ: '+(P.height||'—')+' / '+(P.weight||'—')+' / '+(bmi?F(bmi):'—')+' · АД: '+(P.bp||'—')),cell('Креатинин крови: '+(c.cr?F(c.cr,0)+' мкмоль/л':'—'))]),
    TR([cell('Сопутствующие: '+([c.dm?(c.cpLow&&!c.t1x?'СД (C-пептид снижен)':c.t1?'СД 1 типа':'СД 2 типа'):'',c.htn?'АГ':''].filter(Boolean).join(', ')||'не указаны')),cell('Принимает: '+([c.sglt?'иНГЛТ2':'',c.ras?'иАПФ/БРА':'',c.met?'метформин':''].filter(Boolean).join(', ')||'—'))])]));
   K.push(tbl([TR([cell('рСКФ: '+(R.eg!=null?R.eg+' мл/мин/1,73 м² — '+GRU[R.G]:'—'),{b:true,center:true,size:10.5}),cell('Альбуминурия: '+(R.A?(R.acr!=null?'ACR '+F(R.acr)+' мг/ммоль — ':'')+R.A.replace('A','А'):'—'),{b:true,center:true,size:10.5}),cell('Риск KDIGO: '+(R.risk?RNMR[R.risk]:'—'),{b:true,center:true,size:10.5})])]));
-  K.push(tbl([TR([cell('ЗАКЛЮЧЕНИЕ: '+(R.qisqa||''),{b:true,size:10})])]));
   pOgoh(R).forEach(w=>K.push(Pg([run('Примечание. ',{b:true,size:9}),run(w.t,{size:9})])));
-  if(R.rows.length){K.push(sec('Общий анализ мочи — расшифровка'));K.push(tbl([TR(['Показатель','Результат','Референс','Оценка','Клиническое значение'].map((t,i)=>cell(t,{b:true,fill:'F2F2F2',w:[22,14,14,10,40][i]}))),
-    ...R.rows.map(r=>TR([cell(r.nomi),cell(r.natija+(r.birlik?' '+r.birlik:''),{b:r.baho!=='ok',color:BCW[r.baho],center:true}),cell(r.norma,{center:true}),cell(MK[r.baho],{color:BCW[r.baho],center:true,size:8}),cell(r.izoh)]))]));if(R.acr!=null)K.push(Pg('ACR (отношение альбумин/креатинин) рассчитан по альбумину и креатинину мочи.',{size:8,color:'555555'}))}
-  K.push(sec('Функция почек и риск (KDIGO 2024)'));
+  if(R.rows.length){K.push(sec('Общий анализ мочи'));K.push(tbl([TR(['Показатель','Результат','Референс','Оценка'].map((t,i)=>cell(t,{b:true,fill:'F2F2F2',w:[40,22,24,14][i]}))),
+    ...R.rows.map(r=>TR([cell(r.nomi),cell(r.natija+(r.birlik?' '+r.birlik:''),{b:r.baho!=='ok',color:BCW[r.baho],center:true}),cell(r.norma,{center:true}),cell(MK[r.baho],{color:BCW[r.baho],center:true,size:8})]))]));if(R.acr!=null)K.push(Pg('ACR (отношение альбумин/креатинин) рассчитан по альбумину и креатинину мочи.',{size:8,color:'555555'}))}
+  K.push(sec('Функция почек (KDIGO 2024)'));
   K.push(Pg([run('рСКФ: ',{b:true}),run(R.eg!=null?R.eg+' мл/мин/1,73 м² — '+GRU[R.G]+' ('+GNMR[R.G]+'). '+(R.egSrc||''):'не рассчитана')]));
-  K.push(Pg([run('Альбуминурия: ',{b:true}),run(R.A?R.A.replace('A','А')+' — '+ANMR[R.A]+(R.Ataxmin?' (ориентировочно)':'')+'. '+(R.Asrc||''):'не исследована')]));
+  K.push(Pg([run('Альбуминурия: ',{b:true}),run(R.A?R.A.replace('A','А')+' — '+ANMR[R.A]+(R.Ataxmin?' (ориентировочно)':'')+'. '+String(R.Asrc||'').replace(/^./,x=>x.toUpperCase()):'не исследована')]));
   if(R.kfre)K.push(Pg([run('KFRE: ',{b:true}),run('риск почечной недостаточности через 2 года — '+F(R.kfre.y2)+'%, через 5 лет — '+F(R.kfre.y5)+'%')]));
   const Gs=['G1','G2','G3a','G3b','G4','G5'],As=['A1','A2','A3'];
   K.push(tbl([TR([cell('рСКФ \\ ACR',{b:true,size:8}),...As.map(a=>cell(a.replace('A','А')+(a==='A1'?' <3':a==='A2'?' 3–30':' >30'),{b:true,size:8,center:true}))]),...Gs.map(g=>TR([cell(GRU[g]+' ('+GNMR[g]+')',{b:true,size:8}),...As.map((a,i)=>cell((R.G===g&&R.A===a?'● ВЫ ЗДЕСЬ ':'')+FREQ[g][i],{size:8,center:true,b:R.G===g&&R.A===a,fill:cf[RISK[g][i]]}))]))],60));
   K.push(Pg('Цифра — число контролей в год; цвет — категория риска (зелёный — низкий … красный — очень высокий).',{size:8,color:'555555'}));
-  if(pIsh(R))K.push(Pg(pIsh(R),{size:9,before:4}));
-  if(R.dx.length){K.push(sec('Заключение'));R.dx.forEach((x,i)=>K.push(Pg([run((i+1)+'. '+x.t,{b:x.d==='шошилинч'}),run(x.mkb?' (МКБ-10: '+x.mkb+')':'',{size:8.5,color:'555555'})])))}
-  if(R.nefro.length)K.push(Pg('Показана консультация нефролога (KDIGO 2024): '+R.nefro.join('; '),{b:true,before:3}));
-  K.push(sec('Рекомендации'));if(R.tekshir.length){K.push(Pg('Дообследование:',{b:true}));R.tekshir.forEach(x=>K.push(Pg('• '+x)))}
-  if(R.tavsiya.length){K.push(Pg('Лечение и профилактика (назначения и дозы определяет лечащий врач):',{b:true,before:3}));R.tavsiya.forEach(x=>K.push(Pg('• '+x)))}
-  if(R.nazorat.length){K.push(Pg('План контроля:',{b:true,before:3}));K.push(tbl(R.nazorat.map(x=>TR([cell('до '+x.s,{b:true,w:18,center:true}),cell(x.t)]))))}
-  K.push(sec('Пациенту — простыми словами'));R.bemorga.forEach(x=>K.push(Pg('• '+x)));
-  K.push(Pg('Как правильно сдать мочу: первая утренняя порция, средняя струя после гигиены; накануне без интенсивной нагрузки, алкоголя и витамина С; не во время менструации, лихорадки или инфекции; доставить в течение 2 часов.',{size:9.5,before:2}));
+  K.push(sec('Заключение'));faktRu(R).forEach((x,i)=>K.push(Pg((i+1)+'. '+x,{size:10})));
   K.push(Pg('Врач: '+(P.doctor||'____________________')+'          Подпись: ______________   М.П.',{before:12}));
-  K.push(Pg('Однократное исследование не является основанием для окончательного диагноза: ХБП устанавливается при сохранении изменений >3 мес (KDIGO 2024). рСКФ — CKD-EPI 2021 без поправки на расу. Литература: KDIGO 2024 CKD; KDIGO 2022 Diabetes in CKD; KDIGO 2021 BP in CKD; Inker LA, NEJM 2021; Tangri N, JAMA 2016 (KFRE); EFLM European Urinalysis Guideline 2023; EAU 2024; AUA/SUFU 2020; ADA 2025; FLOW, NEJM 2024.',{size:7.5,color:'555555',before:6}));
+  K.push(Pg('Примечание: заключение отражает результаты однократного исследования и не является диагнозом; интерпретируется лечащим врачом в сочетании с клинико-лабораторными данными. рСКФ — CKD-EPI 2021 без поправки на расу; категории — KDIGO 2024; анализ мочи — EFLM 2023.',{size:7.5,color:'555555',before:6}));
   const doc=new Document({sections:[{properties:{page:{margin:{top:600,bottom:600,left:750,right:650}}},children:K}]});return Packer.toBlob(doc)}
 async function wordSave(R){try{const b=await word(R);const fn=`Pochki_zaklyuchenie_${String((R.bemor||{}).name||'patsient').replace(/[^\wа-яёўқғҳА-ЯЁЎҚҒҲ]+/g,'_')}_${new Date().toISOString().slice(0,10)}.docx`;
   if(typeof window.SIYDIK_SAVE==='function')return window.SIYDIK_SAVE(b,fn);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
