@@ -235,6 +235,7 @@ function GormonikTashxis() {
                 <label>Манзили<input name="address" placeholder="Бемор манзили" /></label>
                 <label>Аллергия<input name="allergy" placeholder="йўқ" /></label>
               </div>
+              <div id="ageNote" className="al amber" role="status" hidden />
             </fieldset>
 
             <fieldset id="revisitBox" hidden>

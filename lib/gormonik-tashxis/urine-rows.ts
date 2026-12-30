@@ -66,7 +66,7 @@ export function buildUrineRows(results: Result[], orders: Order[]): UrineRow[] {
     if (leu || ery || cyl) {
       const field = PER_FIELD.test(srcUnit);
       const nm = cyl ? 'Цилиндрлар' : leu ? 'Лейкоцитлар' : field || nech ? 'Эритроцитлар' : 'Қон (эритроцитлар)';
-      out.push({ nm, raw, norm, unit: nech ? 'дона' : field ? 'к.м.да' : ery ? 'Ery/мкл' : 'дона', nech });
+      out.push({ nm, raw, norm, unit: nech ? 'дона' : field ? 'к/м да' : ery ? 'Ery/мкл' : 'дона', nech });
       continue;
     }
     if (nech) continue;

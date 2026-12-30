@@ -16,6 +16,8 @@ import type { TashxisClaude } from './client-adapter';
 import type { LegacyBridge } from './bridge';
 import { loadTashxisLibs } from './load-libs';
 import { samePerson } from './same-person';
+import { ageOf, fixAgeYear } from './age-year';
+import { URINE_AI_PROMPT, urineRowsFromAi } from './urine-ai';
 
 export type LabOrderPayload = {
   patient_name: string; patient_byear: string; complaint: string; objective: string;
@@ -50,6 +52,7 @@ function scopedDocument(root: HTMLElement) {
     getElementById: (id: string) => root.querySelector('#' + CSS.escape(id)),
     addEventListener: (...a) => real.addEventListener(...a),
     removeEventListener: (...a) => real.removeEventListener(...a),
+    dispatchEvent: (e: Event) => real.dispatchEvent(e),
     createElement: (t: string) => real.createElement(t),
     execCommand: (...a) => real.execCommand(...a),
     get body() { return real.body; },
@@ -138,7 +141,12 @@ F.addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('ff
   PAT.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest('[data-gt-card]'))return;
     if(t.closest('button,summary,select,a,[role="button"],input[type="checkbox"],input[type="radio"]'))setTimeout(()=>changed('ui'),0)})}}
 
-function ageNow(){const a=num('age');if(a)return a;const y=num('byear');return y?new Date().getFullYear()-y:null}
+/* «Ёши» га туғилган йил (1974) ёзилса, рСКФ, FIB-4 ва Тезкор қоидалари 1974 ёш билан ҳисобланарди */
+function ageNow(){return ageOf(val('age'),val('byear'))}
+function ageFix(){const r=fixAgeYear({age:val('age'),byear:val('byear')}),A=F.elements.age,Y=F.elements.byear,n=$('#ageNote');
+  const moved=A.value.trim()!==r.age||Y.value.trim()!==r.byear;if(moved){A.value=r.age;Y.value=r.byear;for(const e of [A,Y])if(!e.value)e.classList.remove('ff');if(r.note)(r.byear?Y:A).classList.add('ff')}
+  if(n){n.textContent=r.note?'⚠ '+r.note:'';n.hidden=!r.note}return moved}
+F.addEventListener('change',e=>{if(/^(age|byear)$/.test(e.target&&e.target.name||'')&&ageFix()){renderCalc();renderAlerts();syWarn();changed('form')}});
 function egfr(){const cr=num('cr'),age=ageNow(),sex=val('sex');if(!(cr&&age&&sex))return null;const s=cr/88.4,f=sex==='аёл',k=f?0.7:0.9,a=f?-0.241:-0.302;
   return 142*Math.pow(Math.min(s/k,1),a)*Math.pow(Math.max(s/k,1),-1.2)*Math.pow(0.9938,age)*(f?1.012:1)}
 function calcs(){
@@ -700,15 +708,22 @@ async function processFiles(list){
 1) "fields": фақат топилган қийматлар, керак бўлса шу бирликка ўгир: ${JSON.stringify(FIELDS)}. Гемоглобин г/дл бўлса ×10; С-пептид нмоль/л бўлса ÷0,331; глюкоза мг/дл бўлса ÷18; креатинин мг/дл бўлса ×88,4. Ионлашган кальцийни "ca" га ёзма — "other" га ёз. Топилмаганини ёзма. КЩС (қон газлари), НМГ/Либре (AGP) ҳисоботи, InBody, паратгормон, қўл кучи бўлса — ҳар бирини "other" га алоҳида қатор «Номи: қиймат бирлик» қилиб ёз, номлар: pH, pCO2, pO2, HCO3, BE, Лактат, Хлор, sO2, Ионлашган кальций, Глюкоза (газ), Намуна тури: веноз ёки артериал; TIR мақсадли диапазонда, 3,9 дан паст, 3,0 дан паст, 10 дан юқори, 13,9 дан юқори, GMI, CV вариабеллик, Ўртача глюкоза, Сенсор фаол вақти; Паратгормон, Альбумин, Магний, Фосфор, КФК, ASM (InBody), Қўл кучи (динамометр). УЗИ (УТТ) хулосаси бўлса — ҳар бир аъзо алоҳида қатор: «Қалқонсимон без (УЗИ): ҳажми … мл, тугун …×… мм, TI-RADS …» (тугун бўлмаса «тугун йўқ», АИТ белгилари бўлса «АИТ га хос»); «УЗИ жигар: ёғланиш (стеатоз) бор/йўқ»; «УЗИ простата: ҳажми … мл»; «УЗИ тухумдон: киста … мм» ёки «мультифолликуляр»; «УЗИ буйрак: тош бор/йўқ»; «УЗИ ўт пуфаги: тош/лойқа бор/йўқ». InBody бўлса: pbf, smm, vfl, waist майдонларга; қолганлари "other" га: «SMI: … кг/м²», «ASM (InBody): … кг», «WHR: …», «BMR: … ккал».
 2) "other": рўйхатга кирмаган барча бошқа натижалар (УТТ, бошқа таҳлиллар) — қиймат ва бирлиги билан, қисқа.
 3) "xulosa": нормадан четга чиққанлар — 1–2 жумла, ўзбек кириллида.
-Ҳеч нарсани ўйлаб топма. Фақат JSON: {"fields":{},"other":"","xulosa":""}${texts.length?`\n\nТаҳлил матни:\n${texts.join('\n---\n').slice(0,40000)}`:''}`;
+4) ${URINE_AI_PROMPT}
+Ҳеч нарсани ўйлаб топма. Фақат JSON: {"fields":{},"other":"","xulosa":"","siydik":[]}${texts.length?`\n\nТаҳлил матни:\n${texts.join('\n---\n').slice(0,40000)}`:''}`;
     thinking(box,'Кўрсаткичлар ажратилмоқда…');
     const opts={modelTier:'complex',cache:false};if(imgs.length)opts.images=imgs;
     const r=await sample.json(prompt,opts)||{};let n=0;
-    for(const [k,v] of Object.entries(r.fields||{})){const el=F.elements[k];if(el&&v!==null&&v!==''){if(k==='cpep')F.elements.cpepu.value='ng';
+    const who={name:String(r.fields?.name||'').trim(),byear:(String(r.fields?.byear||'').match(/(?:19|20)\d{2}/)||[''])[0]};if(r.fields&&r.fields.byear)r.fields.byear=who.byear;
+    /* исм энди алмаштирилмайди — файл бошқа беморники бўлса, шифокор буни кўриши шарт */
+    const nm0=val('name'),by0=val('byear'),other=(nm0&&who.name&&!samePerson({name:who.name,byear:2000},{name:nm0,byear:2000}))||(who.byear&&/^\d{4}$/.test(by0)&&who.byear!==by0);
+    const alien=other?`<div class="al red" style="margin-top:6px">⛔ Файлдаги бемор: <b>${esc([who.name,who.byear].filter(Boolean).join(', '))}</b>, формада: <b>${esc([nm0,by0].filter(Boolean).join(', '))}</b>. Файл адашмаганини текширинг — бошқа беморники бўлса, киритилган сариқ қийматларни ўчиринг.</div>`:'';
+    for(const [k,v] of Object.entries(r.fields||{})){const el=F.elements[k];if(el&&v!==null&&v!==''){
+      /* қўлда ёзилган шахсий маълумот алмаштирилмайди (lab_pdf.js қоидаси) — бошқа беморнинг файли билинмай қолмасин */if(['name','byear','age','sex'].includes(k)&&el.value)continue;if(k==='cpep')F.elements.cpepu.value='ng';
       el.value=['name','bp','gad','sex'].includes(k)?String(v):String(v).replace(',','.');el.classList.add('ff');n++;if(MORE.includes(k))$('#more').open=true}}
     if(r.other){const o=F.elements.other;o.value=(o.value?o.value+'\n':'')+r.other;o.classList.add('ff');$('#more').open=true}
+    ageFix();const sy=syFromAi(r.siydik,who,list);
     renderCalc();renderAlerts();changed('labs-filled');
-    box.innerHTML=n||r.other?`<div class="note"><b>${n} та кўрсаткич киритилди — сариқ майдонларни текширинг.</b> ${esc(r.xulosa||'')}<br><span class="hint">Шикоят, мақсад ва даво этапларини ёзиб, «Ташхис ва давони тузиш» ни босинг.</span></div>`:'<div class="err">Файлда таҳлил топилмади. Аниқроқ расм юкланг.</div>';
+    box.innerHTML=n||r.other||sy?`<div class="note"><b>${n} та кўрсаткич киритилди — сариқ майдонларни текширинг.</b> ${esc(r.xulosa||'')}<br><span class="hint">Шикоят, мақсад ва даво этапларини ёзиб, «Ташхис ва давони тузиш» ни босинг.</span></div>${alien}${sy}`:'<div class="err">Файлда таҳлил топилмади. Аниқроқ расм юкланг.</div>';
   }catch(e){box.innerHTML=`<div class="err">${errText(e)}</div>`}
   finally{setBusy(false)}
 }
@@ -1402,10 +1417,12 @@ $('#st_apprsave').onclick=async()=>{const by=$('#st_apprby').value.trim(),ok=$('
   catch(e){$('#st_apprmsg').textContent=e&&e.code==='permission_denied'?'Фақат бош шифокор (муҳаррир).':errText(e)}};
 
 /* ---------- ҳисоблар ---------- */
-function stEgfr(){const cr=sv('st_cr'),age=sv('st_age'),f=$('#st_sex').value==='f';if(!(cr&&age))return null;
+function stAge(){return ageOf($('#st_age').value,'')}
+$('#st_age').addEventListener('change',()=>{const v=sv('st_age'),a=stAge();if(v>=1900&&a)$('#st_age').value=a});
+function stEgfr(){const cr=sv('st_cr'),age=stAge(),f=$('#st_sex').value==='f';if(!(cr&&age))return null;
   const s=cr/88.4,k=f?0.7:0.9,a=f?-0.241:-0.302;
   return Math.round(142*Math.pow(Math.min(s/k,1),a)*Math.pow(Math.max(s/k,1),-1.2)*Math.pow(0.9938,age)*(f?1.012:1))}
-function stP(){return {w:sv('st_w'),age:sv('st_age'),sex:$('#st_sex').value,glu:sv('st_glu'),k:sv('st_k'),na:sv('st_na'),ph:sv('st_ph'),
+function stP(){return {w:sv('st_w'),age:stAge(),sex:$('#st_sex').value,glu:sv('st_glu'),k:sv('st_k'),na:sv('st_na'),ph:sv('st_ph'),
   risk:!!$('#st_risk').value,gcs:$('#st_gcs').value,preg:!!$('#st_preg').value,egfr:stEgfr()}}
 function stCalc(){const out=[];const na=sv('st_na'),g=sv('st_glu'),u=sv('st_urea'),ca=sv('st_ca'),al=sv('st_alb');
   if(na&&g){const osm=2*na+g+(u||0);out.push({k:'Осмолярлик',v:r0(osm)+' мОсм/кг'+(u==null?' (мочевинасиз)':''),w:osm>320});out.push({k:'Тузатилган Na',v:r1(na+0.3*Math.max(0,g-5.5))+' ммоль/л'})}
@@ -2407,7 +2424,7 @@ $('#out').addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.c
 /* Тезкор: аввал тугмагача бўлган маълумотлар текширилади — бўш бемор учун режа чиқмайди */
 const TEZ_LABS=['hba1c','glu','cpep','ins','tsh','hb','cr','ket','ft4','tpo','ferr','mcv','b12','k','na','ca','p','acr','ldl','alt','ast','plt','testo','prl','hct','vitd','pbf','smm','vfl'];
 function tezMissing(){const miss=[];const need=(ok,t,n)=>{if(!ok)miss.push({t,n})};
-  need(val('name'),'Бемор Ф.И.Ш.','name');need(val('sex'),'Жинси','sex');need(val('age')||val('byear'),'Ёши ёки туғилган йили','age');
+  need(val('name'),'Бемор Ф.И.Ш.','name');need(val('sex'),'Жинси','sex');need(ageNow(),'Ёши ёки туғилган йили','age');
   need(val('complaint'),'Шикоятлар (2-бўлим)','complaint');
   need(val('bp'),'Қон босими','bp');need(val('weight'),'Вазн','weight');need(val('height'),'Бўй','height');
   need(TEZ_LABS.some(k=>val(k)!=='')||val('other'),'Камида битта таҳлил натижаси (6-бўлим)','glu');
@@ -2469,11 +2486,20 @@ const empty=o=>!o||!Object.keys(o).length;
    ёзилган бўлса, 17 қатор жимгина йўқолиб, фақат матндаги 6 таси қоларди. P.name — ҳисобланадиган майдон:
    шахс бир хил бўлса (фамилия, исм ва йил) — формадаги ёзув, акс ҳолда PDF даги асл исм (P.fio). */
 const syOk=(P,nm)=>!P.name||!nm||fio1(P.name).startsWith(nm);
-function syName(P){if(!P||'fio' in P)return P;const fio=P.name||'';delete P.name;P.fio=fio;
+function syName(P){if(!P||'fio' in P)return P;
+  /* siydik.js микроскопияни «к/м» ёки «п/з» деб танийди; «к.м.да» ёзилса лейкоцит тест-полоскага тушиб қоларди */
+  for(const r of P.rows||[])if(r&&!r.nech&&/к\.\s*м/i.test(r.unit||''))r.unit=r.unit.replace(/к\.\s*м\.?/i,'к/м ').trim();
+  const fio=P.name||'';delete P.name;P.fio=fio;
   Object.defineProperty(P,'name',{enumerable:true,configurable:true,get:()=>{const n=val('name');return n&&samePerson({name:fio,byear:P.byear},{name:n,byear:val('byear')})?n:fio}});return P}
+/* Расм ёки скан: сийдик қаторларини AI ўқиган. Шу файлдан lab_pdf.js аниқ қаторларни олган бўлса — улар қолади. */
+function syFromAi(list,who,files){const P0=window.SIYDIK_PDF,L=window.LAB_PDF_LAST;
+  if(P0&&!P0.src&&Date.now()-P0.at<60000&&!(L&&L.f&&L.f._siydik===P0.rows)&&files.every(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return '';
+  const {rows,manual}=urineRowsFromAi(list);if(!rows.length&&!manual.length)return '';
+  if(rows.length){window.SIYDIK_PDF={rows,name:who.name||val('name'),byear:who.byear||val('byear'),at:Date.now(),src:'ai'};document.dispatchEvent(new CustomEvent('siydik-pdf',{detail:window.SIYDIK_PDF}))}
+  return `<div id="syAi" class="al amber" style="margin-top:6px">⚠ Сийдик таҳлили: ${rows.length} та қатор файлдан сунъий интеллект билан ўқилди — бланкадан олдин асл нусха билан солиштиринг.${manual.length?` Бирлиги ёки қиймати аниқ эмас, қўлда киритинг: <b>${esc(manual.join('; '))}</b>.`:''}</div>`}
 function syWarn(){const old=document.getElementById('syWarn');if(old)old.remove();
   const P=window.SIYDIK_PDF,n=val('name'),box=$('#extractOut');if(!P||!box||syOk(P,fio1(n)))return;
-  box.insertAdjacentHTML('beforeend',`<div id="syWarn" class="al amber" style="margin-top:6px">⚠ Сийдик таҳлили бланкага тўлиқ тушмайди: PDF да <b>${esc(P.fio)}${P.byear?', '+esc(P.byear):''}</b>, формада <b>${esc(n)}${val('byear')?', '+esc(val('byear')):''}</b>. Шу бемор бўлса — исм ва туғилган йилни тўғриланг; бошқа бемор бўлса — файл адашган.</div>`)}
+  box.insertAdjacentHTML('beforeend',`<div id="syWarn" class="al amber" style="margin-top:6px">⚠ Сийдик таҳлили бланкага тўлиқ тушмайди: файлда <b>${esc(P.fio)}${P.byear?', '+esc(P.byear):''}</b>, формада <b>${esc(n)}${val('byear')?', '+esc(val('byear')):''}</b>. Шу бемор бўлса — исм ва туғилган йилни тўғриланг; бошқа бемор бўлса — файл адашган.</div>`)}
 function syGet(){const P=window.SIYDIK_PDF,nm=fio1(val('name'));
   /* бошқа беморнинг PDF и (фамилия мос эмас) бу бемор қабулига ёзилмайди — siydik.js gather() қоидаси */
   const pdf=P&&Array.isArray(P.rows)&&P.rows.length&&syOk(P,nm)?{rows:clone(P.rows).slice(0,80),name:P.fio??P.name??'',byear:P.byear||'',at:P.at||0}:null;
@@ -2522,7 +2548,7 @@ function restore(s,keep){s=s||{};const form=s.form||{};RESTORING=true;X_LAST=s.X
     $('#fileList').innerHTML='';$('#extractOut').innerHTML='';$('#labMsg').textContent='';$('#status').textContent='';$('#addtxt').value='';
     tzSelSync();window.__memoGuard=null;
     if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true;['#nurse','#copy'].forEach(q=>$(q).disabled=true)}
-    renderOrder(LABSEL.length>0);$('#who').textContent=val('name');renderCalc();renderAlerts();xApply();
+    renderOrder(LABSEL.length>0);$('#who').textContent=val('name');ageFix();renderCalc();renderAlerts();xApply();
   }finally{RESTORING=false}}
 function setMode(m){CTX={mode:m&&m.mode==='revisit'?'revisit':'first',history:(m&&m.history)||''};VISITS=Array.isArray(m&&m.visits)?m.visits.filter(v=>v&&v.at):[];HIST=Array.isArray(m&&m.hist)?m.hist.filter(v=>v&&v.at&&v.f):[];renderAlerts();const rv=CTX.mode==='revisit';
   $('#go').textContent=rv?'Кейинги даволаш босқичини тузиш':'Ташхис ва даволаш режасини тузиш';
@@ -2530,7 +2556,7 @@ function setMode(m){CTX={mode:m&&m.mode==='revisit'?'revisit':'first',history:(m
   const box=$('#revisitBox');if(box)box.hidden=!rv}
 if(ENV.onReady)ENV.onReady({snapshot,restore,setMode,
   getR:()=>clone(R),setR:r=>{R=r?clone(r):null;if(R)render();else{$('#out').innerHTML=EMPTY;$('#addbox').hidden=true}renderAlerts();changed('plan-edit')},
-  setUrine:rows=>{window.SIYDIK_PDF={rows:clone(rows),name:val('name'),byear:val('byear'),at:Date.now()};document.dispatchEvent(new CustomEvent('siydik-pdf',{detail:window.SIYDIK_PDF}))},
+  setUrine:rows=>{const m=$('#syAi');if(m)m.remove();window.SIYDIK_PDF={rows:clone(rows),name:val('name'),byear:val('byear'),at:Date.now(),src:'lab'};document.dispatchEvent(new CustomEvent('siydik-pdf',{detail:window.SIYDIK_PDF}))},
   processFiles:list=>processFiles(list),collect:()=>collect(),val,isBusy:()=>busy,word:()=>$('#word').click()});
 
 /* ======================= asl kod tugashi ======================= */

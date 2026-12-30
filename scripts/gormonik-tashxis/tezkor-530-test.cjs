@@ -1,5 +1,5 @@
 /**
- * Tezkor 5.28–5.33 sinovi: «Ярим ўткир тиреоидит (де Кервен)» protokoli va fayllar versiyasi.
+ * Tezkor 5.28–5.35 sinovi: «Ярим ўткир тиреоидит (де Кервен)» protokoli va fayllar versiyasi.
  * Ishga tushirish: node scripts/gormonik-tashxis/tezkor-530-test.cjs   (npm run tezkor:check ichida ham bor)
  */
 const fs = require('fs');
@@ -41,7 +41,7 @@ const ckd = plan({ esr: 20, egfr: 25 });
 ok('eGFR <30: ibuprofen yozilmaydi', !has(ckd, 'ibuprofen_sat'), rx(ckd));
 
 const ui = src('tezkor_ui.js'), memo = src('memo.js');
-ok('tezkor_ui.js 5.33, memo.js 5.32, siydik.js 2.15', /TEZKOR_VERSIYA='5\.33/.test(ui) && /MEMO_VERSIYA='5\.32'/.test(memo) && /VER='2\.15/.test(src('siydik.js')));
+ok('tezkor_ui.js 5.35, memo.js 5.32, siydik.js 2.17', /TEZKOR_VERSIYA='5\.35/.test(ui) && /MEMO_VERSIYA='5\.32'/.test(memo) && /VER='2\.17/.test(src('siydik.js')));
 ok('anamnez.js: de Kerven shikoyat guruhi', src('anamnez.js').includes('Ярим ўткир тиреоидит (де Кервен) шубҳаси'));
 
 if (bad) { console.log(`XATO: ${bad} ta`); process.exit(1); }
@@ -55,4 +55,7 @@ ok('insulin: dori sifatida taniladi', ['инсулин олади', 'тудже�
 ok('insulin: rezistentlik va tahlil natijasi dori emas', ['инсулинорезистентлик', 'инсулин резистентлик', 'инсулинга боглик эмас', 'инсулин: 12 мкме/мл'].every((t) => !ins.test(t)));
 ok('garmonik: «1-тур» tuzatishi saqlangan', /T1\(dmt\)\|\|RX\.t1/.test(sy) && /ins:on\(RX\.ins\)/.test(sy));
 
-console.log('5.33 — HAMMASI TO‘G‘RI');
+ok('5.34: маълумот бўлмаса «патология йўқ» ёзилмайди', sy.includes('заключение по общему анализу мочи неполное'));
+ok('5.35: ёш 1–110 дан ташқарида — рСКФ ҳисобланмайди', sy.includes('age<1||age>110'));
+
+console.log('5.35 — HAMMASI TO‘G‘RI');
