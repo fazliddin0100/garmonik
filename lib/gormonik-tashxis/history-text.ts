@@ -1,4 +1,5 @@
 import { fv, memoText, type LegacySnapshot, type PlanResult, type VisitDrugs, type VisitSnapshot } from './bridge';
+import { periodEnd } from './plan-period';
 import { KIND_LABEL, STATUS_LABEL, type TashxisEpisode } from './episode-types';
 import { buildDynamics, fmtNum, TREND_LABEL } from './lab-dynamics';
 
@@ -36,10 +37,8 @@ export function buildHist(episodes: TashxisEpisode[]): VisitSnapshot[] {
 export function treatmentDates(e: TashxisEpisode): { start: string; end: string } {
   const startIso = e.approvedAt ?? (episodePlan(e)?.asosiy?.t ? e.updatedAt : null);
   if (!startIso) return { start: '—', end: '—' };
-  const months = Number((fv(e.payload?.snapshot, 'period').match(/\d+/) ?? [])[0] ?? 0);
-  const end = new Date(startIso);
-  if (months) end.setMonth(end.getMonth() + months);
-  return { start: dateRu(startIso), end: months ? end.toLocaleDateString('ru-RU') : '—' };
+  const end = periodEnd(new Date(startIso), fv(e.payload?.snapshot, 'period'));
+  return { start: dateRu(startIso), end: end ? end.toLocaleDateString('ru-RU') : '—' };
 }
 
 export type EpisodeSummary = {

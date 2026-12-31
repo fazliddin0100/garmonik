@@ -304,8 +304,9 @@ async function word(){const X=window.docx;if(!X)throw new Error('docx');const {D
   const run=(t,o={})=>new TextRun({text:String(t??''),bold:!!o.b,size:Math.round((o.size||WS)*2),color:o.color,font:'Arial'});
   const P=(r,o={})=>new Paragraph({children:Array.isArray(r)?r:[run(r,o)],spacing:{before:(o.before||0)*20,after:(o.after??2)*20},alignment:o.center?AlignmentType.CENTER:undefined,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,border:o.left?{left:{style:BorderStyle.SINGLE,size:24,color:'1F4D3A',space:4}}:(o.line?{bottom:{style:BorderStyle.SINGLE,size:8,color:'1F4D3A',space:1}}:undefined)});
   const NB={top:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},left:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},right:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.SINGLE,size:4,color:'DDDDDD'}};
-  const cell=(c,o={})=>new TableCell({children:[new Paragraph({children:Array.isArray(c)?c:[run(c,{b:o.b,size:o.size,color:o.color})],spacing:{after:0}})],borders:o.grid?undefined:NB,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,margins:{top:20,bottom:20,left:90,right:90}});
-  const T=rows=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:rows.map(r=>new TableRow({children:r}))});const K=[];
+  /* garmonik: устун кенглиги фоизда бўлса, iPhone/Telegram да жадвал йиғилиб қолади — twip (DXA) да берилади */const PW=10620,TW=p=>Math.round(PW*p/100);
+  const cell=(c,o={})=>{const C=new TableCell({children:[new Paragraph({children:Array.isArray(c)?c:[run(c,{b:o.b,size:o.size,color:o.color})],spacing:{after:0}})],borders:o.grid?undefined:NB,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:TW(o.w),type:WidthType.DXA}:undefined,margins:{top:20,bottom:20,left:90,right:90}});C._w=o.w||0;return C};
+  const T=rows=>new Table({width:{size:PW,type:WidthType.DXA},columnWidths:rows[0].map(c=>TW(c._w||100/rows[0].length)),layout:'fixed',rows:rows.map(r=>new TableRow({children:r}))});const K=[];
   K.push(P([run('GORMONIK PLUS',{b:true,size:15,color:'1F4D3A'}),run('        Сана: '+dstr(v.sana),{size:10})],{after:0}));
   K.push(P([run(Fl.sub,{b:true,size:8.5,color:'1F4D3A'})],{after:0}));K.push(P([run(Fl.manzil,{size:8,color:'555555'})],{line:true,after:4}));
   K.push(P('ҚАНДЛИ ДИАБЕТЛИ БЕМОР УЧУН ҚАБУЛ ЛИСТИ',{b:true,size:12.5,center:true,before:3,after:2}));
@@ -314,7 +315,7 @@ async function word(){const X=window.docx;if(!X)throw new Error('docx');const {D
     if(s.r.length&&s.g){const n=s.g,[a,b2]=gW(n),rows=[];for(let i=0;s.r.length>i;i+=n){const x=s.r.slice(i,i+n);const c=[];x.forEach(([k,v])=>{c.push(cell(k+':',{b:true,w:a,size:9,color:'555555'}));c.push(cell(v,{w:b2}))});for(let j=x.length;n>j;j++){c.push(cell('',{w:a}));c.push(cell('',{w:b2}))}rows.push(c)}K.push(T(rows))}
     else if(s.r.length)K.push(T(s.r.map(([k,x])=>[cell(k,{b:true,w:24,color:'333333'}),cell(x,{w:76})])));
     if(s.t)String(s.t).split('\n').forEach(l=>K.push(P(l,{after:1})));
-    if(s.dori)K.push(T([[cell('Номи',{b:true,fill:'F2F2F2',w:45,grid:true}),cell('Доза',{b:true,fill:'F2F2F2',w:22,grid:true}),cell('Қабул',{b:true,fill:'F2F2F2',w:33,grid:true})]].concat(s.dori.map(r=>[cell(r[0],{b:true,grid:true}),cell(r[1],{grid:true}),cell(r[2],{grid:true})]))))});
+    if(s.dori)K.push(T([[cell('Номи',{b:true,fill:'F2F2F2',w:45,grid:true}),cell('Доза',{b:true,fill:'F2F2F2',w:22,grid:true}),cell('Қабул',{b:true,fill:'F2F2F2',w:33,grid:true})]].concat(s.dori.map(r=>[cell(r[0],{b:true,grid:true,w:45}),cell(r[1],{grid:true,w:22}),cell(r[2],{grid:true,w:33})]))))});
   K.push(P('Шифокор: ____________________ (имзо)          Бемор маълумотлари тўғри: ____________',{before:10}));
   return Packer.toBlob(new Document({sections:[{properties:{page:{margin:{top:500,bottom:450,left:680,right:600}}},children:K}]}))}
 /* garmonik: Word доим компьютерга юклаб олинади; архивга сақлаш — алоҳида «Сақлаш» тугмаси. Хато сабаби яширилмайди. */

@@ -17,6 +17,7 @@ import type { LegacyBridge } from './bridge';
 import { loadTashxisLibs } from './load-libs';
 import { samePerson } from './same-person';
 import { ageOf, fixAgeYear } from './age-year';
+import { periodMonths } from './plan-period';
 import { URINE_AI_PROMPT, urineRowsFromAi } from './urine-ai';
 
 export type LabOrderPayload = {
@@ -165,7 +166,7 @@ function renderCalc(){$('#calc').innerHTML=calcs().map(x=>`<span class="pill">${
 let VISITS=[]; /* [{at, dori:[{inn}]}] — эскидан янгига, setMode({visits}) орқали */
 const etxt=x=>typeof x==='string'?x:x&&typeof x==='object'?(x.oldin!=null?`${x.oldin||''} → ${x.orniga||''}`:[x.hafta?x.hafta+'-ҳафта':x.vaqt,x.reja||x.ish||x.dorilar].filter(Boolean).join(' — ')):'';
 function courseAlerts(){const out=[];if(!VISITS.length||!DRUGS.length)return out;
-  const per=parseInt(val('period'))||0;
+  const per=periodMonths(val('period'));
   for(const d of DRUGS.filter(x=>x.maxm)){const key=nrm(d.inn).split(' ')[0];if(!key)continue;
     let first=null;for(let i=VISITS.length-1;i>=0;i--){if((VISITS[i].dori||[]).some(x=>nrm(x.inn).includes(key)))first=VISITS[i].at;else break}
     if(!first)continue;const m=(Date.now()-new Date(first))/2629800000;
@@ -2472,7 +2473,7 @@ async function tezJournal(){try{const r=R;if(!r||!r.asosiy?.t)return;const m=r.t
   catch(e){msg.textContent=(e&&e.message)||'Юклаб бўлмади.'}finally{b.disabled=false}}}
 
 /* ---------- Next.js кўприги: карточка, қабуллар, автоматик сақлаш ---------- */
-const BKEYS=()=>[...F.elements].filter(el=>(el.name||el.id)&&!['file','button','submit','reset'].includes(el.type)&&el.tagName!=='FIELDSET');
+const BKEYS=()=>[...F.elements].filter(el=>(el.name||el.id)&&el.id!=='sbVrach'&&!['file','button','submit','reset'].includes(el.type)&&el.tagName!=='FIELDSET');
 const DEF={};for(const el of BKEYS()){const k=el.name||el.id;if(!(k in DEF))DEF[k]=el.type==='checkbox'?el.checked:el.value}
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 /* Форма майдонларидан ташқаридаги ҳолат: қалқонсимон без УЗИ кўриги ва «Тезкор» ойнасидаги танловлар */
@@ -2504,11 +2505,12 @@ function syGet(){const P=window.SIYDIK_PDF,nm=fio1(val('name'));
   /* бошқа беморнинг PDF и (фамилия мос эмас) бу бемор қабулига ёзилмайди — siydik.js gather() қоидаси */
   const pdf=P&&Array.isArray(P.rows)&&P.rows.length&&syOk(P,nm)?{rows:clone(P.rows).slice(0,80),name:P.fio??P.name??'',byear:P.byear||'',at:P.at||0}:null;
   const S=window.SiydikBuyrak&&window.SiydikBuyrak.state;const o=S||(X_LAST&&X_LAST.siydik)||{};
-  const x={pdf,man:clone(o.man)||{},flag:clone(o.flag)||{},extra:clone(o.extra)||{}};
-  return pdf||!empty(x.man)||!empty(x.flag)||!empty(x.extra)?x:null}
-function syPdf(x){window.SIYDIK_PDF=x&&x.pdf&&Array.isArray(x.pdf.rows)?syName(clone(x.pdf)):null;window.SIYDIK_BUYRAK=null}
+  /* 5.37: «Заключение врача» — қабул билан бирга сақланади */const vrach=String(window.SIYDIK_VRACH||'').trim().slice(0,3000);
+  const x={pdf,man:clone(o.man)||{},flag:clone(o.flag)||{},extra:clone(o.extra)||{},vrach};
+  return pdf||vrach||!empty(x.man)||!empty(x.flag)||!empty(x.extra)?x:null}
+function syPdf(x){window.SIYDIK_PDF=x&&x.pdf&&Array.isArray(x.pdf.rows)?syName(clone(x.pdf)):null;window.SIYDIK_BUYRAK=null;window.SIYDIK_VRACH=String((x&&x.vrach)||'')}
 function syApply(x){const B=window.SiydikBuyrak;if(!B||!B.state)return;B.reset();
-  Object.assign(B.state,{sig:'',man:clone(x&&x.man)||{},flag:clone(x&&x.flag)||{},extra:clone(x&&x.extra)||{}})}
+  Object.assign(B.state,{sig:'',man:clone(x&&x.man)||{},flag:clone(x&&x.flag)||{},extra:clone(x&&x.extra)||{}});window.SIYDIK_VRACH=String((x&&x.vrach)||'')/* reset() тозалаб юборади */}
 syPdf(null);
 document.addEventListener('siydik-pdf',()=>{syName(window.SIYDIK_PDF);setTimeout(()=>{syWarn();changed('labs-filled')},600)});
 document.addEventListener('input',e=>{if(window.SIYDIK_PDF&&e.target&&/^(name|byear)$/.test(e.target.name||''))syWarn()});

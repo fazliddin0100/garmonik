@@ -52,7 +52,7 @@ async function word(){const E=build();const msg=t=>{const s=document.getElementB
   const P=(r,o={})=>new Paragraph({children:Array.isArray(r)?r:[run(r)],spacing:{before:(o.before||0)*20,after:(o.after??3)*20},alignment:o.center?AlignmentType.CENTER:undefined});
   const HD=t=>P([run(t,{b:true,c:'00523A',size:12.5})],{before:8,after:3});
   const cell=(t,o={})=>new TableCell({children:[P([run(t,{b:o.b,size:9.5})],{after:0})],shading:o.h?{type:ShadingType.CLEAR,fill:'E6F2EC',color:'auto'}:undefined});
-  const tbl=rs=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:rs.map((r,i)=>new TableRow({children:r.map(c=>cell(c,{b:i===0,h:i===0}))}))});
+  /* 5.37: iPhone/Telegram да устунлар йиғилмаслиги учун — устун кенглиги twip да */const tbl=rs=>{const n=Math.max(1,...rs.map(r=>r.length)),W=10100,cw=Array.from({length:n},()=>Math.floor(W/n));return new Table({width:{size:W,type:WidthType.DXA},columnWidths:cw,rows:rs.map((r,i)=>new TableRow({children:r.map(c=>cell(c,{b:i===0,h:i===0}))}))})};
   const K=[];const nm=V('name'),by=V('byear');
   K.push(P([run('ЭПИКРИЗ',{b:true,size:16})],{center:true,after:2}),P([run('амбулатор кузатув бўйича',{i:true,size:11})],{center:true,after:8}));
   K.push(P([run('Бемор: ',{b:true}),run(nm||'—'),run(by?`   Туғилган йили: ${by}`:'')]));

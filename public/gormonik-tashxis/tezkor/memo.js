@@ -405,8 +405,8 @@ function dates(c){const t0=new Date(),o=[];const add=(days,t)=>{const d=new Date
   const vd=new Date(t0);vd.setMonth(vd.getMonth()+m);
   return o.filter(x=>x.d<vd).sort((a,b)=>a.d-b.d).map(x=>x.d.toLocaleDateString('ru-RU')+' — '+x.t)}
 function nazItems(c){const o=[];for(const q of NAZ)if(test(q,c)&&!o.some(x=>x.t===q.t))o.push(q);if(c.uzi)o.push({t:'қалқонсимон без УЗИ',p:c.uzi});return o}
-function months(){return parseInt(V('period')||'2')||2}
-function visit(c){const m=months();const d=new Date();d.setMonth(d.getMonth()+m);const date=d.toLocaleDateString('ru-RU');
+function months(){/* 5.37: ҳафта/кун — ой улушида */const p=window.TZ_PERIOD?window.TZ_PERIOD(V('period')):{m:parseInt(V('period')||'2')||2};return p.d?Math.round(p.d/30*100)/100:p.m}
+function visit(c){const m=months();const d=window.TZ_PERIOD_DATE?window.TZ_PERIOD_DATE(V('period')):(()=>{const x=new Date();x.setMonth(x.getMonth()+m);return x})();const date=d.toLocaleDateString('ru-RU');
   const t=(()=>{try{const I=nazItems(c),er=I.filter(q=>q.dori&&q.p>0&&q.p<=m-1);return [...new Set([...I.filter(q=>q.p>0&&!er.includes(q)&&(q.p<=m+1||(q.p<=6&&!ASB.test(q.t)))).flatMap(q=>SPL(q.t)),...BUZ()])]}catch(e){return []}})();/* 5.24.1 */
   const prep=[t.length?'таҳлилга оч қоринга (8–12 соат овқатсиз)':'оч қоринга келинг'];
   if(/левотирокс|эутирокс/i.test(c.dtext)&&t.some(x=>/ТТГ/.test(x)))prep.push('ўша куни Эутироксни таҳлилдан кейин ичинг');
@@ -444,7 +444,7 @@ window.buildNazorat=function(r){try{const c=ctx(r||{}),m=months(),I=nazItems(c),
   const erta=I.filter(q=>q.dori&&q.p>0&&q.p<=m-1);
   const kun=U([...I.filter(q=>q.p>0&&!erta.includes(q)&&(q.p<=m+1||(q.p<=6&&!ASB.test(q.t)))).flatMap(q=>SPL(q.t)),...BUZ()]);
   const kor=U(I.filter(q=>q.p===0).flatMap(q=>SPL(q.t)));
-  const mt=m===0.5?'2 ҳафтадан':m+' ойдан';const o=[];try{/* 5.32: сайр дори қаторида бўлса — назоратда такрорланмайди */if(!/пиёда сайр|прогулка/i.test(c.dtext||''))o.push(sayrQoida(c))}catch(e){}
+  const mt=window.TZ_PERIOD?window.TZ_PERIOD(V('period')).lbl:(m===0.5?'2 ҳафтадан':m+' ойдан');const o=[];try{/* 5.32: сайр дори қаторида бўлса — назоратда такрорланмайди */if(!/пиёда сайр|прогулка/i.test(c.dtext||''))o.push(sayrQoida(c))}catch(e){}
   if(kun.length)o.push(`Қайта кўрикка (${mt} кейин) келишдан олдин топширинг: ${kun.join(', ')}.`);
   if(kor.length)o.push(`Кўрикда: ${kor.join(', ')}.`);
   if(erta.length){const by={};erta.forEach(q=>{(by[q.p]=by[q.p]||[]).push(...SPL(q.t))});o.push('Дори хавфсизлиги учун олдинроқ: '+Object.keys(by).map(Number).sort((a,b)=>a-b).map(p=>`${PER[p]||p+' ойда'} — ${U(by[p]).join(', ')}`).join('; ')+'.')}
@@ -524,4 +524,4 @@ window.memoWord=function(m,run,P,W){if(!m)return [];const {Table,TableRow,TableC
 const _r=render;render=function(){_r.apply(this,arguments);try{const m=buildMemo(R);if(m)$('#out').insertAdjacentHTML('beforeend',memoHtml(m))}catch(e){}};
 })();
 
-/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.32';
+/* 5.12.4: ўрнатиш текшируви учун */window.MEMO_VERSIYA='5.37';

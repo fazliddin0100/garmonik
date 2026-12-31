@@ -19,7 +19,7 @@
    alert/confirm/prompt ишлатилмайди. Формадаги майдонларга ҳеч нарса ёзмайди. */
 (function(){
 'use strict';
-const VER='2.17 (29.12.2026)';
+const VER='2.19 (31.12.2026)';
 const nf=x=>{if(x==null||x==='')return null;const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v};
 const F=(x,d=1)=>{if(x==null||isNaN(x))return '—';const p=10**d;return String(Math.round(x*p)/p).replace('.',',')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -399,6 +399,8 @@ function heatRu(R){const Gs=['G1','G2','G3a','G3b','G4','G5'],As=['A1','A2','A3'
 /* 2.4: бемор бланкаси — анализатор/формула бўлимлари йўқ (улар шифокор экранида) */
 /* 2.13: БЕМОР БЛАНКАСИ — УЗИ/МРТ хулосаси каби: фақат аниқланган натижалар; этиология, тахмин, даво йўқ (шифокор ўзи хулоса қилади) */
 const TERM={prot:'Протеинурия',glu:'Глюкозурия',ket:'Кетонурия',ery:'Гематурия (тест-полоска)',m_ery:'Микрогематурия',nech_ery:'Эритроцитурия (по Нечипоренко)',leu:'Лейкоцитурия (тест-полоска)',m_leu:'Лейкоцитурия',nech_leu:'Лейкоцитурия (по Нечипоренко)',nit:'Нитриты',bil:'Билирубинурия',ubg:'Уробилиноген',cyl:'Цилиндрурия',m_cyl:'Цилиндрурия',nech_cyl:'Цилиндрурия (по Нечипоренко)',bac:'Бактериурия',m_bac:'Бактериурия',asc:'Аскорбиновая кислота'};
+/* 2.19: шифокор хулосаси — window.SIYDIK_VRACH (панелдаги майдон ёки сервер ўзи беради) */const VRX=()=>String(window.SIYDIK_VRACH||'').trim();
+/* 2.19: рус бланкасида ўнли касрда вергул (13.4 → 13,4) */const VK=x=>String(x??'').replace(/(\d)\.(\d)/g,'$1,$2');
 /* 2.15: хулосада тоифа оралиғи рақам билан */const GRNG={G1:'≥90',G2:'60–89',G3a:'45–59',G3b:'30–44',G4:'15–29',G5:'<15'},ARNG={A1:'<3 мг/ммоль',A2:'3–30 мг/ммоль',A3:'>30 мг/ммоль'};
 function faktRu(R){const c=R.ctx||{},o=[],sk=new Set(['malb','ucr','acr','pcr']);
   o.push(R.eg!=null?`рСКФ ${R.eg} мл/мин/1,73 м² (CKD-EPI 2021${c.cr?', креатинин крови '+F(c.cr,0)+' мкмоль/л':''}) — ${GRU[R.G]} (${GRNG[R.G]}), ${GNMR[R.G]}.`:c.cr?`рСКФ не рассчитана: не указаны ${!c.yosh&&!(c.erkak||c.ayol)?'возраст и пол':!c.yosh?'возраст':'пол'} пациента (креатинин крови ${F(c.cr,0)} мкмоль/л).`:'рСКФ не рассчитана: креатинин крови не исследован.');/* 2.16: креатинин бор, ёш/жинс йўқ — «исследован эмас» дейилмайди */
@@ -406,10 +408,10 @@ function faktRu(R){const c=R.ctx||{},o=[],sk=new Set(['malb','ucr','acr','pcr'])
   /* 2.14: бир хил белги (лейкоцит, эритроцит, цилиндр) турли усулда — битта жумла: «Лейкоцитурия: лейкоциты 15 /мкл (тест-полоска), 4000 /мл (по Нечипоренко).» */
   const GRP={leu:'L',m_leu:'L',nech_leu:'L',ery:'E',m_ery:'E',nech_ery:'E',m_dis:'E',cyl:'C',m_cyl:'C',nech_cyl:'C',cyl_hy:'C',cyl_gr:'C',cyl_er:'C',cyl_leu:'C',cyl_wax:'C'},GN={L:['Лейкоцитурия','лейкоциты'],E:['Эритроцитурия','эритроциты'],C:['Цилиндрурия','цилиндры']},UM=k=>/^nech_/.test(k)?'по Нечипоренко':k==='leu'||k==='ery'?'тест-полоска':/^m_/.test(k)?'микроскопия':'';const gp={},seen=new Set();
   const bad=(R.rows||[]).filter(r=>(r.baho==='bad'||r.baho==='warn')&&!sk.has(r.k));bad.forEach(r=>{const g=GRP[r.k];if(g)(gp[g]=gp[g]||[]).push(r)});
-  bad.forEach(r=>{const v=r.natija+(r.birlik?' '+r.birlik:'');const g=GRP[r.k];
-    if(g&&gp[g].length>1&&!/^cyl_|^m_dis$/.test(r.k)){if(seen.has(g))return;seen.add(g);o.push(`${GN[g][0]}: ${GN[g][1]} `+gp[g].map(x=>x.natija+(x.birlik?' '+x.birlik:'')+(UM(x.k)?' ('+UM(x.k)+')':'')).join(', ')+'.');return}
+  bad.forEach(r=>{const v=VK(r.natija)+(r.birlik?' '+r.birlik:'');const g=GRP[r.k];
+    if(g&&gp[g].length>1&&!/^cyl_|^m_dis$/.test(r.k)){if(seen.has(g))return;seen.add(g);o.push(`${GN[g][0]}: ${GN[g][1]} `+gp[g].map(x=>VK(x.natija)+(x.birlik?' '+x.birlik:'')+(UM(x.k)?' ('+UM(x.k)+')':'')).join(', ')+'.');return}
     const t=TERM[r.k]||(/илиндр/i.test(r.nomi)?'Цилиндрурия':/ритроцит/i.test(r.nomi)?'Эритроцитурия':/ейкоцит/i.test(r.nomi)?'Лейкоцитурия':/актери/i.test(r.nomi)?'Бактериурия':'');
-    if(r.k==='sg'||r.k==='ph'||!t)o.push(`${r.nomi}: ${v} (референс: ${r.norma||'—'}).`);else o.push(`${t}: ${r.nomi.toLowerCase()} ${v}.`)});
+    if(r.k==='sg'||r.k==='ph'||!t)o.push(`${r.nomi}: ${v} (референс: ${VK(r.norma)||'—'}).`);else o.push(`${t}: ${r.nomi.toLowerCase()} ${v}.`)});
   if(R.eg!=null&&R.A)o.push(`Категория по KDIGO 2024: ${GRU[R.G]} ${R.A.replace('A','А')} (${R.G}${R.A})${R.risk?' — '+RNMR[R.risk]+' риск':''}.`);
   /* 2.16: асосий кўрсаткичлар (оқсил, глюкоза, лейкоцит, эритроцит) бўлмаса — «патология йўқ» дейилмайди; нима текширилмагани айтилади */
   if(!(R.rows||[]).some(r=>(r.baho==='bad'||r.baho==='warn')&&!sk.has(r.k))&&(!R.A||R.A==='A1')){const Dd=R.D||{},has=k=>Dd[k]!=null&&Dd[k]!=='';const CORE=[['prot','белок'],['glu','глюкоза'],['leu','лейкоциты'],['ery','эритроциты (кровь)']].filter(([k])=>!(has(k)||(k==='leu'&&(has('m_leu')||has('nech_leu')))||(k==='ery'&&(has('m_ery')||has('nech_ery')))));
@@ -446,7 +448,7 @@ function blankHtml(R0,P){const R=(R0&&R0.ru)||R0;P=P||R0.bemor||R.bemor||{};cons
   const egT=R.eg!=null?tile('рСКФ (CKD-EPI 2021)',R.eg,`мл/мин/1,73 м² · <b>${GRU[R.G]}</b> — ${GNMR[R.G]}`):tile('рСКФ','—','нет креатинина крови');
   const aT=R.A?tile('Альбуминурия',R.acr!=null?F(R.acr):R.pcr!=null?F(R.pcr):R.A.replace('A','А'),(R.acr!=null?'ACR, мг/ммоль':R.pcr!=null?'белок/креатинин, мг/ммоль':'тест-полоска')+` · <b>${R.A.replace('A','А')}</b>${R.Ataxmin?' (ориент.)':''}`):tile('Альбуминурия','—','не исследована');
   const rT=R.risk?tile('Риск по KDIGO 2024',`<span style="display:inline-block;width:11px;height:11px;background:${RCOLP[R.risk]};border:1px solid #777;margin-right:5px;vertical-align:middle"></span>${RNMR[R.risk]}`,`контроль ${RAZ(R.freq)} в год`):tile('Риск по KDIGO','—','недостаточно данных');
-  const rows=R.rows.map(r=>`<tr><td>${esc(r.nomi)}</td><td class="${cl[r.baho]}" style="text-align:center;white-space:nowrap">${esc(r.natija)}${r.birlik?' '+esc(r.birlik):''}${ar(r)}</td><td style="text-align:center">${esc(r.norma)}</td><td class="${r.baho==='ok'?'mk':'mkb'}" style="text-align:center">${mk[r.baho]}</td></tr>`).join('');
+  const rows=R.rows.map(r=>`<tr><td>${esc(r.nomi)}</td><td class="${cl[r.baho]}" style="text-align:center;white-space:nowrap">${esc(VK(r.natija))}${r.birlik?' '+esc(r.birlik):''}${ar(r)}</td><td style="text-align:center">${esc(VK(r.norma))}</td><td class="${r.baho==='ok'?'mk':'mkb'}" style="text-align:center">${mk[r.baho]}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Комплексная оценка функции почек — ${esc(P.name||'')}</title><style>${css}</style></head><body>
 <div class="hd"><div><div class="br">${esc(Fl.nom)}</div><div class="bs">${esc(Fl.sub)}</div><div class="ad">${esc(Fl.manzil)} · ${esc(Fl.tel)}</div></div><div style="display:flex;gap:8px;align-items:center"><div class="no">Заключение <b>№ ${esc(no)}</b><br>от ${esc(d)}</div>${qr?`<div style="width:64px">${qr.replace('<svg','<svg style="width:64px;height:64px"')}</div>`:''}</div></div>
 <h1>КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК</h1><div class="st">Общий анализ мочи · расчёт СКФ и альбуминурии · классификация KDIGO 2024${Fl.dastur?' · '+esc(Fl.dastur):''}</div>
@@ -464,7 +466,7 @@ ${R.risk?`<div style="margin-top:3px"><b>Категория риска:</b> <b>$
 ${R.kfre?`<div style="margin-top:3px"><b>KFRE</b> — вероятность почечной недостаточности, требующей диализа: через 2 года — <b>${F(R.kfre.y2)}%</b>, через 5 лет — <b>${F(R.kfre.y5)}%</b>.</div>`:''}
 <div class="sm" style="margin-top:4px">Цифра в ячейке — рекомендуемое число контролей рСКФ и ACR в год. 1* — при наличии ХБП. Цвет ячейки — категория риска KDIGO: от низкого (зелёный) до очень высокого (красный).</div>
 </td><td style="vertical-align:top;width:300px">${heatRu(R)}</td></tr></table>
-<h2>${R.rows.length?3:2}. Заключение</h2><ol style="font-size:10.2pt">${faktRu(R).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+<h2>${R.rows.length?3:2}. Заключение</h2><ol style="font-size:10.2pt">${faktRu(R).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${VRX()?`<h2>${R.rows.length?4:3}. Заключение врача</h2><div style="font-size:10.2pt;white-space:pre-wrap">${esc(VRX())}</div>`:''}
 <div class="sg"><div>Врач: <b>${esc(P.doctor||'____________________')}</b></div><div>Подпись: ______________ &nbsp; М.П.</div></div>
 <div class="ft"><b>Примечание.</b> Заключение отражает результаты однократного исследования и не является диагнозом; интерпретируется лечащим врачом в сочетании с клинико-лабораторными данными. рСКФ — CKD-EPI 2021 без поправки на расу; категории — KDIGO 2024; анализ мочи — EFLM 2023; результаты тест-полосок полуколичественные.</div>
 </body></html>`}
@@ -478,8 +480,8 @@ async function word(R0){const X=window.docx;if(!X)throw new Error('docx');const 
   const run=(t,o={})=>new TextRun({text:String(t??''),bold:!!o.b,size:Math.round((o.size||9.5)*2*ZW),color:o.color,font:o.font||'Arial'});
   const Pg=(r,o={})=>new Paragraph({children:Array.isArray(r)?r:[run(r,o)],spacing:{before:(o.before||0)*20,after:(o.after??2)*20},alignment:o.center?AlignmentType.CENTER:o.right?AlignmentType.RIGHT:undefined});
   const H=t=>new Paragraph({children:[run(String(t).toUpperCase(),{b:true,size:9.5,color:'111111',font:'Arial'})],border:{bottom:{style:'single',size:6,color:'111111',space:1}},spacing:{before:Math.round(180*ZW*ZW),after:Math.round(60*ZW)}});
-  const cell=(t,o={})=>new TableCell({children:[Pg([run(t,{b:o.b,size:o.size||9,color:o.color,font:o.font})],{after:0,center:o.center})],shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,rowSpan:o.rs||undefined,verticalAlign:o.rs?'center':undefined});
-  const tbl=(rs,w)=>new Table({width:{size:w||100,type:WidthType.PERCENTAGE},rows:rs});const TR=a=>new TableRow({children:a});
+  const cell=(t,o={})=>{const C=new TableCell({children:[Pg([run(t,{b:o.b,size:o.size||9,color:o.color,font:o.font})],{after:0,center:o.center})],shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,width:o.w?{size:Math.round(10506*o.w/100),type:WidthType.DXA}:undefined,rowSpan:o.rs||undefined,verticalAlign:o.rs?'center':undefined});C._w=o.w;return C};
+  const PGW=10506,tbl=(rs,w)=>{const tot=Math.round(PGW*(w||100)/100);const r0=rs.reduce((a,r)=>(r._n||0)>(a._n||0)?r:a,rs[0])||{};const n=r0._n||1;const ws=r0._ws||[];const known=ws.reduce((a,x)=>a+(x||0),0),unk=ws.filter(x=>!x).length;const cw=Array.from({length:n},(_,i)=>Math.round(tot*((ws[i]||(unk?Math.max(0,100-known)/unk:100/n))/100)));return new Table({width:{size:tot,type:WidthType.DXA},columnWidths:cw,layout:'fixed',rows:rs})};/* 2.18: iPhone/Pages/Google Docs да жадвал устунлари йиғилиб қолмаслиги учун — устун кенглиги twip (DXA) да */const TR=a=>{const r=new TableRow({children:a});r._ws=a.map(x=>x&&x._w);r._n=a.length;return r};
   const BCW={ok:'111111',warn:'111111',bad:'111111',info:'333333'},MK={ok:'норма',warn:'отклонение',bad:'патология',info:'ожидаемо'};const cf={g:'E3F1DF',y:'FBF3CF',o:'F8DDBA',r:'F2C6C6'};const K=[];let n=0;const sec=t=>H((++n)+'. '+t);
   K.push(tbl([TR([cell(Fl.nom,{b:true,size:15,color:'1F4D3A',font:'Arial',w:60}),cell('Заключение № '+no+' от '+new Date(R.at).toLocaleDateString('ru-RU'),{size:9,w:40,rs:3,center:true})]),TR([cell(Fl.sub,{b:true,size:8,color:'1F4D3A'})]),TR([cell(Fl.manzil+' · '+Fl.tel,{size:7.5})])]))/* 2.6: ўнгдаги бўш катаклар йўқ — рақам 3 қаторга бирлашган */;
   K.push(Pg('КОМПЛЕКСНАЯ ОЦЕНКА ФУНКЦИИ ПОЧЕК',{b:true,size:14,center:true,before:6,font:'Arial'}));
@@ -491,7 +493,7 @@ async function word(R0){const X=window.docx;if(!X)throw new Error('docx');const 
   K.push(tbl([TR([cell('рСКФ: '+(R.eg!=null?R.eg+' мл/мин/1,73 м² — '+GRU[R.G]:'—'),{b:true,center:true,size:10.5}),cell('Альбуминурия: '+(R.A?(R.acr!=null?'ACR '+F(R.acr)+' мг/ммоль — ':'')+R.A.replace('A','А'):'—'),{b:true,center:true,size:10.5}),cell('Риск KDIGO: '+(R.risk?RNMR[R.risk]:'—'),{b:true,center:true,size:10.5})])]));
   pOgoh(R).forEach(w=>K.push(Pg([run('Примечание. ',{b:true,size:9}),run(w.t,{size:9})])));
   if(R.rows.length){K.push(sec('Общий анализ мочи'));K.push(tbl([TR(['Показатель','Результат','Референс','Оценка'].map((t,i)=>cell(t,{b:true,fill:'F2F2F2',w:[40,22,24,14][i]}))),
-    ...R.rows.map(r=>TR([cell(r.nomi),cell(r.natija+(r.birlik?' '+r.birlik:''),{b:r.baho!=='ok',color:BCW[r.baho],center:true}),cell(r.norma,{center:true}),cell(MK[r.baho],{color:BCW[r.baho],center:true,size:8})]))]));tagIzoh(R).forEach(t=>K.push(Pg(t,{size:8,color:'555555'})))}
+    ...R.rows.map(r=>TR([cell(r.nomi),cell(VK(r.natija)+(r.birlik?' '+r.birlik:''),{b:r.baho!=='ok',color:BCW[r.baho],center:true}),cell(VK(r.norma),{center:true}),cell(MK[r.baho],{color:BCW[r.baho],center:true,size:8})]))]));tagIzoh(R).forEach(t=>K.push(Pg(t,{size:8,color:'555555'})))}
   K.push(sec('Функция почек (KDIGO 2024)'));
   K.push(Pg([run('рСКФ: ',{b:true}),run(R.eg!=null?R.eg+' мл/мин/1,73 м² — '+GRU[R.G]+' ('+GNMR[R.G]+'). '+(R.egSrc||''):'не рассчитана')]));
   K.push(Pg([run('Альбуминурия: ',{b:true}),run(R.A?R.A.replace('A','А')+' — '+ANMR[R.A]+(R.Ataxmin?' (ориентировочно)':'')+'. '+String(R.Asrc||'').replace(/^./,x=>x.toUpperCase()):'не исследована')]));
@@ -499,7 +501,7 @@ async function word(R0){const X=window.docx;if(!X)throw new Error('docx');const 
   const Gs=['G1','G2','G3a','G3b','G4','G5'],As=['A1','A2','A3'];
   K.push(tbl([TR([cell('рСКФ \\ ACR',{b:true,size:8}),...As.map(a=>cell(a.replace('A','А')+(a==='A1'?' <3':a==='A2'?' 3–30':' >30'),{b:true,size:8,center:true}))]),...Gs.map(g=>TR([cell(GRU[g]+' ('+GNMR[g]+')',{b:true,size:8}),...As.map((a,i)=>cell((R.G===g&&R.A===a?'● ВЫ ЗДЕСЬ ':'')+FREQ[g][i],{size:8,center:true,b:R.G===g&&R.A===a,fill:cf[RISK[g][i]]}))]))],60));
   K.push(Pg('Цифра — число контролей в год; цвет — категория риска (зелёный — низкий … красный — очень высокий).',{size:8,color:'555555'}));
-  K.push(sec('Заключение'));faktRu(R).forEach((x,i)=>K.push(Pg((i+1)+'. '+x,{size:10})));
+  K.push(sec('Заключение'));faktRu(R).forEach((x,i)=>K.push(Pg((i+1)+'. '+x,{size:10})));if(VRX()){K.push(sec('Заключение врача'));VRX().split(/\n+/).forEach(x=>K.push(Pg(x,{size:10})))}
   K.push(Pg('Врач: '+(P.doctor||'____________________')+'          Подпись: ______________   М.П.',{before:12}));
   K.push(Pg('Примечание: заключение отражает результаты однократного исследования и не является диагнозом; интерпретируется лечащим врачом в сочетании с клинико-лабораторными данными. рСКФ — CKD-EPI 2021 без поправки на расу; категории — KDIGO 2024; анализ мочи — EFLM 2023.',{size:7.5,color:'555555',before:6}));
   const doc=new Document({sections:[{properties:{page:{margin:{top:600,bottom:600,left:750,right:650}}},children:K}]});return Packer.toBlob(doc)}
@@ -543,11 +545,12 @@ function drawForm(){const box=document.getElementById('sbBox');if(!box)return;if
      <label style="font-size:12px;display:flex;flex-direction:column">Неча ой олдин<input data-sbx="prevoy" value="${esc(S.extra.prevoy??'')}" style="padding:3px 5px"></label></div>
     <div class="hint" style="margin-top:4px">Ёш, жинс, қон креатинини, босим, HbA1c — асосий формадан: ${g.c.yosh?g.c.yosh+' ёш':'ёш йўқ'}, ${g.c.ayol?'аёл':g.c.erkak?'эркак':'жинс йўқ'}, креатинин ${g.c.cr?F(g.c.cr,0):'йўқ'}</div></details>
    <div id="sbRes" style="margin-top:8px"></div>
+    <label style="display:block;margin-top:8px;font-size:12px">✍️ Заключение врача <span style="color:#6B7280">(ихтиёрий — ёзилса, бланкада алоҳида банд бўлиб чиқади; бўш қолса — чиқмайди)</span><textarea id="sbVrach" rows="2" style="width:100%" placeholder="Масалан: Функция почек сохранена. Лейкоцитурия — посев мочи, контроль ОАМ через 2 недели."></textarea></label>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="sbPrint" style="font-weight:700">🖨 Бемор бланкаси (рус) — чоп этиш</button><button type="button" id="sbWord">📄 Бланка (рус) — Word</button><label style="font-size:12px;display:flex;gap:4px;align-items:center">Филиал:<select id="sbFil" style="width:auto;padding:2px 4px"><option value="toshkent">Тошкент</option><option value="buxoro">Бухоро</option></select></label><button type="button" id="sbClr">↺ Қўлда ёзилганларни тозалаш</button><span id="sbMsg" class="hint"></span></div></div>`;
   box.querySelectorAll('[data-sb]').forEach(e=>e.addEventListener('input',()=>{S.man[e.dataset.sb]=e.value;drawRes()}));
   box.querySelectorAll('[data-sbf]').forEach(e=>e.addEventListener('change',()=>{S.flag[e.dataset.sbf]=e.checked;drawRes()}));
   box.querySelectorAll('[data-sbx]').forEach(e=>e.addEventListener('input',()=>{S.extra[e.dataset.sbx]=e.value;drawRes()}));
-  document.getElementById('sbPrint').onclick=()=>{chop(compute().R)};document.getElementById('sbWord').onclick=()=>{wordSave(compute().R)};
+  {const v=document.getElementById('sbVrach');if(v){v.value=window.SIYDIK_VRACH||'';v.oninput=()=>{window.SIYDIK_VRACH=v.value}}}document.getElementById('sbPrint').onclick=()=>{chop(compute().R)};document.getElementById('sbWord').onclick=()=>{wordSave(compute().R)};
   {const fs=document.getElementById('sbFil');fs.value=filialId();if(window.SIYDIK_FILIAL_ID)fs.disabled=true;fs.onchange=()=>{window.__sbFil=fs.value}}
   document.getElementById('sbClr').onclick=()=>{S.man={};S.flag={};S.extra={};drawForm()};
   drawRes(R)}
@@ -562,5 +565,5 @@ function bor(){const g=gather();return Object.keys(g.D).length>=3}
 document.addEventListener('siydik-pdf',()=>{setTimeout(()=>{try{mount();S.man={};if(bor()){S.on=true;drawForm()}else if(S.on)drawForm()}catch(e){}},400)});
 let tmr=null;document.addEventListener('input',e=>{if(!S.on||!e.target||e.target.closest('#sbBox'))return;if(!/^(name|byear|sex|cr|bp|hba1c|glu|k|other|complaint|dmtype|preg|objective|goal)$/.test(e.target.name||''))return;clearTimeout(tmr);tmr=setTimeout(()=>{try{const sg=sigNow();if(sg!==S.sig)drawForm();else drawRes()}catch(x){}},400)});
 const go=()=>{try{mount()}catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
-window.SiydikBuyrak={ver:VER,hisob,blankHtml,word,chop,fromPdf,fromText,qv,egfrCr,egfrCrCys,kfre,mount,open(){S.on=true;mount();drawForm()},reset(){S.man={};S.flag={};S.extra={};S.on=false;drawForm()},state:S,gather};
+window.SiydikBuyrak={ver:VER,hisob,blankHtml,word,chop,fromPdf,fromText,qv,egfrCr,egfrCrCys,kfre,mount,open(){S.on=true;mount();drawForm()},reset(){S.man={};S.flag={};S.extra={};S.on=false;window.SIYDIK_VRACH='';drawForm()},state:S,gather};
 })();

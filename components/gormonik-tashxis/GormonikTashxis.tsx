@@ -541,6 +541,9 @@ function GormonikTashxis() {
                 Режа муддати
                 <select name="period" defaultValue="2 ой">
                   <option value="">белгиланмаган</option>
+                  <option>10 кун</option>
+                  <option>2 ҳафта</option>
+                  <option>3 ҳафта</option>
                   <option>1 ой</option>
                   <option>2 ой</option>
                   <option>3 ой</option>
