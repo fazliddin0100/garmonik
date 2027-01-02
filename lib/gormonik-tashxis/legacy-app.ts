@@ -2400,6 +2400,7 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       if(!window.Tezkor)throw new Error('ҳисоблаш модули юкланмади — интернетни текширинг');
       if(!p||!p.protokollar||!d||!d.dorilar)throw new Error('протокол файллари бўш');
       TEZ_P=p;TEZ_D=d;window.TEZ_P=p;window.TEZ_D=d;
+      /* Тезкор ойнасида пакет версияси кўринади; файл топилмаса — tezkor_ui.js нинг ўз рақами */window.TEZ_PAKET=String((await get('versiya.json',true).catch(()=>null))?.paket||'');
       window.USI_MOUNT='[name="objective"]';/* 5.15: УЗИ қатори «Бошқа натижалар» га (11-файл). «Объектив» да энди тез тугмалар бор — қатор у ерда бўлса бузиларди */window.USI_TARGET='textarea[name="other"]';
       /* 5.15: лаборатория нормалари — клиника базасида (settings/lab_norms); ёзиш фақат муҳаррирга (сервер текширади) */
       window.TEZ_NORMS_SAVE=async u=>{if(!db)throw new Error('Серверга уланмаган');await db.doc('settings/lab_norms').set(u||{})};

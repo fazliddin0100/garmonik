@@ -53,7 +53,7 @@ for (const f of ['tezkor_ui.js', 'memo.js', 'tiroid_usi.js', 'anamnez.js', 'lab_
 }
 // гармоник патчлари жойида турибдими (янгилашда йўқолиб қолмасин)
 const ui = fs.readFileSync(path.join(dir, 'tezkor_ui.js'), 'utf8');
-for (const k of ['tezkorState', 'TEZ_NORMS_SAVE', 'GARMONIK_TASDIQ', 'TEZ_DX_RAQAM', 'tzAiCheck', 'tzSig']) ok(ui.includes(k), `tezkor_ui.js: «${k}» йўқ — garmonik патчи ёки 5.19.2 қисми йўқолган`);
+for (const k of ['tezkorState', 'TEZ_NORMS_SAVE', 'GARMONIK_TASDIQ', 'TEZ_DX_RAQAM', 'tzAiCheck', 'tzSig', 'TEZ_PAKET']) ok(ui.includes(k), `tezkor_ui.js: «${k}» йўқ — garmonik патчи ёки 5.19.2 қисми йўқолган`);
 ok(!/localStorage\.(getItem|setItem|removeItem)\s*\(\s*['"]tz_/.test(ui), 'tezkor_ui.js: нормалар/танловлар браузерда (localStorage) сақланмоқда — базада бўлиши керак');
 // 5.22: siydik.js / qabul.js — филиал ва қоралама браузерда (localStorage) эмас, серверда (garmonik патчи)
 for (const f of ['siydik.js', 'chekap.js', 'qabul.js']) {

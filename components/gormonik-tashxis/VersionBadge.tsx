@@ -15,12 +15,12 @@ type VersionWindow = {
 const COMMIT = process.env.NEXT_PUBLIC_BUILD_COMMIT || '';
 const BUILT = process.env.NEXT_PUBLIC_BUILD_TIME || '';
 
-const clean = (v?: string) => String(v || '').replace(/,\s*garmonik/, '');
 function readModules(): [string, string][] {
+  // Файлларнинг ўз рақами пакетникидан фарқ қилади (5.43 да tezkor_ui.js — 5.42): чалкаштирмасин деб фақат title да
   const w = window as unknown as VersionWindow;
   return [
-    ['Тезкор', clean(w.TEZKOR_VERSIYA)], ['Эслатма', clean(w.MEMO_VERSIYA)],
-    ['Сийдик ва буйрак', clean(w.SiydikBuyrak?.ver)], ['Чекап', clean(w.Chekap?.ver)],
+    ['Тезкор', w.TEZKOR_VERSIYA || ''], ['Эслатма', w.MEMO_VERSIYA || ''],
+    ['Сийдик ва буйрак', w.SiydikBuyrak?.ver || ''], ['Чекап', w.Chekap?.ver || ''],
   ];
 }
 
@@ -50,7 +50,7 @@ export default function VersionBadge() {
           <dt>Тезкор пакети</dt><dd className="font-semibold">{paket || 'аниқланмади'}</dd>
           {modules.map(([name, ver]) => (
             <div key={name} className="contents">
-              <dt className="text-muted-foreground">{name}</dt><dd>{ver || 'юкланмаган'}</dd>
+              <dt className="text-muted-foreground">{name}</dt><dd title={ver ? `файл рақами: ${ver}` : undefined}>{ver ? '✓ юкланган' : '✗ юкланмаган'}</dd>
             </div>
           ))}
           <dt className="mt-2 border-t pt-2">Сайт янгиланган</dt>
