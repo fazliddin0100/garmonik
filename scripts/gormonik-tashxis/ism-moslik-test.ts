@@ -1,5 +1,5 @@
 /** PDF dagi va formadagi ism: bir odam — ha, boshqa odam — hech qachon. */
-import { samePerson } from '../../lib/gormonik-tashxis/same-person';
+import { nameFits, samePerson } from '../../lib/gormonik-tashxis/same-person';
 
 const P = { name: 'Бобоева Дилафрўз', byear: '1974' };
 const HA = ['Boboeva Dilafruz', 'Boboyeva Dilafro‘z', "BOBOYEVA DILAFRO'Z", 'Дилафрўз Бобоева', 'Bобоева Дилафрўз', 'Бобоева Дилафруз Каримовна'];
@@ -12,4 +12,7 @@ ok('yili boshqa — boshqa odam', !samePerson(P, { name: 'Boboeva Dilafruz', bye
 ok('yili yozilmagan — qabul qilinmaydi', !samePerson(P, { name: 'Boboeva Dilafruz', byear: '' }));
 ok('Қаҳҳоров Ёқуб = Qahhorov Yoqub', samePerson({ name: 'Қаҳҳоров Ёқуб', byear: 1960 }, { name: 'Qahhorov Yoqub', byear: '1960' }));
 ok('Абдуллаев Шерзод = Abdullayev Sherzod', samePerson({ name: 'Абдуллаев Шерзод', byear: 1990 }, { name: 'Abdullayev Sherzod', byear: '1990' }));
+// UZI xonasi Excel shabloni: ism qisqartirilgan bo‘lishi mumkin (yil alohida tekshiriladi)
+for (const n of ['Бобоева Д.', 'Boboyeva D', 'Д. Бобоева', 'Бобоева', 'Бобоева Дилафрўз Каримовна', 'Dilafruz Boboeva']) ok(`qisqa ism mos: ${n}`, nameFits(P.name, n));
+for (const n of ['Бобоева Н.', 'Бобоева Дилноза', 'Каримова Д.', 'Каримова Дилафрўз', 'Д.', '']) ok(`qisqa ism — boshqa odam: ${n || '(bo‘sh)'}`, !nameFits(P.name, n));
 process.exit(bad ? 1 : 0);

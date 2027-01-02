@@ -41,7 +41,7 @@ const ckd = plan({ esr: 20, egfr: 25 });
 ok('eGFR <30: ibuprofen yozilmaydi', !has(ckd, 'ibuprofen_sat'), rx(ckd));
 
 const ui = src('tezkor_ui.js'), memo = src('memo.js');
-ok('tezkor_ui.js 5.38, memo.js 5.37, siydik.js 2.21', /TEZKOR_VERSIYA='5\.38/.test(ui) && /MEMO_VERSIYA='5\.37'/.test(memo) && /VER='2\.21/.test(src('siydik.js')));
+ok('tezkor_ui.js 5.42, memo.js 5.40, siydik.js 2.22', /TEZKOR_VERSIYA='5\.42/.test(ui) && /MEMO_VERSIYA='5\.40'/.test(memo) && /VER='2\.22/.test(src('siydik.js')));
 ok('anamnez.js: de Kerven shikoyat guruhi', src('anamnez.js').includes('Ярим ўткир тиреоидит (де Кервен) шубҳаси'));
 
 if (bad) { console.log(`XATO: ${bad} ta`); process.exit(1); }

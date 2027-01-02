@@ -48,7 +48,7 @@ try {
 } catch (e) { E.push('Ҳисоблаш модули хатоси: ' + e.message); }
 // браузер файллари синтаксиси (tezkor_ui.js ва бошқалар new Function орқали юкланади — хато бўлса Тезкор очилмайди)
 const vm = require('vm');
-for (const f of ['tezkor_ui.js', 'memo.js', 'tiroid_usi.js', 'anamnez.js', 'lab_pdf.js', 'siydik.js', 'qabul.js', 'lab_panel.js', 'ru_word.js', 'epikriz.js']) {
+for (const f of ['tezkor_ui.js', 'memo.js', 'tiroid_usi.js', 'anamnez.js', 'lab_pdf.js', 'siydik.js', 'chekap.js', 'qabul.js', 'lab_panel.js', 'ru_word.js', 'epikriz.js']) {
   try { new vm.Script(fs.readFileSync(path.join(dir, f), 'utf8'), { filename: f }); } catch (e) { E.push(`${f}: синтаксис хатоси — ${e.message}`); }
 }
 // гармоник патчлари жойида турибдими (янгилашда йўқолиб қолмасин)
@@ -56,7 +56,7 @@ const ui = fs.readFileSync(path.join(dir, 'tezkor_ui.js'), 'utf8');
 for (const k of ['tezkorState', 'TEZ_NORMS_SAVE', 'GARMONIK_TASDIQ', 'TEZ_DX_RAQAM', 'tzAiCheck', 'tzSig']) ok(ui.includes(k), `tezkor_ui.js: «${k}» йўқ — garmonik патчи ёки 5.19.2 қисми йўқолган`);
 ok(!/localStorage\.(getItem|setItem|removeItem)\s*\(\s*['"]tz_/.test(ui), 'tezkor_ui.js: нормалар/танловлар браузерда (localStorage) сақланмоқда — базада бўлиши керак');
 // 5.22: siydik.js / qabul.js — филиал ва қоралама браузерда (localStorage) эмас, серверда (garmonik патчи)
-for (const f of ['siydik.js', 'qabul.js']) {
+for (const f of ['siydik.js', 'chekap.js', 'qabul.js']) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8');
   ok(!/localStorage\.(getItem|setItem|removeItem)\s*\(/.test(src), `${f}: localStorage ишлатилмоқда — garmonik патчи йўқолган`);
 }

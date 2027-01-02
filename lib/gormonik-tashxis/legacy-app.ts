@@ -15,7 +15,7 @@
 import type { TashxisClaude } from './client-adapter';
 import type { LegacyBridge } from './bridge';
 import { loadTashxisLibs } from './load-libs';
-import { samePerson } from './same-person';
+import { nameFits, samePerson } from './same-person';
 import { ageOf, fixAgeYear } from './age-year';
 import { periodMonths } from './plan-period';
 import { URINE_AI_PROMPT, urineRowsFromAi } from './urine-ai';
@@ -96,7 +96,7 @@ F.addEventListener('change',e=>{if(/^(an_smoke|an_alc|an_hypo|an_fert|preg)$/.te
 /* Next.js qobig'i: bemor kartasi (qabullar), avtomatik saqlash, Word nusxalari */
 const ENV=(typeof env!=='undefined'&&env)||{};
 let CTX={mode:'first',history:''},RESTORING=false;
-function changed(why){if(RESTORING)return;try{ENV.onChange&&ENV.onChange(why||'form')}catch(e){}}
+function changed(why){if(RESTORING)return;try{window.Chekap&&window.Chekap.yangila()}catch(e){}/* 5.43: майдонлар кодда тўлдирилганда ҳам чекап тугмаси янгиланади */try{ENV.onChange&&ENV.onChange(why||'form')}catch(e){}}
 const SIGNS=[['sg_eye','кўз остида шиш'],['sg_face','юзда шиш'],['sg_hands','қўлларда шиш'],['sg_legs','оёқларда шиш'],['sg_skin','теридаги ўзгаришлар'],['sg_thyroid','қалқонсимон бездаги ўзгаришлар']];
 const signsOn=()=>SIGNS.filter(([n])=>F.elements[n]&&F.elements[n].checked).map(x=>x[1]);
 let STAT_API=null; /* «Стационар» блокидан ташқарига чиқарилган функциялар: {stDb,stPatient,stReset} — қабул листи (qabul.js) шулар орқали ишлайди */
@@ -689,7 +689,30 @@ async function readPdf(file){
 const FIELDS={name:'Ф.И.Ш.',byear:'туғилган йили',age:'ёш',sex:'"эркак" ёки "аёл"',weight:'кг',height:'см',waist:'бел айланаси, см',bp:'"130/80"',hba1c:'%',glu:'ммоль/л',cpep:'нг/мл',ins:'мкМЕ/мл',tsh:'мМЕ/л',hb:'г/л',cr:'мкмоль/л',
   gad:'матн',ket:'ммоль/л',ft4:'пмоль/л',tpo:'МЕ/мл',ferr:'нг/мл',mcv:'фл',b12:'пг/мл',k:'ммоль/л',na:'ммоль/л',ca:'ммоль/л (умумий)',p:'ммоль/л',acr:'мг/ммоль',ldl:'ммоль/л',alt:'Б/л',ast:'Б/л',plt:'×10⁹/л',testo:'нмоль/л',prl:'мМЕ/л',hct:'%',vitd:'нг/мл'};
 const MORE=['ast','plt','pbf','smm','vfl','vitd','gad','ket','ft4','tpo','ferr','mcv','b12','k','na','ca','p','acr','ldl','alt','testo','prl','hct','other'];
+/* 5.43: ЭхоКГ Excel (УЗИ хонаси шаблони) — AI сиз ўқилади (chekap.js), асл файл карточкада сақланади.
+   Бошқа беморнинг файли бўлса — ёзилмайди. Қайтаради: Excel бўлмаган файллар (одатдаги йўл билан ўқилади). */
+async function exoFiles(list){const isX=f=>/\.xlsx?$/i.test(f.name||'');const xs=list.filter(isX),rest=list.filter(f=>!isX(f));if(!xs.length)return rest;
+  const out=[];setBusy(true);
+  try{for(const f of xs.slice(0,6)){let t='';
+      try{if(!(await tezLoad())||!window.Chekap||!window.XLSX)throw new Error('модуль юкланмади');
+        const who=await exoWho(f),nm=val('name'),by=val('byear');
+        if(nm&&who.name&&(!nameFits(who.name,nm)||(who.byear&&/^\d{4}$/.test(by)&&who.byear!==by))){
+          t=`<div class="al red" style="margin-top:6px">⛔ ${esc(f.name)}: файлдаги бемор <b>${esc([who.name,who.byear].filter(Boolean).join(', '))}</b>, формада <b>${esc([nm,by].filter(Boolean).join(', '))}</b>. Ёзилмади — файлни ёки исмни текширинг.</div>`}
+        else if(await window.Chekap.exo(f)){F.elements.other.classList.add('ff');$('#more').open=true;changed('labs-filled');try{ENV.onFiles&&ENV.onFiles([f])}catch(e){}
+          t=`<div class="note">✓ ${esc(f.name)}: ЭхоКГ ўқилди, «Бошқа натижалар»га ёзилди — текширинг.${who.name?' Файлдаги бемор: <b>'+esc([who.name,who.byear].filter(Boolean).join(', '))+'</b>.':' Файлда бемор исми топилмади — шу беморники эканини текширинг.'}</div>`}
+        else t=`<div class="err">${esc(f.name)}: ЭхоКГ шаблони топилмади. Бошқа Excel жадвални PDF ёки CSV қилиб ташланг.</div>`}
+      catch(e){t=`<div class="err">${esc(f.name)}: Excel ўқилмади — ${esc((e&&e.message)||'хато')}</div>`}
+      out.push(t)}}
+  finally{setBusy(false)}
+  $('#extractOut').innerHTML=out.join('');return rest}
+async function exoWho(f){const wb=window.XLSX.read(await f.arrayBuffer(),{type:'array'});let name='',byear='';
+  for(const n of wb.SheetNames)for(const r of window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null})){
+    const c=(r||[]).filter(v=>v!=null&&String(v).trim()!=='').map(v=>String(v).trim());
+    const i=c.findIndex(v=>/^ф\.?\s*и\.?\s*[ошў]\.?\s*:?$/i.test(v));if(i>=0&&!name&&c[i+1]&&!/эхокардио/i.test(c[i+1]))name=c[i+1];
+    const j=c.findIndex(v=>/год\s*рожд/i.test(v));if(j>=0&&!byear)byear=((c[j]+' '+(c[j+1]||'')).match(/(?:19|20)\d{2}/)||[''])[0]}
+  return {name,byear}}
 async function processFiles(list){
+  if(!busy&&list.some(f=>/\.xlsx?$/i.test(f.name||''))){const h=await exoFiles(list);if(!h.length)return;const keep=$('#extractOut').innerHTML;await processFiles(h);$('#extractOut').insertAdjacentHTML('afterbegin',keep);return}
   if(!sample&&list.length){$('#extractOut').innerHTML=`<div class="err">AI уланмаган — файлни ўқиб, маълумотни ажратиб бўлмайди. Серверда ANTHROPIC_API_KEY созланг.</div>`;return}
   if(!sample||busy||!list.length)return;
   try{ENV.onFiles&&ENV.onFiles(list.slice(0,6))}catch(e){}
@@ -2351,7 +2374,7 @@ $('#cl_list').addEventListener('click',async e=>{const b=e.target.closest('[data
    ===================================================================== */
 const TEZ_DIR='/gormonik-tashxis/tezkor/';
 /* 4.2: lab_panel («Бошқа таҳлиллар» гуруҳлари), ru_word («Word — русча»), epikriz — йўриқномадаги тартибда, охирида. */
-const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js','siydik.js','qabul.js','lab_panel.js','ru_word.js','epikriz.js'];/* 5.22.3: siydik.js v2.5 — lab_pdf.js дан кейин (14-файл), qabul.js — siydik.js дан кейин (16-файл) */
+const TEZ_FILES=['tezkor_ui.js','memo.js','tiroid_usi.js','anamnez.js','lab_pdf.js','siydik.js','chekap.js','qabul.js','lab_panel.js','ru_word.js','epikriz.js'];/* 5.43: chekap.js — siydik.js дан кейин *//* 5.22.3: siydik.js v2.5 — lab_pdf.js дан кейин (14-файл), qabul.js — siydik.js дан кейин (16-файл) */
 let TEZ_P=null,TEZ_D=null,TEZ_ERR='',TEZ_LOADING=null,TEZ_READY=false,TEZ_ARMED=false,HIST=[];
 const TZ_DOC=new Proxy(window.document,{get(t,k){if(k==='addEventListener')return (ty,l,o)=>t.addEventListener(ty,l,{...(o&&typeof o==='object'?o:{capture:!!o}),signal});
   const v=Reflect.get(t,k);return typeof v==='function'?v.bind(t):v}});
@@ -2393,7 +2416,7 @@ function tezLoad(){if(TEZ_READY)return Promise.resolve(true);if(TEZ_LOADING)retu
       // 4.2 модуллари: ҳамма кутубхона ўз серверда; маълумот браузерда эмас — базада
       window.LABP_MORE='#more > .gt-grid';window.LABP_OTHER='textarea[name="other"]';
       window.JSZIP_URL='/gormonik-tashxis/vendor/jszip.min.js';window.RU_CACHE_URL='/api/doctor/gormonik-tashxis/translations';
-      window.RU_WORD_BTN='#word';window.EPI_BTN='#word';
+      window.RU_WORD_BTN='#word';window.EPI_BTN='#word';window.GARMONIK_EXO=true;/* 5.43: ЭхоКГ Excel — processFiles орқали */
       /* 5.22 (14/16-файл): бланка шапкаси учун филиал — ходим танлаган филиалдан (браузерда сақланмайди) */
       window.SIYDIK_FILIAL_ID=BR==='bux'?'buxoro':'toshkent';
       /* 5.22.1: қабул листи қораламаси — localStorage эмас, серверда (user-store/tashxis-qabul-draft, ҳар шифокорга алоҳида). qabul.js get() ни синхрон чақиради — олдиндан юклаб қўямиз */
@@ -2529,6 +2552,7 @@ function xGet(){const x={usi:null,tz:null};
   return x}
 function xApply(){const x=X_LAST||{};
   try{syApply(x.siydik)}catch(e){}
+  try{if(window.Chekap)window.Chekap.reset()}catch(e){}/* 5.43: олдинги беморнинг чекап панели қолмасин */
   try{const U=window.TiroidUSI;if(U&&U.state){const s=Object.assign(USI_DEF(),x.usi&&typeof x.usi==='object'?clone(x.usi):{});
       /* 5.16.0 гача сақланган қабул: «АИТ белгилари» (ait) → «Паренхима» (par) */if(x.usi&&typeof x.usi==='object'&&!x.usi.par){const a=x.usi.ait||{};s.par={str:a.exo||a.soxta||a.qon?'notekis':'',exo:a.exo?'past':'',kont:'',qon:a.qon?'kuchli':'',soxta:a.soxta?1:0}}
       for(const k of Object.keys(USI_DEF()))if(k in s)U.state[k]=s[k];
