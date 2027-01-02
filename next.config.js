@@ -1,9 +1,11 @@
 const path = require('path');
+const { buildInfo } = require('./scripts/build-info.js');
 const appRoot = __dirname;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root: appRoot },
   output: 'standalone',
+  env: buildInfo(),
   poweredByHeader: false,
   async headers() {
     return [{

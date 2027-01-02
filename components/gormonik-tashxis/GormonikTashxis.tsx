@@ -15,6 +15,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { TashxisHub } from '@/lib/gormonik-tashxis/bridge';
 import { createTashxisClaude, fetchTashxisMe, type TashxisSample } from '@/lib/gormonik-tashxis/client-adapter';
+import VersionBadge from './VersionBadge';
 import PatientCard from './PatientCard';
 import LabSystemImport from './LabSystemImport';
 import SectionNav from './SectionNav';
@@ -172,6 +173,7 @@ function GormonikTashxis() {
             <div className="min-w-0">
               <h1>Ташхис ва даво</h1>
               <p className="gt-hero-sub">Таҳлиллардан тайёр Word бланкагача — бир жойда</p>
+              <VersionBadge />
             </div>
           </div>
           <label className="gt-branch-wrap">
