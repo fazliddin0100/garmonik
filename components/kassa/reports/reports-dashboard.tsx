@@ -1,7 +1,7 @@
 "use client";
 
 import { useBranchName } from "@/components/kassa/branch-name";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -54,7 +54,13 @@ import { exportReportExcel, exportReportPdf } from "@/lib/kassa/export-report";
 import { cn, formatDate, formatMoney } from "@/lib/kassa/utils";
 import { chartMoneyFormatter } from "@/lib/kassa/chart-formatters";
 import { formatUzDateRangeLabel, getLocalDateString } from "@/lib/kassa/date";
-import { PERIOD_OPTIONS, PLATFORM_LABELS } from "./report-utils";
+import {
+  MONTH_NAMES,
+  PERIOD_OPTIONS,
+  PLATFORM_LABELS,
+  reportPeriodTitle,
+  reportRefDate,
+} from "./report-utils";
 import { ReportDayCalendar } from "./report-day-calendar";
 import {
   ReconciliationPanel,
@@ -112,6 +118,10 @@ export function ReportsDashboard() {
   const [period, setPeriod] = useState("day");
   const [rangeFrom, setRangeFrom] = useState(getLocalDateString);
   const [rangeTo, setRangeTo] = useState(getLocalDateString);
+  // «Oylik / Yarim yillik / Yillik» uchun tanlangan yil va oy (o'tgan yillar ham ochiladi)
+  const [selYear, setSelYear] = useState(() => Number(getLocalDateString().slice(0, 4)));
+  const [selMonth, setSelMonth] = useState(() => Number(getLocalDateString().slice(5, 7)));
+  const requestSeq = useRef(0);
   const [calendarMonth, setCalendarMonth] = useState(() =>
     getLocalDateString().slice(0, 7)
   );
@@ -124,19 +134,29 @@ export function ReportsDashboard() {
   const fullClinicTitle = getFullClinicTitle();
 
   const loadReport = useCallback(() => {
+    // Yil tez almashtirilsa, kechikkan eski javob yangisining ustiga yozilmasin
+    const seq = ++requestSeq.current;
     setLoading(true);
     const params = new URLSearchParams({ period });
     if (period === "day") {
       params.set("from", rangeFrom);
       params.set("to", rangeTo);
+    } else {
+      params.set("date", reportRefDate(period, selYear, selMonth));
     }
 
     fetch(`/api/kassa/reports?${params.toString()}`, { cache: "no-store" })
       .then((r) => r.json())
-      .then(setData)
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
-  }, [period, rangeFrom, rangeTo]);
+      .then((json) => {
+        if (seq === requestSeq.current) setData(json);
+      })
+      .catch(() => {
+        if (seq === requestSeq.current) setData(null);
+      })
+      .finally(() => {
+        if (seq === requestSeq.current) setLoading(false);
+      });
+  }, [period, rangeFrom, rangeTo, selYear, selMonth]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -182,8 +202,13 @@ export function ReportsDashboard() {
     if (period === "day") {
       return formatUzDateRangeLabel(rangeFrom, rangeTo);
     }
-    return PERIOD_OPTIONS.find((p) => p.value === period)?.label ?? period;
-  }, [period, rangeFrom, rangeTo]);
+    return reportPeriodTitle(period, selYear, selMonth);
+  }, [period, rangeFrom, rangeTo, selYear, selMonth]);
+
+  const yearOptions = useMemo(() => {
+    const y = Number(getLocalDateString().slice(0, 4));
+    return Array.from({ length: 6 }, (_, i) => y - i);
+  }, []);
 
   const handleViewMonthChange = useCallback((monthKey: string) => {
     setCalendarMonth(monthKey);
@@ -477,6 +502,60 @@ export function ReportsDashboard() {
               ))}
             </SelectContent>
           </Select>
+
+          {period !== "day" && (
+            <Select value={String(selYear)} onValueChange={(v) => setSelYear(Number(v))}>
+              <SelectTrigger
+                aria-label="Yil"
+                className="w-28 rounded-xl border-slate-200 bg-white font-medium shadow-xs"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {yearOptions.map((y) => (
+                  <SelectItem key={y} value={String(y)} className="text-xs">
+                    {y}-yil
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {period === "month" && (
+            <Select value={String(selMonth)} onValueChange={(v) => setSelMonth(Number(v))}>
+              <SelectTrigger
+                aria-label="Oy"
+                className="w-32 rounded-xl border-slate-200 bg-white font-medium shadow-xs"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MONTH_NAMES.map((name, i) => (
+                  <SelectItem key={name} value={String(i + 1)} className="text-xs">
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {period === "half_year" && (
+            <Select
+              value={selMonth <= 6 ? "1" : "2"}
+              onValueChange={(v) => setSelMonth(v === "1" ? 1 : 7)}
+            >
+              <SelectTrigger
+                aria-label="Yarim yil"
+                className="w-36 rounded-xl border-slate-200 bg-white font-medium shadow-xs"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1" className="text-xs">1-yarim yil</SelectItem>
+                <SelectItem value="2" className="text-xs">2-yarim yil</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
 
           {/* Export buttons */}
           <div className="flex items-center gap-1.5">
