@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { formatMoney } from "./utils";
+import { getLocalDateString } from "./date";
 import { PLATFORM_LABELS } from "@/components/kassa/reports/report-utils";
 
 type ReportPayload = {
@@ -37,6 +38,13 @@ const PERIOD_TITLES: Record<string, string> = {
   year: "Yillik",
 };
 
+/** Davr sanasi — Toshkent vaqtida (UTC da 2026-yil hisoboti «2025-12-31» bo'lib chiqardi) */
+export function periodDateLabel(start: string, end: string) {
+  const from = getLocalDateString(new Date(start));
+  const to = getLocalDateString(new Date(end));
+  return from === to ? from : `${from} - ${to}`;
+}
+
 function cleanText(text: string): string {
   if (!text) return "";
   return text.replace(/[\u2018\u2019\u02BB\u02BC`]/g, "'");
@@ -58,7 +66,7 @@ export function exportReportExcel(data: ReportPayload, clinicName: string) {
       ? data.date
       : typeof data.date === "object" && data.date
         ? `${data.date.from} - ${data.date.to}`
-        : new Date(data.start).toISOString().slice(0, 10);
+        : periodDateLabel(data.start, data.end);
 
   const summary = [
     ["Ko'rsatkich", "Qiymat"],
@@ -240,6 +248,6 @@ export function exportReportPdf(data: ReportPayload, clinicName: string) {
   const saveDate =
     typeof data.date === "string"
       ? data.date
-      : new Date(data.start).toISOString().slice(0, 10);
+      : periodDateLabel(data.start, data.end);
   doc.save(`${filePrefix}-${saveDate}.pdf`);
 }
