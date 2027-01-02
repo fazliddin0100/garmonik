@@ -440,9 +440,9 @@ function GormonikTashxis() {
               <div className="drop" id="drop">
                 <div className="dropText">
                   <b>Таҳлил натижасини шу ерга ташланг</b>
-                  <span>PDF, расм, скриншот (Ctrl+V), Word (.docx) ёки матн — кўрсаткичлар ўзи тўлади, асл файл карточкада сақланади</span>
+                  <span>PDF, расм, скриншот (Ctrl+V), Word (.docx), ЭхоКГ Excel ёки матн — кўрсаткичлар ўзи тўлади, асл файл карточкада сақланади</span>
                 </div>
-                <input type="file" id="file" accept="image/*,application/pdf,.txt,.csv,.docx" multiple hidden />
+                <input type="file" id="file" accept="image/*,application/pdf,.txt,.csv,.docx,.xlsx,.xls" multiple hidden />
                 <button type="button" id="pick">Файл танлаш</button>
               </div>
               <div className="files" id="fileList" />
