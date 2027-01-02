@@ -43,5 +43,21 @@ const e = C.exoMatn([['ЭХОКАРДИОГРАФИЯ'], ['ФВ', 62.4], ['Ин�
 ok('ЭхоКГ Excel матни', /ФВ 62%/.test(e) && /ИММЛЖ 123/.test(e), e);
 ok('ИММЛЖ аёлда 123 — сариқ', baho({}, e).yurak.lv === 'y');
 ok('ЭхоКГ бўлмаган жадвал — null', C.exoMatn([['Номи', 'Нарх']]) === null);
+
+// Word: haqiqiy .docx yaratiladi, mazmuni chop etiladigan varaq bilan bir xil
+(async () => {
+  const docx = require('docx'), JSZip = require('jszip');
+  w.docx = { ...docx, Packer: { toBlob: (d) => docx.Packer.toBuffer(d) } };
+  const xml = async (fil, pk) => { w.SIYDIK_FILIAL_ID = fil; baho({ name: 'Синов <А> & Б', doctor: 'Синов Шифокор' }, 'HbA1c 9\nНатрий 120\nАЛТ 20'); const z = await JSZip.loadAsync(await C.word(C.hisob(pk))); return (await z.file('word/document.xml').async('string')).replace(/<w:p[ >]/g, '\n$&').replace(/<[^>]+>/g, ''); };
+  const t = await xml('buxoro', 'd360a');
+  ok('Word: бемор, шифокор, филиал', t.includes('Синов &lt;А&gt; &amp; Б') && t.includes('Синов Шифокор') && t.includes('BUXORO FILIALI') && !t.includes('TOSHKENT'), t.slice(0, 300));
+  ok('Word: хавфли натижа ва меъёрдагилар', /Натрий хавфли даражада/.test(t) && /HbA1c 9%/.test(t) && /Меъёрда: жигар/.test(t));
+  ok('Word: HTML теглари қолмаган', !/&lt;\/?b/.test(t) && /Қандни тушириш — даво/.test(t));
+  ok('Word: админ хизматлари беморга чиқмайди', !/сўм|Админ/.test(t));
+  ok('Word: Тошкент шапкаси', (await xml('toshkent', 'dsb')).includes('TOSHKENT FILIALI'));
+  tugat();
+})().catch((e) => { console.log('✗ Word: ' + e.message); process.exit(1); });
+function tugat() {
 if (bad) { console.log(`XATO: ${bad} ta`); process.exit(1); }
 console.log('Чекап — HAMMASI TO‘G‘RI');
+}

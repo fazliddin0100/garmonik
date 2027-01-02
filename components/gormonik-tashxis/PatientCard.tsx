@@ -183,7 +183,7 @@ function autoStatus(s: LegacySnapshot): EpisodeStatus {
 function docKindFor(filename: string): DocumentKind {
   if (/^tahlil_/i.test(filename)) return 'lab_referral';
   if (/^muolaja_/i.test(filename)) return 'treatment_sheet';
-  if (/^(xulosa|InBody)_/i.test(filename)) return 'exam';
+  if (/^(xulosa|InBody|chekap)_/i.test(filename)) return 'exam';
   if (/^epikriz_/i.test(filename)) return 'epicrisis';
   return 'plan';
 }

@@ -151,6 +151,39 @@ ${bad.length?`<h2>Эътибор талаб қилади</h2><table class="t">${
 </body></html>`}
 
 
+/* ---------- garmonik: беморга 1 бет — Word (.docx). Мазмуни blankHtml билан бир хил ---------- */
+async function word(R){const X=window.docx;if(!X)throw new Error('Word кутубхонаси юкланмади — саҳифани янгиланг');
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType}=X;const G=R.G,bux=BUX(R),W=10206,Z=R.S.filter(s=>s.lv!=='g').length>8?.88:1;/* Z: қатор кўп бўлса ҳам имзо билан 1 бетга сиғсин */
+  const run=(t,o={})=>new TextRun({text:String(t==null?'':t),bold:!!o.b,size:Math.round((o.s||10)*2*Z),color:o.c,font:'Arial'});
+  const par=(r,o={})=>new Paragraph({children:Array.isArray(r)?r:[run(r,o)],alignment:o.center?AlignmentType.CENTER:o.right?AlignmentType.RIGHT:undefined,spacing:{before:(o.before||0)*20,after:(o.after==null?2:o.after)*20},border:o.line?{bottom:{style:'single',size:6,color:'1F5C3F',space:1}}:undefined});
+  const NB={style:'none',size:0,color:'FFFFFF'},GR={style:'single',size:4,color:'CCCCCC'};
+  /* кенглик twip (DXA) да — телефонда жадвал йиғилмайди */
+  const cell=(ps,w,o={})=>new TableCell({children:ps,width:{size:w,type:WidthType.DXA},margins:{top:Z<1?20:50,bottom:Z<1?20:50,left:90,right:90},shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,borders:o.nb?{top:NB,bottom:NB,left:NB,right:NB}:{top:GR,bottom:GR,left:GR,right:GR}});
+  const tbl=(ws,rows)=>new Table({width:{size:W,type:WidthType.DXA},columnWidths:ws,layout:'fixed',rows:rows.map(c=>new TableRow({children:c,cantSplit:true}))});
+  const H=t=>par(t,{b:true,s:11,c:'1F5C3F',before:8,after:3,line:true}),bir=x=>String(x||'').split('<br>')[0].replace(/\s*\((мақсад|меъёр)[^)]*\)/g,'');
+  /* «<b>…</b> — …» → қалин ва оддий қисмлар */const boy=(t,s)=>String(t).split(/(<b>.*?<\/b>)/).filter(Boolean).map(x=>/^<b>/.test(x)?run(x.replace(/<\/?b>/g,''),{b:true,s}):run(x.replace(/<[^>]+>/g,' '),{s}));
+  const n={g:0,y:0,r:0};R.S.forEach(s=>n[s.lv]++);const bad=R.S.filter(s=>s.lv!=='g'),ok=R.S.filter(s=>s.lv==='g'),C={g:'2E8B57',y:'E0A100',r:'D92D20'},half=W/2,uch=W/3,K=[];
+  K.push(tbl([half,half],[[cell([par('GORMONIK PLUS',{b:true,s:14,c:'1F5C3F',after:0}),par('GORMON VA DIABET MARKAZI · '+(bux?'BUXORO FILIALI':'TOSHKENT FILIALI'),{b:true,s:8,c:'1F5C3F',after:0})],half,{nb:true}),
+    cell([par(bux?"Severniy mikrorayon, G'azli shossesi, 4-uy":"Shayxontohur tumani, Kichik Halqa Yo'li, 145-uy",{s:8,c:'555555',right:true,after:0}),par('+998 99 708 88 68 · @bobir.doctor',{s:8,c:'555555',right:true,after:0})],half,{nb:true})]]));
+  K.push(par('ЧЕКАП НАТИЖАСИ',{b:true,s:15,c:'1F5C3F',center:true,before:8,after:1}));
+  K.push(par('«'+R.P.nomi.replace(/\s*\(.*\)$/,'')+'» · '+R.P.izoh+' · '+new Date().toLocaleDateString('ru-RU'),{s:9,c:'444444',center:true,after:6}));
+  const olch=[G.w&&G.h?`Бўй / вазн / ТМИ: ${G.h} см / ${F(G.w,1)} кг / ${F(G.bmi,1)}`:'',G.sbp?`Қон босими: ${G.sbp}/${G.dbp}`:''].filter(Boolean).join(' · ');
+  K.push(tbl([6206,4000],[[cell([par([run('Бемор: ',{b:true}),run(G.name||'')],{after:0})],6206),cell([par([run('Ёши / жинси: ',{b:true}),run((G.age?G.age+' ёш':'—')+(G.sx?', '+(G.sx==='m'?'эркак':'аёл'):''))],{after:0})],4000)],
+    [cell([par(olch,{s:9,after:0})],6206),cell([par([run('Топширилди: ',{b:true}),run(R.bor+' / '+R.jami)],{after:0})],4000)]]));
+  if(R.yoq.length)K.push(par('Натижаси йўқ: '+R.yoq.map(k=>NM[k]).join(', ')+' — келгач хулоса тўлдирилади.',{s:8.5,c:'8A5A00',before:4,after:4}));else K.push(par('',{s:4,after:0}));
+  K.push(tbl([uch,uch,uch],[[['g','яхши','E8F3EC','1F5C3F'],['y','эътибор беринг','FFF5DB','8A5A00'],['r','даволаш керак','FDE8E7','A11B12']].map(([k,t,fill,c])=>cell([par(n[k],{b:true,s:15,c,center:true,after:0}),par(t,{s:9,c,center:true,after:0})],uch,{fill}))]));
+  if(bad.length){K.push(H('Эътибор талаб қилади'));const w=[2100,2500,5606];K.push(tbl(w,bad.map(s=>[cell([par([run('● ',{c:C[s.lv]}),run(s.nom,{b:true,s:9.5})],{after:0})],w[0]),cell([par(bir(s.nat),{s:9.5,after:0})],w[1]),cell([par(s.izoh,{s:9.5,after:0})],w[2])])))}
+  if(ok.length)K.push(par([run('● ',{c:C.g}),run('Меъёрда: ',{b:true}),run(ok.map(s=>/^[A-Z]/.test(s.nom)?s.nom:s.nom.charAt(0).toLowerCase()+s.nom.slice(1)).join(', ')+'.')],{before:6}));
+  K.push(par('Таҳлил рақамлари — лаборатория бланкасида; буйрак бўйича батафсил — «Комплексная оценка функции почек» хулосасида.',{s:8,c:'666666'}));
+  K.push(H('Сизга нима қилиш керак'));R.qil.forEach((x,i)=>K.push(par([run((i+1)+'. '),...boy(x,10)],{after:3})));K.push(par('',{s:4,after:0}));
+  K.push(tbl([half,half],[[cell([par([run('Назорат кўриги: ',{b:true}),run(R.korik)],{after:0}),par(R.korikT||'',{s:9,after:0})],half),cell([par([run('Кейинги тўлиқ чекап: ',{b:true}),run(R.chekap)],{after:0}),par('йилига 1 марта',{s:9,after:0})],half)]]));
+  K.push(par([run('Шифокор: '),run(window.CHEKAP_SHIFOKOR||V('doctor')||'____________________',{b:true}),run('          Имзо: ______________')],{before:12,after:6}));
+  K.push(par('Бу хулоса таҳлил натижаларини оддий тилда тушунтиради ва ташхис ўрнини босмайди. Даволаш режаси — шифокор бланкасида. Тўлиқ буйрак хулосаси (KDIGO) — алоҳида бланкада.',{s:8,c:'555555'}));
+  return Packer.toBlob(new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:620,bottom:620,left:850,right:850}}},children:K}]}))}
+const wordNomi=R=>'chekap_'+(String(R.G.name||'bemor').trim().replace(/[^\wа-яёўқғҳА-ЯЁЎҚҒҲ-]+/g,'_')||'bemor')+'_'+new Date().toLocaleDateString('ru-RU').split('.').reverse().join('-')+'.docx';
+/* dl — legacy-app.ts (TZ_SCOPE): юклаб олади ва бемор карточкасига сақлайди */
+async function wordSave(R){const b=await word(R),fn=wordNomi(R);if(typeof dl==='undefined'||!dl)throw new Error('юклаб олиш хизмати уланмаган');await dl.save({filename:fn,data:b});return fn}
+
 /* ---------- 1.2: ЭхоКГ Excel (УЗИ хонаси шаблони) → «Бошқа натижалар» матни ---------- */
 function exoMatn(rows){const C=[];rows.forEach((r,i)=>(r||[]).forEach((v,j)=>{if(v!=null&&String(v).trim()!=='')C.push({i,j,v})}));
   const lab=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();const nx=c=>{const r=rows[c.i]||[];for(let j=c.j+1;j<r.length;j++){const v=r[j];if(v!=null&&String(v).trim()!=='')return v}return null};
@@ -183,7 +216,8 @@ function draw(){const box=$('#ckBox');if(!box)return;if(!S.on){box.innerHTML='';
   <div>${R.S.map(s=>`<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dc[s.lv]};margin-right:5px"></span><b>${esc(s.nom)}</b> — ${s.nat.replace(/<br>/g,' · ')}</div>`).join('')}</div>
   ${R.xizmat.length?`<div style="margin-top:6px;padding:6px;background:#F3F7F5;border-radius:8px"><b>Админ учун — таклиф қилинадиган хизматлар</b> (беморга чиқмайди):<ul style="margin:3px 0 0 18px">${R.xizmat.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
   <div style="margin-top:6px">Назорат кўриги: <b>${R.korik}</b> · кейинги чекап: <b>${R.chekap}</b></div>
-  <button type="button" id="ckPrint" style="margin-top:8px;font-weight:700">🖨 Беморга «Чекап натижаси» (1 бет)</button></div>`;
+  <button type="button" id="ckPrint" style="margin-top:8px;font-weight:700">🖨 Беморга «Чекап натижаси» (1 бет)</button> <button type="button" id="ckWord" style="margin-top:8px;font-weight:700">⬇ Word юклаб олиш</button> <span id="ckMsg" class="hint" role="status"></span></div>`;
+  $('#ckWord').onclick=async e=>{const b=e.currentTarget,m=t=>{const x=$('#ckMsg');if(x)x.textContent=t};b.disabled=true;m('Тайёрланмоқда…');try{await wordSave(hisob(autoPk()));m('✓ Word юклаб олинди')}catch(er){m('Word тузилмади: '+((er&&er.message)||'хато'))}finally{b.disabled=false}};
   $('#ckPk').onchange=e=>{S.pk=e.target.value;draw()};
   $('#ckPrint').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write(blankHtml(hisob(autoPk())));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},300)}}
 function mount(){if($('#ckBtn'))return;const w0=document.querySelector(window.CHEKAP_MOUNT||'#word');if(!w0)return;
@@ -194,5 +228,5 @@ function mount(){if($('#ckBtn'))return;const w0=document.querySelector(window.CH
 function kuz(){const b=$('#ckBtn');if(!b)return;let v=false;try{const G=gather();v=Object.values(PK).some(p=>p.k.filter(k=>bor(k,G)).length>=Math.ceil(p.k.length*0.5))}catch(e){}b.style.display=v?'':'none';if(!v&&S.on){S.on=false;draw()}}
 let tm=null;const kech=()=>{clearTimeout(tm);tm=setTimeout(()=>{kuz();if(S.on)draw()},500)};document.addEventListener('input',kech,true);document.addEventListener('siydik-pdf',kech);
 const go=()=>{try{mount()}catch(e){}try{ulaExo()}catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
-window.Chekap={ver:VER,exo,exoMatn,PK,NM,parseText,gather,baho,hisob,blankHtml,mount,draw,yangila:kech,reset(){S.on=false;S.pk=null;draw();kech()},state:S};
+window.Chekap={ver:VER,exo,exoMatn,PK,NM,parseText,gather,baho,hisob,blankHtml,word,wordSave,mount,draw,yangila:kech,reset(){S.on=false;S.pk=null;draw();kech()},state:S};
 })();
