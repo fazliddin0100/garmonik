@@ -62,6 +62,11 @@ for (const f of ['siydik.js', 'chekap.js', 'qabul.js']) {
 }
 ok(fs.readFileSync(path.join(dir, 'qabul.js'), 'utf8').includes('QABUL_DRAFT'), 'qabul.js: «QABUL_DRAFT» патчи йўқ');
 ok(ui.includes('SiydikBuyrak'), 'tezkor_ui.js: 5.20+ (SiydikBuyrak) эмас');
+// shifokor sahifasidagi versiya belgisi: paket yangilanganda versiya.json ham yangilansin
+const num = (x) => { const [a, b] = String(x).split('.').map(Number); return a * 1000 + (b || 0); };
+let paket = '';
+try { paket = JSON.parse(fs.readFileSync(path.join(dir, 'versiya.json'), 'utf8')).paket; } catch (e) { E.push('versiya.json: ' + e.message); }
+ok(/^\d+\.\d+$/.test(paket) && num(paket) >= num((ui.match(/TEZKOR_VERSIYA='(\d+\.\d+)/) || [])[1]), `versiya.json (${paket}) tezkor_ui.js версиясидан эски — янгиланг`);
 const ver = (ui.match(/TEZKOR_VERSIYA='([^']+)'/) || [])[1] || '?';
 console.log(`Тезкор ${ver} · протоколлар: ${P.protokollar.length}, дорилар: ${D.dorilar.length}, йўриқномаси бор: ${cards}, томчи шаблонлари: ${P.tomchi_shablonlari.length}`);
 if (E.length) { console.log('ХАТОЛАР:'); E.forEach((x) => console.log(' ✗ ' + x)); process.exit(1); } else console.log('ХАММАСИ ТЎҒРИ');
